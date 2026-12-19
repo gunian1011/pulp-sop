@@ -3,42 +3,49 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>造纸工艺云台账 V12.1</title>
+<title>造纸工艺智能云台账 V13</title>
 <style>
 :root{--p:#1e3a5f;--a:#0284c7;--pm:#0f766e;--pr:#b45309;--rk:#dc2626;--pu:#6d28d9;--bd:#cbd5e1;--bdd:#475569;--bga:#f1f5f9;--bgl:#f8fafc;--tx:#0f172a;--mu:#64748b;--fs:13px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Microsoft YaHei","PingFang SC","SimHei",sans-serif;background:var(--bga);color:var(--tx);height:100vh;display:flex;overflow:hidden}
-.sb{width:290px;background:#fff;border-right:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;height:100vh;z-index:900}.sb.col{display:none}
-.sbh{padding:11px 13px;background:var(--p);color:#fff;display:flex;justify-content:space-between;align-items:flex-start;gap:6px}.sbh h2{font-size:15px}.sbh p{font-size:11px;opacity:.85}
-.sbc{background:rgba(255,255,255,.2);border:none;color:#fff;width:26px;height:26px;border-radius:4px;cursor:pointer}
+.sb{width:285px;background:#fff;border-right:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;height:100vh;z-index:900}.sb.col{display:none}
+.sb-mask{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:850;display:none}.sb-mask.on{display:block}
+.sbh{padding:12px 13px;background:var(--p);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:6px}.sbh h2{font-size:15px}.sbh p{font-size:11px;opacity:.85}
+.sbc{background:rgba(255,255,255,.2);border:none;color:#fff;width:28px;height:28px;border-radius:5px;cursor:pointer}
 .sbctrl{padding:8px 11px;border-bottom:1px solid var(--bd);display:flex;flex-direction:column;gap:6px}
-.bnew{width:100%;padding:7px;background:var(--a);color:#fff;border:none;border-radius:5px;font-size:12.5px;font-weight:700;cursor:pointer}
-.si{width:100%;padding:6px 8px;border:1px solid var(--bd);border-radius:5px;font-size:12px;outline:none}
-.sbtools{padding:6px 11px;border-bottom:1px solid var(--bd);background:#f0f9ff;display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.sbt{padding:5px 4px;font-size:11px;font-weight:700;border:1px solid var(--a);background:#fff;color:#0369a1;border-radius:5px;cursor:pointer}
+.bnew{width:100%;padding:8px;background:var(--a);color:#fff;border:none;border-radius:6px;font-size:12.5px;font-weight:700;cursor:pointer}
+.si{width:100%;padding:7px 9px;border:1px solid var(--bd);border-radius:5px;font-size:12px;outline:none}
+.sbtools{padding:7px 11px;border-bottom:1px solid var(--bd);background:#f0f9ff;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.sbt{padding:6px 4px;font-size:11px;font-weight:700;border:1px solid var(--a);background:#fff;color:#0369a1;border-radius:5px;cursor:pointer}
 .sbt.w{border-color:var(--rk);color:#b91c1c;background:#fef2f2}.sbt.pu{border-color:var(--pu);color:var(--pu);background:#f5f3ff}.sbt.te{border-color:var(--pm);color:var(--pm);background:#f0fdfa}
 .qfb{display:flex;gap:4px;padding:6px 11px;border-bottom:1px solid var(--bd);overflow-x:auto}
-.qfb button{font-size:11px;padding:2px 7px;border-radius:4px;border:1px solid var(--bd);background:var(--bgl);color:var(--mu);cursor:pointer;white-space:nowrap}.qfb button.on{background:var(--a);color:#fff;border-color:var(--a);font-weight:600}
-.cps{display:flex;flex-wrap:wrap;gap:4px;padding:6px 11px;border-bottom:1px solid var(--bd);background:var(--bgl);max-height:95px;overflow-y:auto}
+.qfb button{font-size:11px;padding:3px 8px;border-radius:4px;border:1px solid var(--bd);background:var(--bgl);color:var(--mu);cursor:pointer;white-space:nowrap}.qfb button.on{background:var(--a);color:#fff;border-color:var(--a);font-weight:600}
+.cps{display:flex;flex-wrap:wrap;gap:4px;padding:6px 11px;border-bottom:1px solid var(--bd);background:var(--bgl);max-height:92px;overflow-y:auto}
 .cp{font-size:11px;padding:2px 7px;border-radius:11px;border:1px solid var(--bd);background:#fff;color:var(--mu);cursor:pointer}.cp.on{background:var(--p);color:#fff;border-color:var(--p);font-weight:600}.cp.em{opacity:.65;border-style:dashed}
 .sl{flex:1;overflow-y:auto;padding:7px}
-.sit{padding:8px 10px;border:1px solid transparent;border-radius:6px;margin-bottom:4px;cursor:pointer}.sit:hover{background:var(--bgl);border-color:var(--bd)}.sit.on{background:#eff6ff;border-color:var(--a)}
+.sit{padding:9px 10px;border:1px solid transparent;border-radius:6px;margin-bottom:4px;cursor:pointer}.sit:hover{background:var(--bgl);border-color:var(--bd)}.sit.on{background:#eff6ff;border-color:var(--a)}
 .sit-t{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;gap:4px}.sit-t span:first-child{font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:175px}
 .sit-c{font-size:10px;padding:1px 5px;border-radius:4px;background:#e2e8f0;color:#334155;font-weight:600}.sit-m{font-size:11px;color:var(--mu);display:flex;justify-content:space-between}
-.sbf{padding:7px 11px;border-top:1px solid var(--bd);display:flex;gap:6px;background:var(--bgl)}.bm{flex:1;padding:5px;font-size:11px;border:1px solid var(--bd);background:#fff;border-radius:4px;cursor:pointer}
-.ma{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden;min-width:0}
-.tb{background:#fff;border-bottom:1px solid var(--bd);padding:7px 11px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
-.tbl{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--mu)}.tba{display:flex;gap:5px;flex-wrap:wrap}
-.btn{padding:5px 8px;border-radius:5px;border:1px solid var(--bdd);background:#fff;color:var(--tx);font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.sbf{padding:8px 11px;border-top:1px solid var(--bd);display:flex;gap:6px;background:var(--bgl)}.bm{flex:1;padding:6px;font-size:11px;border:1px solid var(--bd);background:#fff;border-radius:4px;cursor:pointer}
+.ma{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden;min-width:0;position:relative}
+.tb{background:#fff;border-bottom:1px solid var(--bd);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tbl{display:flex;align-items:center;gap:8px;font-size:13px;min-width:0}.tbl strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.tba{display:flex;gap:6px;align-items:center;flex-wrap:wrap;position:relative}
+.btn{padding:6px 10px;border-radius:6px;border:1px solid var(--bdd);background:#fff;color:var(--tx);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
 .btn.p{background:var(--p);color:#fff;border-color:var(--p)}.btn.a{background:var(--a);color:#fff;border-color:var(--a)}.btn.pm{background:var(--pm);color:#fff;border-color:var(--pm)}.btn.pr{background:var(--pr);color:#fff;border-color:var(--pr)}.btn.pu{background:var(--pu);color:#fff;border-color:var(--pu)}.btn.d{color:#b91c1c;border-color:#fca5a5}
+.btn.ai{background:linear-gradient(90deg,#1e3a5f,#0284c7);color:#fff;border:none}
+.more-menu{position:absolute;right:0;top:100%;margin-top:5px;background:#fff;border:1px solid var(--bd);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);padding:6px;display:flex;flex-direction:column;gap:4px;z-index:950;min-width:155px}
+.more-menu button{text-align:left;border:none;background:transparent;padding:7px 10px;border-radius:5px;font-size:12.5px;cursor:pointer;color:var(--tx);font-weight:600}.more-menu button:hover{background:var(--bgl)}.more-menu button.d{color:#b91c1c}
 .vt{background:#f8fafc;border-bottom:1px solid var(--bd);padding:6px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.vtg{display:flex;gap:5px;flex-wrap:wrap}.vtb{padding:5px 11px;border-radius:6px;border:1px solid var(--bd);background:#fff;font-size:12px;font-weight:700;color:var(--mu);cursor:pointer}
+.vtg{display:flex;gap:5px;flex-wrap:wrap}.vtb{padding:6px 12px;border-radius:6px;border:1px solid var(--bd);background:#fff;font-size:12px;font-weight:700;color:var(--mu);cursor:pointer}
 .vtb.on{background:var(--p);color:#fff;border-color:var(--p)}.vtb.on-pr{background:var(--pr);color:#fff;border-color:var(--pr)}.vtb.on-pm{background:var(--pm);color:#fff;border-color:var(--pm)}
-.fc{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--bd);padding:2px 7px;border-radius:6px;font-size:12px}.fb{padding:2px 6px;border:1px solid var(--bd);background:var(--bgl);border-radius:4px;cursor:pointer;font-weight:700}
+.fc{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--bd);padding:2px 7px;border-radius:6px;font-size:12px}.fb{padding:2px 7px;border:1px solid var(--bd);background:var(--bgl);border-radius:4px;cursor:pointer;font-weight:700}
 .ws{flex:1;overflow:auto;padding:13px}
-.jc{width:210mm;margin:0 auto 11px;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:7px;padding:9px 13px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:#78350f}
-.shb{width:210mm;margin:0 auto 11px;background:#fff;border:1px solid var(--bd);border-radius:7px;padding:9px 11px;display:flex;flex-direction:column;gap:7px}.shp{display:flex;gap:5px;flex-wrap:wrap}
-.sp{padding:4px 10px;border-radius:5px;border:1px solid var(--bd);background:var(--bgl);font-size:12px;font-weight:600;cursor:pointer}.sp.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 16px;border-radius:20px;font-size:12.5px;font-weight:600;z-index:2000;box-shadow:0 4px 16px rgba(0,0,0,.25);transition:opacity .2s}
+.toast.err{background:#b91c1c}
+.jc{width:210mm;margin:0 auto 11px;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:8px;padding:9px 13px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:#78350f}
+.shb{width:210mm;margin:0 auto 11px;background:#fff;border:1px solid var(--bd);border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:7px}.shp{display:flex;gap:5px;flex-wrap:wrap}
+.sp{padding:5px 11px;border-radius:6px;border:1px solid var(--bd);background:var(--bgl);font-size:12px;font-weight:600;cursor:pointer}.sp.on{background:var(--pr);color:#fff;border-color:var(--pr)}
 .page{width:210mm;min-height:297mm;margin:0 auto 15px;background:#fff;padding:12mm 14mm;box-shadow:0 4px 15px rgba(0,0,0,.1);font-size:var(--fs);line-height:1.6}
 .dh{border-bottom:2.5px solid var(--p);padding-bottom:7px;margin-bottom:11px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
 .dh.pmh{border-bottom-color:var(--pm)}.dh.pmh h1{color:var(--pm)}.dh.prh{border-bottom-color:var(--pr)}.dh.prh h1{color:var(--pr)}
@@ -65,30 +72,33 @@ th{background:var(--bgl);color:var(--p);font-weight:700;text-align:center}.pmt t
 .ac h4{font-size:calc(var(--fs)*1.05);color:var(--p);margin-bottom:5px;border-bottom:1px solid var(--bd);padding-bottom:3px}.ac.risk h4{color:#991b1b;border-bottom-color:#fecaca}
 .ac ul{padding-left:18px}.ac li{margin-bottom:4px}
 .kg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:9px}.kb{border:1px solid var(--bd);background:#fffbeb;border-radius:5px;padding:6px 8px}.kl{font-size:calc(var(--fs)*.85);color:var(--mu)}.kv{font-size:calc(var(--fs)*1.03);font-weight:700}
-@media(max-width:900px){.sb{position:fixed;left:0;top:0;box-shadow:4px 0 20px rgba(0,0,0,.25)}.ws{padding:9px}.page,.jc,.shb{width:100%}.page{min-height:auto;padding:12px 10px}.dhm{text-align:left}.kg{grid-template-columns:repeat(2,1fr)}.fg,.fg3{grid-template-columns:1fr!important}}
+@media(max-width:900px){.sb{position:fixed;left:0;top:0;box-shadow:4px 0 24px rgba(0,0,0,.28)}.ws{padding:9px}.page,.jc,.shb{width:100%}.page{min-height:auto;padding:12px 10px}.dhm{text-align:left}.kg{grid-template-columns:repeat(2,1fr)}.fg,.fg3{grid-template-columns:1fr!important}.tbl strong{max-width:130px}}
 .mbk{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:10px}
 .md{background:#fff;width:100%;max-width:850px;max-height:92vh;border-radius:9px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.25)}
 .mdh{padding:11px 15px;background:var(--p);color:#fff;display:flex;justify-content:space-between;align-items:center}.mdh h3{font-size:14.5px}
-.mdc{background:rgba(255,255,255,.18);border:none;color:#fff;width:26px;height:26px;border-radius:4px;cursor:pointer}
+.mdc{background:rgba(255,255,255,.18);border:none;color:#fff;width:28px;height:28px;border-radius:5px;cursor:pointer}
 .mdb{padding:13px 15px;overflow-y:auto;display:flex;flex-direction:column;gap:9px}.mdf{padding:9px 15px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end;gap:7px;background:var(--bgl)}
 .fg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.fg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .fgr{display:flex;flex-direction:column;gap:3px}.fgr.full{grid-column:1/-1}.fgr label{font-size:11.5px;font-weight:700;color:var(--p)}
-.fgr input,.fgr textarea,.fgr select{padding:6px 8px;border:1px solid var(--bd);border-radius:5px;font-size:12.5px;font-family:inherit}
-.uz{border:2px dashed var(--a);background:#f0f9ff;border-radius:7px;padding:10px;text-align:center;cursor:pointer;font-size:12px}.uz img{max-height:150px;max-width:100%;margin-top:6px}
+.fgr input,.fgr textarea,.fgr select{padding:7px 8px;border:1px solid var(--bd);border-radius:5px;font-size:12.5px;font-family:inherit}
+.uz{border:2px dashed var(--a);background:#f0f9ff;border-radius:7px;padding:10px;text-align:center;cursor:pointer;font-size:12px}.uz img{max-height:140px;max-width:100%;margin-top:6px}
 .fpb{display:flex;align-items:center;gap:8px;background:#ecfeff;border:1px solid #a5f3fc;padding:8px 11px;border-radius:6px;flex-wrap:wrap}
 .cbx{border:1px solid var(--bd);border-radius:7px;padding:10px;background:var(--bgl)}.crs{margin-top:7px;padding:7px 9px;background:#dcfce7;color:#14532d;border-radius:5px;font-weight:700;font-size:12.5px}
 .dfp{font-size:11.5px;padding:3px 9px;border-radius:12px;border:1px solid var(--bd);background:#fff;cursor:pointer;font-weight:600}.dfp.on{background:var(--pu);color:#fff;border-color:var(--pu)}
 .hidden{display:none!important}
 @page{size:A4 portrait;margin:10mm}
-@media print{body{background:#fff;display:block;height:auto;overflow:visible}.sb,.tb,.vt,.jc,.shb,.mbk,.no-print{display:none!important}.ma,.ws{display:block;height:auto;overflow:visible;padding:0}.page{width:210mm;min-height:auto;margin:0;padding:0;box-shadow:none;page-break-after:always}.page:last-child{page-break-after:auto}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
+@media print{body{background:#fff;display:block;height:auto;overflow:visible}.sb,.sb-mask,.tb,.vt,.jc,.shb,.mbk,.toast,.no-print{display:none!important}.ma,.ws{display:block;height:auto;overflow:visible;padding:0}.page{width:210mm;min-height:auto;margin:0;padding:0;box-shadow:none;page-break-after:always}.page:last-child{page-break-after:auto}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
 </style>
 </head>
 <body>
+<div class="sb-mask" id="sbMask" onclick="togSb(0)"></div>
+<div class="toast hidden" id="toastBox"></div>
+
 <aside class="sb" id="sb">
-  <div class="sbh"><div><h2>造纸工艺云台账 V12.1</h2><p>纯框架 · 插件/纸病/改纸/云同步</p></div><button class="sbc" onclick="togSb(0)">✕</button></div>
-  <div class="sbctrl"><button class="bnew" onclick="openEd(null)">+ 新建 / 传图识别</button><input class="si" id="qSearch" placeholder="搜索品名、客户、定量、化工..." oninput="rSb()" /></div>
+  <div class="sbh"><div><h2>造纸工艺智能云台账 V13</h2><p>AI识图 · 动态预测 · 云端同步</p></div><button class="sbc" onclick="togSb(0)">✕</button></div>
+  <div class="sbctrl"><button class="bnew" onclick="openEd(null)">+ 手动新建工艺单</button><input class="si" id="qSearch" placeholder="搜索品名、客户、定量、化工..." oninput="rSb()" /></div>
   <div class="sbtools">
-    <button class="sbt pu" onclick="openDf()">🩺 纸病诊断</button><button class="sbt te" onclick="openCo()">🔄 改纸分析</button>
+    <button class="sbt pu" onclick="openDf()">🩺 纸病预测库</button><button class="sbt te" onclick="openCo()">🔄 改纸分析</button>
     <button class="sbt w" onclick="openTr()">🚫 排产禁忌</button><button class="sbt" onclick="openCalc()">📐 松厚/流量</button>
     <button class="sbt" onclick="openPlg()">🧩 插件扩展</button><button class="sbt w" onclick="clrDb()">🗑️ 清空库</button>
   </div>
@@ -99,90 +109,130 @@ th{background:var(--bgl);color:var(--p);font-weight:700;text-align:center}.pmt t
 
 <main class="ma">
   <div class="tb">
-    <div class="tbl"><button class="btn" id="bTogSb" onclick="togSb()">☰ 目录</button><span id="stTxt">加载中...</span></div>
+    <div class="tbl"><button class="btn" id="bTogSb" onclick="togSb()">☰ 目录</button><strong id="stTxt">加载中...</strong></div>
     <div class="tba">
-      <button class="btn p" id="bCl" onclick="openCl()">☁️ 云同步</button><button class="btn a" onclick="openQi()">📥 导入(.txt/.json)</button>
-      <button class="btn" onclick="expOne()">导出当前</button><button class="btn" id="bOrig" onclick="openOrig()">原图</button>
-      <button class="btn" onclick="edCur()">编辑制浆</button><button class="btn pm" onclick="openPm()">编辑抄纸</button>
-      <button class="btn pr" onclick="openProd(null)">+ 生产班次</button><button class="btn" onclick="openAiSet()">AI接口</button>
-      <button class="btn d" onclick="delCur()">删除</button><button class="btn p" onclick="window.print()">打印/PDF</button>
+      <button class="btn ai" onclick="openGai()">🤖 AI识图</button>
+      <button class="btn p" id="bCl" onclick="openCl()">☁️ 云同步</button>
+      <button class="btn a" onclick="openQi()">📥 导入</button>
+      <button class="btn p" onclick="window.print()">🖨️ 打印</button>
+      <button class="btn" onclick="togMore(event)">⚙️ 更多 ▾</button>
+      <div class="more-menu hidden" id="moreMenu">
+        <button onclick="edCur()">✏️ 编辑制浆标准</button>
+        <button onclick="openPm()">✏️ 编辑抄纸标准</button>
+        <button onclick="openProd(null)">🏭 + 新增生产班次</button>
+        <button id="bOrig" onclick="openOrig()">📷 查看原图对照</button>
+        <button onclick="expOne()">📤 导出当前(.json)</button>
+        <button class="d" onclick="delCur()">🗑️ 删除当前工艺单</button>
+      </div>
     </div>
   </div>
   <div class="vt">
-    <div class="vtg"><button class="vtb on" id="t1" onclick="swV('process')">📋 标准工艺单</button><button class="vtb" id="t2" onclick="swV('production')">🏭 实际生产记录</button><button class="vtb" id="t3" onclick="swV('analysis')">🔍 工艺分析与风险</button></div>
+    <div class="vtg"><button class="vtb on" id="t1" onclick="swV('process')">📋 标准工艺单</button><button class="vtb" id="t2" onclick="swV('production')">🏭 实际生产记录</button><button class="vtb" id="t3" onclick="swV('analysis')">🔍 动态分析与纸病预测</button></div>
     <div class="fc"><span>字体：</span><button class="fb" onclick="chFs(-1)">A-</button><strong id="fsV" style="min-width:32px;text-align:center">13px</strong><button class="fb" onclick="chFs(1)">A+</button><button class="fb" onclick="setFs(13)">重置</button></div>
   </div>
   <div class="ws" id="ws"></div>
 </main>
 
-<div class="mbk hidden" id="dfM" onclick="if(event.target===this)cls('dfM')"><div class="md">
-  <div class="mdh" style="background:var(--pu)"><h3>🩺 纸病诊断与改进方案库</h3><button class="mdc" onclick="cls('dfM')">✕</button></div>
+<!-- 统一 AI 识图与分析中心 (Gemini + 国内接口) -->
+<div class="mbk hidden" id="gaiM" onclick="if(event.target===this)cls('gaiM')"><div class="md" style="max-width:820px">
+  <div class="mdh" style="background:linear-gradient(90deg,#1e3a5f,#0284c7)"><h3>🤖 AI 全能识图与工艺分析中心</h3><button class="mdc" onclick="cls('gaiM')">✕</button></div>
   <div class="mdb">
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="dfQ" class="si" style="flex:1" placeholder="搜纸病（掉粉、起泡、分层、压花、耐折、翘曲、露白、边渗...）" oninput="rDf()" /><button class="btn pu" onclick="$('addDf').classList.toggle('hidden')">+ 新增案例</button></div>
-    <div id="addDf" class="cbx hidden"><div class="fg"><div class="fgr"><label>纸病名称</label><input id="ndN" /></div><div class="fgr"><label>高发纸种</label><input id="ndG" /></div><div class="fgr full"><label>成因分析</label><input id="ndC" /></div><div class="fgr full"><label>改进方案</label><textarea id="ndF" rows="2"></textarea></div></div><button class="btn pu" style="margin-top:7px" onclick="svDf()">保存案例</button></div>
+    <div class="cbx">
+      <div class="fg">
+        <div class="fgr"><label>接口类型</label><select id="gProv" onchange="togGaiP()"><option value="gemini">Google Gemini 官方 (aistudio.google.com 免费领Key)</option><option value="openai">国内兼容接口 (硅基流动/百炼/智谱)</option></select></div>
+        <div class="fgr"><label>模型选择</label><select onchange="if(this.value)$('gMod').value=this.value"><option value="gemini-3.8-flash">gemini-3.8-flash (推荐·免费可用)</option><option value="gemini-4-hydrogen">gemini-4-hydrogen (Gemini4·免费)</option><option value="gemini-3-flash-preview">gemini-3-flash-preview</option><option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option><option value="Qwen/Qwen2.5-VL-72B-Instruct">硅基流动 Qwen2.5-VL</option><option value="qwen-vl-max">百炼 qwen-vl-max</option><option value="glm-4v-plus">智谱 glm-4v-plus</option><option value="">自定义...</option></select></div>
+        <div class="fgr"><label>模型 ID</label><input id="gMod" value="gemini-3.8-flash" /></div>
+        <div class="fgr"><label>API Key (仅存本机，不传GitHub)</label><input type="password" id="gKey" placeholder="AIza... 或 sk-..." /></div>
+        <div class="fgr full hidden" id="gUrlB"><label>兼容接口 Base URL</label><input id="gUrl" placeholder="https://api.siliconflow.cn/v1" /></div>
+      </div>
+      <button class="btn p" style="margin-top:6px" onclick="svGai()">💾 保存 API 配置</button>
+    </div>
+    <div class="uz" onclick="$('gImgIn').click()"><div><strong>点击选图（支持多选，如制浆+抄纸两张一起传）或按 Ctrl+V 粘贴截图</strong></div><input type="file" id="gImgIn" accept="image/*" multiple class="hidden" onchange="addGaiImgs(event)" /><div id="gImgPrev" style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:7px"></div></div>
+    <div class="fg">
+      <div class="fgr"><label>识别模式</label><select id="gMode" onchange="$('gAskB').classList.toggle('hidden',this.value!=='ask')"><option value="sop">📋 识别新工艺单（自动归类 + 全面6维分析建议）</option><option value="prod">🏭 识别手写生产记录（核对日期纸种→挂入当前单）</option><option value="ask">🩺 拍照诊纸病 / 工艺现场提问</option></select></div>
+      <div class="fgr"><label>说明</label><div style="font-size:11.5px;color:#475569;padding-top:4px">新单直接追加不替换；生成后联动动态纸病预测</div></div>
+    </div>
+    <div class="fgr full hidden" id="gAskB"><label>问题描述</label><input id="gAskTxt" placeholder="例如：当前出现起泡/掉粉，结合在机工艺如何调？" /></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn a" id="gRunB" onclick="runGai()">⚡ 立即 AI 识别并入库</button><button class="btn" onclick="gImgs=[];rGaiImgs()">清空图片</button><span id="gSt" style="font-size:12px;color:#0369a1"></span></div>
+    <div id="gOut" class="ac engine hidden"></div>
+  </div>
+</div></div>
+
+<!-- 纸病诊断与动态预测 -->
+<div class="mbk hidden" id="dfM" onclick="if(event.target===this)cls('dfM')"><div class="md">
+  <div class="mdh" style="background:var(--pu)"><h3>🩺 纸病预测与诊断改进方案</h3><button class="mdc" onclick="cls('dfM')">✕</button></div>
+  <div class="mdb">
+    <div id="dfLiveBox" class="ac risk hidden"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="dfQ" class="si" style="flex:1" placeholder="搜纸病（掉粉、起泡、分层、压花、耐折、翘曲、露白、边渗...）" oninput="rDf()" /><button class="btn pu" onclick="$('addDf').classList.toggle('hidden')">+ 新增经验</button></div>
+    <div id="addDf" class="cbx hidden"><div class="fg"><div class="fgr"><label>纸病名称</label><input id="ndN" /></div><div class="fgr"><label>高发纸种</label><input id="ndG" /></div><div class="fgr full"><label>成因</label><input id="ndC" /></div><div class="fgr full"><label>改进方案</label><textarea id="ndF" rows="2"></textarea></div></div><button class="btn pu" style="margin-top:6px" onclick="svDf()">保存案例</button></div>
     <div id="dfPills" style="display:flex;flex-wrap:wrap;gap:5px"></div><div id="dfCards"></div>
   </div>
 </div></div>
 
+<!-- 双单改纸分析 -->
 <div class="mbk hidden" id="coM" onclick="if(event.target===this)cls('coM')"><div class="md" style="max-width:900px">
-  <div class="mdh" style="background:var(--pm)"><h3>🔄 双工艺单改纸分析</h3><button class="mdc" onclick="cls('coM')">✕</button></div>
+  <div class="mdh" style="background:var(--pm)"><h3>🔄 双工艺单改纸设备与注意事项分析</h3><button class="mdc" onclick="cls('coM')">✕</button></div>
   <div class="mdb">
-    <div class="fg" style="background:#f0fdfa;padding:9px;border-radius:6px;border:1px solid #99f6e4"><div class="fgr"><label>当前在机 (A)</label><select id="coA"></select></div><div class="fgr"><label>即将改纸 (B)</label><select id="coB"></select></div></div>
+    <div class="fg" style="background:#f0fdfa;padding:9px;border-radius:6px;border:1px solid #99f6e4"><div class="fgr"><label>当前在机 (A)</label><select id="coA"></select></div><div class="fgr"><label>目标改纸 (B)</label><select id="coB"></select></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pm" onclick="runCo()">⚡ 生成 A→B 改纸方案</button><button class="btn p" onclick="prtCo()">🖨️ 打印改纸单</button></div>
     <div id="coOut"></div>
   </div>
 </div></div>
 
+<!-- 云同步 -->
 <div class="mbk hidden" id="clM" onclick="if(event.target===this)cls('clM')"><div class="md" style="max-width:560px">
-  <div class="mdh" style="background:#0369a1"><h3>☁️ 云端同步（工艺单 + 插件 + 化工全同步）</h3><button class="mdc" onclick="cls('clM')">✕</button></div>
+  <div class="mdh" style="background:#0369a1"><h3>☁️ 云端同步（工艺单 + 插件 + 化工 + 纸病）</h3><button class="mdc" onclick="cls('clM')">✕</button></div>
   <div class="mdb">
     <div id="clSt" class="mb ok">未配置</div>
     <div class="fgr"><label>云端模式</label><select id="clMd" onchange="togCl()"><option value="gist">GitHub 私有 Gist（免费免服务器）</option><option value="custom">自定义 REST JSON 接口</option></select></div>
-    <div id="clGB" class="fg"><div class="fgr full"><label>GitHub Token（只勾 gist，勿写进公开代码）</label><input type="password" id="clTk" placeholder="ghp_..." /></div><div class="fgr full"><label>Gist ID（首次留空点“一键新建”）</label><input id="clId" /></div></div>
-    <div id="clCB" class="fg hidden"><div class="fgr full"><label>接口地址</label><input id="clUr" /></div><div class="fgr full"><label>密钥(可选)</label><input type="password" id="clKy" /></div></div>
-    <label style="display:flex;align-items:center;gap:6px;font-size:12.5px"><input type="checkbox" id="clAu" /> 开启自动同步（打开拉取，增改插件/数据后自动上传）</label>
+    <div id="clGB" class="fg"><div class="fgr full"><label>GitHub Token（只勾 gist）</label><input type="password" id="clTk" placeholder="ghp_..." /></div><div class="fgr full"><label>Gist ID（首次留空点“一键新建”）</label><input id="clId" /></div></div>
+    <div id="clCB" class="fg hidden"><div class="fgr full"><label>接口地址</label><input id="clUr" /></div><div class="fgr full"><label>密钥</label><input type="password" id="clKy" /></div></div>
+    <label style="display:flex;align-items:center;gap:6px;font-size:12.5px"><input type="checkbox" id="clAu" /> 自动同步（打开拉取，改动后自动上传）</label>
     <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn a" id="bCG" onclick="mkGist()">✨ 一键新建云端库</button><button class="btn pm" onclick="pullCl(0)">⬇️ 拉取到本机</button><button class="btn pr" onclick="pushCl(0)">⬆️ 上传到云端</button></div>
   </div>
   <div class="mdf"><button class="btn" onclick="cls('clM')">关闭</button><button class="btn p" onclick="svCl()">保存设置</button></div>
 </div></div>
 
+<!-- 插件管理 -->
 <div class="mbk hidden" id="plgM" onclick="if(event.target===this)cls('plgM')"><div class="md" style="max-width:620px">
-  <div class="mdh" style="background:#0369a1"><h3>🧩 插件扩展管理（安装后自动云同步到电脑/手机）</h3><button class="mdc" onclick="cls('plgM')">✕</button></div>
+  <div class="mdh" style="background:#0369a1"><h3>🧩 插件扩展（安装后自动云同步）</h3><button class="mdc" onclick="cls('plgM')">✕</button></div>
   <div class="mdb">
-    <div class="fpb"><button class="btn a" onclick="$('plgF').click()">📂 导入插件(.txt/.json)</button><input type="file" id="plgF" accept=".txt,.json" class="hidden" onchange="rdPlgF(event)" /><button class="btn pm" onclick="addPlgTxt()">粘贴安装插件</button></div>
-    <textarea id="plgTxt" rows="4" class="si" placeholder="选择插件文件或直接粘贴插件 JSON..."></textarea>
+    <div class="fpb"><button class="btn a" onclick="$('plgF').click()">📂 导入插件(.txt/.json)</button><input type="file" id="plgF" accept=".txt,.json" class="hidden" onchange="rdPlgF(event)" /><button class="btn pm" onclick="addPlgTxt()">粘贴安装</button></div>
+    <textarea id="plgTxt" rows="4" class="si" placeholder="粘贴插件 JSON..."></textarea>
     <div id="plgList"></div>
   </div>
 </div></div>
 
+<!-- 导入 -->
 <div class="mbk hidden" id="qiM" onclick="if(event.target===this)cls('qiM')"><div class="md" style="max-width:620px">
   <div class="mdh" style="background:var(--a)"><h3>📥 导入数据（.txt / .json）</h3><button class="mdc" onclick="cls('qiM')">✕</button></div>
   <div class="mdb">
     <div class="fpb"><button class="btn a" onclick="$('qiF').click()">📂 选 .txt/.json 文件</button><span id="qiSt" style="font-size:12px;color:#0e7490">读取后填入下方</span><input type="file" id="qiF" accept=".txt,.json,text/plain,application/json" class="hidden" onchange="rdQiF(event)" /></div>
-    <div class="uz" onclick="$('qiI').click()"><div><strong>可选：上传/Ctrl+V粘贴原图</strong></div><input type="file" id="qiI" accept="image/*" class="hidden" onchange="rdImg(event,'q')" /><img id="qiP" class="hidden" /></div>
+    <div class="uz" onclick="$('qiI').click()"><div><strong>可选：上传/粘贴原图</strong></div><input type="file" id="qiI" accept="image/*" class="hidden" onchange="rdImg(event,'q')" /><img id="qiP" class="hidden" /></div>
     <div class="fgr full"><label>JSON 内容：</label><textarea id="qiT" rows="6"></textarea></div>
   </div>
   <div class="mdf"><button class="btn" onclick="cls('qiM')">取消</button><button class="btn a" onclick="doQi()">校验并添加</button></div>
 </div></div>
 
+<!-- 制浆编辑 -->
 <div class="mbk hidden" id="edM" onclick="if(event.target===this)cls('edM')"><div class="md">
   <div class="mdh"><h3 id="edT">编辑制浆工艺</h3><button class="mdc" onclick="cls('edM')">✕</button></div>
   <div class="mdb">
     <div class="uz" onclick="$('edI').click()"><div><strong>可选：上传/Ctrl+V粘贴原图</strong></div><input type="file" id="edI" accept="image/*" class="hidden" onchange="rdImg(event,'p')" /><img id="edP" class="hidden" /></div>
-    <div style="display:flex;gap:8px;align-items:center"><button class="btn p" id="bAiP" onclick="runAi()">AI 直连识图</button><span style="font-size:11.5px;color:#4338ca">直接新增不覆盖旧单；空项自动隐藏</span></div>
     <div class="fg">
       <div class="fgr"><label>归类</label><input id="fCat" list="cPr" /><datalist id="cPr"><option value="白芯烟包"></option><option value="康美包"></option><option value="利乐包"></option><option value="液包原纸"></option><option value="本色纸杯"></option><option value="纸杯原纸"></option><option value="重包白卡"></option><option value="社会白卡"></option><option value="灰底白板"></option><option value="牛皮卡纸"></option><option value="淋膜原纸"></option><option value="文化用纸"></option><option value="试机打样"></option><option value="质量整改"></option></datalist></div>
       <div class="fgr"><label>标题</label><input id="fTit" /></div><div class="fgr"><label>副标题</label><input id="fSub" /></div>
       <div class="fgr"><label>日期</label><input id="fDt" /></div><div class="fgr"><label>适用定量</label><input id="fSp" /></div><div class="fgr"><label>标签</label><input id="fCg" /></div>
-      <div class="fgr full"><label>一、原料及磨浆（浆线|原料|游离度|备注|高亮1或0）</label><textarea id="fLn" rows="5"></textarea></div>
-      <div class="fgr full"><label>二、配比（浆层|规格|配比公式|折算）</label><textarea id="fRt" rows="3"></textarea></div>
+      <div class="fgr full"><label>一、原料及磨浆（浆线|原料|游离度|备注|高亮1或0）</label><textarea id="fLn" rows="5" placeholder="化针线 | 蓝森林 | 400±10 CSF | 常规 | 0"></textarea></div>
+      <div class="fgr full"><label>二、配比（浆层|规格|配比公式|折算）</label><textarea id="fRt" rows="3" placeholder="F(芯浆) | 通用 | 45%机阔线+30%损纸+25%机针线 | 折算备注"></textarea></div>
       <div class="fgr full"><label>三、注意事项（每行一条）</label><textarea id="fNt" rows="3"></textarea></div>
       <div class="fgr full"><label>四、转产红线（每行一条）</label><textarea id="fTa" rows="2"></textarea></div>
     </div>
   </div>
-  <div class="mdf"><button class="btn" onclick="cls('edM')">取消</button><button class="btn p" onclick="svEd()">保存</button></div>
+  <div class="mdf"><button class="btn" onclick="cls('edM')">取消</button><button class="btn p" onclick="svEd()">保存并生成动态分析</button></div>
 </div></div>
 
+<!-- 抄纸编辑 -->
 <div class="mbk hidden" id="pmM" onclick="if(event.target===this)cls('pmM')"><div class="md">
   <div class="mdh" style="background:var(--pm)"><h3>编辑抄纸标准</h3><button class="mdc" onclick="cls('pmM')">✕</button></div>
   <div class="mdb">
@@ -196,6 +246,7 @@ th{background:var(--bgl);color:var(--p);font-weight:700;text-align:center}.pmt t
   <div class="mdf"><button class="btn d" onclick="clrPm()">移除抄纸</button><button class="btn" onclick="cls('pmM')">取消</button><button class="btn pm" onclick="svPm()">保存</button></div>
 </div></div>
 
+<!-- 生产班次 -->
 <div class="mbk hidden" id="prM" onclick="if(event.target===this)cls('prM')"><div class="md">
   <div class="mdh" style="background:var(--pr)"><h3 id="prT">+ 新增实际生产班次</h3><button class="mdc" onclick="cls('prM')">✕</button></div>
   <div class="mdb">
@@ -221,8 +272,6 @@ th{background:var(--bgl);color:var(--p);font-weight:700;text-align:center}.pmt t
 <div class="mbk hidden" id="caM" onclick="if(event.target===this)cls('caM')"><div class="md" style="max-width:680px"><div class="mdh" style="background:var(--a)"><h3>📐 松厚度 / 流量计算与边渗速查</h3><button class="mdc" onclick="cls('caM')">✕</button></div><div class="mdb"><div class="cbx"><strong>1. 松厚度 / 紧度</strong><div class="fg" style="margin-top:6px"><div class="fgr"><label>厚度(μm)</label><input type="number" id="cTh" oninput="cBk()" /></div><div class="fgr"><label>定量(g/m²)</label><input type="number" id="cBw" oninput="cBk()" /></div></div><div class="crs" id="cBR">松厚度 = 厚度 ÷ 定量</div></div><div class="cbx"><strong>2. 助剂流量（L/H = 绝干 t/h × kg/t）</strong><div class="fg" style="margin-top:6px"><div class="fgr"><label>绝干(t/h)</label><input type="number" id="cDt" oninput="cFl()" /></div><div class="fgr"><label>用量(kg/t)</label><input type="number" id="cKg" oninput="cFl()" /></div></div><div class="crs" id="cFR">参考流量：— L/H</div></div><div class="tw"><table><thead><tr><th>项目</th><th>液包</th><th>咖啡杯</th><th>本色纸杯</th></tr></thead><tbody><tr><td class="cc">乳酸边渗</td><td class="cc">≤0.5</td><td class="cc">&lt;0.5</td><td class="cc">—</td></tr><tr><td class="cc">双氧水边渗</td><td class="cc">≤0.6</td><td class="cc">&lt;0.5</td><td class="cc">≤0.7</td></tr><tr><td class="cc">蒸馏水边渗</td><td class="cc">不做</td><td class="cc">&lt;1.0</td><td class="cc">≤1.4(紫丹不查)</td></tr></tbody></table></div></div></div></div>
 
 <div class="mbk hidden" id="orM" onclick="if(event.target===this)cls('orM')"><div class="md" style="max-width:880px"><div class="mdh"><h3>原图对照</h3><button class="mdc" onclick="cls('orM')">✕</button></div><div class="mdb" style="text-align:center"><img id="orF" style="max-width:100%" /></div></div></div>
-
-<div class="mbk hidden" id="aiM" onclick="if(event.target===this)cls('aiM')"><div class="md" style="max-width:520px"><div class="mdh"><h3>AI 视觉接口</h3><button class="mdc" onclick="cls('aiM')">✕</button></div><div class="mdb"><div class="fgr"><label>Base URL</label><input id="aUr" placeholder="https://api.siliconflow.cn/v1" /></div><div class="fgr"><label>API Key</label><input type="password" id="aKy" /></div><div class="fgr"><label>模型</label><input id="aMd" placeholder="Qwen/Qwen2.5-VL-72B-Instruct" /></div></div><div class="mdf"><button class="btn" onclick="cls('aiM')">取消</button><button class="btn p" onclick="svAi()">保存</button></div></div></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -251,13 +300,16 @@ const DF=[
 
 const DBN="PaperMillPulpSOP_DB", ST="sheets";
 const FS=new RegExp("^\\x60{3}(?:json)?\\s*","i"), FE=new RegExp("\\x60{3}$","i");
-let db=null, all=[], actId=null, sCat="全部", qF="all", cView="process", shIdx=0, edId=null, edPIdx=null, tPI="", tQI="", clT=null;
+let db=null, all=[], actId=null, sCat="全部", qF="all", cView="process", shIdx=0, edId=null, edPIdx=null, tPI="", tQI="", clT=null, gImgs=[];
 
 const strip=s=>String(s||"").trim().replace(FS,"").replace(FE,"").trim();
 const esc=s=>s==null?"":String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const num=s=>{const m=s?String(s).match(/(\d+(?:\.\d+)?)/):null;return m?parseFloat(m[1]):null;};
+function toast(msg,err){const b=$("toastBox");b.textContent=msg;b.className="toast"+(err?" err":"");clearTimeout(b._t);b._t=setTimeout(()=>b.classList.add("hidden"),2600);}
 function setFs(p){const c=Math.max(11,Math.min(22,p));document.documentElement.style.setProperty("--fs",c+"px");$("fsV").textContent=c+"px";localStorage.setItem("sop_font_size",c);}
-function chFs(d){setFs(parseInt(localStorage.getItem("sop_font_size")||"13",10)+d);}
+function chFs(d){setFs(parseInt(localStorage.getItem("sop_font_size")||"13",10)+d);toast("字体 "+$("fsV").textContent);}
+function togMore(e){e.stopPropagation();$("moreMenu").classList.toggle("hidden");}
+window.addEventListener("click",()=>$("moreMenu").classList.add("hidden"));
 
 function chkMatch(s,rd,rg){
   if(!s) return {ok:1,msg:"暂无基准"};
@@ -274,7 +326,7 @@ const dbAll=()=>new Promise((res,rej)=>{const r=db.transaction(ST,"readonly").ob
 const dbPut=rec=>new Promise((res,rej)=>{const r=db.transaction(ST,"readwrite").objectStore(ST).put(rec);r.onsuccess=()=>res();r.onerror=e=>rej(e.target.error);});
 const dbDel=id=>new Promise((res,rej)=>{const r=db.transaction(ST,"readwrite").objectStore(ST).delete(id);r.onsuccess=()=>res();r.onerror=e=>rej(e.target.error);});
 
-async function clrDb(){if(!confirm("确定清空当前浏览器的全部本地数据吗？（清空后可重新导入数据包或从云端拉取）"))return;const tx=db.transaction(ST,"readwrite");tx.objectStore(ST).clear();tx.oncomplete=()=>{all=[];actId=null;rSb();rWs();alert("本地库已清空！");};}
+async function clrDb(){if(!confirm("确定清空当前浏览器的全部本地数据吗？"))return;const tx=db.transaction(ST,"readwrite");tx.objectStore(ST).clear();tx.oncomplete=()=>{all=[];actId=null;rSb();rWs();toast("本地库已清空");};}
 
 async function boot(){
   setFs(parseInt(localStorage.getItem("sop_font_size")||"13",10));
@@ -285,16 +337,47 @@ async function boot(){
   rSb(); rWs(); runAllPlgs();
   if(getCl().auto&&hasCl()) await pullCl(1);
 }
-function togSb(f){const s=$("sb"),b=$("bTogSb"),c=typeof f==="boolean"?!f:!s.classList.contains("col");s.classList.toggle("col",c);b.textContent=c?"☰ 目录":"✕ 收起";}
+function togSb(f){const s=$("sb"),b=$("bTogSb"),mk=$("sbMask"),c=typeof f==="boolean"?!f:!s.classList.contains("col");s.classList.toggle("col",c);b.textContent=c?"☰ 目录":"✕ 收起";mk.classList.toggle("on",!c&&window.innerWidth<=900);}
 function swV(v,si){cView=v;if(typeof si==="number")shIdx=si;rWs();$("ws").scrollTop=0;}
 function setQf(m,b){qF=m;document.querySelectorAll(".qfb button").forEach(x=>x.classList.remove("on"));if(b)b.classList.add("on");rSb();}
-
 function chkSums(rs){const er=[];(rs||[]).forEach(r=>{const m=(r.formula||"").match(/(\d+(?:\.\d+)?)\s*%/g);if(m&&m.length){const sum=m.reduce((a,x)=>a+parseFloat(x),0);if(Math.abs(sum-100)>.01)er.push(`${r.layer}=${sum}%`);}});return er.length?{ok:0,msg:"⚠ 配比异常:"+er.join(",")}:{ok:1,msg:"✓ 各层配比均为100%"};}
-function autoAudit(s){
-  const tp=[],lm={};
-  (s.lines||[]).forEach(l=>{const v=num(l.csf);if(v&&l.name)lm[l.name.replace(/（.*?）/g,"").trim()]=v;if((l.name||"").includes("阔")&&((l.furnish||"").includes("凯利普")||(l.furnish||"").includes("针")))tp.push(`【防错】${esc(l.name)} 含“${esc(l.furnish)}”，请挂牌防误投纯阔叶。`);});
-  (s.ratios||[]).forEach(r=>{if(!r.formula)return;let tw=0,ws=0;r.formula.split("+").forEach(p=>{const m=p.match(/(\d+(?:\.\d+)?)\s*%/);if(!m)return;const pc=parseFloat(m[1])/100;for(const[k,v]of Object.entries(lm))if(p.includes(k)){ws+=pc*v;tw+=pc;break;}});if(tw>=.95)tp.push(`【加权游离度】${esc(r.layer)}(${esc(r.spec||"通用")}) ≈ <strong>${Math.round(ws*10)/10} CSF</strong>`);});
-  return tp;
+
+// ================= 核心升级：动态多维度分析 + 化工与纸病实时预测引擎 =================
+function deepAudit(s){
+  const blob=JSON.stringify(s), recs=s.productionRecords||[], latest=recs[0]||null;
+  const pulp=[], chem=[], predict=[];
+  // 1. 制浆与加权游离度
+  const lm={};
+  (s.lines||[]).forEach(l=>{const v=num(l.csf);if(v&&l.name)lm[l.name.replace(/（.*?）/g,"").trim()]=v;if((l.name||"").includes("阔")&&((l.furnish||"").includes("凯利普")||(l.furnish||"").includes("针")))pulp.push(`<strong>名实分离预警：</strong>【${esc(l.name)}】实投“${esc(l.furnish)}”，必须挂牌防误投纯阔叶致耐折暴跌。`);});
+  (s.ratios||[]).forEach(r=>{if(!r.formula)return;let tw=0,ws=0;r.formula.split("+").forEach(p=>{const m=p.match(/(\d+(?:\.\d+)?)\s*%/);if(!m)return;const pc=parseFloat(m[1])/100;for(const[k,v]of Object.entries(lm))if(p.includes(k)){ws+=pc*v;tw+=pc;break;}});if(tw>=.95)pulp.push(`<strong>加权游离度：</strong>${esc(r.layer)}(${esc(r.spec||"通用")}) 理论 ≈ <strong>${Math.round(ws*10)/10} CSF</strong>（可作混浆池对标基准）。`);});
+  if(lm["面混"]&&(lm["化针"]||lm["化阔"])&&((lm["化针"]||400)-lm["面混"]>=45)) pulp.push(`<strong>抄前精磨强控：</strong>面混(${lm["面混"]} CSF)比原料线大幅降 45+ CSF，确保高平整度与表强，切忌为提车速放粗面混。`);
+  if(blob.includes("低液位")) pulp.push(`<strong>低液位稳浆：</strong>塔池低液位导致静压头变化，须稳住打浆浓度(3.8%-4.2%)与盘磨负荷防游离度大起大落。`);
+  if(blob.includes("颜店")) pulp.push(`<strong>浆批耐折差异：</strong>含颜店化阔（耐折低），高耐折单务必切换金鱼并提前1h/0.5h加化针置换。`);
+
+  // 2. 湿部化工与助剂执行分析
+  if(blob.includes("AKD")||blob.includes("松香")) chem.push(`<strong>双元施胶提前量：</strong>松香胶需提前 4 小时、AKD 提前 3 小时加一半量置换；白水塔水温严控 ≤45℃ 防 AKD 水解。`);
+  if(blob.includes("215")&&blob.includes("AKD")) chem.push(`<strong>AKD 牌号禁混：</strong>严守续用 215 康美 AKD、禁止切天成 AKD，防止破乳胶黏物堵网。`);
+  if(blob.includes("湿强")||blob.includes("PAE")) chem.push(`<strong>湿强剂(PAE)风险：</strong>含 PAE 损纸极难疏解且易堵毛毯；切回食品/液包前必须提前 2 天停湿强、提前 1 天改抗水防氯丙醇超标。`);
+  if(blob.includes("喷淋")) chem.push(`<strong>层间喷淋控制：</strong>断纸或换班必手电筒检查边部 10-15cm 喷嘴是否堵塞，配合复合点 8-12% 湿润干度防分层。`);
+  if(blob.includes("干强")) chem.push(`<strong>干强剂平衡：</strong>过量干强剂会降低滤水并拉低松厚度；接紫丹/吉宏/庞度/普乐单时切记关停干强。`);
+  if(blob.includes("067")||blob.includes("助留")) chem.push(`<strong>助留(067)甩浆管控：</strong>衬浆流浆箱流速快，加 067 易甩浆出纤维团，遇此情况优先停衬浆 067 改低浓稳匀度。`);
+  if(blob.includes("硫酸铝")||blob.includes("pH")||blob.includes("PH")) chem.push(`<strong>pH 与铝盐沉积：</strong>面底 pH<5.2 长期运行易生粘性铝盐/松香沉积物引发孔洞断纸，停机必刷洗流浆箱唇口。`);
+  if(blob.includes("滑石粉")) chem.push(`<strong>填料加填权衡：</strong>滑石粉提高平滑降成本但急剧拉低结合力，结合偏低或跑高松/咖啡杯时立即降填或停填。`);
+  if(!chem.length) chem.push(`当前单据未录入湿部化工参数，可在【编辑抄纸】补充 AKD/松香/助留/喷淋/干强数据以获得精准化工风险评估。`);
+
+  // 3. 动态纸病预测（随工艺参数 + 最新实际生产数据变化）
+  const lFold=num(latest?.labResults?.foldCD), lBond=num(latest?.labResults?.bond), lPick=num(latest?.labResults?.pickTop), lMoist=num(latest?.pmSummary?.moisture||latest?.labResults?.moisture), lThick=num(latest?.pmSummary?.thickness);
+  if(blob.includes("鲜浆")||blob.includes("滑石粉")||blob.includes("掉粉")||(lPick&&lPick<1.8)) predict.push(`🔴 <strong>高概率预测【表面掉粉 / 印刷掉毛】：</strong>${lPick&&lPick<1.8?`最新班次实测表强仅 ${lPick}，`:""}含鲜浆/填料易致细小纤维浮表。预防：稳鲜浆 CSF 上限、提表面施胶浓度(≥6%)、降一二前烘防粘缸、查复卷圆刀。`);
+  if((blob.includes("涂布")&&blob.includes("损纸"))||(latest?.pulpLog?.refining?.some(r=>r.line.includes("损纸")&&num(r.power)<280))) predict.push(`🟠 <strong>中/高预测【印刷起泡 / 表强波动】：</strong>损纸功率偏低或 CSF 偏高配合高温烘缸易致起泡。预防：损纸磨浆提至 360kW+、前烘压低至 350-380℃。`);
+  if(blob.includes("270g")||blob.includes("分层")||(lBond&&lBond<155)) predict.push(`🔴 <strong>高概率预测【底芯分层 / 结合不足】：</strong>${lBond?`实测结合(${lBond})偏低或`:""}高定量易分层。预防：加大喷淋并查边部喷嘴、降复合前网部真空保留 8-12% 湿润度。`);
+  if(lBond&&lBond>185) predict.push(`🟡 <strong>【结合虚高浪费与压实预警】：</strong>最新实测结合高达 <strong>${lBond} J/m²</strong>${lThick?`（厚度 ${lThick}）`:""}，已超出常规上限，可停干强剂、放高游离度上限并微提硬压控厚降本。`);
+  if(lFold&&lFold<85) predict.push(`🔴 <strong>【耐折不达标 / 爆裂预警】：</strong>最新实测耐折偏低(${lFold})，立即核查底浆是否跑 40:60 长纤、是否误用颜店阔叶、水分是否过干(<6%)。`);
+  if(lMoist&&lMoist>7.8) predict.push(`🟠 <strong>【压光压黑预警】：</strong>当前水分(${lMoist}%)逼近或超过 7.8-8.0%，压光易压黑并引起翘曲，需控后烘或降压光线压。`);
+  if(blob.includes("本色")||blob.includes("335")||blob.includes("325")) predict.push(`🟠 <strong>【高定量压花预警】：</strong>高克重(>280g)滤水慢，必须让游离度跑上限(480-520 CSF)并控制上网浓度防压榨压花。`);
+  if(blob.includes("翘")||blob.includes("对角")) predict.push(`🟡 <strong>【翘曲/对角翘关注】：</strong>统一着网点离成型板 1-2cm，核查正反棒号(如26#/20#)与背胶张力平衡。`);
+  if(!predict.length) predict.push(`🟢 当前工艺与生产实测处于稳态区间，建议按班次持续监控水分、游离度与喷淋均匀度。`);
+
+  return {pulp,chem,predict};
 }
 
 function rSb(){
@@ -317,11 +400,11 @@ function rSb(){
 function rWs(){
   const s=all.find(x=>x.id===actId), ws=$("ws");
   if(!s){
-    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺云台账 V12.1（纯框架无数据）</h2><p style="color:#64748b;margin-bottom:14px">主程序不存工艺数据。请点 <strong>📥 导入(.txt/.json)</strong> 导回数据包，或点 <strong>☁️ 云同步</strong> 绑定云端自动同步（含插件）。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 配置云同步</button><button class="btn pu" onclick="openDf()">🩺 纸病诊断库</button></div></div>`;
+    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺智能云台账 V13（纯框架）</h2><p style="color:#64748b;margin-bottom:14px">支持导入数据、☁️ 云端拉取，或直接点 <strong>🤖 AI识图</strong> 拍照生成全维度分析。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ai" onclick="openGai()">🤖 AI识图建单</button><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 云同步拉取</button></div></div>`;
     $("stTxt").textContent="纯框架模式"; return;
   }
-  const recs=s.productionRecords||[], ac=(s.analysis||[]).length;
-  $("stTxt").innerHTML=`<strong>${esc(s.title)}</strong>`;
+  const recs=s.productionRecords||[], ac=(s.analysis||[]).length, da=deepAudit(s);
+  $("stTxt").textContent=s.title;
   $("bOrig").disabled=!s.imageData; $("bOrig").style.opacity=s.imageData?"1":".45";
   $("t1").className="vtb"+(cView==="process"?" on":""); $("t2").className="vtb"+(cView==="production"?" on-pr":""); $("t3").className="vtb"+(cView==="analysis"?" on-pm":"");
 
@@ -345,9 +428,9 @@ function rWs(){
       const pN=(pm.precautions||[]).map(p=>`<li>${esc(p)}</li>`).join("");
       const tP=(!hp&&(s.transitionAlerts||[]).length)?`<div class="nb trb"><h3>转产清线与禁忌红线</h3><ul>${s.transitionAlerts.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:"";
       const nP=(!hp&&(s.notices||[]).length)?`<div class="nb"><h3>基础说明</h3><ol>${s.notices.map(n=>`<li>${esc(n)}</li>`).join("")}</ol></div>`:"";
-      p2=`<div class="page"><header class="dh pmh"><div><h1>${esc(pm.title||s.title+" · 抄纸标准")}</h1><div class="dhs">${esc(pm.speed?"网速："+pm.speed+" ｜ ":"")}抄纸工艺标准（空模块自动隐藏）</div>${(!hp&&s.certTag)?`<div class="ctag">🏷 ${esc(s.certTag)}</div>`:""}</div><div class="dhm"><div>日期：<strong>${esc(s.date||"—")}</strong></div><div>定量：<strong>${esc(s.specs||"—")}</strong></div></div></header>${cR?`<div class="st pmt"><span>物理与客户指标矩阵</span></div><div class="tw"><table class="pmt"><thead><tr><th>客户/规格</th><th>工艺</th><th>核心指标</th><th>质量红线</th></tr></thead><tbody>${cR}</tbody></table></div>`:""}${lR?`<div class="st pmt"><span>各层定量与喷淋</span></div><div class="tw"><table class="pmt"><thead><tr><th>规格</th><th>面</th><th>衬</th><th>芯</th><th>底</th><th>喷淋要求</th></tr></thead><tbody>${lR}</tbody></table></div>`:""}${wR?`<div class="st pmt"><span>湿部化学品标准</span></div><div class="tw"><table class="pmt"><thead><tr><th>助剂</th><th>用量与流量</th><th>控制要点</th></tr></thead><tbody>${wR}</tbody></table></div>`:""}${gR?`<div class="st pmt"><span>网部与涂布参数</span></div><div class="tw"><table class="pmt"><tbody>${gR}</tbody></table></div>`:""}${pN?`<div class="nb pmb"><h3>抄纸注意事项</h3><ol>${pN}</ol></div>`:""}${nP}${tP}</div>`;
+      p2=`<div class="page"><header class="dh pmh"><div><h1>${esc(pm.title||s.title+" · 抄纸标准")}</h1><div class="dhs">${esc(pm.speed?"网速："+pm.speed+" ｜ ":"")}抄纸工艺标准</div>${(!hp&&s.certTag)?`<div class="ctag">🏷 ${esc(s.certTag)}</div>`:""}</div><div class="dhm"><div>日期：<strong>${esc(s.date||"—")}</strong></div><div>定量：<strong>${esc(s.specs||"—")}</strong></div></div></header>${cR?`<div class="st pmt"><span>物理与客户指标矩阵</span></div><div class="tw"><table class="pmt"><thead><tr><th>客户/规格</th><th>工艺</th><th>核心指标</th><th>质量红线</th></tr></thead><tbody>${cR}</tbody></table></div>`:""}${lR?`<div class="st pmt"><span>各层定量与喷淋</span></div><div class="tw"><table class="pmt"><thead><tr><th>规格</th><th>面</th><th>衬</th><th>芯</th><th>底</th><th>喷淋要求</th></tr></thead><tbody>${lR}</tbody></table></div>`:""}${wR?`<div class="st pmt"><span>湿部化学品标准</span></div><div class="tw"><table class="pmt"><thead><tr><th>助剂</th><th>用量与流量</th><th>控制要点</th></tr></thead><tbody>${wR}</tbody></table></div>`:""}${gR?`<div class="st pmt"><span>网部与涂布参数</span></div><div class="tw"><table class="pmt"><tbody>${gR}</tbody></table></div>`:""}${pN?`<div class="nb pmb"><h3>抄纸注意事项</h3><ol>${pN}</ol></div>`:""}${nP}${tP}</div>`;
     }
-    ws.innerHTML=`<div class="jc no-print"><span>🏭 ${recs.length?`已关联 <strong>${recs.length} 班</strong>实际生产。`:"无内容模块自动隐藏。"}</span><div>${recs.length?`<button class="btn pr" onclick="swV('production',0)">实际生产记录 →</button>`:`<button class="btn pr" onclick="openProd(null)">+ 补录生产</button>`} <button class="btn pm" onclick="openCo()">🔄 改纸分析</button> <button class="btn" onclick="swV('analysis')">分析(${ac})</button></div></div>${p1}${p2}`;
+    ws.innerHTML=`<div class="jc no-print"><span>🏭 ${recs.length?`已关联 <strong>${recs.length} 班</strong>生产记录`:`尚未录生产记录`} ｜ 🔮 <strong>${da.predict.length} 条</strong>动态纸病预警</span><div>${recs.length?`<button class="btn pr" onclick="swV('production',0)">实际生产 →</button>`:`<button class="btn pr" onclick="openProd(null)">+ 补录生产</button>`} <button class="btn pm" onclick="openCo()">🔄 改纸分析</button> <button class="btn" onclick="swV('analysis')">🔍 全面分析与预测</button></div></div>${p1}${p2}`;
     return;
   }
 
@@ -357,33 +440,80 @@ function rWs(){
     const pills=recs.map((r,i)=>`<button class="sp ${shIdx===i?'on':''}" onclick="swV('production',${i})">${esc(r.label||(r.date+" "+r.shift))}</button>`).join("")+`<button class="sp ${shIdx===-1?'on':''}" onclick="swV('production',-1)">📊 多班次对比</button>`;
     if(shIdx===-1){
       const rows=recs.filter(r=>r.pmSummary||r.labResults).map(r=>{const p=r.pmSummary||{},l=r.labResults||{};return `<tr><td><strong>${esc(r.date)} ${esc(r.shift)}</strong><br><span style="font-size:11px;color:#64748b">${esc(r.grade)}</span></td><td class="cc">${esc(p.speed||"—")}</td><td>${esc(p.calender||"—")}<br><span style="font-size:11px;color:#64748b">${esc(p.coat||"")}</span></td><td class="cc">${esc(p.moisture||l.moisture||"—")}<br>厚:${esc(p.thickness||"—")}</td><td class="cc">${esc(l.foldCD||"—")}/${esc(l.foldMD||"—")}</td><td class="cc"><strong>${esc(l.bond||"—")}</strong></td><td>正:${esc(l.pickTop||"—")}<br>反:${esc(l.pickBot||"—")}</td></tr>`;}).join("");
-      ws.innerHTML=`<div class="shb no-print"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><strong style="color:var(--pr)">🏭 实际生产台账</strong><div><button class="btn" onclick="swV('process')">← 返回工艺</button> <button class="btn pm" onclick="swV('analysis')">分析</button></div></div><div class="shp">${pills}</div></div><div class="page"><header class="dh prh"><div><h1>${esc(s.title)} · 多班次横向对比</h1></div><div class="dhm">对比：<strong>${recs.length} 班</strong></div></header><div class="tw"><table class="prt"><thead><tr><th>日期/班组</th><th>网速</th><th>压光/涂布</th><th>水分/厚度</th><th>耐折</th><th>结合</th><th>表强</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+      ws.innerHTML=`<div class="shb no-print"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><strong style="color:var(--pr)">🏭 实际生产台账</strong><div><button class="btn pr" onclick="openProd(null)">+ 新增班次</button> <button class="btn" onclick="swV('process')">← 返回工艺</button> <button class="btn pm" onclick="swV('analysis')">纸病预测</button></div></div><div class="shp">${pills}</div></div><div class="page"><header class="dh prh"><div><h1>${esc(s.title)} · 多班次横向对比</h1></div><div class="dhm">对比：<strong>${recs.length} 班</strong></div></header><div class="tw"><table class="prt"><thead><tr><th>日期/班组</th><th>网速</th><th>压光/涂布</th><th>水分/厚度</th><th>耐折</th><th>结合</th><th>表强</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
       return;
     }
     const r=recs[shIdx], mr=chkMatch(s,r.date,r.grade), p=r.pmSummary, g=r.pulpLog, l=r.labResults;
     const pH=p?`<div class="st prt"><span>一、纸机运行记录</span><span class="bpr">${esc(p.speed||"")}</span></div><div class="kg"><div class="kb"><div class="kl">网速/卷曲</div><div class="kv">${esc(p.speed)}</div></div><div class="kb"><div class="kl">涂布/浓度</div><div class="kv">${esc(p.coat)}</div></div><div class="kb"><div class="kl">水分(原/成)</div><div class="kv">${esc(p.moisture)}</div></div><div class="kb"><div class="kl">厚度(原/成)</div><div class="kv">${esc(p.thickness)}</div></div></div><div class="tw"><table class="prt"><tbody><tr><td class="cc" style="width:16%"><strong>压光</strong></td><td style="width:34%">${esc(p.calender)}</td><td class="cc" style="width:16%"><strong>定量</strong></td><td style="width:34%">${esc(p.basisWt)}</td></tr><tr><td class="cc"><strong>压榨线压</strong></td><td colspan="3">${esc(p.press)}</td></tr><tr><td class="cc"><strong>施胶棒</strong></td><td>${esc(p.rod)}</td><td class="cc"><strong>各浆浓度</strong></td><td>${esc(p.plyConc)}</td></tr><tr><td class="cc"><strong>助剂稀释</strong></td><td colspan="3">${esc(p.additives)}</td></tr><tr><td class="cc"><strong>烘缸温压</strong></td><td colspan="3">${esc(p.dryers)}</td></tr>${p.note?`<tr><td class="cc"><strong>备注</strong></td><td colspan="3">${esc(p.note)}</td></tr>`:""}</tbody></table></div>${(r.pmLayers||[]).length?`<div class="tw"><table class="prt"><thead><tr><th>层</th><th>配比</th><th>绝干</th><th>定量/流</th><th>浆网/头</th><th>电/频</th><th>pH</th><th>铝</th><th>PID</th><th>松香</th><th>刀口</th><th>消泡</th></tr></thead><tbody>${r.pmLayers.map(x=>`<tr><td class="cc"><strong>${esc(x.layer)}</strong></td><td>${esc(x.ratio)}</td><td class="mn">${esc(x.dry)}</td><td class="mn">${esc(x.wtFlow)}</td><td class="mn">${esc(x.jwHead)}</td><td class="mn">${esc(x.currFreq)}</td><td class="cc">${esc(x.ph)}</td><td class="cc">${esc(x.alum)}</td><td class="mn">${esc(x.pid)}</td><td class="cc">${esc(x.rosin)}</td><td class="mn">${esc(x.blade)}</td><td class="cc">${esc(x.defoam)}</td></tr>`).join("")}</tbody></table></div>`:""}`:"";
     const gH=g?`<div class="st prt"><span>二、制浆记录</span></div><div class="tw"><table class="prt"><thead><tr><th>浆线</th><th>原料与切换</th><th>功率</th><th>能耗</th><th>流量</th><th>游离度</th></tr></thead><tbody>${(g.refining||[]).map(rf=>`<tr><td class="cc"><strong>${esc(rf.line)}</strong></td><td>${esc(rf.pulp)}</td><td class="mn">${esc(rf.power)}</td><td class="mn">${esc(rf.energy)}</td><td class="mn">${esc(rf.flow)}</td><td class="mn">${esc(rf.csfStd)}</td></tr>`).join("")}</tbody></table></div>${(g.ratioTimeline||[]).length?`<div class="nb prb"><h3>配比调整时间轴</h3><ul>${g.ratioTimeline.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}`:"";
     const lH=l?`<div class="st prt"><span>三、物性实测与结论</span></div><div class="tw"><table class="prt"><tbody><tr><td class="cc" style="width:16%"><strong>耐折</strong></td><td style="width:34%"><strong>${esc(l.foldCD)}｜${esc(l.foldMD)}</strong></td><td class="cc" style="width:16%"><strong>结合力</strong></td><td style="width:34%"><strong>${esc(l.bond)}</strong></td></tr><tr><td class="cc"><strong>挺度</strong></td><td>${esc(l.stiffCD)}｜${esc(l.stiffMD)}</td><td class="cc"><strong>水/压</strong></td><td>${esc(l.moisture)}｜${esc(l.pressure)}</td></tr><tr><td class="cc"><strong>表强</strong></td><td colspan="3">正:<strong>${esc(l.pickTop)}</strong> ｜ 反:<strong>${esc(l.pickBot)}</strong></td></tr><tr><td class="cc"><strong>色相</strong></td><td colspan="3">${esc(l.color)}</td></tr></tbody></table></div>${l.shiftInsight?`<div class="ac field"><h4>本班分析结论</h4><p>${esc(l.shiftInsight)}</p></div>`:""}`:"";
-    ws.innerHTML=`<div class="shb no-print"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><strong style="color:var(--pr)">🏭 实际生产台账</strong><div><button class="btn" onclick="openProd(${shIdx})">编辑</button> <button class="btn d" onclick="delProd(${shIdx})">删除</button> <button class="btn" onclick="swV('process')">← 返回工艺</button> <button class="btn pm" onclick="swV('analysis')">分析</button></div></div><div class="shp">${pills}</div></div><div class="page"><header class="dh prh"><div><h1>${esc(r.date)} ${esc(r.shift)} · 生产台账</h1><div class="dhs">${esc(r.grade)}</div></div><div class="dhm">关联：<strong>${esc(s.title)}</strong></div></header><div class="mb ${mr.ok?'ok':'w'}">${esc(mr.msg)}</div>${pH}${gH}${lH}</div>`;
+    ws.innerHTML=`<div class="shb no-print"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><strong style="color:var(--pr)">🏭 实际生产台账</strong><div><button class="btn pr" onclick="openProd(null)">+ 新增班次</button> <button class="btn" onclick="openProd(${shIdx})">编辑本班</button> <button class="btn d" onclick="delProd(${shIdx})">删除</button> <button class="btn" onclick="swV('process')">← 返回工艺</button> <button class="btn pm" onclick="swV('analysis')">纸病预测</button></div></div><div class="shp">${pills}</div></div><div class="page"><header class="dh prh"><div><h1>${esc(r.date)} ${esc(r.shift)} · 生产台账</h1><div class="dhs">${esc(r.grade)}</div></div><div class="dhm">关联：<strong>${esc(s.title)}</strong></div></header><div class="mb ${mr.ok?'ok':'w'}">${esc(mr.msg)}</div>${pH}${gH}${lH}</div>`;
     return;
   }
 
-  const at=autoAudit(s), cds=(s.analysis||[]).map((c,i)=>`<div class="ac ${esc(c.type||(i===0?"engine":(i===1?"linkage":(i===2?"control":"field"))))}"><h4>${esc(c.title)}</h4><ul>${(c.items||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
-  ws.innerHTML=`<div class="jc no-print"><span>🔍 工艺解析、调控、风险与纸病联动</span><div><button class="btn" onclick="swV('process')">← 返回工艺</button> <button class="btn pu" onclick="openDf()">🩺 纸病诊断</button> ${recs.length?`<button class="btn pr" onclick="swV('production',-1)">多班次对比 →</button>`:""}</div></div><div class="page"><header class="dh pmh"><div><h1>${esc(s.title)} · 工艺分析与风险评估</h1></div><div class="dhm">共 <strong>${ac} 项</strong></div></header>${at.length?`<div class="ac engine"><h4>0. 自动验算</h4><ul>${at.map(t=>`<li>${t}</li>`).join("")}</ul></div>`:""}${cds||`<p style="color:#64748b">暂无附注分析。</p>`}</div>`;
+  const cds=(s.analysis||[]).map((c,i)=>`<div class="ac ${esc(c.type||(i===0?"engine":(i===1?"linkage":(i===2?"control":"field"))))}"><h4>${esc(c.title)}</h4><ul>${(c.items||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
+  ws.innerHTML=`<div class="jc no-print"><span>🔍 动态引擎已根据当前工艺与生产实测自动更新预测</span><div><button class="btn" onclick="swV('process')">← 返回工艺</button> <button class="btn pu" onclick="openDf()">🩺 纸病百科</button> ${recs.length?`<button class="btn pr" onclick="swV('production',-1)">多班次对比 →</button>`:""}</div></div><div class="page"><header class="dh pmh"><div><h1>${esc(s.title)} · 全面动态分析与纸病预测</h1><div class="dhs">随工艺参数、化工添加及生产记录实时变化</div></div><div class="dhm">固定分析 <strong>${ac} 项</strong> + <strong>3 项实时引擎</strong></div></header><div class="ac risk"><h4>🔮 实时纸病风险预测（基于当前工艺参数 + 最新生产实测）</h4><ul>${da.predict.map(t=>`<li>${t}</li>`).join("")}</ul></div><div class="ac control"><h4>🧪 湿部化工与助剂执行全维度评估</h4><ul>${da.chem.map(t=>`<li>${t}</li>`).join("")}</ul></div><div class="ac engine"><h4>⚙️ 制浆配比与磨浆深度研判</h4><ul>${da.pulp.map(t=>`<li>${t}</li>`).join("")}</ul></div>${cds}</div>`;
 }
 
-// 纸病库
+// 统一 AI 识图中心
+function togGaiP(){$("gUrlB").classList.toggle("hidden",$("gProv").value==="gemini");}
+function openGai(){const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");$("gProv").value=c.prov||"gemini";$("gMod").value=c.mod||"gemini-3.8-flash";$("gKey").value=c.key||"";$("gUrl").value=c.url||"https://api.siliconflow.cn/v1";togGaiP();rGaiImgs();$("gaiM").classList.remove("hidden");}
+function svGai(){localStorage.setItem("sop_gai_cfg",JSON.stringify({prov:$("gProv").value,mod:$("gMod").value.trim(),key:$("gKey").value.trim(),url:$("gUrl").value.trim().replace(/\/$/,"")}));toast("API 配置已保存于本机");}
+function addGaiImgs(e){[...e.target.files].forEach(f=>{const r=new FileReader();r.onload=v=>{gImgs.push(v.target.result);rGaiImgs();};r.readAsDataURL(f);});e.target.value="";}
+function rGaiImgs(){$("gImgPrev").innerHTML=gImgs.map((u,i)=>`<div style="position:relative"><img src="${u}" style="max-height:105px;border:1px solid #cbd5e1;border-radius:4px" /><button onclick="event.stopPropagation();gImgs.splice(${i},1);rGaiImgs()" style="position:absolute;top:2px;right:2px;background:#dc2626;color:#fff;border:none;border-radius:3px;padding:0 4px;cursor:pointer">✕</button></div>`).join("");}
+async function callGai(prompt){
+  const c={prov:$("gProv").value,mod:$("gMod").value.trim(),key:$("gKey").value.trim(),url:$("gUrl").value.trim().replace(/\/$/,"")};
+  if(!c.key)throw new Error("请先填入 API Key");
+  if(c.prov==="gemini"){
+    const parts=[{text:prompt}];gImgs.forEach(u=>{const m=u.match(/^data:([^;]+);base64,(.+)$/);if(m)parts.push({inlineData:{mimeType:m[1],data:m[2]}});});
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${c.mod}:generateContent?key=${encodeURIComponent(c.key)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:.1}})});
+    if(!r.ok)throw new Error("HTTP "+r.status+": "+await r.text());const d=await r.json();
+    return(d.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join("");
+  }
+  const ct=[{type:"text",text:prompt}];gImgs.forEach(u=>ct.push({type:"image_url",image_url:{url:u}}));
+  const r=await fetch(`${c.url}/chat/completions`,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+c.key},body:JSON.stringify({model:c.mod,temperature:.1,messages:[{role:"user",content:ct}]})});
+  if(!r.ok)throw new Error("HTTP "+r.status+": "+await r.text());const d=await r.json();return d.choices[0].message.content;
+}
+async function runGai(){
+  const md=$("gMode").value,b=$("gRunB"),st=$("gSt"),out=$("gOut");if(md!=="ask"&&!gImgs.length)return alert("请先上传或粘贴图片");
+  svGai();b.disabled=1;st.textContent="⏳ AI 识别与全面分析中...";out.classList.add("hidden");
+  try{
+    const td=new Date().toISOString().slice(0,10);
+    if(md==="ask"){const cur=all.find(x=>x.id===actId),q=$("gAskTxt").value.trim()||"请诊断图片问题并给出制浆/网部/压榨/干燥/化工改进方案";const ans=await callGai(`你是资深造纸工艺总工。参考工艺：${cur?JSON.stringify({title:cur.title,specs:cur.specs,lines:cur.lines,ratios:cur.ratios}):"无"}。问题：${q}`);out.innerHTML=`<h4>🤖 AI 诊断结论</h4><div style="white-space:pre-wrap">${esc(ans)}</div>`;out.classList.remove("hidden");st.textContent="✅ 完成";return;}
+    if(md==="sop"){
+      const p=`你是资深造纸总工。请完整识别所有图片(若含制浆+抄纸请合并)，做全面深入的工程解析与建议(不要简单概括，每块至少3-5条具体实操建议)。严格输出纯JSON(日期未标用${td}，空项留空数组):{"category":"","title":"","subtitle":"","date":"YYYY-MM-DD","specs":"","certTag":"","lines":[{"name":"","furnish":"","csf":"","note":"","highlight":false}],"ratios":[{"layer":"","spec":"","formula":"","actual":""}],"notices":[],"transitionAlerts":[],"paperMachine":{"enabled":true,"title":"","speed":"","customerSpecs":[{"customer":"","craft":"","indicators":"","keyPoint":""}],"layerWeights":[{"spec":"","top":"","mid":"","core":"","bot":"","spray":""}],"wetEndChem":[{"name":"","spec":"","note":""}],"wireCoating":[{"item":"","val":""}],"precautions":[]},"analysis":[{"type":"engine","title":"1. 配方纤维穿透与游离度验算","items":[]},{"type":"linkage","title":"2. 网部、压榨、涂布与干燥联动调控建议","items":[]},{"type":"control","title":"3. 湿部化工添加时机、过量风险与协同","items":[]},{"type":"risk","title":"4. 潜在纸病预测与高危质量/设备风险","items":[]},{"type":"field","title":"5. 车间转产清线、成本节能与交接班建议","items":[]}]}`;
+      const txt=await callGai(p), mJ=strip(txt).match(/\{[\s\S]*\}/), parsed=JSON.parse(mJ?mJ[0]:strip(txt));
+      const rec={...parsed,id:"sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),date:parsed.date||td,imageData:gImgs[0]||"",updatedAt:Date.now()};
+      await dbPut(rec);all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));actId=rec.id;rSb();swV("analysis");autoP();cls("gaiM");toast("✅ 识别与全面分析完成，已入库");
+    }
+    if(md==="prod"){
+      const tg=all.find(x=>x.id===actId);if(!tg)throw new Error("请先在左侧选中工艺单");
+      const p=`识别手写生产记录图片，输出纯JSON:{"label":"如 12.18 早/丁 (240g)","date":"YYYY-MM-DD","shift":"","grade":"","pmSummary":{"speed":"","coat":"","calender":"","press":"","rod":"","plyConc":"","moisture":"","basisWt":"","thickness":"","dryers":"","additives":"","note":""},"pmLayers":[],"pulpLog":{"ratioTimeline":[],"refining":[{"line":"","pulp":"","power":"","energy":"","flow":"","csfStd":""}]},"labResults":{"pressure":"","moisture":"","foldCD":"","foldMD":"","bond":"","stiffCD":"","stiffMD":"","pickTop":"","pickBot":"","color":"","shiftInsight":"对比标准工艺给出偏差与调机建议"}}`;
+      const txt=await callGai(p), mJ=strip(txt).match(/\{[\s\S]*\}/), parsed=JSON.parse(mJ?mJ[0]:strip(txt));
+      const ck=chkMatch(tg,parsed.date,parsed.grade);if(!ck.ok&&!confirm(ck.msg+"\n\n仍挂入《"+tg.title+"》？")){st.textContent="已取消";return;}
+      tg.productionRecords=[{...parsed,id:"rec-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)},...(tg.productionRecords||[])];tg.updatedAt=Date.now();
+      await dbPut(tg);rSb();swV("production",0);autoP();cls("gaiM");toast("✅ 手写生产记录已入库");
+    }
+  }catch(e){st.textContent="❌ 失败";alert("识别出错："+e.message);}finally{b.disabled=0;}
+}
+
+// 纸病库（联动当前单据实时预测）
 function getDfs(){let c=[];try{c=JSON.parse(localStorage.getItem("sop_dfs")||"[]");}catch(e){}return [...c,...DF];}
-function openDf(){$("dfQ").value="";rDf();$("dfM").classList.remove("hidden");}
+function openDf(){
+  const s=all.find(x=>x.id===actId), lb=$("dfLiveBox");
+  if(s){const da=deepAudit(s);lb.innerHTML=`<h4>🔮 当前工艺单《${esc(s.title)}》实时纸病预测</h4><ul>${da.predict.map(x=>`<li>${x}</li>`).join("")}</ul>`;lb.classList.remove("hidden");}
+  else lb.classList.add("hidden");
+  $("dfQ").value="";rDf();$("dfM").classList.remove("hidden");
+}
 function rDf(){
   const q=$("dfQ").value.trim().toLowerCase(), ls=getDfs();
   $("dfPills").innerHTML=ls.map(d=>`<span class="dfp ${q&&d.n.toLowerCase().includes(q)?'on':''}" onclick="$('dfQ').value='${esc(d.n.split('/')[0].trim())}';rDf()">${esc(d.n.split('/')[0].trim())}</span>`).join("");
   $("dfCards").innerHTML=ls.filter(d=>!q||JSON.stringify(d).toLowerCase().includes(q)).map(d=>`<div class="ac" style="border-color:var(--pu);background:#faf5ff"><h4 style="color:var(--pu)">🩺 ${esc(d.n)} <span style="font-size:11px;font-weight:400;color:#64748b">(${esc(d.g)})</span></h4><p style="margin-bottom:4px"><strong>成因：</strong>${esc(d.c)}</p><p><strong>改进方案：</strong>${esc(d.f)}</p></div>`).join("");
 }
-function svDf(){const n=$("ndN").value.trim(),f=$("ndF").value.trim();if(!n||!f)return alert("请填名称和方案");let c=[];try{c=JSON.parse(localStorage.getItem("sop_dfs")||"[]");}catch(e){}c.unshift({n,g:$("ndG").value.trim()||"通用",c:$("ndC").value.trim()||"现场记录",f});localStorage.setItem("sop_dfs",JSON.stringify(c));["ndN","ndG","ndC","ndF"].forEach(i=>$(i).value="");$("addDf").classList.add("hidden");rDf();autoP();}
+function svDf(){const n=$("ndN").value.trim(),f=$("ndF").value.trim();if(!n||!f)return alert("请填名称和方案");let c=[];try{c=JSON.parse(localStorage.getItem("sop_dfs")||"[]");}catch(e){}c.unshift({n,g:$("ndG").value.trim()||"通用",c:$("ndC").value.trim()||"现场记录",f});localStorage.setItem("sop_dfs",JSON.stringify(c));["ndN","ndG","ndC","ndF"].forEach(i=>$(i).value="");$("addDf").classList.add("hidden");rDf();autoP();toast("案例已保存");}
 
 // 双单改纸分析
-function openCo(){if(all.length<2)return alert("至少需要2份工艺单才能对比改纸！");const op=all.map(s=>`<option value="${esc(s.id)}">[${esc(s.date||"")}] ${esc(s.title)}</option>`).join("");$("coA").innerHTML=op;$("coB").innerHTML=op;if(actId)$("coA").value=actId;const ot=all.find(s=>s.id!==$("coA").value);if(ot)$("coB").value=ot.id;runCo();$("coM").classList.remove("hidden");}
+function openCo(){if(all.length<2)return alert("至少需要2份工艺单才能对比！");const op=all.map(s=>`<option value="${esc(s.id)}">[${esc(s.date||"")}] ${esc(s.title)}</option>`).join("");$("coA").innerHTML=op;$("coB").innerHTML=op;if(actId)$("coA").value=actId;const ot=all.find(s=>s.id!==$("coA").value);if(ot)$("coB").value=ot.id;runCo();$("coM").classList.remove("hidden");}
 function runCo(){
   const a=all.find(x=>x.id===$("coA").value),b=all.find(x=>x.id===$("coB").value),out=$("coOut");if(!a||!b)return;if(a.id===b.id){out.innerHTML=`<div class="mb w">请选两份不同工艺单！</div>`;return;}
   const tA=JSON.stringify(a),tB=JSON.stringify(b),al=[];
@@ -405,24 +535,24 @@ function runCo(){
 }
 function prtCo(){const h=$("coPrt")?.innerHTML;if(!h)return;const w=window.open("","_blank");w.document.write(`<html><head><title>改纸指导单</title><style>body{font-family:"Microsoft YaHei",sans-serif;padding:15px;font-size:13px}table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #334155;padding:5px}.ac{border:1px solid #475569;border-radius:6px;padding:9px;margin-bottom:9px}h4{margin:0 0 5px;border-bottom:1px solid #cbd5e1}ul{padding-left:18px;margin:0}</style></head><body><h2>双工艺单改纸设备调整指导单</h2>${h}</body></html>`);w.document.close();w.print();}
 
-// 插件扩展引擎（自动跨端同步）
+// 插件扩展引擎
 function getPlgs(){try{return JSON.parse(localStorage.getItem("sop_plugins")||"[]");}catch(e){return [];}}
 function svPlgs(l){localStorage.setItem("sop_plugins",JSON.stringify(l));}
 function runAllPlgs(){getPlgs().filter(p=>p.on!==false).forEach(p=>{try{new Function("API",p.code)({$,all:()=>all,act:()=>all.find(x=>x.id===actId),dbPut,dbAll,rSb,rWs,cls,esc});}catch(e){console.error("插件错:"+p.name,e);}});}
 function openPlg(){rPlgL();$("plgM").classList.remove("hidden");}
 function rdPlgF(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=v=>{$("plgTxt").value=v.target.result;addPlgTxt();};r.readAsText(f,"UTF-8");e.target.value="";}
-function addPlgTxt(){try{const p=JSON.parse(strip($("plgTxt").value));if(!p.id||!p.name||!p.code)throw new Error("缺id/name/code");const ls=getPlgs().filter(x=>x.id!==p.id);ls.push({...p,on:true});svPlgs(ls);$("plgTxt").value="";rPlgL();runAllPlgs();autoP();alert("插件《"+p.name+"》已安装（会自动云同步）！");}catch(e){alert("格式错："+e.message);}}
+function addPlgTxt(){try{const p=JSON.parse(strip($("plgTxt").value));if(!p.id||!p.name||!p.code)throw new Error("缺id/name/code");const ls=getPlgs().filter(x=>x.id!==p.id);ls.push({...p,on:true});svPlgs(ls);$("plgTxt").value="";rPlgL();runAllPlgs();autoP();toast("✅ 插件《"+p.name+"》已安装并同步");}catch(e){alert("格式错："+e.message);}}
 async function togPlg(id){svPlgs(getPlgs().map(p=>p.id===id?{...p,on:p.on===false}:p));if(getCl().auto&&hasCl())await pushCl(1);location.reload();}
 async function delPlg(id){if(!confirm("卸载？"))return;svPlgs(getPlgs().filter(p=>p.id!==id));if(getCl().auto&&hasCl())await pushCl(1);location.reload();}
 function rPlgL(){const ls=getPlgs();$("plgList").innerHTML=ls.length?ls.map(p=>`<div class="cbx" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div><strong>${esc(p.name)}</strong><div style="font-size:11px;color:#64748b">${esc(p.desc||"")}</div></div><div><button class="btn" onclick="togPlg('${esc(p.id)}')">${p.on===false?"启用":"停用"}</button> <button class="btn d" onclick="delPlg('${esc(p.id)}')">卸载</button></div></div>`).join(""):"<p style='color:#64748b;font-size:12px'>暂未安装插件</p>";}
 
-// 云端打包同步（工艺单 + 插件 + 湿部化工 + 纸病）
+// 云端打包同步
 function getCl(){return{mode:localStorage.getItem("cl_m")||"gist",token:localStorage.getItem("cl_t")||"",gistId:localStorage.getItem("cl_g")||"",url:localStorage.getItem("cl_u")||"",key:localStorage.getItem("cl_k")||"",auto:localStorage.getItem("cl_a")==="1"};}
 function hasCl(){const c=getCl();return c.mode==="gist"?!!(c.token&&c.gistId):!!c.url;}
 function setClB(t,cls){const b=$("bCl");if(b){b.textContent=t;if(cls)b.className="btn "+cls;}}
 function togCl(){const m=$("clMd").value;$("clGB").classList.toggle("hidden",m!=="gist");$("clCB").classList.toggle("hidden",m==="gist");$("bCG").classList.toggle("hidden",m!=="gist");}
 function openCl(){const c=getCl();$("clMd").value=c.mode;$("clTk").value=c.token;$("clId").value=c.gistId;$("clUr").value=c.url;$("clKy").value=c.key;$("clAu").checked=c.auto;togCl();const st=$("clSt");st.textContent=hasCl()?("已绑定("+(localStorage.getItem("cl_ls")||"尚未同步")+")"):"未绑定，填Token后点“一键新建”";st.className="mb "+(hasCl()?"ok":"w");$("clM").classList.remove("hidden");}
-function svCl(){localStorage.setItem("cl_m",$("clMd").value);localStorage.setItem("cl_t",$("clTk").value.trim());localStorage.setItem("cl_g",$("clId").value.trim());localStorage.setItem("cl_u",$("clUr").value.trim());localStorage.setItem("cl_k",$("clKy").value.trim());localStorage.setItem("cl_a",$("clAu").checked?"1":"0");cls("clM");alert("已保存云端设置！");}
+function svCl(){localStorage.setItem("cl_m",$("clMd").value);localStorage.setItem("cl_t",$("clTk").value.trim());localStorage.setItem("cl_g",$("clId").value.trim());localStorage.setItem("cl_u",$("clUr").value.trim());localStorage.setItem("cl_k",$("clKy").value.trim());localStorage.setItem("cl_a",$("clAu").checked?"1":"0");cls("clM");toast("云端配置已保存");}
 function mkBundle(sheets){return{__bundle:1,sheets,plugins:getPlgs(),wetChem:JSON.parse(localStorage.getItem("sop_wet_chem_data")||"[]"),defects:JSON.parse(localStorage.getItem("sop_dfs")||"[]")};}
 async function mkGist(){
   const tk=$("clTk").value.trim();if(!tk)return alert("请填 GitHub Token！");
@@ -430,18 +560,18 @@ async function mkGist(){
 }
 async function pushCl(si){
   const c=getCl();if(!hasCl())return !si&&alert("请先配置云端！");
-  try{setClB("☁️ 上传中","a");const bd=mkBundle(await dbAll());if(c.mode==="gist"){const r=await fetch("https://api.github.com/gists/"+c.gistId,{method:"PATCH",headers:{"Authorization":"Bearer "+c.token,"Content-Type":"application/json"},body:JSON.stringify({files:{"paper_mill_sop_db.json":{content:JSON.stringify(bd)}}})});if(!r.ok)throw new Error("HTTP "+r.status);}else{const hd={"Content-Type":"application/json"};if(c.key)hd["Authorization"]="Bearer "+c.key;const r=await fetch(c.url,{method:"PUT",headers:hd,body:JSON.stringify(bd)});if(!r.ok)throw new Error("HTTP "+r.status);}localStorage.setItem("cl_ls","上传 "+new Date().toLocaleTimeString());setClB("☁️ 已同步","pm");if(!si)alert("已上传全部单据与插件("+bd.sheets.length+"份)！");}catch(e){setClB("☁️ 失败","d");if(!si)alert("上传失败："+e.message);}
+  try{setClB("☁️ 上传中","a");const bd=mkBundle(await dbAll());if(c.mode==="gist"){const r=await fetch("https://api.github.com/gists/"+c.gistId,{method:"PATCH",headers:{"Authorization":"Bearer "+c.token,"Content-Type":"application/json"},body:JSON.stringify({files:{"paper_mill_sop_db.json":{content:JSON.stringify(bd)}}})});if(!r.ok)throw new Error("HTTP "+r.status);}else{const hd={"Content-Type":"application/json"};if(c.key)hd["Authorization"]="Bearer "+c.key;const r=await fetch(c.url,{method:"PUT",headers:hd,body:JSON.stringify(bd)});if(!r.ok)throw new Error("HTTP "+r.status);}localStorage.setItem("cl_ls","上传 "+new Date().toLocaleTimeString());setClB("☁️ 已同步","pm");toast("☁️ 已同步上传("+bd.sheets.length+"份)");}catch(e){setClB("☁️ 失败","d");if(!si)alert("上传失败："+e.message);else toast("云端上传失败",1);}
 }
 async function pullCl(si){
   const c=getCl();if(!hasCl())return !si&&alert("请先配置云端！");
   try{setClB("☁️ 拉取中","a");let data=null;if(c.mode==="gist"){const r=await fetch("https://api.github.com/gists/"+c.gistId+"?t="+Date.now(),{headers:{"Authorization":"Bearer "+c.token}});if(!r.ok)throw new Error("HTTP "+r.status);const g=await r.json(),f=g.files["paper_mill_sop_db.json"]||Object.values(g.files)[0];if(!f)throw new Error("云端无文件");let raw=f.content;if(f.truncated&&f.raw_url){const rr=await fetch(f.raw_url);raw=await rr.text();}data=JSON.parse(raw);}else{const hd={};if(c.key)hd["Authorization"]="Bearer "+c.key;const r=await fetch(c.url,{headers:hd});if(!r.ok)throw new Error("HTTP "+r.status);data=await r.json();}
   const ls=Array.isArray(data)?data:(data.sheets||[]);for(const it of ls)if(it&&it.id&&it.title)await dbPut(it);
   if(data&&data.__bundle){if(Array.isArray(data.plugins)){svPlgs(data.plugins);runAllPlgs();}if(Array.isArray(data.wetChem))localStorage.setItem("sop_wet_chem_data",JSON.stringify(data.wetChem));if(Array.isArray(data.defects))localStorage.setItem("sop_dfs",JSON.stringify(data.defects));}
-  all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));if(!all.some(x=>x.id===actId))actId=all[0]?.id||null;rSb();rWs();localStorage.setItem("cl_ls","拉取 "+new Date().toLocaleTimeString());setClB("☁️ 已同步","pm");if(!si)alert("已拉取云端数据与插件("+ls.length+"份)！");}catch(e){setClB("☁️ 失败","d");if(!si)alert("拉取失败："+e.message);}
+  all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));if(!all.some(x=>x.id===actId))actId=all[0]?.id||null;rSb();rWs();localStorage.setItem("cl_ls","拉取 "+new Date().toLocaleTimeString());setClB("☁️ 已同步","pm");toast("☁️ 已同步云端("+ls.length+"份)");}catch(e){setClB("☁️ 失败","d");if(!si)alert("拉取失败："+e.message);else toast("云端拉取失败",1);}
 }
 function autoP(){if(getCl().auto&&hasCl()){clearTimeout(clT);clT=setTimeout(()=>pushCl(1),1000);}}
 
-// 其他工具及CRUD
+// 基础工具与CRUD
 function openTr(){rTr();$("trM").classList.remove("hidden");}
 function rTr(){const f=$("trF").value,t=$("trT").value,rs=TR.filter(x=>(!f||x.f.includes(f))&&(!t||x.t.includes(t)));$("trB").innerHTML=rs.length?rs.map(x=>`<tr><td><strong>${esc(x.f)}</strong></td><td><strong>${esc(x.t)}</strong></td><td class="cc"><span class="bwn">${esc(x.w)}</span></td><td>${esc(x.r)}</td></tr>`).join(""):`<tr><td colspan="4" class="cc">无冲突</td></tr>`;}
 function openCalc(){$("caM").classList.remove("hidden");}
@@ -450,30 +580,28 @@ function cFl(){const d=parseFloat($("cDt").value),k=parseFloat($("cKg").value);$
 function rdQiF(e){const f=e.target.files[0];if(!f)return;$("qiSt").textContent=`已读：${f.name}`;const r=new FileReader();r.onload=v=>{$("qiT").value=v.target.result;};r.readAsText(f,"UTF-8");e.target.value="";}
 function sImg(i,u){const e=$(i);if(u){e.src=u;e.classList.remove("hidden");}else{e.src="";e.classList.add("hidden");}}
 function rdImg(e,t){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=v=>{if(t==="p"){tPI=v.target.result;sImg("edP",tPI);}else{tQI=v.target.result;sImg("qiP",tQI);}};r.readAsDataURL(f);}
-window.addEventListener("paste",e=>{const ip=!$("edM").classList.contains("hidden"),iq=!$("qiM").classList.contains("hidden");if(!ip&&!iq)return;for(const it of(e.clipboardData||e.originalEvent.clipboardData).items)if(it.type.includes("image")){const r=new FileReader();r.onload=v=>{if(ip){tPI=v.target.result;sImg("edP",tPI);}else{tQI=v.target.result;sImg("qiP",tQI);}};r.readAsDataURL(it.getAsFile());}});
-function openOrig(){const s=all.find(x=>x.id===actId);if(!s||!s.imageData)return;$("orF").src=s.imageData;$("orM").classList.remove("hidden");}
+window.addEventListener("paste",e=>{const ip=!$("edM").classList.contains("hidden"),iq=!$("qiM").classList.contains("hidden"),ig=!$("gaiM").classList.contains("hidden");if(!ip&&!iq&&!ig)return;for(const it of(e.clipboardData||e.originalEvent.clipboardData).items)if(it.type.includes("image")){const r=new FileReader();r.onload=v=>{if(ip){tPI=v.target.result;sImg("edP",tPI);}else if(iq){tQI=v.target.result;sImg("qiP",tQI);}else{gImgs.push(v.target.result);rGaiImgs();}};r.readAsDataURL(it.getAsFile());}});
+function openOrig(){const s=all.find(x=>x.id===actId);if(!s||!s.imageData)return toast("本单暂无原图",1);$("orF").src=s.imageData;$("orM").classList.remove("hidden");}
 function openQi(){tQI="";sImg("qiP","");$("qiSt").textContent="选 .txt/.json 自动读取";$("qiT").value="";$("qiM").classList.remove("hidden");}
-async function doQi(){try{const raw=strip($("qiT").value);if(!raw)return alert("请先选文件或粘贴");const ps=JSON.parse(raw),ls=Array.isArray(ps)?ps:[ps];let ip=0;for(let i=0;i<ls.length;i++){const it=ls[i];if(it.shift&&(it.pmSummary||it.pulpLog||it.labResults)&&!it.lines){const tg=all.find(x=>x.id===actId);if(!tg)throw new Error("请先选工艺单");const ck=chkMatch(tg,it.date,it.grade);if(!ck.ok&&!confirm(`${ck.msg}\n\n仍加入《${tg.title}》？`))continue;tg.productionRecords=[{...it,id:"rec-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)},...(tg.productionRecords||[])];tg.updatedAt=Date.now();await dbPut(tg);ip=1;}else{await dbPut({...it,id:"sop-"+Date.now()+"-"+i+"-"+Math.random().toString(36).slice(2,6),date:it.date||new Date().toISOString().slice(0,10),imageData:it.imageData||(i===0?tQI:""),updatedAt:Date.now()+i});}}all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));if(!ip)actId=all[0]?.id||null;cls("qiM");rSb();if(ip)swV("production",0);else rWs();autoP();}catch(e){alert("失败："+e.message);}}
+async function doQi(){try{const raw=strip($("qiT").value);if(!raw)return alert("请先选文件或粘贴");const ps=JSON.parse(raw),ls=Array.isArray(ps)?ps:[ps];let ip=0;for(let i=0;i<ls.length;i++){const it=ls[i];if(it.shift&&(it.pmSummary||it.pulpLog||it.labResults)&&!it.lines){const tg=all.find(x=>x.id===actId);if(!tg)throw new Error("请先选工艺单");const ck=chkMatch(tg,it.date,it.grade);if(!ck.ok&&!confirm(`${ck.msg}\n\n仍加入《${tg.title}》？`))continue;tg.productionRecords=[{...it,id:"rec-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)},...(tg.productionRecords||[])];tg.updatedAt=Date.now();await dbPut(tg);ip=1;}else{await dbPut({...it,id:"sop-"+Date.now()+"-"+i+"-"+Math.random().toString(36).slice(2,6),date:it.date||new Date().toISOString().slice(0,10),imageData:it.imageData||(i===0?tQI:""),updatedAt:Date.now()+i});}}all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));if(!ip)actId=all[0]?.id||null;cls("qiM");rSb();if(ip)swV("production",0);else rWs();autoP();toast("✅ 导入成功");}catch(e){alert("失败："+e.message);}}
 function openEd(s){edId=s?s.id:null;$("edT").textContent=s?"编辑制浆":"新建工艺";flEd(s||{category:sCat!=="全部"?sCat:"白芯烟包",title:"",subtitle:"",date:new Date().toISOString().slice(0,10),specs:"",certTag:"",lines:[],ratios:[],notices:[],transitionAlerts:[],imageData:""});$("edM").classList.remove("hidden");}
 function flEd(d){$("fCat").value=d.category||"";$("fTit").value=d.title||"";$("fSub").value=d.subtitle||"";$("fDt").value=d.date||"";$("fSp").value=d.specs||"";$("fCg").value=d.certTag||"";$("fLn").value=(d.lines||[]).map(l=>`${l.name||""}|${l.furnish||""}|${l.csf||""}|${l.note||""}|${l.highlight?1:0}`).join("\n");$("fRt").value=(d.ratios||[]).map(r=>`${r.layer||""}|${r.spec||""}|${r.formula||""}|${r.actual||""}`).join("\n");$("fNt").value=(d.notices||[]).join("\n");$("fTa").value=(d.transitionAlerts||[]).join("\n");if(d.imageData!==undefined){tPI=d.imageData||"";sImg("edP",tPI);}}
 function edCur(){const s=all.find(x=>x.id===actId);if(s)openEd(s);}
-async function svEd(){const title=$("fTit").value.trim();if(!title)return alert("填标题");const old=edId?all.find(x=>x.id===edId):null,lines=$("fLn").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[n="",f="",c="",nt="",hl="0"]=x.split("|").map(p=>p.trim());return{name:n,furnish:f,csf:c,note:nt,highlight:hl==="1"};}),ratios=$("fRt").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[l="",sp="",fm="",ac=""]=x.split("|").map(p=>p.trim());return{layer:l,spec:sp,formula:fm,actual:ac};}),notices=$("fNt").value.split("\n").map(x=>x.trim()).filter(Boolean),transitionAlerts=$("fTa").value.split("\n").map(x=>x.trim()).filter(Boolean),rec={id:edId||("sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)),category:$("fCat").value.trim()||"未分类",title,subtitle:$("fSub").value.trim(),date:$("fDt").value.trim()||new Date().toISOString().slice(0,10),specs:$("fSp").value.trim(),certTag:$("fCg").value.trim(),docNo:old?.docNo||"",lines,ratios,notices,transitionAlerts,highlightNoticeIndex:old?.highlightNoticeIndex,paperMachine:old?.paperMachine||{enabled:false},productionRecords:old?.productionRecords||[],analysis:old?.analysis||[],imageData:tPI,updatedAt:Date.now()};await dbPut(rec);all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));actId=rec.id;cls("edM");rSb();rWs();autoP();}
+async function svEd(){const title=$("fTit").value.trim();if(!title)return alert("填标题");const old=edId?all.find(x=>x.id===edId):null,lines=$("fLn").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[n="",f="",c="",nt="",hl="0"]=x.split("|").map(p=>p.trim());return{name:n,furnish:f,csf:c,note:nt,highlight:hl==="1"};}),ratios=$("fRt").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[l="",sp="",fm="",ac=""]=x.split("|").map(p=>p.trim());return{layer:l,spec:sp,formula:fm,actual:ac};}),notices=$("fNt").value.split("\n").map(x=>x.trim()).filter(Boolean),transitionAlerts=$("fTa").value.split("\n").map(x=>x.trim()).filter(Boolean),rec={id:edId||("sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)),category:$("fCat").value.trim()||"未分类",title,subtitle:$("fSub").value.trim(),date:$("fDt").value.trim()||new Date().toISOString().slice(0,10),specs:$("fSp").value.trim(),certTag:$("fCg").value.trim(),docNo:old?.docNo||"",lines,ratios,notices,transitionAlerts,highlightNoticeIndex:old?.highlightNoticeIndex,paperMachine:old?.paperMachine||{enabled:false},productionRecords:old?.productionRecords||[],analysis:old?.analysis||[],imageData:tPI,updatedAt:Date.now()};await dbPut(rec);all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));actId=rec.id;cls("edM");rSb();swV("analysis");autoP();toast("✅ 已保存并刷新动态分析");}
 function openPm(){const s=all.find(x=>x.id===actId);if(!s)return alert("选工艺单");const pm=s.paperMachine||{};$("pmT").value=pm.title||(s.title+" · 抄纸标准");$("pmS").value=pm.speed||"";$("pmC").value=(pm.customerSpecs||[]).map(c=>`${c.customer}|${c.craft}|${c.indicators}|${c.keyPoint}`).join("\n");$("pmL").value=(pm.layerWeights||[]).map(l=>`${l.spec}|${l.top}|${l.mid}|${l.core}|${l.bot}|${l.spray}`).join("\n");$("pmW").value=(pm.wetEndChem||[]).map(w=>`${w.name}|${w.spec}|${w.note}`).join("\n");$("pmG").value=(pm.wireCoating||[]).map(w=>`${w.item}|${w.val}`).join("\n");$("pmP").value=(pm.precautions||[]).join("\n");$("pmM").classList.remove("hidden");}
-async function svPm(){const s=all.find(x=>x.id===actId);if(!s)return;const customerSpecs=$("pmC").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[c="",cr="",ind="",k=""]=x.split("|").map(p=>p.trim());return{customer:c,craft:cr,indicators:ind,keyPoint:k};}),layerWeights=$("pmL").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[sp="",t="",m="",co="",b="",sr=""]=x.split("|").map(p=>p.trim());return{spec:sp,top:t,mid:m,core:co,bot:b,spray:sr};}),wetEndChem=$("pmW").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[n="",sp="",nt=""]=x.split("|").map(p=>p.trim());return{name:n,spec:sp,note:nt};}),wireCoating=$("pmG").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[it="",v=""]=x.split("|").map(p=>p.trim());return{item:it,val:v};}),precautions=$("pmP").value.split("\n").map(x=>x.trim()).filter(Boolean);s.paperMachine={enabled:true,title:$("pmT").value.trim(),speed:$("pmS").value.trim(),customerSpecs,layerWeights,wetEndChem,wireCoating,precautions};s.updatedAt=Date.now();await dbPut(s);cls("pmM");rSb();rWs();autoP();}
+async function svPm(){const s=all.find(x=>x.id===actId);if(!s)return;const customerSpecs=$("pmC").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[c="",cr="",ind="",k=""]=x.split("|").map(p=>p.trim());return{customer:c,craft:cr,indicators:ind,keyPoint:k};}),layerWeights=$("pmL").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[sp="",t="",m="",co="",b="",sr=""]=x.split("|").map(p=>p.trim());return{spec:sp,top:t,mid:m,core:co,bot:b,spray:sr};}),wetEndChem=$("pmW").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[n="",sp="",nt=""]=x.split("|").map(p=>p.trim());return{name:n,spec:sp,note:nt};}),wireCoating=$("pmG").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[it="",v=""]=x.split("|").map(p=>p.trim());return{item:it,val:v};}),precautions=$("pmP").value.split("\n").map(x=>x.trim()).filter(Boolean);s.paperMachine={enabled:true,title:$("pmT").value.trim(),speed:$("pmS").value.trim(),customerSpecs,layerWeights,wetEndChem,wireCoating,precautions};s.updatedAt=Date.now();await dbPut(s);cls("pmM");rSb();rWs();autoP();toast("✅ 抄纸与化工标准已保存");}
 async function clrPm(){const s=all.find(x=>x.id===actId);if(!s||!confirm("移除抄纸页？"))return;s.paperMachine={enabled:false};s.updatedAt=Date.now();await dbPut(s);cls("pmM");rSb();rWs();autoP();}
 function openProd(i){edPIdx=typeof i==="number"?i:null;const s=all.find(x=>x.id===actId);if(!s)return alert("选工艺单");const r=edPIdx!==null?s.productionRecords[edPIdx]:null;$("prT").textContent=r?`编辑:${r.date} ${r.shift}`:"+ 新增生产班次";$("npD").value=r?r.date:new Date().toISOString().slice(0,10);$("npS").value=r?r.shift:"";$("npG").value=r?r.grade:"";$("npSp").value=r?.pmSummary?.speed||"";$("npBw").value=r?.pmSummary?.basisWt||"";$("npTh").value=r?.pmSummary?.thickness||"";$("npMo").value=r?.pmSummary?.moisture||"";$("npCo").value=r?.pmSummary?.coat||"";$("npCa").value=r?.pmSummary?.calender||"";$("npPs").value=r?.pmSummary?.press||"";$("npAd").value=r?.pmSummary?.additives||"";$("npDr").value=r?.pmSummary?.dryers||"";$("npFd").value=r?.labResults?`${r.labResults.foldCD||""}/${r.labResults.foldMD||""}`:"";$("npBd").value=r?.labResults?.bond||"";$("npSf").value=r?.labResults?`${r.labResults.stiffCD||""}/${r.labResults.stiffMD||""}`:"";$("npPk").value=r?.labResults?`正:${r.labResults.pickTop||""} 反:${r.labResults.pickBot||""}`:"";$("npNt").value=r?.labResults?.shiftInsight||r?.pmSummary?.note||"";pvPr();$("prM").classList.remove("hidden");}
-async function svPr(){const s=all.find(x=>x.id===actId);if(!s)return;const d=$("npD").value.trim(),sh=$("npS").value.trim(),g=$("npG").value.trim();if(!d||!sh)return alert("填日期班组");const ck=chkMatch(s,d,g);if(!ck.ok&&!confirm(`${ck.msg}\n\n仍保存？`))return;const old=edPIdx!==null?s.productionRecords[edPIdx]:null,[fc="—",fm="—"]=$("npFd").value.split("/").map(x=>x.trim()),[sc="—",sm="—"]=$("npSf").value.split("/").map(x=>x.trim());const rec={id:old?.id||("rec-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)),label:`${d.slice(5)} ${sh} (${g.slice(0,10)||"记录"})`,date:d,shift:sh,grade:g||s.specs,pmSummary:{speed:$("npSp").value.trim(),coat:$("npCo").value.trim(),calender:$("npCa").value.trim(),press:$("npPs").value.trim(),rod:old?.pmSummary?.rod||"—",plyConc:old?.pmSummary?.plyConc||"—",moisture:$("npMo").value.trim(),basisWt:$("npBw").value.trim(),thickness:$("npTh").value.trim(),dryers:$("npDr").value.trim(),additives:$("npAd").value.trim(),note:old?.pmSummary?.note||""},pmLayers:old?.pmLayers||[],pulpLog:old?.pulpLog||null,labResults:{pressure:old?.labResults?.pressure||"—",moisture:$("npMo").value.trim(),foldCD:fc,foldMD:fm,bond:$("npBd").value.trim(),stiffCD:sc,stiffMD:sm,pickTop:$("npPk").value.trim(),pickBot:old?.labResults?.pickBot||"—",color:old?.labResults?.color||"—",shiftInsight:$("npNt").value.trim()}};s.productionRecords=s.productionRecords||[];if(edPIdx!==null)s.productionRecords[edPIdx]=rec;else{s.productionRecords.unshift(rec);shIdx=0;}s.updatedAt=Date.now();await dbPut(s);cls("prM");rSb();swV("production",edPIdx!==null?edPIdx:0);autoP();}
+async function svPr(){const s=all.find(x=>x.id===actId);if(!s)return;const d=$("npD").value.trim(),sh=$("npS").value.trim(),g=$("npG").value.trim();if(!d||!sh)return alert("填日期班组");const ck=chkMatch(s,d,g);if(!ck.ok&&!confirm(`${ck.msg}\n\n仍保存？`))return;const old=edPIdx!==null?s.productionRecords[edPIdx]:null,[fc="—",fm="—"]=$("npFd").value.split("/").map(x=>x.trim()),[sc="—",sm="—"]=$("npSf").value.split("/").map(x=>x.trim());const rec={id:old?.id||("rec-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)),label:`${d.slice(5)} ${sh} (${g.slice(0,10)||"记录"})`,date:d,shift:sh,grade:g||s.specs,pmSummary:{speed:$("npSp").value.trim(),coat:$("npCo").value.trim(),calender:$("npCa").value.trim(),press:$("npPs").value.trim(),rod:old?.pmSummary?.rod||"—",plyConc:old?.pmSummary?.plyConc||"—",moisture:$("npMo").value.trim(),basisWt:$("npBw").value.trim(),thickness:$("npTh").value.trim(),dryers:$("npDr").value.trim(),additives:$("npAd").value.trim(),note:old?.pmSummary?.note||""},pmLayers:old?.pmLayers||[],pulpLog:old?.pulpLog||null,labResults:{pressure:old?.labResults?.pressure||"—",moisture:$("npMo").value.trim(),foldCD:fc,foldMD:fm,bond:$("npBd").value.trim(),stiffCD:sc,stiffMD:sm,pickTop:$("npPk").value.trim(),pickBot:old?.labResults?.pickBot||"—",color:old?.labResults?.color||"—",shiftInsight:$("npNt").value.trim()}};s.productionRecords=s.productionRecords||[];if(edPIdx!==null)s.productionRecords[edPIdx]=rec;else{s.productionRecords.unshift(rec);shIdx=0;}s.updatedAt=Date.now();await dbPut(s);cls("prM");rSb();swV("production",edPIdx!==null?edPIdx:0);autoP();toast("✅ 班次记录已保存，预测已更新");}
 async function delProd(i){const s=all.find(x=>x.id===actId);if(!s)return;const r=s.productionRecords[i];if(!r||!confirm(`删除 ${r.date} ${r.shift}？`))return;s.productionRecords.splice(i,1);s.updatedAt=Date.now();await dbPut(s);shIdx=0;rSb();rWs();autoP();}
 async function delCur(){const s=all.find(x=>x.id===actId);if(!s||!confirm(`删除《${s.title}》？`))return;await dbDel(s.id);all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));actId=all[0]?.id||null;rSb();rWs();autoP();}
-function openAiSet(){$("aUr").value=localStorage.getItem("ai_base_url")||"https://api.siliconflow.cn/v1";$("aKy").value=localStorage.getItem("ai_api_key")||"";$("aMd").value=localStorage.getItem("ai_model")||"Qwen/Qwen2.5-VL-72B-Instruct";$("aiM").classList.remove("hidden");}
-function svAi(){localStorage.setItem("ai_base_url",$("aUr").value.trim().replace(/\/$/,""));localStorage.setItem("ai_api_key",$("aKy").value.trim());localStorage.setItem("ai_model",$("aMd").value.trim());cls("aiM");alert("已保存");}
-async function runAi(){if(!tPI)return alert("请上传图");const u=localStorage.getItem("ai_base_url"),k=localStorage.getItem("ai_api_key"),m=localStorage.getItem("ai_model");if(!u||!k){openAiSet();return alert("先配Key");}const b=$("bAiP");b.disabled=1;b.textContent="识别中...";try{const r=await fetch(`${u}/chat/completions`,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${k}`},body:JSON.stringify({model:m,temperature:.1,messages:[{role:"user",content:[{type:"text",text:'识别工艺单输出纯JSON:{"category":"","title":"","subtitle":"","date":"YYYY-MM-DD","specs":"","certTag":"","lines":[{"name":"","furnish":"","csf":"","note":"","highlight":false}],"ratios":[{"layer":"","spec":"","formula":"","actual":""}],"notices":[""],"transitionAlerts":[]}'},{type:"image_url",image_url:{url:tPI}}]}]})});if(!r.ok)throw new Error(r.status);const d=await r.json(),p=JSON.parse(strip(d.choices[0].message.content));p.imageData=tPI;flEd(p);alert("识别成功");}catch(e){alert("失败:"+e.message);}finally{b.disabled=0;b.textContent="AI 直连识图";}}
+
 function cls(id){$(id).classList.add("hidden");}
-window.addEventListener("keydown",e=>{if(e.key==="Escape")["dfM","coM","clM","plgM","qiM","edM","pmM","prM","trM","caM","orM","aiM"].forEach(cls);});
+window.addEventListener("keydown",e=>{if(e.key==="Escape"){$("moreMenu").classList.add("hidden");["gaiM","dfM","coM","clM","plgM","qiM","edM","pmM","prM","trM","caM","orM"].forEach(cls);}});
 function dlJ(o,fn){const b=new Blob([JSON.stringify(o,null,2)],{type:"application/json;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(u),1000);}
 async function expAll(){dlJ(await dbAll(),`造纸工艺全库_${new Date().toISOString().slice(0,10)}.json`);}
 function expOne(){const s=all.find(x=>x.id===actId);if(s)dlJ(s,`${(s.title||"工艺").replace(/[\\/:*?"<>|]/g,"_")}_${s.date||""}.json`);}
-function impBakFn(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async v=>{try{const p=JSON.parse(strip(v.target.result)),ls=Array.isArray(p)?p:[p];for(const it of ls)if(it&&it.title)await dbPut({...it,id:"sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),updatedAt:Date.now()});all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));actId=all[0]?.id||null;rSb();rWs();autoP();alert(`导入 ${ls.length} 份`);}catch(err){alert("失败:"+err.message);}};r.readAsText(f,"UTF-8");e.target.value="";}
+function impBakFn(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async v=>{try{const p=JSON.parse(strip(v.target.result)),ls=Array.isArray(p)?p:[p];for(const it of ls)if(it&&it.title)await dbPut({...it,id:"sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),updatedAt:Date.now()});all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));actId=all[0]?.id||null;rSb();rWs();autoP();toast(`✅ 导入 ${ls.length} 份单据`);}catch(err){alert("失败:"+err.message);}};r.readAsText(f,"UTF-8");e.target.value="";}
 boot();
 </script>
 </body>
