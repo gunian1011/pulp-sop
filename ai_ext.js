@@ -1,17 +1,39 @@
 const VERSION_LOGS=[
-  {v:"V14.0",d:"2026-12-22",items:["新增可点击的版本升级历史面板（V1.0-V14.0）","优化手写实际生产记录识别：支持单图多班次提取 + AI智能匹配归属工艺单","AI识图/岗位分析下方新增 3 行实时滚动进度屏","重构【💬 AI顾问】：新增历史对话窗口列表(支持新建/切换/云同步)、快捷切换工艺单、多图上传","新增【👷 AI岗位分析】：按6大车间岗位生成操作要点与注意方向并支持写入工艺单","新增【🔄 AI更新分析】按钮，保留旧分析并自动为每次分析添加🕒时间前缀方便对比变化"]},
-  {v:"V13.1",d:"2026-12-22",items:["拆分为 index.html / style.css / app.js 独立文件，彻底解决字数复制限制","修复手机浏览器底部工具栏遮挡问题（采用 100dvh + safe-area 安全区留白）","新增第4页签【💬 AI顾问】无上文单次提问与“采纳写入云端”按钮"]},
-  {v:"V13.0",d:"2026-12-22",items:["撤掉旧版冗余AI接口，融合 Gemini/国内视觉接口进主程序","新增实时动态纸病预测与湿部化工全维度评估引擎","顶部工具栏精简为常用按钮+【更多】下拉菜单，新增手机侧栏遮罩与Toast提示"]},
-  {v:"V12.1",d:"2026-12-20",items:["主程序纯框架化（剥离内置数据），合入云端打包同步与插件扩展引擎","新增【🩺 纸病诊断库】与【🔄 双单改纸设备分析】"]},
-  {v:"V11.0",d:"2026-12-19",items:["新增14个造纸行业常用目录分类、快捷筛选、【🚫 排产禁忌】与【📐 松厚/流量计算器】"]},
-  {v:"V10.0",d:"2026-12-18",items:["导入导出全面支持 .txt 与 .json 文件","实现抄纸/湿部/网部/涂布/定量喷淋/转产红线模块“有则显示、无则自动隐藏”"]},
-  {v:"V9.0",d:"2026-12-17",items:["新增导入只增不替规则与生产记录日期/定量匹配校验","在分析附页新增高危质量/设备成本风险、3分钟应急口诀与交接班风控（扩至11大板块）"]},
-  {v:"V6.0~V8.0",d:"2026-12-16",items:["将标准工艺与实际生产台账彻底分离（支持多班次横向对比与跳转）","清除签字栏，新增手机自适应排版与内容字体 A-/A+ 调节功能"]},
-  {v:"V1.0~V5.0",d:"2026-12-15",items:["初版单文件工艺台账建立：IndexedDB 本地持久化、原图存档对照、A4高清矢量打印、纸机联单与云同步原型"]}
+  {v:"V14.2",d:"2026-12-22",items:["全面美化【💬 AI顾问】对话界面，取消输入框上方多余勾选框，顶部工艺单选择默认为空(纯问答)","优化大模型平台切换：选 ChatGPT 时模型列表自动切为 gpt-6.1-terra / gpt-6-luna / gpt-6.2-sol / gpt-6.3-astra / gpt-4o","所有图片/文件区支持鼠标直接拖放添加，并新增实时读取进度条(0-100%)","AI识图新增显眼的分析进度条+自动滚屏3行日志，对话发送新增思考动画反馈"]},
+  {v:"V14.1",d:"2026-12-22",items:["新增 ChatGPT / OpenAI 官方接口直连与 429 额度用尽中文提醒"]},
+  {v:"V14.0",d:"2026-12-22",items:["新增可点击的版本升级历史面板、生产记录多班次识别与智能匹配、3行滚动进度屏、AI顾问多对话窗口、AI岗位分析及带时间前缀的【🔄 AI更新分析】"]},
+  {v:"V13.1",d:"2026-12-22",items:["HTML/CSS/JS 分离部署，修复手机底部工具栏遮挡，新增 AI顾问独立 Tab"]},
+  {v:"V13.0",d:"2026-12-22",items:["融合 Gemini/国内视觉接口进主程序，新增动态纸病与化工预测引擎，精简工具栏"]},
+  {v:"V12.1",d:"2026-12-20",items:["主程序纯框架化，合入云端打包同步、插件扩展、【🩺 纸病诊断库】与【🔄 双单改纸分析】"]},
+  {v:"V1.0~V11.0",d:"2026-12-19",items:["从单文件工艺单演进为工艺/实际生产分离、支持.txt/.json导入、模块化显隐、14品类目录、排产禁忌及计算器"]}
 ];
 
+const MODEL_MAP={
+  gemini:[
+    {v:"gemini-3.8-flash",t:"gemini-3.8-flash (免费20次/天·推荐)"},
+    {v:"gemini-4-hydrogen",t:"gemini-4-hydrogen (Gemini4·免费备用)"},
+    {v:"gemini-3-flash-preview",t:"gemini-3-flash-preview (免费备用)"},
+    {v:"gemini-3.5-flash-lite",t:"gemini-3.5-flash-lite (轻量备用)"},
+    {v:"",t:"自定义模型..."}
+  ],
+  chatgpt:[
+    {v:"gpt-6.1-terra",t:"gpt-6.1-terra (ChatGPT视觉识图·快且省)"},
+    {v:"gpt-6-luna",t:"gpt-6-luna (超低价轻量版)"},
+    {v:"gpt-6.2-sol",t:"gpt-6.2-sol (均衡主力版)"},
+    {v:"gpt-6.3-astra",t:"gpt-6.3-astra (旗舰深度分析)"},
+    {v:"gpt-4o",t:"gpt-4o (兼容旧Key)"},
+    {v:"",t:"自定义模型..."}
+  ],
+  openai:[
+    {v:"Qwen/Qwen2.5-VL-72B-Instruct",t:"硅基流动: Qwen2.5-VL-72B-Instruct"},
+    {v:"qwen-vl-max",t:"阿里云百炼: qwen-vl-max"},
+    {v:"glm-4v-plus",t:"智谱 BigModel: glm-4v-plus"},
+    {v:"",t:"自定义模型..."}
+  ]
+};
+
 function openVer(){
-  $("verBody").innerHTML=VERSION_LOGS.map(x=>`<div class="ac ${x.v==='V14.0'?'engine':''}"><h4><span class="time-tag">${esc(x.v)}</span>更新日期：${esc(x.d)}</h4><ul>${x.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div>`).join("");
+  $("verBody").innerHTML=VERSION_LOGS.map((x,i)=>`<div class="ac ${i===0?'engine':''}"><h4><span class="time-tag">${esc(x.v)}</span>更新日期：${esc(x.d)}</h4><ul>${x.items.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`).join("");
   $("verM").classList.remove("hidden");
 }
 
@@ -20,10 +42,27 @@ function addLog(boxId,msg){
   const t=new Date().toTimeString().slice(0,8);
   const d=document.createElement("div"); d.textContent=`[${t}] ${msg}`;
   b.appendChild(d); b.scrollTop=b.scrollHeight;
+  const mb=$("gaiBody"); if(mb&&boxId==="gLogBox") mb.scrollTop=mb.scrollHeight;
+}
+function setRunProg(pct,txt){
+  const w=$("gRunProg"),b=$("gRunBar"),t=$("gRunTxt");
+  if(!w)return; w.classList.remove("hidden"); b.style.width=pct+"%"; t.textContent=txt;
 }
 
-// 统一 AI 识图（带进度滚动屏 + 生产记录智能匹配）
-function togGaiP(){$("gUrlB").classList.toggle("hidden",$("gProv").value==="gemini");}
+function togGaiP(resetMod){
+  const p=$("gProv").value;
+  $("gUrlB").classList.toggle("hidden",p!=="openai");
+  const opts=MODEL_MAP[p]||MODEL_MAP.gemini;
+  $("gModSel").innerHTML=opts.map(o=>`<option value="${esc(o.v)}">${esc(o.t)}</option>`).join("");
+  if(resetMod){
+    $("gMod").value=opts[0].v;
+    $("gModSel").value=opts[0].v;
+  }else{
+    const cur=$("gMod").value.trim();
+    $("gModSel").value=opts.some(o=>o.v===cur)?cur:"";
+  }
+}
+
 function openGai(){
   const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
   $("gProv").value=c.prov||"gemini"; $("gMod").value=c.mod||"gemini-3.8-flash";
@@ -33,11 +72,13 @@ function openGai(){
   if(actId) tg.value=actId;
   $("gProdTBox").classList.toggle("hidden",$("gMode").value!=="prod");
   $("gLogBox").innerHTML=""; $("gLogBox").classList.add("hidden");
-  togGaiP(); rGaiImgs(); $("gaiM").classList.remove("hidden");
+  $("gRunProg").classList.add("hidden");
+  if(!gImgs.length)$("gUpProg").classList.add("hidden");
+  togGaiP(false); rGaiImgs(); $("gaiM").classList.remove("hidden");
 }
 function svGai(){localStorage.setItem("sop_gai_cfg",JSON.stringify({prov:$("gProv").value,mod:$("gMod").value.trim(),key:$("gKey").value.trim(),url:$("gUrl").value.trim().replace(/\/$/,"")}));toast("API 配置已保存");}
-function addGaiImgs(e){[...e.target.files].forEach(f=>{const r=new FileReader();r.onload=v=>{gImgs.push(v.target.result);rGaiImgs();};r.readAsDataURL(f);});e.target.value="";}
-function rGaiImgs(){$("gImgPrev").innerHTML=gImgs.map((u,i)=>`<div style="position:relative"><img src="${u}" style="max-height:96px;border:1px solid #cbd5e1;border-radius:4px" /><button onclick="event.stopPropagation();gImgs.splice(${i},1);rGaiImgs()" style="position:absolute;top:2px;right:2px;background:#dc2626;color:#fff;border:none;border-radius:3px;padding:0 4px;cursor:pointer">✕</button></div>`).join("");}
+function addGaiImgs(e){readImgsProg(e.target.files,gImgs,"gUpProg","gUpBar","gUpTxt",rGaiImgs);e.target.value="";}
+function rGaiImgs(){$("gImgPrev").innerHTML=gImgs.map((u,i)=>`<div style="position:relative"><img src="${u}" style="max-height:92px;border:1px solid #cbd5e1;border-radius:4px" /><button onclick="event.stopPropagation();gImgs.splice(${i},1);rGaiImgs()" style="position:absolute;top:2px;right:2px;background:#dc2626;color:#fff;border:none;border-radius:3px;padding:0 4px;cursor:pointer">✕</button></div>`).join("");}
 
 async function callGai(prompt,imgs){
   const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
@@ -47,11 +88,14 @@ async function callGai(prompt,imgs){
   if(prov==="gemini"){
     const parts=[{text:prompt}]; list.forEach(u=>{const m=u.match(/^data:([^;]+);base64,(.+)$/);if(m)parts.push({inlineData:{mimeType:m[1],data:m[2]}});});
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mod}:generateContent?key=${encodeURIComponent(key)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts}],generationConfig:{temperature:.1}})});
+    if(r.status===429)throw new Error(`模型 ${mod} 今日免费额度(20次)已用完！请换选 gemini-4-hydrogen / gemini-3.5-flash-lite 或改用 ChatGPT 接口！`);
     if(!r.ok)throw new Error("HTTP "+r.status+": "+await r.text());const d=await r.json();
     return(d.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join("");
   }
+  const ep=prov==="chatgpt"?"https://api.openai.com/v1/chat/completions":`${url}/chat/completions`;
   const ct=[{type:"text",text:prompt}]; list.forEach(u=>ct.push({type:"image_url",image_url:{url:u}}));
-  const r=await fetch(`${url}/chat/completions`,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:mod,temperature:.1,messages:[{role:"user",content:ct}]})});
+  const r=await fetch(ep,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:mod,temperature:.1,messages:[{role:"user",content:ct}]})});
+  if(r.status===429)throw new Error(`当前接口(${mod})请求超限或余额不足(429)，请检查额度或切换模型！`);
   if(!r.ok)throw new Error("HTTP "+r.status+": "+await r.text());const d=await r.json();return d.choices[0].message.content;
 }
 
@@ -71,29 +115,35 @@ function smartMatchSheet(rec){
 
 async function runGai(){
   const md=$("gMode").value,b=$("gRunB"),st=$("gSt"),lb="gLogBox";
-  if(!gImgs.length)return alert("请先上传或粘贴图片");
-  svGai(); b.disabled=1; $(lb).innerHTML=""; st.textContent="处理中...";
+  if(!gImgs.length)return alert("请先上传或拖入图片");
+  svGai(); b.disabled=1; $(lb).innerHTML=""; st.textContent="分析中...";
   try{
     const td=new Date().toISOString().slice(0,10), tm=nowStr();
-    addLog(lb,`已加载 ${gImgs.length} 张图片，准备发送至 ${$("gMod").value}...`);
+    setRunProg(15,"1/4 正在编码图片...");
+    addLog(lb,`已加载 ${gImgs.length} 张图片，连接 ${$("gMod").value}...`);
     if(md==="sop"){
-      addLog(lb,"正在识别制浆/抄纸工艺结构与绿标重点项...");
+      setRunProg(45,"2/4 正在请求 AI 识别工艺与生成6维分析...");
+      addLog(lb,"正在识别制浆/抄纸工艺、绿标重点项与化工配方...");
       const p=`你是资深造纸总工。完整识别所有图片(多张图合并成一份)，做全面工程解析(每块3-5条实操建议)。严格输出纯JSON(无markdown标记，日期未标用${td}):{"category":"","title":"","subtitle":"","date":"YYYY-MM-DD","specs":"","certTag":"","lines":[{"name":"","furnish":"","csf":"","note":"","highlight":false}],"ratios":[{"layer":"","spec":"","formula":"","actual":""}],"notices":[],"transitionAlerts":[],"paperMachine":{"enabled":true,"title":"","speed":"","customerSpecs":[{"customer":"","craft":"","indicators":"","keyPoint":""}],"layerWeights":[{"spec":"","top":"","mid":"","core":"","bot":"","spray":""}],"wetEndChem":[{"name":"","spec":"","note":""}],"wireCoating":[{"item":"","val":""}],"precautions":[]},"analysis":[{"type":"engine","title":"1. 配方纤维穿透与游离度验算","items":[]},{"type":"linkage","title":"2. 网部、压榨、涂布与干燥联动调控","items":[]},{"type":"control","title":"3. 湿部化工添加时机与过量风险","items":[]},{"type":"risk","title":"4. 潜在纸病预测与高危质量风险","items":[]},{"type":"field","title":"5. 车间转产清线与交接班建议","items":[]}]}`;
       const txt=await callGai(p,gImgs);
-      addLog(lb,"模型已返回数据，正在解析 JSON 并添加时间戳...");
+      setRunProg(80,"3/4 正在解析结构并加时间戳...");
+      addLog(lb,"模型返回成功，正在解析 JSON 并入库...");
       const mJ=strip(txt).match(/\{[\s\S]*\}/), parsed=JSON.parse(mJ?mJ[0]:strip(txt));
       parsed.analysis=(parsed.analysis||[]).map(c=>({...c,createdAt:tm}));
       const rec={...parsed,id:"sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),date:parsed.date||td,imageData:gImgs[0]||"",updatedAt:Date.now()};
       await dbPut(rec); all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));
-      actId=rec.id; addLog(lb,`✅ 已新建工艺单《${rec.title}》，触发云同步...`);
+      actId=rec.id; setRunProg(100,"4/4 ✅ 识别分析完成并入库！");
+      addLog(lb,`✅ 已新建工艺单《${rec.title}》，触发云同步...`);
       rSb(); swV("analysis"); autoP(); st.textContent="✅ 完成"; toast("✅ 工艺单已入库");
     }
     if(md==="prod"){
       if(!all.length)throw new Error("请先导入或创建标准工艺单");
-      addLog(lb,"正在识别手写生产台账(支持单图多班次+纸机/制浆/物检)...");
+      setRunProg(45,"2/4 正在识别手写生产记录...");
+      addLog(lb,"正在识别手写纸机/制浆/物检记录(支持单图多班次)...");
       const p=`你是造纸车间统计审核员。识别图片中全部手写生产记录(若一页有多个班次请全部提取为数组)，输出纯JSON:{"records":[{"categoryHint":"如白芯烟包/康美/纸杯","label":"如 12.18 早/丁 (240g)","date":"YYYY-MM-DD","shift":"","grade":"","pmSummary":{"speed":"","coat":"","calender":"","press":"","rod":"","plyConc":"","moisture":"","basisWt":"","thickness":"","dryers":"","additives":"","note":""},"pmLayers":[],"pulpLog":{"ratioTimeline":[],"refining":[{"line":"","pulp":"","power":"","energy":"","flow":"","csfStd":""}]},"labResults":{"pressure":"","moisture":"","foldCD":"","foldMD":"","bond":"","stiffCD":"","stiffMD":"","pickTop":"","pickBot":"","color":"","shiftInsight":"偏差分析与调机建议"}}]}`;
       const txt=await callGai(p,gImgs);
-      addLog(lb,"正在解析班次数据并智能匹配工艺单...");
+      setRunProg(80,"3/4 正在智能匹配工艺单与核对定量...");
+      addLog(lb,"模型返回成功，正在匹配对应工艺单...");
       const mJ=strip(txt).match(/\{[\s\S]*\}/), parsed=JSON.parse(mJ?mJ[0]:strip(txt));
       const list=Array.isArray(parsed.records)?parsed.records:[parsed];
       const selTarget=$("gProdTarget").value; let added=0, lastSheet=null;
@@ -101,19 +151,19 @@ async function runGai(){
         let tg=selTarget==="__auto__"?smartMatchSheet(r).sheet:all.find(x=>x.id===selTarget);
         if(!tg) continue;
         const ck=chkMatch(tg,r.date,r.grade);
-        addLog(lb,`班次 ${r.date} ${r.shift} → 匹配《${tg.title}》(${ck.ok?"完全匹配":"需确认"})`);
+        addLog(lb,`班次 ${r.date} ${r.shift} → 匹配《${tg.title}》(${ck.ok?"匹配":"待确认"})`);
         if(!ck.ok&&!confirm(`${ck.msg}\n\n是否挂入《${tg.title}》？`)) continue;
         tg.productionRecords=[{...r,id:"rec-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)},...(tg.productionRecords||[])];
         tg.updatedAt=Date.now(); await dbPut(tg); lastSheet=tg; added++;
       }
       if(lastSheet){actId=lastSheet.id; rSb(); swV("production",0); autoP();}
+      setRunProg(100,`4/4 ✅ 已入库 ${added} 个班次！`);
       addLog(lb,`✅ 成功入库 ${added} 个生产班次并云同步！`);
       st.textContent=`✅ 入库 ${added} 班`; toast(`✅ 已入库 ${added} 个生产班次`);
     }
-  }catch(e){addLog(lb,"❌ 错误："+e.message); st.textContent="❌ 失败"; alert("识别出错："+e.message);}finally{b.disabled=0;}
+  }catch(e){setRunProg(0,"❌ 识别中断");addLog(lb,"❌ 错误："+e.message); st.textContent="❌ 失败"; alert("识别出错："+e.message);}finally{b.disabled=0;}
 }
 
-// Tab 3：🔄 AI更新分析（保留旧分析 + 每项加时间戳）
 async function reanalyzeSheet(){
   const s=all.find(x=>x.id===actId); if(!s) return;
   const tm=nowStr(), btn=$("reanaBtn"); if(btn){btn.disabled=1;btn.textContent="⏳ 更新分析中...";}
@@ -122,21 +172,19 @@ async function reanalyzeSheet(){
     let newCards=[];
     if(cfg.key){
       const clean={title:s.title,category:s.category,date:s.date,specs:s.specs,lines:s.lines,ratios:s.ratios,notices:s.notices,paperMachine:s.paperMachine,productionRecords:(s.productionRecords||[]).slice(0,4)};
-      const p=`你是造纸总工。根据最新工艺单和实际生产记录重新做综合研判(对比标准与实测偏差、化工调整、纸病风险与下一步建议)，严格输出纯JSON数组:[{"type":"prod-cmp","title":"AI重新复盘：工艺与实测偏差","items":["..."]},{"type":"risk","title":"AI重新评估：最新纸病与化工风险","items":["..."]}]。数据：${JSON.stringify(clean)}`;
+      const p=`你是造纸总工。根据最新工艺单和实际生产记录重新做综合研判，严格输出纯JSON数组:[{"type":"prod-cmp","title":"AI重新复盘：工艺与实测偏差","items":["..."]},{"type":"risk","title":"AI重新评估：最新纸病与化工风险","items":["..."]}]。数据：${JSON.stringify(clean)}`;
       const txt=await callGai(p,[]); const mA=strip(txt).match(/\[[\s\S]*\]/);
       newCards=JSON.parse(mA?mA[0]:strip(txt)).map(c=>({...c,createdAt:tm}));
     }else{
       const da=deepAudit(s);
       newCards=[{type:"risk",title:"本地重新评估：实时纸病与化工快照",createdAt:tm,items:[...da.predict,...da.chem.slice(0,2)]}];
     }
-    // 给没有时间戳的旧分析也补上时间标记并完整保留
     const old=(s.analysis||[]).map(c=>({...c,createdAt:c.createdAt||(s.date||"历史分析")}));
     s.analysis=[...newCards,...old]; s.updatedAt=Date.now();
     await dbPut(s); rWs(); autoP(); toast(`✅ 已追加 ${tm} 新分析`);
   }catch(e){alert("更新分析失败："+e.message);}finally{if(btn){btn.disabled=0;btn.textContent="🔄 AI更新分析";}}
 }
 
-// 👷 AI岗位分析功能
 let tmpRoleCards=[];
 function openRole(){
   if(!all.length) return alert("请先导入或新建工艺单！");
@@ -180,7 +228,7 @@ async function saveRoleToSheet(){
   await dbPut(s); actId=s.id; cls("roleM"); swV("analysis"); autoP(); toast("✅ 岗位分析(带时间)已写入并云同步");
 }
 
-// 💬 AI顾问多对话窗口 + 多图 + 快选工艺单
+// 💬 美化版 AI 顾问（默认不选工艺单、无复选框、支持拖放多图与进度反馈）
 function getChats(){try{return JSON.parse(localStorage.getItem("sop_chat_sessions")||"[]");}catch(e){return [];}}
 function svChats(l){localStorage.setItem("sop_chat_sessions",JSON.stringify(l));}
 let curChatId=localStorage.getItem("sop_cur_chat")||"";
@@ -200,50 +248,53 @@ function delChatSess(id,e){
   e.stopPropagation(); let cs=getChats(); if(cs.length<=1)return toast("至少保留一个对话窗口",1);
   cs=cs.filter(x=>x.id!==id); svChats(cs); curChatId=cs[0].id; localStorage.setItem("sop_cur_chat",curChatId); rWs(); autoP();
 }
-function onChatSheetChange(id){actId=id; rSb(); rWs();}
-function rdChatImgs(e){[...e.target.files].forEach(f=>{const r=new FileReader();r.onload=v=>{chatImgs.push(v.target.result);rWs();};r.readAsDataURL(f);});e.target.value="";}
+function onChatSheetChange(val){chatSheetId=val; rWs();}
+function rdChatImgs(e){readImgsProg(e.target.files,chatImgs,"chatUpProg","chatUpBar","chatUpTxt",()=>setTimeout(rWs,150));e.target.value="";}
 
-function renderChatView(s){
+function renderChatView(){
   const cs=ensureChat(), cur=cs.find(x=>x.id===curChatId)||cs[0], cfg=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
-  const histHtml=cs.map(c=>`<div class="ch-item ${c.id===cur.id?'on':''}" onclick="selChatSess('${esc(c.id)}')"><span>💬 ${esc(c.title)}</span><button class="btn d" style="padding:0 4px;border:none" onclick="delChatSess('${esc(c.id)}',event)">✕</button></div>`).join("");
-  const sheetOpts=all.length?all.map(x=>`<option value="${esc(x.id)}" ${x.id===actId?"selected":""}>[${esc(x.date||"")}] ${esc(x.title)}</option>`).join(""):`<option value="">暂无工艺单</option>`;
-  const msgHtml=cur.msgs.length?cur.msgs.map((m,i)=>{
-    if(m.role==="user") return `<div class="cmsg user"><div>${esc(m.text)}</div><div style="font-size:11px;opacity:.8;margin-top:3px">${m.useData?`📎 已带《${esc(m.sheetTitle)}》`:"💬 纯通用问答"}${m.imgCount?` · 📷${m.imgCount}张图`:""}</div></div>`;
-    return `<div class="cmsg ai"><div style="white-space:pre-wrap">${esc(m.text)}</div><div class="cmsg-act">${m.adopted?`<span class="bok">✅ 已带时间写入《${esc(m.adoptedTo)}》并云同步</span>`:(m.dismissed?`<span style="font-size:11px;color:#94a3b8">已忽略</span>`:`${s?`<button class="btn pm" onclick="adoptChat(${i})">✅ 采纳写入《${esc(s.title)}》并云同步</button>`:""}<button class="btn" onclick="dismissChat(${i})">🙈 暂不使用</button>`)}</div></div>`;
-  }).join(""):`<div style="text-align:center;padding:24px 12px;color:#64748b"><h3 style="color:var(--p);margin-bottom:6px">💬 AI 造纸顾问（多窗口记录 + 无上文独立提问）</h3><p style="font-size:12px;line-height:1.7">• 每次点击发送<strong>仅限当前问题与当前选中工艺单</strong>，不含旧聊天上文，省额度不串台。<br>• 支持<strong>一次附图多张</strong>，以及在上方下拉框<strong>快速切换工艺单</strong>。</p></div>`;
+  if(chatSheetId&&!all.some(x=>x.id===chatSheetId)) chatSheetId="";
+  const bindS=chatSheetId?all.find(x=>x.id===chatSheetId):null;
+  const adoptTarget=bindS||all.find(x=>x.id===actId)||null;
 
-  $("ws").innerHTML=`<div class="chat-shell">
+  const histHtml=cs.map(c=>`<div class="ch-item ${c.id===cur.id?'on':''}" onclick="selChatSess('${esc(c.id)}')"><span>💬 ${esc(c.title)}</span><button class="btn d" style="padding:0 4px;border:none" onclick="delChatSess('${esc(c.id)}',event)">✕</button></div>`).join("");
+  const sheetOpts=`<option value="" ${!chatSheetId?"selected":""}>— 不带工艺单（纯通用造纸问答）—</option>`+all.map(x=>`<option value="${esc(x.id)}" ${x.id===chatSheetId?"selected":""}>📎 [${esc(x.date||"")}] ${esc(x.title)}</option>`).join("");
+
+  let msgHtml=cur.msgs.length?cur.msgs.map((m,i)=>{
+    if(m.role==="user") return `<div class="cmsg-row user"><div class="cmsg-meta">👨‍🔧 我 · ${m.sheetTitle?`📎 已带《${esc(m.sheetTitle)}》`:"纯问答"}${m.imgCount?` · 📷${m.imgCount}张图`:""}</div><div class="cmsg user">${esc(m.text)}</div></div>`;
+    return `<div class="cmsg-row ai"><div class="cmsg-meta">🤖 AI 工艺总工</div><div class="cmsg ai"><div style="white-space:pre-wrap">${esc(m.text)}</div><div class="cmsg-act">${m.adopted?`<span class="bok">✅ 已带时间写入《${esc(m.adoptedTo)}》并云同步</span>`:(m.dismissed?`<span style="font-size:11px;color:#94a3b8">已忽略</span>`:`${adoptTarget?`<button class="btn pm" onclick="adoptChat(${i})">✅ 采纳写入《${esc(adoptTarget.title)}》并云同步</button>`:""}<button class="btn" onclick="dismissChat(${i})">🙈 暂不使用</button>`)}</div></div></div>`;
+  }).join(""):`<div style="text-align:center;padding:34px 16px;color:#64748b"><h3 style="color:var(--p);margin-bottom:8px">💬 AI 造纸工艺顾问</h3><p style="font-size:12.5px;line-height:1.8">• 上方工艺单默认为空（纯通用问答）；如需要结合某份单据分析，直接在上方下拉框选中即可。<br>• 每次提问<strong>仅发送本次内容，不含上文</strong>，不串台更省额度。<br>• 支持把图片<strong>直接拖进聊天框</strong>或点下方 📷 一次传多张！</p></div>`;
+
+  if(chatBusy){
+    msgHtml+=`<div class="cmsg-row ai"><div class="cmsg-meta">🤖 AI 工艺总工</div><div class="cmsg ai" style="background:#f0f9ff;border-color:#7dd3fc;color:#0369a1">⏳ 正在连接 <strong>${esc(cfg.mod||"gemini-3.8-flash")}</strong> 深入分析中，请稍候...</div></div>`;
+  }
+
+  $("ws").innerHTML=`<div class="chat-shell" id="chatDropZone">
     <div class="chat-hist">
       <div class="chat-hist-top"><button class="btn a" style="width:100%" onclick="newChatSess()">+ 新建对话</button></div>
       <div class="chat-hist-list">${histHtml}</div>
     </div>
     <div class="chat-main">
       <div class="chat-top">
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1">
-          <span>工艺单：</span><select style="max-width:210px;padding:3px 6px;border:1px solid var(--bd);border-radius:4px;font-size:12px" onchange="onChatSheetChange(this.value)">${sheetOpts}</select>
-        </div>
-        <span>${esc(cfg.mod||"gemini-3.8-flash")} <button class="btn" style="padding:2px 6px" onclick="openGai()">⚙️ Key</button></span>
+        <select class="chat-sheet-sel" onchange="onChatSheetChange(this.value)">${sheetOpts}</select>
+        <span style="color:#475569">${esc(cfg.mod||"gemini-3.8-flash")} <button class="btn" style="padding:3px 8px" onclick="openGai()">⚙️ 换模型/Key</button></span>
       </div>
       <div class="chat-msgs" id="chatMsgsBox">${msgHtml}</div>
       <div class="chat-in">
-        <div class="chat-opt">
-          <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:700;color:var(--p)">
-            <input type="checkbox" id="chatUseData" ${s?"checked":"disabled"} /> 本次使用当前工艺单数据
-          </label>
-          <div>
+        <div class="prog-wrap hidden" id="chatUpProg" style="margin-top:0"><div class="prog-bar" id="chatUpBar"></div><span id="chatUpTxt">0%</span></div>
+        ${chatImgs.length?`<div class="chat-imgs">${chatImgs.map((u,i)=>`<img src="${u}" style="height:46px;border:1px solid var(--bd);border-radius:6px" onclick="chatImgs.splice(${i},1);rWs()" title="点击删除" />`).join("")}</div>`:""}
+        <div class="chat-composer">
+          <textarea id="chatInput" rows="2" placeholder="输入造纸疑问，或拖入/粘贴现场图片（仅本次分析，不含上文）..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+          <div style="display:flex;gap:5px;align-items:center">
             <input type="file" id="chatImgIn" accept="image/*" multiple class="hidden" onchange="rdChatImgs(event)" />
-            <button class="btn" style="padding:3px 8px" onclick="$('chatImgIn').click()">📷 附图(${chatImgs.length})</button>
-            ${chatImgs.length?`<button class="btn d" style="padding:3px 6px" onclick="chatImgs=[];rWs()">清图</button>`:""}
+            <button class="btn" style="padding:7px 9px" onclick="$('chatImgIn').click()" title="上传多张附图">📷${chatImgs.length?"("+chatImgs.length+")":""}</button>
+            <button class="btn ai" style="padding:7px 14px" onclick="sendChat()">${chatBusy?"分析中":"发送"}</button>
           </div>
-        </div>
-        ${chatImgs.length?`<div class="chat-imgs">${chatImgs.map((u,i)=>`<img src="${u}" style="height:44px;border:1px solid var(--bd);border-radius:4px" onclick="chatImgs.splice(${i},1);rWs()" title="点击删除" />`).join("")}</div>`:""}
-        <div class="chat-row">
-          <textarea id="chatInput" rows="2" placeholder="输入问题（仅本次独立分析，不含上文）..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
-          <button class="btn ai" style="height:46px;padding:0 15px" onclick="sendChat()">${chatBusy?"分析中":"发送"}</button>
         </div>
       </div>
     </div>
   </div>`;
+  bindDrop("chatDropZone",fs=>readImgsProg(fs,chatImgs,"chatUpProg","chatUpBar","chatUpTxt",()=>setTimeout(rWs,150)));
   const box=$("chatMsgsBox"); if(box) box.scrollTop=box.scrollHeight;
 }
 
@@ -251,18 +302,18 @@ async function sendChat(){
   if(chatBusy)return;
   const q=$("chatInput").value.trim(); if(!q&&!chatImgs.length)return toast("请输入问题或附图",1);
   const cfg=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}"); if(!cfg.key){openGai();return alert("请先配置 API Key！");}
-  const cs=ensureChat(), cur=cs.find(x=>x.id===curChatId)||cs[0], s=all.find(x=>x.id===actId), useData=!!($("chatUseData")?.checked&&s);
+  const cs=ensureChat(), cur=cs.find(x=>x.id===curChatId)||cs[0], s=chatSheetId?all.find(x=>x.id===chatSheetId):null;
   if(cur.msgs.length===0&&q) cur.title=q.slice(0,14);
-  cur.msgs.push({role:"user",text:q||"（分析附图）",useData,sheetTitle:s?.title||"",imgCount:chatImgs.length});
+  cur.msgs.push({role:"user",text:q||"（分析附图）",sheetTitle:s?.title||"",imgCount:chatImgs.length});
   cur.updatedAt=Date.now(); svChats(cs); chatBusy=true; rWs();
 
   try{
     let ctxStr="";
-    if(useData&&s){
+    if(s){
       const clean={title:s.title,category:s.category,date:s.date,specs:s.specs,lines:s.lines,ratios:s.ratios,notices:s.notices,paperMachine:s.paperMachine,latestProduction:(s.productionRecords||[]).slice(0,2)};
-      ctxStr=`\n【当前工艺与最新生产数据（不含上文）】：${JSON.stringify(clean)}`;
+      ctxStr=`\n【附带工艺与最新生产数据（不含历史对话）】：${JSON.stringify(clean)}`;
     }
-    const prompt=`你是资深造纸总工。请针对本次提问给出专业可落地的分条建议（不假设任何历史对话）。${ctxStr}\n【本次问题】：${q}`;
+    const prompt=`你是资深造纸制浆与抄纸工艺总工。请针对本次提问给出专业可落地的分条建议（不假设任何历史对话）。${ctxStr}\n【本次问题】：${q}`;
     const ans=await callGai(prompt,chatImgs);
     chatImgs=[];
     cur.msgs.push({role:"ai",text:ans.trim(),qRef:q.slice(0,18)});
@@ -272,7 +323,7 @@ async function sendChat(){
   }finally{chatBusy=false;rWs();}
 }
 async function adoptChat(idx){
-  const cs=ensureChat(), cur=cs.find(x=>x.id===curChatId)||cs[0], s=all.find(x=>x.id===actId), m=cur.msgs[idx];
+  const cs=ensureChat(), cur=cs.find(x=>x.id===curChatId)||cs[0], s=(chatSheetId?all.find(x=>x.id===chatSheetId):null)||all.find(x=>x.id===actId), m=cur.msgs[idx];
   if(!s||!m)return;
   const tm=nowStr(), items=m.text.split("\n").map(x=>x.trim()).filter(Boolean);
   s.analysis=[{type:"field",title:`💬 AI顾问：${m.qRef||"工艺建议"}`,createdAt:tm,items},...(s.analysis||[])];
@@ -282,14 +333,15 @@ async function adoptChat(idx){
 }
 function dismissChat(idx){const cs=ensureChat(),cur=cs.find(x=>x.id===curChatId)||cs[0];if(cur.msgs[idx]){cur.msgs[idx].dismissed=true;svChats(cs);rWs();}}
 
-// 全局粘贴图片支持 AI顾问多图
 window.addEventListener("paste",e=>{
   const ip=!$("edM").classList.contains("hidden"),iq=!$("qiM").classList.contains("hidden"),ig=!$("gaiM").classList.contains("hidden"),ic=(cView==="chat");
   if(!ip&&!iq&&!ig&&!ic)return;
-  for(const it of(e.clipboardData||e.originalEvent.clipboardData).items)if(it.type.includes("image")){
-    const r=new FileReader(); r.onload=v=>{if(ip){tPI=v.target.result;sImg("edP",tPI);}else if(iq){tQI=v.target.result;sImg("qiP",tQI);}else if(ig){gImgs.push(v.target.result);rGaiImgs();}else{chatImgs.push(v.target.result);rWs();}};
-    r.readAsDataURL(it.getAsFile());
-  }
+  const files=[...(e.clipboardData||e.originalEvent.clipboardData).items].filter(it=>it.type.includes("image")).map(it=>it.getAsFile());
+  if(!files.length)return;
+  if(ip) readImgsProg(files,[],"",null,null,()=>{}),(()=>{const r=new FileReader();r.onload=v=>{tPI=v.target.result;sImg("edP",tPI);};r.readAsDataURL(files[0]);})();
+  else if(iq){const arr=[];readImgsProg(files,arr,"qiUpProg","qiUpBar","qiUpTxt",()=>{tQI=arr[0]||"";sImg("qiP",tQI);});}
+  else if(ig) readImgsProg(files,gImgs,"gUpProg","gUpBar","gUpTxt",rGaiImgs);
+  else readImgsProg(files,chatImgs,"chatUpProg","chatUpBar","chatUpTxt",()=>setTimeout(rWs,150));
 });
 
 boot();

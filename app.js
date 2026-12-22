@@ -24,7 +24,7 @@ const DF=[
 
 const DBN="PaperMillPulpSOP_DB", ST="sheets";
 const FS=new RegExp("^\\x60{3}(?:json)?\\s*","i"), FE=new RegExp("\\x60{3}$","i");
-let db=null, all=[], actId=null, sCat="全部", qF="all", cView="process", shIdx=0, edId=null, edPIdx=null, tPI="", tQI="", clT=null, gImgs=[], chatImgs=[], chatBusy=false;
+let db=null, all=[], actId=null, sCat="全部", qF="all", cView="process", shIdx=0, edId=null, edPIdx=null, tPI="", tQI="", clT=null, gImgs=[], chatImgs=[], chatBusy=false, chatSheetId="";
 
 const strip=s=>String(s||"").trim().replace(FS,"").replace(FE,"").trim();
 const esc=s=>s==null?"":String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -35,6 +35,32 @@ function setFs(p){const c=Math.max(11,Math.min(22,p));document.documentElement.s
 function chFs(d){setFs(parseInt(localStorage.getItem("sop_font_size")||"13",10)+d);toast("字体 "+$("fsV").textContent);}
 function togMore(e){e.stopPropagation();$("moreMenu").classList.toggle("hidden");}
 window.addEventListener("click",()=>$("moreMenu").classList.add("hidden"));
+
+// 通用拖放绑定 & 带进度条读取
+function bindDrop(elId,onFiles){
+  const el=$(elId); if(!el||el._bd)return; el._bd=1;
+  ["dragenter","dragover"].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();el.classList.add("drag-on");}));
+  ["dragleave","drop"].forEach(ev=>el.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();el.classList.remove("drag-on");}));
+  el.addEventListener("drop",e=>{if(e.dataTransfer?.files?.length)onFiles(e.dataTransfer.files);});
+}
+function readImgsProg(files,targetArr,progId,barId,txtId,onDone){
+  const imgs=[...files].filter(f=>f.type.startsWith("image/"));
+  if(!imgs.length)return toast("请拖入或选择图片文件",1);
+  const pw=$(progId),pb=$(barId),pt=$(txtId);
+  if(pw){pw.classList.remove("hidden");pb.style.width="10%";pt.textContent=`准备加载 ${imgs.length} 张图片...`;}
+  let done=0, totalKb=Math.round(imgs.reduce((a,f)=>a+f.size,0)/1024);
+  imgs.forEach(f=>{
+    const r=new FileReader();
+    r.onprogress=ev=>{if(ev.lengthComputable&&pb&&imgs.length===1){const p=Math.round(ev.loaded/ev.total*100);pb.style.width=p+"%";pt.textContent=`读取图片 ${p}%...`;}};
+    r.onload=v=>{
+      targetArr.push(v.target.result); done++;
+      const pct=Math.round(done/imgs.length*100);
+      if(pb){pb.style.width=pct+"%";pt.textContent=done===imgs.length?`✅ 已就绪 ${targetArr.length} 张 (${totalKb} KB)`:`加载中 ${done}/${imgs.length}...`;}
+      if(done===imgs.length&&onDone)onDone();
+    };
+    r.readAsDataURL(f);
+  });
+}
 
 function chkMatch(s,rd,rg){
   if(!s) return {ok:1,msg:"暂无基准"};
@@ -60,8 +86,18 @@ async function boot(){
   actId=all[0]?.id||null;
   if(window.innerWidth<=900) togSb(0);
   rSb(); rWs(); runAllPlgs();
+  bindDrop("gDropZone",fs=>readImgsProg(fs,gImgs,"gUpProg","gUpBar","gUpTxt",rGaiImgs));
+  bindDrop("qiFileDrop",fs=>loadTxtFile(fs[0],"qiT","qiSt"));
+  bindDrop("qiImgDrop",fs=>{const arr=[];readImgsProg(fs,arr,"qiUpProg","qiUpBar","qiUpTxt",()=>{tQI=arr[0]||"";sImg("qiP",tQI);});});
+  bindDrop("edImgDrop",fs=>{const arr=[];readImgsProg(fs,arr,null,null,null,()=>{tPI=arr[0]||"";sImg("edP",tPI);toast("✅ 已载入原图");});});
+  bindDrop("plgDropZone",fs=>loadTxtFile(fs[0],"plgTxt",null,addPlgTxt));
   if(getCl().auto&&hasCl()) await pullCl(1);
 }
+function loadTxtFile(f,txtId,stId,cb){
+  if(!f)return; if(stId)$(stId).textContent=`已读取：${f.name} (${(f.size/1024).toFixed(1)} KB)`;
+  const r=new FileReader(); r.onload=v=>{$(txtId).value=v.target.result; if(cb)cb();}; r.readAsText(f,"UTF-8");
+}
+
 function togSb(f){const s=$("sb"),b=$("bTogSb"),mk=$("sbMask"),c=typeof f==="boolean"?!f:!s.classList.contains("col");s.classList.toggle("col",c);b.textContent=c?"☰ 目录":"✕ 收起";mk.classList.toggle("on",!c&&window.innerWidth<=900);}
 function swV(v,si){cView=v;if(typeof si==="number")shIdx=si;rWs();if(v!=="chat")$("ws").scrollTop=0;}
 function setQf(m,b){qF=m;document.querySelectorAll(".qfb button").forEach(x=>x.classList.remove("on"));if(b)b.classList.add("on");rSb();}
@@ -126,9 +162,9 @@ function rWs(){
   $("bOrig").disabled=!(s&&s.imageData); $("bOrig").style.opacity=(s&&s.imageData)?"1":".45";
   $("stTxt").textContent=s?s.title:"纯框架模式";
 
-  if(cView==="chat"){ renderChatView(s); return; }
+  if(cView==="chat"){ renderChatView(); return; }
   if(!s){
-    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺云台账 V14.0</h2><p style="color:#64748b;margin-bottom:14px">支持导入数据包、☁️ 云端拉取、🤖 AI识图建单，或切换到【💬 AI顾问】直接对话。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ai" onclick="openGai()">🤖 AI识图</button><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 云同步拉取</button></div></div>`;
+    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺云台账 V14.2</h2><p style="color:#64748b;margin-bottom:14px">支持拖入/导入数据包、☁️ 云端拉取、🤖 AI识图建单，或切换到【💬 AI顾问】直接对话。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ai" onclick="openGai()">🤖 AI识图</button><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 云同步拉取</button></div></div>`;
     return;
   }
 
@@ -177,12 +213,8 @@ function rWs(){
     return;
   }
 
-  // Tab 3：带时间前缀的分析卡片 + 🔄 AI更新分析按钮
-  const cds=(s.analysis||[]).map((c,i)=>{
-    const tm=c.createdAt||s.date||"历史分析";
-    return `<div class="ac ${esc(c.type||(i===0?"engine":(i===1?"linkage":(i===2?"control":"field"))))}"><h4><span class="time-tag">🕒 ${esc(tm)}</span>${esc(c.title)}</h4><ul>${(c.items||[]).map(x=>`<li><span style="color:#0369a1;font-size:11px">[${esc(tm)}]</span> ${esc(x)}</li>`).join("")}</ul></div>`;
-  }).join("");
-  ws.innerHTML=`<div class="jc no-print"><span>🔍 动态引擎实时预测 + 历次带时间记录分析（保留历史方便对比变化）</span><div><button class="btn ai" id="reanaBtn" onclick="reanalyzeSheet()">🔄 AI更新分析</button> <button class="btn" style="border-color:#0369a1;color:#0369a1" onclick="openRole()">👷 岗位分析</button> <button class="btn pu" onclick="openDf()">🩺 纸病百科</button></div></div><div class="page"><header class="dh pmh"><div><h1>${esc(s.title)} · 动态分析与纸病预测</h1><div class="dhs">实时引擎 + 带时间戳的历史AI分析追踪</div></div><div class="dhm">归档分析 <strong>${ac} 项</strong></div></header><div class="ac risk"><h4><span class="time-tag">🕒 实时</span>🔮 动态纸病风险预测（随工艺及最新实测变化）</h4><ul>${da.predict.map(t=>`<li>${t}</li>`).join("")}</ul></div><div class="ac control"><h4><span class="time-tag">🕒 实时</span>🧪 湿部化工与助剂全维度评估</h4><ul>${da.chem.map(t=>`<li>${t}</li>`).join("")}</ul></div><div class="ac engine"><h4><span class="time-tag">🕒 实时</span>⚙️ 制浆配比与磨浆深度研判</h4><ul>${da.pulp.map(t=>`<li>${t}</li>`).join("")}</ul></div>${cds}</div>`;
+  const cds=(s.analysis||[]).map((c,i)=>{const tm=c.createdAt||s.date||"历史分析";return `<div class="ac ${esc(c.type||(i===0?"engine":(i===1?"linkage":(i===2?"control":"field"))))}"><h4><span class="time-tag">🕒 ${esc(tm)}</span>${esc(c.title)}</h4><ul>${(c.items||[]).map(x=>`<li><span style="color:#0369a1;font-size:11px">[${esc(tm)}]</span> ${esc(x)}</li>`).join("")}</ul></div>`;}).join("");
+  ws.innerHTML=`<div class="jc no-print"><span>🔍 动态引擎实时预测 + 历次带时间分析</span><div><button class="btn ai" id="reanaBtn" onclick="reanalyzeSheet()">🔄 AI更新分析</button> <button class="btn" style="border-color:#0369a1;color:#0369a1" onclick="openRole()">👷 岗位分析</button> <button class="btn pu" onclick="openDf()">🩺 纸病百科</button></div></div><div class="page"><header class="dh pmh"><div><h1>${esc(s.title)} · 动态分析与纸病预测</h1><div class="dhs">实时引擎 + 带时间戳的历史AI分析追踪</div></div><div class="dhm">归档分析 <strong>${ac} 项</strong></div></header><div class="ac risk"><h4><span class="time-tag">🕒 实时</span>🔮 动态纸病风险预测</h4><ul>${da.predict.map(t=>`<li>${t}</li>`).join("")}</ul></div><div class="ac control"><h4><span class="time-tag">🕒 实时</span>🧪 湿部化工与助剂评估</h4><ul>${da.chem.map(t=>`<li>${t}</li>`).join("")}</ul></div><div class="ac engine"><h4><span class="time-tag">🕒 实时</span>⚙️ 制浆配比与磨浆研判</h4><ul>${da.pulp.map(t=>`<li>${t}</li>`).join("")}</ul></div>${cds}</div>`;
 }
 
 // 纸病、改纸、插件、云同步、常规 CRUD
@@ -217,7 +249,7 @@ function getPlgs(){try{return JSON.parse(localStorage.getItem("sop_plugins")||"[
 function svPlgs(l){localStorage.setItem("sop_plugins",JSON.stringify(l));}
 function runAllPlgs(){getPlgs().filter(p=>p.on!==false).forEach(p=>{try{new Function("API",p.code)({$,all:()=>all,act:()=>all.find(x=>x.id===actId),dbPut,dbAll,rSb,rWs,cls,esc});}catch(e){console.error("插件错:"+p.name,e);}});}
 function openPlg(){rPlgL();$("plgM").classList.remove("hidden");}
-function rdPlgF(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=v=>{$("plgTxt").value=v.target.result;addPlgTxt();};r.readAsText(f,"UTF-8");e.target.value="";}
+function rdPlgF(e){const f=e.target.files[0];if(!f)return;loadTxtFile(f,"plgTxt",null,addPlgTxt);e.target.value="";}
 function addPlgTxt(){try{const p=JSON.parse(strip($("plgTxt").value));if(!p.id||!p.name||!p.code)throw new Error("缺id/name/code");const ls=getPlgs().filter(x=>x.id!==p.id);ls.push({...p,on:true});svPlgs(ls);$("plgTxt").value="";rPlgL();runAllPlgs();autoP();toast("✅ 插件《"+p.name+"》已安装并同步");}catch(e){alert("格式错："+e.message);}}
 async function togPlg(id){svPlgs(getPlgs().map(p=>p.id===id?{...p,on:p.on===false}:p));if(getCl().auto&&hasCl())await pushCl(1);location.reload();}
 async function delPlg(id){if(!confirm("卸载？"))return;svPlgs(getPlgs().filter(p=>p.id!==id));if(getCl().auto&&hasCl())await pushCl(1);location.reload();}
@@ -230,21 +262,9 @@ function togCl(){const m=$("clMd").value;$("clGB").classList.toggle("hidden",m!=
 function openCl(){const c=getCl();$("clMd").value=c.mode;$("clTk").value=c.token;$("clId").value=c.gistId;$("clUr").value=c.url;$("clKy").value=c.key;$("clAu").checked=c.auto;togCl();const st=$("clSt");st.textContent=hasCl()?("已绑定("+(localStorage.getItem("cl_ls")||"尚未同步")+")"):"未绑定，填Token后点“一键新建”";st.className="mb "+(hasCl()?"ok":"w");$("clM").classList.remove("hidden");}
 function svCl(){localStorage.setItem("cl_m",$("clMd").value);localStorage.setItem("cl_t",$("clTk").value.trim());localStorage.setItem("cl_g",$("clId").value.trim());localStorage.setItem("cl_u",$("clUr").value.trim());localStorage.setItem("cl_k",$("clKy").value.trim());localStorage.setItem("cl_a",$("clAu").checked?"1":"0");cls("clM");toast("云端配置已保存");}
 function mkBundle(sheets){return{__bundle:1,sheets,plugins:getPlgs(),wetChem:JSON.parse(localStorage.getItem("sop_wet_chem_data")||"[]"),defects:JSON.parse(localStorage.getItem("sop_dfs")||"[]"),chatSessions:JSON.parse(localStorage.getItem("sop_chat_sessions")||"[]")};}
-async function mkGist(){
-  const tk=$("clTk").value.trim();if(!tk)return alert("请填 GitHub Token！");
-  try{setClB("☁️ 建库中","a");const bd=mkBundle(await dbAll()),r=await fetch("https://api.github.com/gists",{method:"POST",headers:{"Authorization":"Bearer "+tk,"Content-Type":"application/json"},body:JSON.stringify({description:"造纸工艺云台账库",public:false,files:{"paper_mill_sop_db.json":{content:JSON.stringify(bd)}}})});if(!r.ok)throw new Error("HTTP "+r.status);const res=await r.json();$("clId").value=res.id;$("clAu").checked=true;svCl();localStorage.setItem("cl_ls","建库 "+new Date().toLocaleTimeString());setClB("☁️ 已同步","pm");alert("建库成功！Gist ID：\n"+res.id+"\n\n把同一串 Token 和 Gist ID 填到另一台设备即可同步！");}catch(e){setClB("☁️ 失败","d");alert("失败："+e.message);}
-}
-async function pushCl(si){
-  const c=getCl();if(!hasCl())return !si&&alert("请先配置云端！");
-  try{setClB("☁️ 上传中","a");const bd=mkBundle(await dbAll());if(c.mode==="gist"){const r=await fetch("https://api.github.com/gists/"+c.gistId,{method:"PATCH",headers:{"Authorization":"Bearer "+c.token,"Content-Type":"application/json"},body:JSON.stringify({files:{"paper_mill_sop_db.json":{content:JSON.stringify(bd)}}})});if(!r.ok)throw new Error("HTTP "+r.status);}else{const hd={"Content-Type":"application/json"};if(c.key)hd["Authorization"]="Bearer "+c.key;const r=await fetch(c.url,{method:"PUT",headers:hd,body:JSON.stringify(bd)});if(!r.ok)throw new Error("HTTP "+r.status);}localStorage.setItem("cl_ls","上传 "+new Date().toLocaleTimeString());setClB("☁️ 已同步","pm");toast("☁️ 已同步上传("+bd.sheets.length+"份)");}catch(e){setClB("☁️ 失败","d");if(!si)alert("上传失败："+e.message);else toast("云端上传失败",1);}
-}
-async function pullCl(si){
-  const c=getCl();if(!hasCl())return !si&&alert("请先配置云端！");
-  try{setClB("☁️ 拉取中","a");let data=null;if(c.mode==="gist"){const r=await fetch("https://api.github.com/gists/"+c.gistId+"?t="+Date.now(),{headers:{"Authorization":"Bearer "+c.token}});if(!r.ok)throw new Error("HTTP "+r.status);const g=await r.json(),f=g.files["paper_mill_sop_db.json"]||Object.values(g.files)[0];if(!f)throw new Error("云端无文件");let raw=f.content;if(f.truncated&&f.raw_url){const rr=await fetch(f.raw_url);raw=await rr.text();}data=JSON.parse(raw);}else{const hd={};if(c.key)hd["Authorization"]="Bearer "+c.key;const r=await fetch(c.url,{headers:hd});if(!r.ok)throw new Error("HTTP "+r.status);data=await r.json();}
-  const ls=Array.isArray(data)?data:(data.sheets||[]);for(const it of ls)if(it&&it.id&&it.title)await dbPut(it);
-  if(data&&data.__bundle){if(Array.isArray(data.plugins)){svPlgs(data.plugins);runAllPlgs();}if(Array.isArray(data.wetChem))localStorage.setItem("sop_wet_chem_data",JSON.stringify(data.wetChem));if(Array.isArray(data.defects))localStorage.setItem("sop_dfs",JSON.stringify(data.defects));if(Array.isArray(data.chatSessions))localStorage.setItem("sop_chat_sessions",JSON.stringify(data.chatSessions));}
-  all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));if(!all.some(x=>x.id===actId))actId=all[0]?.id||null;rSb();rWs();localStorage.setItem("cl_ls","拉取 "+new Date().toLocaleTimeString());setClB("☁️ 已同步","pm");toast("☁️ 已同步云端("+ls.length+"份)");}catch(e){setClB("☁️ 失败","d");if(!si)alert("拉取失败："+e.message);else toast("云端拉取失败",1);}
-}
+async function mkGist(){const tk=$("clTk").value.trim();if(!tk)return alert("请填 GitHub Token！");try{setClB("☁️ 建库中","a");const bd=mkBundle(await dbAll()),r=await fetch("https://api.github.com/gists",{method:"POST",headers:{"Authorization":"Bearer "+tk,"Content-Type":"application/json"},body:JSON.stringify({description:"造纸工艺云台账库",public:false,files:{"paper_mill_sop_db.json":{content:JSON.stringify(bd)}}})});if(!r.ok)throw new Error("HTTP "+r.status);const res=await r.json();$("clId").value=res.id;$("clAu").checked=true;svCl();localStorage.setItem("cl_ls","建库 "+new Date().toLocaleTimeString());setClB("☁️ 已同步","pm");alert("建库成功！Gist ID：\n"+res.id+"\n\n把同一串 Token 和 Gist ID 填到另一台设备即可同步！");}catch(e){setClB("☁️ 失败","d");alert("失败："+e.message);}}
+async function pushCl(si){const c=getCl();if(!hasCl())return !si&&alert("请先配置云端！");try{setClB("☁️ 上传中","a");const bd=mkBundle(await dbAll());if(c.mode==="gist"){const r=await fetch("https://api.github.com/gists/"+c.gistId,{method:"PATCH",headers:{"Authorization":"Bearer "+c.token,"Content-Type":"application/json"},body:JSON.stringify({files:{"paper_mill_sop_db.json":{content:JSON.stringify(bd)}}})});if(!r.ok)throw new Error("HTTP "+r.status);}else{const hd={"Content-Type":"application/json"};if(c.key)hd["Authorization"]="Bearer "+c.key;const r=await fetch(c.url,{method:"PUT",headers:hd,body:JSON.stringify(bd)});if(!r.ok)throw new Error("HTTP "+r.status);}localStorage.setItem("cl_ls","上传 "+new Date().toLocaleTimeString());setClB("☁️ 已同步","pm");toast("☁️ 已同步上传("+bd.sheets.length+"份)");}catch(e){setClB("☁️ 失败","d");if(!si)alert("上传失败："+e.message);else toast("云端上传失败",1);}}
+async function pullCl(si){const c=getCl();if(!hasCl())return !si&&alert("请先配置云端！");try{setClB("☁️ 拉取中","a");let data=null;if(c.mode==="gist"){const r=await fetch("https://api.github.com/gists/"+c.gistId+"?t="+Date.now(),{headers:{"Authorization":"Bearer "+c.token}});if(!r.ok)throw new Error("HTTP "+r.status);const g=await r.json(),f=g.files["paper_mill_sop_db.json"]||Object.values(g.files)[0];if(!f)throw new Error("云端无文件");let raw=f.content;if(f.truncated&&f.raw_url){const rr=await fetch(f.raw_url);raw=await rr.text();}data=JSON.parse(raw);}else{const hd={};if(c.key)hd["Authorization"]="Bearer "+c.key;const r=await fetch(c.url,{headers:hd});if(!r.ok)throw new Error("HTTP "+r.status);data=await r.json();}const ls=Array.isArray(data)?data:(data.sheets||[]);for(const it of ls)if(it&&it.id&&it.title)await dbPut(it);if(data&&data.__bundle){if(Array.isArray(data.plugins)){svPlgs(data.plugins);runAllPlgs();}if(Array.isArray(data.wetChem))localStorage.setItem("sop_wet_chem_data",JSON.stringify(data.wetChem));if(Array.isArray(data.defects))localStorage.setItem("sop_dfs",JSON.stringify(data.defects));if(Array.isArray(data.chatSessions))localStorage.setItem("sop_chat_sessions",JSON.stringify(data.chatSessions));}all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));if(!all.some(x=>x.id===actId))actId=all[0]?.id||null;rSb();rWs();localStorage.setItem("cl_ls","拉取 "+new Date().toLocaleTimeString());setClB("☁️ 已同步","pm");toast("☁️ 已同步云端("+ls.length+"份)");}catch(e){setClB("☁️ 失败","d");if(!si)alert("拉取失败："+e.message);else toast("云端拉取失败",1);}}
 function autoP(){if(getCl().auto&&hasCl()){clearTimeout(clT);clT=setTimeout(()=>pushCl(1),1000);}}
 
 function openTr(){rTr();$("trM").classList.remove("hidden");}
@@ -252,11 +272,11 @@ function rTr(){const f=$("trF").value,t=$("trT").value,rs=TR.filter(x=>(!f||x.f.
 function openCalc(){$("caM").classList.remove("hidden");}
 function cBk(){const t=parseFloat($("cTh").value),b=parseFloat($("cBw").value);$("cBR").textContent=(t>0&&b>0)?`松厚度=${(t/b).toFixed(3)} ｜ 紧度=${(b/t).toFixed(3)}`:"松厚度 = 厚度 ÷ 定量";}
 function cFl(){const d=parseFloat($("cDt").value),k=parseFloat($("cKg").value);$("cFR").textContent=(d>0&&k>=0)?`参考流量 = ${(d*k).toFixed(2)} L/H`:"参考流量：— L/H";}
-function rdQiF(e){const f=e.target.files[0];if(!f)return;$("qiSt").textContent=`已读：${f.name}`;const r=new FileReader();r.onload=v=>{$("qiT").value=v.target.result;};r.readAsText(f,"UTF-8");e.target.value="";}
+function rdQiF(e){loadTxtFile(e.target.files[0],"qiT","qiSt");e.target.value="";}
 function sImg(i,u){const e=$(i);if(u){e.src=u;e.classList.remove("hidden");}else{e.src="";e.classList.add("hidden");}}
-function rdImg(e,t){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=v=>{if(t==="p"){tPI=v.target.result;sImg("edP",tPI);}else{tQI=v.target.result;sImg("qiP",tQI);}};r.readAsDataURL(f);}
+function rdImg(e,t){const arr=[];readImgsProg(e.target.files,arr,t==="q"?"qiUpProg":null,t==="q"?"qiUpBar":null,t==="q"?"qiUpTxt":null,()=>{if(t==="p"){tPI=arr[0]||"";sImg("edP",tPI);}else{tQI=arr[0]||"";sImg("qiP",tQI);}});e.target.value="";}
 function openOrig(){const s=all.find(x=>x.id===actId);if(!s||!s.imageData)return toast("本单暂无原图",1);$("orF").src=s.imageData;$("orM").classList.remove("hidden");}
-function openQi(){tQI="";sImg("qiP","");$("qiSt").textContent="选 .txt/.json 自动读取";$("qiT").value="";$("qiM").classList.remove("hidden");}
+function openQi(){tQI="";sImg("qiP","");$("qiUpProg")?.classList.add("hidden");$("qiSt").textContent="支持选/拖放 .txt/.json 文件";$("qiT").value="";$("qiM").classList.remove("hidden");}
 async function doQi(){try{const raw=strip($("qiT").value);if(!raw)return alert("请先选文件或粘贴");const ps=JSON.parse(raw),ls=Array.isArray(ps)?ps:[ps];let ip=0;for(let i=0;i<ls.length;i++){const it=ls[i];if(it.shift&&(it.pmSummary||it.pulpLog||it.labResults)&&!it.lines){const tg=all.find(x=>x.id===actId);if(!tg)throw new Error("请先选工艺单");const ck=chkMatch(tg,it.date,it.grade);if(!ck.ok&&!confirm(`${ck.msg}\n\n仍加入《${tg.title}》？`))continue;tg.productionRecords=[{...it,id:"rec-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)},...(tg.productionRecords||[])];tg.updatedAt=Date.now();await dbPut(tg);ip=1;}else{await dbPut({...it,id:"sop-"+Date.now()+"-"+i+"-"+Math.random().toString(36).slice(2,6),date:it.date||new Date().toISOString().slice(0,10),imageData:it.imageData||(i===0?tQI:""),updatedAt:Date.now()+i});}}all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));if(!ip)actId=all[0]?.id||null;cls("qiM");rSb();if(ip)swV("production",0);else rWs();autoP();toast("✅ 导入成功");}catch(e){alert("失败："+e.message);}}
 function openEd(s){edId=s?s.id:null;$("edT").textContent=s?"编辑制浆":"新建工艺";flEd(s||{category:sCat!=="全部"?sCat:"白芯烟包",title:"",subtitle:"",date:new Date().toISOString().slice(0,10),specs:"",certTag:"",lines:[],ratios:[],notices:[],transitionAlerts:[],imageData:""});$("edM").classList.remove("hidden");}
 function flEd(d){$("fCat").value=d.category||"";$("fTit").value=d.title||"";$("fSub").value=d.subtitle||"";$("fDt").value=d.date||"";$("fSp").value=d.specs||"";$("fCg").value=d.certTag||"";$("fLn").value=(d.lines||[]).map(l=>`${l.name||""}|${l.furnish||""}|${l.csf||""}|${l.note||""}|${l.highlight?1:0}`).join("\n");$("fRt").value=(d.ratios||[]).map(r=>`${r.layer||""}|${r.spec||""}|${r.formula||""}|${r.actual||""}`).join("\n");$("fNt").value=(d.notices||[]).join("\n");$("fTa").value=(d.transitionAlerts||[]).join("\n");if(d.imageData!==undefined){tPI=d.imageData||"";sImg("edP",tPI);}}
