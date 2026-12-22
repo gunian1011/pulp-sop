@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>造纸工艺智能云台账 V14.2</title>
+<title>造纸工艺智能云台账 V14.3</title>
 <link rel="stylesheet" href="style.css?v=14.2" />
 </head>
 <body>
@@ -12,14 +12,15 @@
 
 <aside class="sb" id="sb">
   <div class="sbh">
-    <div><h2>造纸工艺台账 <button class="ver-btn" onclick="openVer()">V14.2 ▾</button></h2><p>AI识图 · 岗位分析 · 动态预测</p></div>
+    <div><h2>造纸工艺台账 <button class="ver-btn" onclick="openVer()">V14.3 ▾</button></h2><p>AI识图 · 岗位分析 · 动态预测</p></div>
     <button class="sbc" onclick="togSb(0)">✕</button>
   </div>
   <div class="sbctrl"><button class="bnew" onclick="openEd(null)">+ 手动新建工艺单</button><input class="si" id="qSearch" placeholder="搜索品名、客户、定量、化工..." oninput="rSb()" /></div>
   <div class="sbtools">
     <button class="sbt pu" onclick="openDf()">🩺 纸病预测</button><button class="sbt te" onclick="openCo()">🔄 改纸分析</button>
-    <button class="sbt" style="border-color:#0369a1;color:#0369a1;background:#eff6ff" onclick="openRole()">👷 岗位分析</button><button class="sbt w" onclick="openTr()">🚫 排产禁忌</button>
-    <button class="sbt" onclick="openCalc()">📐 松厚/流量</button><button class="sbt" onclick="openPlg()">🧩 插件扩展</button>
+    <button class="sbt" style="border-color:#0369a1;color:#0369a1;background:#eff6ff" onclick="openRole()">👷 岗位分析</button><button class="sbt te" onclick="openWC()">🧪 湿部化工</button>
+    <button class="sbt w" onclick="openTr()">🚫 排产禁忌</button><button class="sbt" onclick="openCalc()">📐 松厚/流量</button>
+    <button class="sbt" style="grid-column:1/-1" onclick="openPlg()">🧩 插件扩展（导入/管理自定义插件）</button>
   </div>
   <div class="qfb"><button class="on" onclick="setQf('all',this)">全部</button><button onclick="setQf('prod',this)">🏭含生产</button><button onclick="setQf('hl',this)">🟩重点</button><button onclick="setQf('pm',this)">纯抄纸</button><button onclick="setQf('pl',this)">纯制浆</button></div>
   <div class="cps" id="catPills"></div><div class="sl" id="sList"></div>
@@ -36,7 +37,9 @@
       <button class="btn p" onclick="window.print()">🖨️ 打印</button>
       <button class="btn" onclick="togMore(event)">⚙️ 更多 ▾</button>
       <div class="more-menu hidden" id="moreMenu">
-        <button onclick="openVer()">📜 版本更新日志 (V14.2)</button>
+        <button onclick="openVer()">📜 版本更新日志 (V14.3)</button>
+        <button onclick="openWC()">🧪 湿部化工百科</button>
+        <button onclick="openPlg()">🧩 插件扩展管理</button>
         <button onclick="edCur()">✏️ 编辑制浆标准</button>
         <button onclick="openPm()">✏️ 编辑抄纸标准</button>
         <button onclick="openProd(null)">🏭 + 新增生产班次</button>
@@ -59,15 +62,40 @@
   <div class="ws" id="ws"></div>
 </main>
 
-<div class="mbk hidden" id="verM" onclick="if(event.target===this)cls('verM')"><div class="md" style="max-width:700px"><div class="mdh"><h3>📜 版本升级历史与功能说明（当前 V14.2）</h3><button class="mdc" onclick="cls('verM')">✕</button></div><div class="mdb" id="verBody"></div></div></div>
+<div class="mbk hidden" id="verM" onclick="if(event.target===this)cls('verM')"><div class="md" style="max-width:700px"><div class="mdh"><h3>📜 版本升级历史与功能说明（当前 V14.3）</h3><button class="mdc" onclick="cls('verM')">✕</button></div><div class="mdb" id="verBody"></div></div></div>
 
 <div class="mbk hidden" id="gaiM" onclick="if(event.target===this)cls('gaiM')"><div class="md" style="max-width:820px">
   <div class="mdh" style="background:linear-gradient(90deg,#1e3a5f,#0284c7)"><h3>🤖 AI 配置与全能识图中心</h3><button class="mdc" onclick="cls('gaiM')">✕</button></div>
   <div class="mdb" id="gaiBody">
     <div class="cbx">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+        <button class="btn p" id="pvBtnGem" onclick="setProvQuick('gemini')">✨ Google Gemini (免费额度)</button>
+        <button class="btn pm" id="pvBtnGpt" onclick="setProvQuick('chatgpt')">🤖 ChatGPT / OpenAI 官方</button>
+        <button class="btn" id="pvBtnOai" onclick="setProvQuick('openai')">🇨🇳 国内接口 / 中转站</button>
+      </div>
       <div class="fg">
-        <div class="fgr"><label>AI 大模型平台</label><select id="gProv" onchange="togGaiP(true)"><option value="gemini">Google Gemini 官方 (免费额度/海外)</option><option value="chatgpt">ChatGPT / OpenAI 官方 (api.openai.com)</option><option value="openai">国内兼容或中转接口 (硅基流动/百炼/智谱)</option></select></div>
-        <div class="fgr"><label>模型快速选择（随平台自动切换）</label><select id="gModSel" onchange="if(this.value)$('gMod').value=this.value"></select></div>
+        <div class="fgr"><label>当前平台</label><select id="gProv" onchange="togGaiP(true)"><option value="gemini">Google Gemini 官方</option><option value="chatgpt">ChatGPT / OpenAI 官方 (api.openai.com)</option><option value="openai">国内兼容或中转接口</option></select></div>
+        <div class="fgr"><label>模型选择（全部可见，选模型自动切平台）</label><select id="gModSel" onchange="onModSelChg(this.value)">
+          <optgroup label="--- 🤖 ChatGPT / OpenAI 官方 ---">
+            <option value="gpt-6.1-terra">gpt-6.1-terra (ChatGPT视觉识图·推荐)</option>
+            <option value="gpt-6-luna">gpt-6-luna (超低价轻量)</option>
+            <option value="gpt-6.2-sol">gpt-6.2-sol (均衡主力)</option>
+            <option value="gpt-6.3-astra">gpt-6.3-astra (旗舰深度)</option>
+            <option value="gpt-4o">gpt-4o (兼容旧Key)</option>
+          </optgroup>
+          <optgroup label="--- ✨ Google Gemini 官方 ---">
+            <option value="gemini-3.8-flash">gemini-3.8-flash (免费20次/天)</option>
+            <option value="gemini-4-hydrogen">gemini-4-hydrogen (Gemini4·免费备用)</option>
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview (免费备用)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (轻量备用)</option>
+          </optgroup>
+          <optgroup label="--- 🇨🇳 国内视觉模型 ---">
+            <option value="Qwen/Qwen2.5-VL-72B-Instruct">硅基流动: Qwen2.5-VL-72B</option>
+            <option value="qwen-vl-max">百炼: qwen-vl-max</option>
+            <option value="glm-4v-plus">智谱: glm-4v-plus</option>
+          </optgroup>
+          <option value="">自定义模型...</option>
+        </select></div>
         <div class="fgr"><label>当前使用模型 ID</label><input id="gMod" value="gemini-3.8-flash" /></div>
         <div class="fgr"><label>API Key (仅存本机，不传GitHub)</label><input type="password" id="gKey" placeholder="AIza... 或 sk-..." /></div>
         <div class="fgr full hidden" id="gUrlB"><label>兼容/中转接口 Base URL</label><input id="gUrl" placeholder="https://api.siliconflow.cn/v1" /></div>
@@ -143,17 +171,8 @@
 <div class="mbk hidden" id="qiM" onclick="if(event.target===this)cls('qiM')"><div class="md" style="max-width:620px">
   <div class="mdh" style="background:var(--a)"><h3>📥 导入数据（支持直接拖入 .txt / .json 或图片）</h3><button class="mdc" onclick="cls('qiM')">✕</button></div>
   <div class="mdb">
-    <div class="fpb" id="qiFileDrop">
-      <button class="btn a" onclick="$('qiF').click()">📂 选/拖入 .txt/.json 文件</button>
-      <span id="qiSt" style="font-size:12px;color:#0e7490">支持拖放文件到这里</span>
-      <input type="file" id="qiF" accept=".txt,.json,text/plain,application/json" class="hidden" onchange="rdQiF(event)" />
-    </div>
-    <div class="uz" id="qiImgDrop" onclick="$('qiI').click()">
-      <div><strong>可选：点击/拖入/粘贴原图截图</strong></div>
-      <input type="file" id="qiI" accept="image/*" class="hidden" onchange="rdImg(event,'q')" />
-      <div class="prog-wrap hidden" id="qiUpProg"><div class="prog-bar" id="qiUpBar"></div><span id="qiUpTxt">0%</span></div>
-      <img id="qiP" class="hidden" />
-    </div>
+    <div class="fpb" id="qiFileDrop"><button class="btn a" onclick="$('qiF').click()">📂 选/拖入 .txt/.json 文件</button><span id="qiSt" style="font-size:12px;color:#0e7490">支持拖放文件到这里</span><input type="file" id="qiF" accept=".txt,.json,text/plain,application/json" class="hidden" onchange="rdQiF(event)" /></div>
+    <div class="uz" id="qiImgDrop" onclick="$('qiI').click()"><div><strong>可选：点击/拖入/粘贴原图截图</strong></div><input type="file" id="qiI" accept="image/*" class="hidden" onchange="rdImg(event,'q')" /><div class="prog-wrap hidden" id="qiUpProg"><div class="prog-bar" id="qiUpBar"></div><span id="qiUpTxt">0%</span></div><img id="qiP" class="hidden" /></div>
     <div class="fgr full"><label>JSON 内容：</label><textarea id="qiT" rows="6"></textarea></div>
   </div>
   <div class="mdf"><button class="btn" onclick="cls('qiM')">取消</button><button class="btn a" onclick="doQi()">校验并添加</button></div>
@@ -216,6 +235,6 @@
 <div class="mbk hidden" id="orM" onclick="if(event.target===this)cls('orM')"><div class="md" style="max-width:880px"><div class="mdh"><h3>原图对照</h3><button class="mdc" onclick="cls('orM')">✕</button></div><div class="mdb" style="text-align:center"><img id="orF" style="max-width:100%" /></div></div></div>
 
 <script src="app.js?v=14.2"></script>
-<script src="ai_ext.js?v=14.2"></script>
+<script src="ai_ext.js?v=14.3"></script>
 </body>
 </html>
