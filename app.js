@@ -30,6 +30,103 @@ const strip=s=>String(s||"").trim().replace(FS,"").replace(FE,"").trim();
 const esc=s=>s==null?"":String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const num=s=>{const m=s?String(s).match(/(\d+(?:\.\d+)?)/):null;return m?parseFloat(m[1]):null;};
 function nowStr(){const d=new Date(),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;}
+
+/* ============ V14.4 通用规范化：日期 / 班次 / 文本清理 ============ */
+function pad2(n){return String(n).padStart(2,"0");}
+function todayStr(){const d=new Date();return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;}
+// 统一日期：图片无年份（或AI臆测出往年年份）时，一律落到当前年份；无法解析则取今天
+function normDate(v){
+  const td=todayStr(),cy=+td.slice(0,4);
+  const ok=(y,m,d)=>y>2000&&y<cy+2&&m>=1&&m<=12&&d>=1&&d<=31;
+  const nums=(String(v==null?"":v).match(/\d+/g)||[]).map(Number);
+  if(nums.length>=3&&nums[0]>1000){
+    let y=nums[0]; if(y!==cy)y=cy;              // 无年份却识别出 2023 等 → 强制当前年
+    if(ok(y,nums[1],nums[2]))return `${y}-${pad2(nums[1])}-${pad2(nums[2])}`;
+  }
+  if(nums.length>=2&&ok(cy,nums[0],nums[1]))return `${cy}-${pad2(nums[0])}-${pad2(nums[1])}`;
+  if(nums.length===1){
+    const n=String(nums[0]);
+    if(n.length===8){const m=+n.slice(4,6),d=+n.slice(6,8);if(ok(cy,m,d))return `${cy}-${pad2(m)}-${pad2(d)}`;}
+    if(n.length===4){const m=+n.slice(0,2),d=+n.slice(2,4);if(ok(cy,m,d))return `${cy}-${pad2(m)}-${pad2(d)}`;}
+  }
+  return td;
+}
+function normShift(v){
+  let s=String(v==null?"":v).trim().replace(/^[\-—–\s]+|[\-—–\s]+$/g,"");
+  if(!s)return "班次待补";
+  if(!/[\/／]/.test(s)){
+    if(/^(白)/.test(s))return "白班";
+    if(/^(早)/.test(s))return "早班";
+    if(/^(中)/.test(s))return "中班";
+    if(/^(夜|晚)/.test(s))return "夜班";
+  }
+  return s;
+}
+// 清理 markdown / 列表符号 / 连字符 / HTML 残留，保证纯文本入栏
+function cleanTxt(v){
+  let s=String(v==null?"":v).replace(/\r/g,"");
+  s=s.replace(/\x60{3}[a-zA-Z]*/g,"").replace(/\x60/g,"");
+  s=s.replace(/<\/?[^>]{1,40}>/g,"");
+  s=s.replace(/\*\*|__|~~/g,"");
+  s=s.replace(/[ \t]*#{1,6}[ \t]+/g,"");
+  s=s.replace(/^[ \t]*[-–—•·*>+]+[ \t]*/gm,"");
+  s=s.replace(/^[ \t]*\d{1,2}[.、)）][ \t]*(?!\d)/gm,"");
+  s=s.replace(/^[ \t]*[（(]\d{1,2}[）)][ \t]*/gm,"");
+  s=s.replace(/^[ \t]*[-–—_=]{3,}[ \t]*$/gm,"");
+  s=s.replace(/[ \t]*[-–—_=]{3,}[ \t]*/g,"");
+  s=s.replace(/[ \t]{2,}/g," ").replace(/\n{3,}/g,"\n\n").trim();
+  return s;
+}
+function cleanList(arr){
+  const a=Array.isArray(arr)?arr:[arr];
+  return a.map(x=>cleanTxt(typeof x==="object"&&x?JSON.stringify(x):x)).filter(Boolean);
+}
+// 字段关键词映射：把 AI 给出的项目名对齐到生产台账字段
+const FLD_KEYS={
+  speed:["网速","车速","抄速"],coat:["涂布","涂布量"],calender:["压光"],press:["压榨","线压"],
+  moisture:["水分","含水"],basisWt:["定量","克重","基重"],thickness:["厚度"],dryers:["烘缸","干燥","汽压"],
+  additives:["助剂","化学品","加药"],rod:["施胶棒","刮棒","棒号"],plyConc:["浓度","浆浓"],
+  foldCD:["耐折cd","横向耐折","耐折(横)"],foldMD:["耐折md","纵向耐折","耐折(纵)"],
+  bond:["结合力","层间结合","结合"],stiffCD:["挺度cd","横向挺度"],stiffMD:["挺度md","纵向挺度"],
+  pickTop:["表强正","正面表强","表强(正)"],pickBot:["表强反","反面表强","表强(反)"],color:["色相","颜色"]
+};
+function fldOf(item){
+  const k=String(item||"").toLowerCase().replace(/\s/g,"");
+  for(const[f,ws]of Object.entries(FLD_KEYS))if(ws.some(w=>k.includes(w.toLowerCase())))return f;
+  return "";
+}
+// 把 AI 识别的工艺/生产要素落到工艺单（生产界面展示 + 能对上的直接回填最新班次）
+function applyAiCraft(s,rows){
+  if(!s)return 0;
+  const cl=(Array.isArray(rows)?rows:[]).map(r=>({item:cleanTxt(r&&(r.item||r.name)),value:cleanTxt(r&&(r.value||r.val)),note:cleanTxt(r&&(r.note||r.desc))})).filter(r=>r.item||r.value);
+  if(!cl.length)return 0;
+  const map=new Map((s.aiCraft||[]).filter(r=>r&&r.item).map(r=>[r.item,r]));
+  cl.forEach(r=>{if(r.item)map.set(r.item,{...r,updatedAt:Date.now()});});
+  s.aiCraft=[...map.values()];
+  const rec=(s.productionRecords||[])[0];
+  if(rec){
+    rec.pmSummary=rec.pmSummary||{}; rec.labResults=rec.labResults||{};
+    cl.forEach(r=>{const f=fldOf(r.item);if(!f||!r.value)return;
+      if(["foldCD","foldMD","bond","stiffCD","stiffMD","pickTop","pickBot","color"].includes(f))rec.labResults[f]=r.value;
+      else if(f==="moisture"){rec.pmSummary.moisture=r.value;rec.labResults.moisture=r.value;}
+      else rec.pmSummary[f]=r.value;});
+  }
+  return cl.length;
+}
+function aiCraftHtml(s){
+  const rows=((s&&s.aiCraft)||[]).filter(r=>r&&(r.item||r.value));
+  if(!rows.length)return "";
+  return `<div class="st prt"><span>🤖 AI 识别工艺与生产要素（逐项入栏）</span></div><div class="tw"><table class="prt"><thead><tr><th>项目</th><th>识别值</th><th>说明与依据</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="cc" style="width:22%"><strong>${esc(r.item||"—")}</strong></td><td class="mn" style="text-align:left">${esc(r.value||"—")}</td><td style="color:var(--mu)">${esc(r.note||"—")}</td></tr>`).join("")}</tbody></table></div>`;
+}
+// 生产班次里的分析结论统一抽到【预测分析】页面展示
+function prodAnalysisCards(s){
+  return ((s&&s.productionRecords)||[]).map(r=>{
+    const ins=cleanTxt(r&&r.labResults&&r.labResults.shiftInsight);
+    if(!ins)return null;
+    const items=ins.split(/\n|[；;]/).map(x=>cleanTxt(x)).filter(x=>x.length>1);
+    return {type:"prod-cmp",title:`🏭 ${cleanTxt(r.date)} ${cleanTxt(r.shift)} 班次分析结论`,createdAt:cleanTxt(r.date),items:items.length?items:[ins]};
+  }).filter(Boolean);
+}
 function toast(msg,err){const b=$("toastBox");b.textContent=msg;b.className="toast"+(err?" err":"");clearTimeout(b._t);b._t=setTimeout(()=>b.classList.add("hidden"),2600);}
 function setFs(p){const c=Math.max(11,Math.min(22,p));document.documentElement.style.setProperty("--fs",c+"px");$("fsV").textContent=c+"px";localStorage.setItem("sop_font_size",c);}
 function chFs(d){setFs(parseInt(localStorage.getItem("sop_font_size")||"13",10)+d);toast("字体 "+$("fsV").textContent);}
@@ -197,7 +294,7 @@ function rWs(){
   }
 
   if(cView==="production"){
-    if(!recs.length){ws.innerHTML=`<div class="jc no-print"><span>暂无实际生产台账。</span><div><button class="btn" onclick="swV('process')">← 返回标准工艺</button> <button class="btn pr" onclick="openProd(null)">+ 新增班次</button></div></div>`;return;}
+    if(!recs.length){ws.innerHTML=`<div class="jc no-print"><span>暂无实际生产台账${(s.aiCraft||[]).length?"（已有 AI 识别工艺要素）":""}。</span><div><button class="btn" onclick="swV('process')">← 返回标准工艺</button> <button class="btn pr" onclick="openProd(null)">+ 新增班次</button> <button class="btn ai" onclick="openGai()">🤖 AI识图补录</button></div></div>${(s.aiCraft||[]).length?`<div class="page"><header class="dh prh"><div><h1>${esc(s.title)} · AI 识别要素</h1><div class="dhs">识别结果已按字段逐项入栏</div></div><div class="dhm">关联：<strong>${esc(s.title)}</strong></div></header>${aiCraftHtml(s)}</div>`:""}`;return;}
     if(shIdx>=recs.length) shIdx=0;
     const pills=recs.map((r,i)=>`<button class="sp ${shIdx===i?'on':''}" onclick="swV('production',${i})">${esc(r.label||(r.date+" "+r.shift))}</button>`).join("")+`<button class="sp ${shIdx===-1?'on':''}" onclick="swV('production',-1)">📊 多班次对比</button>`;
     if(shIdx===-1){
@@ -208,13 +305,14 @@ function rWs(){
     const r=recs[shIdx], mr=chkMatch(s,r.date,r.grade), p=r.pmSummary, g=r.pulpLog, l=r.labResults;
     const pH=p?`<div class="st prt"><span>一、纸机运行记录</span><span class="bpr">${esc(p.speed||"")}</span></div><div class="kg"><div class="kb"><div class="kl">网速/卷曲</div><div class="kv">${esc(p.speed)}</div></div><div class="kb"><div class="kl">涂布/浓度</div><div class="kv">${esc(p.coat)}</div></div><div class="kb"><div class="kl">水分(原/成)</div><div class="kv">${esc(p.moisture)}</div></div><div class="kb"><div class="kl">厚度(原/成)</div><div class="kv">${esc(p.thickness)}</div></div></div><div class="tw"><table class="prt"><tbody><tr><td class="cc" style="width:16%"><strong>压光</strong></td><td style="width:34%">${esc(p.calender)}</td><td class="cc" style="width:16%"><strong>定量</strong></td><td style="width:34%">${esc(p.basisWt)}</td></tr><tr><td class="cc"><strong>压榨线压</strong></td><td colspan="3">${esc(p.press)}</td></tr><tr><td class="cc"><strong>施胶棒</strong></td><td>${esc(p.rod)}</td><td class="cc"><strong>各浆浓度</strong></td><td>${esc(p.plyConc)}</td></tr><tr><td class="cc"><strong>助剂稀释</strong></td><td colspan="3">${esc(p.additives)}</td></tr><tr><td class="cc"><strong>烘缸温压</strong></td><td colspan="3">${esc(p.dryers)}</td></tr>${p.note?`<tr><td class="cc"><strong>备注</strong></td><td colspan="3">${esc(p.note)}</td></tr>`:""}</tbody></table></div>${(r.pmLayers||[]).length?`<div class="tw"><table class="prt"><thead><tr><th>层</th><th>配比</th><th>绝干</th><th>定量/流</th><th>浆网/头</th><th>电/频</th><th>pH</th><th>铝</th><th>PID</th><th>松香</th><th>刀口</th><th>消泡</th></tr></thead><tbody>${r.pmLayers.map(x=>`<tr><td class="cc"><strong>${esc(x.layer)}</strong></td><td>${esc(x.ratio)}</td><td class="mn">${esc(x.dry)}</td><td class="mn">${esc(x.wtFlow)}</td><td class="mn">${esc(x.jwHead)}</td><td class="mn">${esc(x.currFreq)}</td><td class="cc">${esc(x.ph)}</td><td class="cc">${esc(x.alum)}</td><td class="mn">${esc(x.pid)}</td><td class="cc">${esc(x.rosin)}</td><td class="mn">${esc(x.blade)}</td><td class="cc">${esc(x.defoam)}</td></tr>`).join("")}</tbody></table></div>`:""}`:"";
     const gH=g?`<div class="st prt"><span>二、制浆记录</span></div><div class="tw"><table class="prt"><thead><tr><th>浆线</th><th>原料与切换</th><th>功率</th><th>能耗</th><th>流量</th><th>游离度</th></tr></thead><tbody>${(g.refining||[]).map(rf=>`<tr><td class="cc"><strong>${esc(rf.line)}</strong></td><td>${esc(rf.pulp)}</td><td class="mn">${esc(rf.power)}</td><td class="mn">${esc(rf.energy)}</td><td class="mn">${esc(rf.flow)}</td><td class="mn">${esc(rf.csfStd)}</td></tr>`).join("")}</tbody></table></div>${(g.ratioTimeline||[]).length?`<div class="nb prb"><h3>配比调整时间轴</h3><ul>${g.ratioTimeline.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}`:"";
-    const lH=l?`<div class="st prt"><span>三、物性实测与结论</span></div><div class="tw"><table class="prt"><tbody><tr><td class="cc" style="width:16%"><strong>耐折</strong></td><td style="width:34%"><strong>${esc(l.foldCD)}｜${esc(l.foldMD)}</strong></td><td class="cc" style="width:16%"><strong>结合力</strong></td><td style="width:34%"><strong>${esc(l.bond)}</strong></td></tr><tr><td class="cc"><strong>挺度</strong></td><td>${esc(l.stiffCD)}｜${esc(l.stiffMD)}</td><td class="cc"><strong>水/压</strong></td><td>${esc(l.moisture)}｜${esc(l.pressure)}</td></tr><tr><td class="cc"><strong>表强</strong></td><td colspan="3">正:<strong>${esc(l.pickTop)}</strong> ｜ 反:<strong>${esc(l.pickBot)}</strong></td></tr><tr><td class="cc"><strong>色相</strong></td><td colspan="3">${esc(l.color)}</td></tr></tbody></table></div>${l.shiftInsight?`<div class="ac field"><h4>本班分析结论</h4><p>${esc(l.shiftInsight)}</p></div>`:""}`:"";
-    ws.innerHTML=`<div class="shb no-print"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><strong style="color:var(--pr)">🏭 实际生产台账</strong><div><button class="btn pr" onclick="openProd(null)">+ 新增</button> <button class="btn" onclick="openProd(${shIdx})">编辑</button> <button class="btn d" onclick="delProd(${shIdx})">删除</button> <button class="btn" onclick="swV('process')">← 工艺</button> <button class="btn pm" onclick="swV('analysis')">预测</button></div></div><div class="shp">${pills}</div></div><div class="page"><header class="dh prh"><div><h1>${esc(r.date)} ${esc(r.shift)} · 生产台账</h1><div class="dhs">${esc(r.grade)}</div></div><div class="dhm">关联：<strong>${esc(s.title)}</strong></div></header><div class="mb ${mr.ok?'ok':'w'}">${esc(mr.msg)}</div>${pH}${gH}${lH}</div>`;
+    const lH=l?`<div class="st prt"><span>三、物性实测与结论</span></div><div class="tw"><table class="prt"><tbody><tr><td class="cc" style="width:16%"><strong>耐折</strong></td><td style="width:34%"><strong>${esc(l.foldCD)}｜${esc(l.foldMD)}</strong></td><td class="cc" style="width:16%"><strong>结合力</strong></td><td style="width:34%"><strong>${esc(l.bond)}</strong></td></tr><tr><td class="cc"><strong>挺度</strong></td><td>${esc(l.stiffCD)}｜${esc(l.stiffMD)}</td><td class="cc"><strong>水/压</strong></td><td>${esc(l.moisture)}｜${esc(l.pressure)}</td></tr><tr><td class="cc"><strong>表强</strong></td><td colspan="3">正:<strong>${esc(l.pickTop)}</strong> ｜ 反:<strong>${esc(l.pickBot)}</strong></td></tr><tr><td class="cc"><strong>色相</strong></td><td colspan="3">${esc(l.color)}</td></tr></tbody></table></div>${l.shiftInsight?`<div class="ac field" style="margin-top:8px"><h4>本班分析结论</h4><ul>${cleanList(String(l.shiftInsight).split(/\n|[；;]/)).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}`:"";
+    ws.innerHTML=`<div class="shb no-print"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><strong style="color:var(--pr)">🏭 实际生产台账</strong><div><button class="btn pr" onclick="openProd(null)">+ 新增</button> <button class="btn" onclick="openProd(${shIdx})">编辑</button> <button class="btn d" onclick="delProd(${shIdx})">删除</button> <button class="btn" onclick="swV('process')">← 工艺</button> <button class="btn pm" onclick="swV('analysis')">预测</button></div></div><div class="shp">${pills}</div></div><div class="page"><header class="dh prh"><div><h1>${esc(r.date)} ${esc(r.shift)} · 生产台账</h1><div class="dhs">${esc(r.grade)}</div></div><div class="dhm">关联：<strong>${esc(s.title)}</strong></div></header><div class="mb ${mr.ok?'ok':'w'}">${esc(mr.msg)}</div>${pH}${aiCraftHtml(s)}${gH}${lH}</div>`;
     return;
   }
 
-  const cds=(s.analysis||[]).map((c,i)=>{const tm=c.createdAt||s.date||"历史分析";return `<div class="ac ${esc(c.type||(i===0?"engine":(i===1?"linkage":(i===2?"control":"field"))))}"><h4><span class="time-tag">🕒 ${esc(tm)}</span>${esc(c.title)}</h4><ul>${(c.items||[]).map(x=>`<li><span style="color:#0369a1;font-size:11px">[${esc(tm)}]</span> ${esc(x)}</li>`).join("")}</ul></div>`;}).join("");
-  ws.innerHTML=`<div class="jc no-print"><span>🔍 动态引擎实时预测 + 历次带时间分析</span><div><button class="btn ai" id="reanaBtn" onclick="reanalyzeSheet()">🔄 AI更新分析</button> <button class="btn" style="border-color:#0369a1;color:#0369a1" onclick="openRole()">👷 岗位分析</button> <button class="btn pu" onclick="openDf()">🩺 纸病百科</button></div></div><div class="page"><header class="dh pmh"><div><h1>${esc(s.title)} · 动态分析与纸病预测</h1><div class="dhs">实时引擎 + 带时间戳的历史AI分析追踪</div></div><div class="dhm">归档分析 <strong>${ac} 项</strong></div></header><div class="ac risk"><h4><span class="time-tag">🕒 实时</span>🔮 动态纸病风险预测</h4><ul>${da.predict.map(t=>`<li>${t}</li>`).join("")}</ul></div><div class="ac control"><h4><span class="time-tag">🕒 实时</span>🧪 湿部化工与助剂评估</h4><ul>${da.chem.map(t=>`<li>${t}</li>`).join("")}</ul></div><div class="ac engine"><h4><span class="time-tag">🕒 实时</span>⚙️ 制浆配比与磨浆研判</h4><ul>${da.pulp.map(t=>`<li>${t}</li>`).join("")}</ul></div>${cds}</div>`;
+  const allCards=[...prodAnalysisCards(s),...(s.analysis||[])];
+  const cds=allCards.map((c,i)=>{const tm=c.createdAt||s.date||"历史分析";return `<div class="ac ${esc(c.type||(i===0?"engine":(i===1?"linkage":(i===2?"control":"field"))))}"><h4><span class="time-tag">🕒 ${esc(tm)}</span>${esc(c.title)}</h4><ul>${(c.items||[]).map(x=>`<li><span style="color:#0369a1;font-size:11px">[${esc(tm)}]</span> ${esc(x)}</li>`).join("")}</ul></div>`;}).join("");
+  ws.innerHTML=`<div class="jc no-print"><span>🔍 动态引擎实时预测 + 历次带时间分析</span><div><button class="btn ai" id="reanaBtn" onclick="reanalyzeSheet()">🔄 AI更新分析</button> <button class="btn" style="border-color:#0369a1;color:#0369a1" onclick="openRole()">👷 岗位分析</button> <button class="btn pu" onclick="openDf()">🩺 纸病百科</button></div></div><div class="page"><header class="dh pmh"><div><h1>${esc(s.title)} · 动态分析与纸病预测</h1><div class="dhs">实时引擎 + 带时间戳的历史AI分析追踪</div></div><div class="dhm">分析卡片 <strong>${allCards.length} 项</strong></div></header><div class="ac risk"><h4><span class="time-tag">🕒 实时</span>🔮 动态纸病风险预测</h4><ul>${da.predict.map(t=>`<li>${t}</li>`).join("")}</ul></div><div class="ac control"><h4><span class="time-tag">🕒 实时</span>🧪 湿部化工与助剂评估</h4><ul>${da.chem.map(t=>`<li>${t}</li>`).join("")}</ul></div><div class="ac engine"><h4><span class="time-tag">🕒 实时</span>⚙️ 制浆配比与磨浆研判</h4><ul>${da.pulp.map(t=>`<li>${t}</li>`).join("")}</ul></div>${cds}</div>`;
 }
 
 // 纸病、改纸、插件、云同步、常规 CRUD
@@ -277,15 +375,15 @@ function sImg(i,u){const e=$(i);if(u){e.src=u;e.classList.remove("hidden");}else
 function rdImg(e,t){const arr=[];readImgsProg(e.target.files,arr,t==="q"?"qiUpProg":null,t==="q"?"qiUpBar":null,t==="q"?"qiUpTxt":null,()=>{if(t==="p"){tPI=arr[0]||"";sImg("edP",tPI);}else{tQI=arr[0]||"";sImg("qiP",tQI);}});e.target.value="";}
 function openOrig(){const s=all.find(x=>x.id===actId);if(!s||!s.imageData)return toast("本单暂无原图",1);$("orF").src=s.imageData;$("orM").classList.remove("hidden");}
 function openQi(){tQI="";sImg("qiP","");$("qiUpProg")?.classList.add("hidden");$("qiSt").textContent="支持选/拖放 .txt/.json 文件";$("qiT").value="";$("qiM").classList.remove("hidden");}
-async function doQi(){try{const raw=strip($("qiT").value);if(!raw)return alert("请先选文件或粘贴");const ps=JSON.parse(raw),ls=Array.isArray(ps)?ps:[ps];let ip=0;for(let i=0;i<ls.length;i++){const it=ls[i];if(it.shift&&(it.pmSummary||it.pulpLog||it.labResults)&&!it.lines){const tg=all.find(x=>x.id===actId);if(!tg)throw new Error("请先选工艺单");const ck=chkMatch(tg,it.date,it.grade);if(!ck.ok&&!confirm(`${ck.msg}\n\n仍加入《${tg.title}》？`))continue;tg.productionRecords=[{...it,id:"rec-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)},...(tg.productionRecords||[])];tg.updatedAt=Date.now();await dbPut(tg);ip=1;}else{await dbPut({...it,id:"sop-"+Date.now()+"-"+i+"-"+Math.random().toString(36).slice(2,6),date:it.date||new Date().toISOString().slice(0,10),imageData:it.imageData||(i===0?tQI:""),updatedAt:Date.now()+i});}}all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));if(!ip)actId=all[0]?.id||null;cls("qiM");rSb();if(ip)swV("production",0);else rWs();autoP();toast("✅ 导入成功");}catch(e){alert("失败："+e.message);}}
-function openEd(s){edId=s?s.id:null;$("edT").textContent=s?"编辑制浆":"新建工艺";flEd(s||{category:sCat!=="全部"?sCat:"白芯烟包",title:"",subtitle:"",date:new Date().toISOString().slice(0,10),specs:"",certTag:"",lines:[],ratios:[],notices:[],transitionAlerts:[],imageData:""});$("edM").classList.remove("hidden");}
+async function doQi(){try{const raw=strip($("qiT").value);if(!raw)return alert("请先选文件或粘贴");const ps=JSON.parse(raw),ls=Array.isArray(ps)?ps:[ps];let ip=0;for(let i=0;i<ls.length;i++){const it=ls[i];if(it.shift&&(it.pmSummary||it.pulpLog||it.labResults)&&!it.lines){const tg=all.find(x=>x.id===actId);if(!tg)throw new Error("请先选工艺单");const ck=chkMatch(tg,it.date,it.grade);if(!ck.ok&&!confirm(`${ck.msg}\n\n仍加入《${tg.title}》？`))continue;tg.productionRecords=[{...it,id:"rec-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)},...(tg.productionRecords||[])];tg.updatedAt=Date.now();await dbPut(tg);ip=1;}else{await dbPut({...it,id:"sop-"+Date.now()+"-"+i+"-"+Math.random().toString(36).slice(2,6),date:it.date||todayStr(),imageData:it.imageData||(i===0?tQI:""),updatedAt:Date.now()+i});}}all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));if(!ip)actId=all[0]?.id||null;cls("qiM");rSb();if(ip)swV("production",0);else rWs();autoP();toast("✅ 导入成功");}catch(e){alert("失败："+e.message);}}
+function openEd(s){edId=s?s.id:null;$("edT").textContent=s?"编辑制浆":"新建工艺";flEd(s||{category:sCat!=="全部"?sCat:"白芯烟包",title:"",subtitle:"",date:todayStr(),specs:"",certTag:"",lines:[],ratios:[],notices:[],transitionAlerts:[],imageData:""});$("edM").classList.remove("hidden");}
 function flEd(d){$("fCat").value=d.category||"";$("fTit").value=d.title||"";$("fSub").value=d.subtitle||"";$("fDt").value=d.date||"";$("fSp").value=d.specs||"";$("fCg").value=d.certTag||"";$("fLn").value=(d.lines||[]).map(l=>`${l.name||""}|${l.furnish||""}|${l.csf||""}|${l.note||""}|${l.highlight?1:0}`).join("\n");$("fRt").value=(d.ratios||[]).map(r=>`${r.layer||""}|${r.spec||""}|${r.formula||""}|${r.actual||""}`).join("\n");$("fNt").value=(d.notices||[]).join("\n");$("fTa").value=(d.transitionAlerts||[]).join("\n");if(d.imageData!==undefined){tPI=d.imageData||"";sImg("edP",tPI);}}
 function edCur(){const s=all.find(x=>x.id===actId);if(s)openEd(s);}
-async function svEd(){const title=$("fTit").value.trim();if(!title)return alert("填标题");const old=edId?all.find(x=>x.id===edId):null,lines=$("fLn").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[n="",f="",c="",nt="",hl="0"]=x.split("|").map(p=>p.trim());return{name:n,furnish:f,csf:c,note:nt,highlight:hl==="1"};}),ratios=$("fRt").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[l="",sp="",fm="",ac=""]=x.split("|").map(p=>p.trim());return{layer:l,spec:sp,formula:fm,actual:ac};}),notices=$("fNt").value.split("\n").map(x=>x.trim()).filter(Boolean),transitionAlerts=$("fTa").value.split("\n").map(x=>x.trim()).filter(Boolean),rec={id:edId||("sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)),category:$("fCat").value.trim()||"未分类",title,subtitle:$("fSub").value.trim(),date:$("fDt").value.trim()||new Date().toISOString().slice(0,10),specs:$("fSp").value.trim(),certTag:$("fCg").value.trim(),docNo:old?.docNo||"",lines,ratios,notices,transitionAlerts,highlightNoticeIndex:old?.highlightNoticeIndex,paperMachine:old?.paperMachine||{enabled:false},productionRecords:old?.productionRecords||[],analysis:old?.analysis||[],imageData:tPI,updatedAt:Date.now()};await dbPut(rec);all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));actId=rec.id;cls("edM");rSb();swV("analysis");autoP();toast("✅ 已保存并刷新预测");}
+async function svEd(){const title=$("fTit").value.trim();if(!title)return alert("填标题");const old=edId?all.find(x=>x.id===edId):null,lines=$("fLn").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[n="",f="",c="",nt="",hl="0"]=x.split("|").map(p=>p.trim());return{name:n,furnish:f,csf:c,note:nt,highlight:hl==="1"};}),ratios=$("fRt").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[l="",sp="",fm="",ac=""]=x.split("|").map(p=>p.trim());return{layer:l,spec:sp,formula:fm,actual:ac};}),notices=$("fNt").value.split("\n").map(x=>x.trim()).filter(Boolean),transitionAlerts=$("fTa").value.split("\n").map(x=>x.trim()).filter(Boolean),rec={id:edId||("sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)),category:$("fCat").value.trim()||"未分类",title,subtitle:$("fSub").value.trim(),date:$("fDt").value.trim()||todayStr(),specs:$("fSp").value.trim(),certTag:$("fCg").value.trim(),docNo:old?.docNo||"",lines,ratios,notices,transitionAlerts,highlightNoticeIndex:old?.highlightNoticeIndex,paperMachine:old?.paperMachine||{enabled:false},productionRecords:old?.productionRecords||[],analysis:old?.analysis||[],imageData:tPI,updatedAt:Date.now()};await dbPut(rec);all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));actId=rec.id;cls("edM");rSb();swV("analysis");autoP();toast("✅ 已保存并刷新预测");}
 function openPm(){const s=all.find(x=>x.id===actId);if(!s)return alert("选工艺单");const pm=s.paperMachine||{};$("pmT").value=pm.title||(s.title+" · 抄纸标准");$("pmS").value=pm.speed||"";$("pmC").value=(pm.customerSpecs||[]).map(c=>`${c.customer}|${c.craft}|${c.indicators}|${c.keyPoint}`).join("\n");$("pmL").value=(pm.layerWeights||[]).map(l=>`${l.spec}|${l.top}|${l.mid}|${l.core}|${l.bot}|${l.spray}`).join("\n");$("pmW").value=(pm.wetEndChem||[]).map(w=>`${w.name}|${w.spec}|${w.note}`).join("\n");$("pmG").value=(pm.wireCoating||[]).map(w=>`${w.item}|${w.val}`).join("\n");$("pmP").value=(pm.precautions||[]).join("\n");$("pmM").classList.remove("hidden");}
 async function svPm(){const s=all.find(x=>x.id===actId);if(!s)return;const customerSpecs=$("pmC").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[c="",cr="",ind="",k=""]=x.split("|").map(p=>p.trim());return{customer:c,craft:cr,indicators:ind,keyPoint:k};}),layerWeights=$("pmL").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[sp="",t="",m="",co="",b="",sr=""]=x.split("|").map(p=>p.trim());return{spec:sp,top:t,mid:m,core:co,bot:b,spray:sr};}),wetEndChem=$("pmW").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[n="",sp="",nt=""]=x.split("|").map(p=>p.trim());return{name:n,spec:sp,note:nt};}),wireCoating=$("pmG").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{const[it="",v=""]=x.split("|").map(p=>p.trim());return{item:it,val:v};}),precautions=$("pmP").value.split("\n").map(x=>x.trim()).filter(Boolean);s.paperMachine={enabled:true,title:$("pmT").value.trim(),speed:$("pmS").value.trim(),customerSpecs,layerWeights,wetEndChem,wireCoating,precautions};s.updatedAt=Date.now();await dbPut(s);cls("pmM");rSb();rWs();autoP();toast("✅ 抄纸与化工标准已保存");}
 async function clrPm(){const s=all.find(x=>x.id===actId);if(!s||!confirm("移除抄纸页？"))return;s.paperMachine={enabled:false};s.updatedAt=Date.now();await dbPut(s);cls("pmM");rSb();rWs();autoP();}
-function openProd(i){edPIdx=typeof i==="number"?i:null;const s=all.find(x=>x.id===actId);if(!s)return alert("选工艺单");const r=edPIdx!==null?s.productionRecords[edPIdx]:null;$("prT").textContent=r?`编辑:${r.date} ${r.shift}`:"+ 新增生产班次";$("npD").value=r?r.date:new Date().toISOString().slice(0,10);$("npS").value=r?r.shift:"";$("npG").value=r?r.grade:"";$("npSp").value=r?.pmSummary?.speed||"";$("npBw").value=r?.pmSummary?.basisWt||"";$("npTh").value=r?.pmSummary?.thickness||"";$("npMo").value=r?.pmSummary?.moisture||"";$("npCo").value=r?.pmSummary?.coat||"";$("npCa").value=r?.pmSummary?.calender||"";$("npPs").value=r?.pmSummary?.press||"";$("npAd").value=r?.pmSummary?.additives||"";$("npDr").value=r?.pmSummary?.dryers||"";$("npFd").value=r?.labResults?`${r.labResults.foldCD||""}/${r.labResults.foldMD||""}`:"";$("npBd").value=r?.labResults?.bond||"";$("npSf").value=r?.labResults?`${r.labResults.stiffCD||""}/${r.labResults.stiffMD||""}`:"";$("npPk").value=r?.labResults?`正:${r.labResults.pickTop||""} 反:${r.labResults.pickBot||""}`:"";$("npNt").value=r?.labResults?.shiftInsight||r?.pmSummary?.note||"";pvPr();$("prM").classList.remove("hidden");}
+function openProd(i){edPIdx=typeof i==="number"?i:null;const s=all.find(x=>x.id===actId);if(!s)return alert("选工艺单");const r=edPIdx!==null?s.productionRecords[edPIdx]:null;$("prT").textContent=r?`编辑:${r.date} ${r.shift}`:"+ 新增生产班次";$("npD").value=r?r.date:todayStr();$("npS").value=r?r.shift:"";$("npG").value=r?r.grade:"";$("npSp").value=r?.pmSummary?.speed||"";$("npBw").value=r?.pmSummary?.basisWt||"";$("npTh").value=r?.pmSummary?.thickness||"";$("npMo").value=r?.pmSummary?.moisture||"";$("npCo").value=r?.pmSummary?.coat||"";$("npCa").value=r?.pmSummary?.calender||"";$("npPs").value=r?.pmSummary?.press||"";$("npAd").value=r?.pmSummary?.additives||"";$("npDr").value=r?.pmSummary?.dryers||"";$("npFd").value=r?.labResults?`${r.labResults.foldCD||""}/${r.labResults.foldMD||""}`:"";$("npBd").value=r?.labResults?.bond||"";$("npSf").value=r?.labResults?`${r.labResults.stiffCD||""}/${r.labResults.stiffMD||""}`:"";$("npPk").value=r?.labResults?`正:${r.labResults.pickTop||""} 反:${r.labResults.pickBot||""}`:"";$("npNt").value=r?.labResults?.shiftInsight||r?.pmSummary?.note||"";pvPr();$("prM").classList.remove("hidden");}
 async function svPr(){const s=all.find(x=>x.id===actId);if(!s)return;const d=$("npD").value.trim(),sh=$("npS").value.trim(),g=$("npG").value.trim();if(!d||!sh)return alert("填日期班组");const ck=chkMatch(s,d,g);if(!ck.ok&&!confirm(`${ck.msg}\n\n仍保存？`))return;const old=edPIdx!==null?s.productionRecords[edPIdx]:null,[fc="—",fm="—"]=$("npFd").value.split("/").map(x=>x.trim()),[sc="—",sm="—"]=$("npSf").value.split("/").map(x=>x.trim());const rec={id:old?.id||("rec-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)),label:`${d.slice(5)} ${sh} (${g.slice(0,10)||"记录"})`,date:d,shift:sh,grade:g||s.specs,pmSummary:{speed:$("npSp").value.trim(),coat:$("npCo").value.trim(),calender:$("npCa").value.trim(),press:$("npPs").value.trim(),rod:old?.pmSummary?.rod||"—",plyConc:old?.pmSummary?.plyConc||"—",moisture:$("npMo").value.trim(),basisWt:$("npBw").value.trim(),thickness:$("npTh").value.trim(),dryers:$("npDr").value.trim(),additives:$("npAd").value.trim(),note:old?.pmSummary?.note||""},pmLayers:old?.pmLayers||[],pulpLog:old?.pulpLog||null,labResults:{pressure:old?.labResults?.pressure||"—",moisture:$("npMo").value.trim(),foldCD:fc,foldMD:fm,bond:$("npBd").value.trim(),stiffCD:sc,stiffMD:sm,pickTop:$("npPk").value.trim(),pickBot:old?.labResults?.pickBot||"—",color:old?.labResults?.color||"—",shiftInsight:$("npNt").value.trim()}};s.productionRecords=s.productionRecords||[];if(edPIdx!==null)s.productionRecords[edPIdx]=rec;else{s.productionRecords.unshift(rec);shIdx=0;}s.updatedAt=Date.now();await dbPut(s);cls("prM");rSb();swV("production",edPIdx!==null?edPIdx:0);autoP();toast("✅ 班次记录已保存");}
 async function delProd(i){const s=all.find(x=>x.id===actId);if(!s)return;const r=s.productionRecords[i];if(!r||!confirm(`删除 ${r.date} ${r.shift}？`))return;s.productionRecords.splice(i,1);s.updatedAt=Date.now();await dbPut(s);shIdx=0;rSb();rWs();autoP();}
 async function delCur(){const s=all.find(x=>x.id===actId);if(!s||!confirm(`删除《${s.title}》？`))return;await dbDel(s.id);all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));actId=all[0]?.id||null;rSb();rWs();autoP();}
@@ -293,6 +391,6 @@ async function delCur(){const s=all.find(x=>x.id===actId);if(!s||!confirm(`删�
 function cls(id){$(id).classList.add("hidden");}
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){$("moreMenu").classList.add("hidden");["verM","gaiM","roleM","dfM","coM","clM","plgM","qiM","edM","pmM","prM","trM","caM","orM"].forEach(cls);}});
 function dlJ(o,fn){const b=new Blob([JSON.stringify(o,null,2)],{type:"application/json;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(u),1000);}
-async function expAll(){dlJ(await dbAll(),`造纸工艺全库_${new Date().toISOString().slice(0,10)}.json`);}
+async function expAll(){dlJ(await dbAll(),`造纸工艺全库_${todayStr()}.json`);}
 function expOne(){const s=all.find(x=>x.id===actId);if(s)dlJ(s,`${(s.title||"工艺").replace(/[\\/:*?"<>|]/g,"_")}_${s.date||""}.json`);}
 function impBakFn(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async v=>{try{const p=JSON.parse(strip(v.target.result)),ls=Array.isArray(p)?p:[p];for(const it of ls)if(it&&it.title)await dbPut({...it,id:"sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),updatedAt:Date.now()});all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));actId=all[0]?.id||null;rSb();rWs();autoP();toast(`✅ 导入 ${ls.length} 份单据`);}catch(err){alert("失败:"+err.message);}};r.readAsText(f,"UTF-8");e.target.value="";}

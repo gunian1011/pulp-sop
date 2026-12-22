@@ -1,10 +1,58 @@
 const VERSION_LOGS=[
+  {v:"V14.4",d:"2026-12-22",items:["识图日期不再误判：图片无年份时统一按当前日期(月/日仍保留)，彻底修掉识别成 2023 年的问题","生产记录班次补全：提示词强制逐段提取早/中/夜三班，识别不足 3 条时自动二次复核补漏","AI识图弹窗新增【补充文字信息】输入框，文字与图片一并发给 AI 共同分析","AI顾问输出改为按字段逐项填充(结论/分块分析/工艺参数/生产数据)，自动清理连字符、星号、井号等格式标记","分析类内容统一进【预测分析】页面，识别出的工艺要素与实际生产数据在【实际生产】页面按表格分栏排版"]},
   {v:"V14.3",d:"2026-12-22",items:["将【🧪 湿部化工百科】直接内置进主框架(框架与数据依然分离并自动云同步)，不再怕换网址丢失","AI识图与AI顾问的模型下拉框直接平铺全部 ChatGPT / Gemini / 国内模型，选模型自动切平台，不再隐藏ChatGPT"]},
   {v:"V14.2",d:"2026-12-22",items:["全面美化【💬 AI顾问】气泡界面，取消多余勾选框，顶部工艺单默认为空(纯问答)","所有图片/文件区支持鼠标直接拖放添加，并新增读取进度条与显眼的分析进度条+3行滚动日志"]},
   {v:"V14.1",d:"2026-12-22",items:["新增 ChatGPT / OpenAI 官方接口直连与 429 额度用尽中文提醒"]},
   {v:"V14.0",d:"2026-12-22",items:["新增可点击的版本日志、生产记录多班次智能匹配、AI顾问多对话窗口、AI岗位分析及带时间前缀的【🔄 AI更新分析】"]},
   {v:"V1.0~V13.1",d:"2026-12-21",items:["HTML/CSS/JS分离、手机100dvh底部防遮挡、纯框架化、云端打包同步、纸病库与改纸分析"]}
 ];
+
+/* ============ V14.4 解析与规范化工具 ============ */
+function parseJson(t){
+  const raw=strip(t||"");
+  const mO=raw.match(/\{[\s\S]*\}/), mA=raw.match(/\[[\s\S]*\]/);
+  const cand=mO?mO[0]:(mA?mA[0]:"");
+  if(cand){try{return JSON.parse(cand);}catch(e){}}
+  return JSON.parse(raw);
+}
+// 生产班次记录逐字段清洗（空值不臆造、文本去符号、日期归到当前年）
+function normRec(raw,tm,extra){
+  const r=raw||{},cs=v=>cleanTxt(v);
+  const date=normDate(r.date);
+  const shift=normShift(r.shift||(String(r.label||"").match(/(早|中|夜|白|晚)班?/)||[])[0]);
+  const p=r.pmSummary||{}, g=r.pulpLog||{}, l=r.labResults||{};
+  const pmSummary={speed:cs(p.speed),coat:cs(p.coat),calender:cs(p.calender),press:cs(p.press),rod:cs(p.rod),plyConc:cs(p.plyConc),moisture:cs(p.moisture),basisWt:cs(p.basisWt),thickness:cs(p.thickness),dryers:cs(p.dryers),additives:cs(p.additives),note:cs(p.note)};
+  const pmLayers=(Array.isArray(r.pmLayers)?r.pmLayers:[]).map(x=>({layer:cs(x.layer),ratio:cs(x.ratio),dry:cs(x.dry),wtFlow:cs(x.wtFlow),jwHead:cs(x.jwHead),currFreq:cs(x.currFreq),ph:cs(x.ph),alum:cs(x.alum),pid:cs(x.pid),rosin:cs(x.rosin),blade:cs(x.blade),defoam:cs(x.defoam)}));
+  const pulpLog={ratioTimeline:cleanList(g.ratioTimeline),refining:(Array.isArray(g.refining)?g.refining:[]).map(x=>({line:cs(x.line),pulp:cs(x.pulp),power:cs(x.power),energy:cs(x.energy),flow:cs(x.flow),csfStd:cs(x.csfStd)}))};
+  const insight=cs(l.shiftInsight);
+  const labResults={pressure:cs(l.pressure),moisture:cs(l.moisture),foldCD:cs(l.foldCD),foldMD:cs(l.foldMD),bond:cs(l.bond),stiffCD:cs(l.stiffCD),stiffMD:cs(l.stiffMD),pickTop:cs(l.pickTop),pickBot:cs(l.pickBot),color:cs(l.color),shiftInsight:insight};
+  const grade=cs(r.grade)||cs(r.categoryHint);
+  const label=cs(r.label)||`${date.slice(5)} ${shift}${grade?" ("+grade+")":""}`;
+  const insightItems=insight?cleanList(insight.split(/\n|[；;]/)).filter(x=>x.length>1):[];
+  return {categoryHint:cs(r.categoryHint),label,date,shift,grade,pmSummary,pmLayers,pulpLog,labResults,insightItems,userInput:extra||"",createdAt:tm};
+}
+
+// 把 AI 顾问返回的文本强制整理成"结构化字段"，避免整段堆砌
+function parseStruct(txt){
+  const raw=strip(txt||"");
+  let o=null; const m=raw.match(/\{[\s\S]*\}/);
+  if(m){try{o=JSON.parse(m[0]);}catch(e){}}
+  const rows=a=>(Array.isArray(a)?a:[]).map(r=>({item:cleanTxt(r&&(r.item||r.name||r.key)),value:cleanTxt(r&&(r.value||r.val||r.内容)),note:cleanTxt(r&&(r.note||r.desc||r.说明))})).filter(r=>r.item||r.value);
+  if(o&&(Array.isArray(o.sections)||Array.isArray(o.craft)||Array.isArray(o.production)||o.conclusion)){
+    const types=["engine","linkage","control","risk","field","prod-cmp"];
+    return {title:cleanTxt(o.title||""),conclusion:cleanTxt(o.conclusion||o.summary||""),
+      sections:(Array.isArray(o.sections)?o.sections:[]).map(s=>({type:types.includes(s&&s.type)?s.type:"field",title:cleanTxt(s&&s.title)||"分析",items:cleanList(s&&s.items)})).filter(s=>s.items.length||s.title),
+      craft:rows(o.craft),production:rows(o.production),raw:cleanTxt(raw)};
+  }
+  const lines=cleanTxt(raw).split("\n").map(x=>x.trim()).filter(Boolean);
+  return {title:"",conclusion:lines[0]||"",sections:lines.length?[{type:"field",title:"AI 建议（按条排列）",items:lines}]:[],craft:[],production:[],raw:cleanTxt(raw)};
+}
+function aiStructHtml(st){
+  if(!st)return "";
+  const secs=(st.sections||[]).map(s=>`<div class="ai-sec ${esc(s.type||"field")}"><div class="ai-sec-t">${esc(s.title)}</div>${s.items&&s.items.length?`<ul class="ai-ul">${s.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:""}</div>`).join("");
+  const tbl=(rows,cls,tip)=>rows&&rows.length?`<div class="ai-sec-t" style="margin-top:8px;border-radius:6px 6px 0 0;border:1px solid #e2e8f0;border-bottom:none">${tip}</div><table class="ai-fld ${cls}"><thead><tr><th>项目</th><th>内容</th><th>说明</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="k">${esc(r.item||"—")}</td><td class="v">${esc(r.value||"—")}</td><td class="n">${esc(r.note||"—")}</td></tr>`).join("")}</tbody></table>`:"";
+  return `${st.conclusion?`<div class="ai-concl">${esc(st.conclusion)}</div>`:""}${secs}${tbl(st.craft,"craft","⚙️ 工艺参数（逐项填入生产页）")}${tbl(st.production,"prod","🏭 生产数据（逐项填入生产页）")}`;
+}
 
 function openVer(){
   $("verBody").innerHTML=VERSION_LOGS.map((x,i)=>`<div class="ac ${i===0?'engine':''}"><h4><span class="time-tag">${esc(x.v)}</span>更新日期：${esc(x.d)}</h4><ul>${x.items.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`).join("");
@@ -53,6 +101,7 @@ function openGai(){
   $("gProdTBox").classList.toggle("hidden",$("gMode").value!=="prod");
   $("gLogBox").innerHTML=""; $("gLogBox").classList.add("hidden");
   $("gRunProg").classList.add("hidden");
+  if($("gText")&&!$("gText").value.trim()) $("gText").value="";
   if(!gImgs.length)$("gUpProg").classList.add("hidden");
   togGaiP(false); rGaiImgs(); $("gaiM").classList.remove("hidden");
 }
@@ -97,49 +146,105 @@ async function runGai(){
   const md=$("gMode").value,b=$("gRunB"),st=$("gSt"),lb="gLogBox";
   if(!gImgs.length)return alert("请先上传或拖入图片");
   svGai(); b.disabled=1; $(lb).innerHTML=""; st.textContent="分析中...";
+  const extra=cleanTxt($("gText")?$("gText").value:"");
+  const extraLine=extra?`\n【用户补充文字信息（与图片同等重要，必须一并纳入判断；与图片内容冲突时以本段为准）】：${extra}`:"\n【用户补充文字信息】：本次无补充";
   try{
-    const td=new Date().toISOString().slice(0,10), tm=nowStr();
+    const td=todayStr(), tm=nowStr();
     setRunProg(15,"1/4 正在编码图片...");
-    addLog(lb,`已加载 ${gImgs.length} 张图片，连接 ${$("gMod").value}...`);
+    addLog(lb,`已加载 ${gImgs.length} 张图片${extra?"，附带补充文字 "+extra.length+" 字":""}，连接 ${$("gMod").value}...`);
     if(md==="sop"){
       setRunProg(45,"2/4 正在请求 AI 识别工艺与生成6维分析...");
       addLog(lb,"正在识别制浆/抄纸工艺、绿标重点项与化工配方...");
-      const p=`你是资深造纸总工。完整识别所有图片(多张图合并成一份)，做全面工程解析(每块3-5条实操建议)。严格输出纯JSON(无markdown标记，日期未标用${td}):{"category":"","title":"","subtitle":"","date":"YYYY-MM-DD","specs":"","certTag":"","lines":[{"name":"","furnish":"","csf":"","note":"","highlight":false}],"ratios":[{"layer":"","spec":"","formula":"","actual":""}],"notices":[],"transitionAlerts":[],"paperMachine":{"enabled":true,"title":"","speed":"","customerSpecs":[{"customer":"","craft":"","indicators":"","keyPoint":""}],"layerWeights":[{"spec":"","top":"","mid":"","core":"","bot":"","spray":""}],"wetEndChem":[{"name":"","spec":"","note":""}],"wireCoating":[{"item":"","val":""}],"precautions":[]},"analysis":[{"type":"engine","title":"1. 配方纤维穿透与游离度验算","items":[]},{"type":"linkage","title":"2. 网部、压榨、涂布与干燥联动调控","items":[]},{"type":"control","title":"3. 湿部化工添加时机与过量风险","items":[]},{"type":"risk","title":"4. 潜在纸病预测与高危质量风险","items":[]},{"type":"field","title":"5. 车间转产清线与交接班建议","items":[]}]}`;
+      const p=`你是资深造纸总工。请逐张完整读取图片中的表格、绿标重点与手写标注(多张图合并为同一份工艺单)，并做全面工程解析(每块3-5条可落地建议)。
+【硬性规则】
+1. 只填写图片中真实可见的内容，看不清或图中没有的一律输出空字符串""，严禁猜测、编造或套用模板。
+2. 图片没有标注年份时，date 必须输出 "${td}"(当前日期)；只有月/日也输出 "${td}"；严禁推测年份(如 2023)。
+3. 所有文字字段为纯文本：禁止 markdown、星号、井号、连字符列表符号与"1."式序号，多重内容用中文顿号或分号分隔。
+4. 图中出现的每一项工艺参数与生产要素，逐项放入 craftFields(item 参数名、value 取值、note 出处说明)，便于系统逐栏填入生产界面。
+5. 只输出纯 JSON，不要任何解释文字与代码块标记。${extraLine}
+输出严格JSON：{"category":"","title":"","subtitle":"","date":"YYYY-MM-DD","specs":"","certTag":"","lines":[{"name":"","furnish":"","csf":"","note":"","highlight":false}],"ratios":[{"layer":"","spec":"","formula":"","actual":""}],"notices":[],"transitionAlerts":[],"paperMachine":{"enabled":true,"title":"","speed":"","customerSpecs":[{"customer":"","craft":"","indicators":"","keyPoint":""}],"layerWeights":[{"spec":"","top":"","mid":"","core":"","bot":"","spray":""}],"wetEndChem":[{"name":"","spec":"","note":""}],"wireCoating":[{"item":"","val":""}],"precautions":[]},"craftFields":[{"item":"","value":"","note":""}],"analysis":[{"type":"engine","title":"1. 配方纤维穿透与游离度验算","items":[]},{"type":"linkage","title":"2. 网部、压榨、涂布与干燥联动调控","items":[]},{"type":"control","title":"3. 湿部化工添加时机与过量风险","items":[]},{"type":"risk","title":"4. 潜在纸病预测与高危质量风险","items":[]},{"type":"field","title":"5. 车间转产清线与交接班建议","items":[]}]}`;
       const txt=await callGai(p,gImgs);
-      setRunProg(80,"3/4 正在解析结构并加时间戳...");
-      addLog(lb,"模型返回成功，正在解析 JSON 并入库...");
-      const mJ=strip(txt).match(/\{[\s\S]*\}/), parsed=JSON.parse(mJ?mJ[0]:strip(txt));
-      parsed.analysis=(parsed.analysis||[]).map(c=>({...c,createdAt:tm}));
-      const rec={...parsed,id:"sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),date:parsed.date||td,imageData:gImgs[0]||"",updatedAt:Date.now()};
+      setRunProg(80,"3/4 正在解析结构并逐字段清洗...");
+      addLog(lb,"模型返回成功，正在解析 JSON、校准日期并清理格式标记...");
+      const parsed=parseJson(txt);
+      parsed.date=normDate(parsed.date);
+      parsed.category=cleanTxt(parsed.category); parsed.title=cleanTxt(parsed.title)||`工艺单 ${parsed.date}`;
+      parsed.subtitle=cleanTxt(parsed.subtitle); parsed.specs=cleanTxt(parsed.specs); parsed.certTag=cleanTxt(parsed.certTag);
+      parsed.lines=(Array.isArray(parsed.lines)?parsed.lines:[]).map(l=>({...l,name:cleanTxt(l.name),furnish:cleanTxt(l.furnish),csf:cleanTxt(l.csf),note:cleanTxt(l.note)}));
+      parsed.ratios=(Array.isArray(parsed.ratios)?parsed.ratios:[]).map(r=>({...r,layer:cleanTxt(r.layer),spec:cleanTxt(r.spec),formula:cleanTxt(r.formula),actual:cleanTxt(r.actual)}));
+      parsed.notices=cleanList(parsed.notices); parsed.transitionAlerts=cleanList(parsed.transitionAlerts);
+      parsed.analysis=(Array.isArray(parsed.analysis)?parsed.analysis:[]).map(c=>({...c,type:c.type||"field",title:cleanTxt(c.title),items:cleanList(c.items),createdAt:tm}));
+      const craft=Array.isArray(parsed.craftFields)?parsed.craftFields:[];
+      delete parsed.craftFields;
+      const rec={...parsed,id:"sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),imageData:gImgs[0]||"",userInput:extra,updatedAt:Date.now()};
+      applyAiCraft(rec,craft);
       await dbPut(rec); all=(await dbAll()).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));
       actId=rec.id; setRunProg(100,"4/4 ✅ 识别分析完成并入库！");
-      addLog(lb,`✅ 已新建工艺单《${rec.title}》，触发云同步...`);
+      addLog(lb,`✅ 已新建工艺单《${rec.title}》，日期 ${rec.date}，工艺要素 ${(rec.aiCraft||[]).length} 项，分析卡片 ${(rec.analysis||[]).length} 块，触发云同步...`);
       rSb(); swV("analysis"); autoP(); st.textContent="✅ 完成"; toast("✅ 工艺单已入库");
+      if($("gText"))$("gText").value="";
     }
     if(md==="prod"){
       if(!all.length)throw new Error("请先导入或创建标准工艺单");
       setRunProg(45,"2/4 正在识别手写生产记录...");
-      addLog(lb,"正在识别手写纸机/制浆/物检记录(支持单图多班次)...");
-      const p=`你是造纸车间统计审核员。识别图片中全部手写生产记录(若一页有多个班次请全部提取为数组)，输出纯JSON:{"records":[{"categoryHint":"如白芯烟包/康美/纸杯","label":"如 12.18 早/丁 (240g)","date":"YYYY-MM-DD","shift":"","grade":"","pmSummary":{"speed":"","coat":"","calender":"","press":"","rod":"","plyConc":"","moisture":"","basisWt":"","thickness":"","dryers":"","additives":"","note":""},"pmLayers":[],"pulpLog":{"ratioTimeline":[],"refining":[{"line":"","pulp":"","power":"","energy":"","flow":"","csfStd":""}]},"labResults":{"pressure":"","moisture":"","foldCD":"","foldMD":"","bond":"","stiffCD":"","stiffMD":"","pickTop":"","pickBot":"","color":"","shiftInsight":"偏差分析与调机建议"}}]}`;
+      addLog(lb,"正在识别手写纸机/制浆/物检记录(强制逐段提取早/中/夜三班)...");
+      const p=`你是造纸车间统计审核员。请自上而下逐段读取图片中的手写生产记录。
+【硬性规则】
+1. 一页记录通常包含 早班、中班、夜班(或白班/中班/夜班、甲/乙/丙班)三段：必须逐段单独输出，records 条数必须等于图中实际班段数，严禁只输出第一段，严禁把多个班次合并成一条。
+2. 每条 record 的 shift 写真实班别(早班/中班/夜班)；图中写"早/丁"这类则原样保留。
+3. 只填图中真实可见的数值，空白或看不清一律输出 ""，严禁推测、编造或沿用上一班数据；单位照图中写法保留。
+4. 图片没有标注年份时，每条 date 一律输出 "${td}"(当前日期)；只有月/日也输出 "${td}"，禁止推测年份(如 2023)。
+5. 纯文本，禁止 markdown、星号、井号、连字符列表符号与"1."式序号。
+6. 每班的偏差分析与调机建议写入对应 labResults.shiftInsight(纯文本一段，不要列表符号)。
+7. 图中出现的工艺与生产要素，逐项输出到 craftFields(item 参数名、value 取值、note 说明)。${extraLine}
+输出严格JSON：{"records":[{"categoryHint":"如白芯烟包/康美/纸杯","label":"如 12.18 早/丁 (240g)","date":"YYYY-MM-DD","shift":"","grade":"","pmSummary":{"speed":"","coat":"","calender":"","press":"","rod":"","plyConc":"","moisture":"","basisWt":"","thickness":"","dryers":"","additives":"","note":""},"pmLayers":[],"pulpLog":{"ratioTimeline":[],"refining":[{"line":"","pulp":"","power":"","energy":"","flow":"","csfStd":""}]},"labResults":{"pressure":"","moisture":"","foldCD":"","foldMD":"","bond":"","stiffCD":"","stiffMD":"","pickTop":"","pickBot":"","color":"","shiftInsight":""}}],"craftFields":[{"item":"","value":"","note":""}]}`;
       const txt=await callGai(p,gImgs);
-      setRunProg(80,"3/4 正在智能匹配工艺单与核对定量...");
-      addLog(lb,"模型返回成功，正在匹配对应工艺单...");
-      const mJ=strip(txt).match(/\{[\s\S]*\}/), parsed=JSON.parse(mJ?mJ[0]:strip(txt));
-      const list=Array.isArray(parsed.records)?parsed.records:[parsed];
+      setRunProg(68,"3/4 正在校验班次数量并二次补漏...");
+      const parsed=parseJson(txt);
+      let list=(Array.isArray(parsed)?parsed:(Array.isArray(parsed.records)?parsed.records:[parsed])).filter(r=>r&&(r.date||r.shift||r.label||r.grade||r.pmSummary||r.labResults));
+      let craft=Array.isArray(parsed.craftFields)?parsed.craftFields:[];
+      addLog(lb,`首轮识别到 ${list.length} 个班次`);
+      if(gImgs.length&&list.length<3){
+        addLog(lb,`⚠ 仅识别到 ${list.length} 个班次(一页通常有 3 班)，正在二次逐段复核补漏...`);
+        try{
+          const p2=`你是造纸车间统计审核员。上一次识别只输出了 ${list.length} 条班次记录，明显存在遗漏。请重新自上而下逐段扫描图片的每一段记录，把早班、中班、夜班(或白班/中班/夜班)每一段都单独输出一条 record，不得遗漏、不得合并、不得虚构。
+【硬性规则】无年份时每条 date 一律输出 "${td}"；只填图中真实可见内容，空白输出 ""；纯文本禁止 markdown 与列表符号；shift 写真实班别；每班建议写入 labResults.shiftInsight。${extraLine}
+输出严格JSON：{"records":[{"label":"","date":"","shift":"","grade":"","pmSummary":{"speed":"","coat":"","calender":"","press":"","rod":"","plyConc":"","moisture":"","basisWt":"","thickness":"","dryers":"","additives":"","note":""},"pmLayers":[],"pulpLog":{"ratioTimeline":[],"refining":[]},"labResults":{"pressure":"","moisture":"","foldCD":"","foldMD":"","bond":"","stiffCD":"","stiffMD":"","pickTop":"","pickBot":"","color":"","shiftInsight":""}}]}`;
+          const txt2=await callGai(p2,gImgs);
+          const j2=parseJson(txt2), more=Array.isArray(j2)?j2:(Array.isArray(j2.records)?j2.records:[]);
+          const mk=r=>`${normDate(r&&r.date)}|${normShift(r&&r.shift)}|${cleanTxt(r&&r.label).slice(0,10)}`;
+          const seen=new Set(list.map(mk));
+          more.forEach(r=>{if(!r)return;const k=mk(r);if(seen.has(k))return;seen.add(k);list.push(r);});
+          if(Array.isArray(j2.craftFields)&&j2.craftFields.length) craft=craft.concat(j2.craftFields);
+          addLog(lb,`复核后共 ${list.length} 个班次`);
+        }catch(e2){addLog(lb,"补漏复核失败(不影响已识别结果)："+e2.message);}
+      }
+      const shRank=x=>{const t=String((x&&x.shift)||"");return /早|白|丁/.test(t)?0:/中/.test(t)?1:/夜|丙/.test(t)?2:3;};
+      list=list.sort((a,b)=>normDate(a&&a.date).localeCompare(normDate(b&&b.date))||shRank(a)-shRank(b));
       const selTarget=$("gProdTarget").value; let added=0, lastSheet=null;
-      for(const r of list){
+      for(const raw of list){
+        const r=normRec(raw,tm,extra);
         let tg=selTarget==="__auto__"?smartMatchSheet(r).sheet:all.find(x=>x.id===selTarget);
-        if(!tg) continue;
+        if(!tg){addLog(lb,`班次 ${r.date} ${r.shift} 未匹配到工艺单，已跳过`);continue;}
         const ck=chkMatch(tg,r.date,r.grade);
         addLog(lb,`班次 ${r.date} ${r.shift} → 匹配《${tg.title}》(${ck.ok?"匹配":"待确认"})`);
         if(!ck.ok&&!confirm(`${ck.msg}\n\n是否挂入《${tg.title}》？`)) continue;
-        tg.productionRecords=[{...r,id:"rec-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)},...(tg.productionRecords||[])];
+        const ins=[...(r.insightItems||[])];
+        const pure={...r}; delete pure.insightItems;
+        tg.productionRecords=[{...pure,id:"rec-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)},...(tg.productionRecords||[])];
+        if(craft&&craft.length) applyAiCraft(tg,craft);
+        if(ins.length) tg.analysis=[{type:"prod-cmp",title:`🏭 ${r.date} ${r.shift} 班次分析结论`,createdAt:tm,items:ins},...(tg.analysis||[])];
         tg.updatedAt=Date.now(); await dbPut(tg); lastSheet=tg; added++;
       }
-      if(lastSheet){actId=lastSheet.id; rSb(); swV("production",0); autoP();}
+      if(lastSheet){
+        lastSheet.productionRecords=(lastSheet.productionRecords||[]).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||shRank(b)-shRank(a));
+        await dbPut(lastSheet);
+        actId=lastSheet.id; rSb(); swV("production",0); autoP();
+      }
       setRunProg(100,`4/4 ✅ 已入库 ${added} 个班次！`);
       addLog(lb,`✅ 成功入库 ${added} 个生产班次并云同步！`);
       st.textContent=`✅ 入库 ${added} 班`; toast(`✅ 已入库 ${added} 个生产班次`);
+      if($("gText"))$("gText").value="";
     }
   }catch(e){setRunProg(0,"❌ 识别中断");addLog(lb,"❌ 错误："+e.message); st.textContent="❌ 失败"; alert("识别出错："+e.message);}finally{b.disabled=0;}
 }
@@ -154,7 +259,7 @@ async function reanalyzeSheet(){
       const clean={title:s.title,category:s.category,date:s.date,specs:s.specs,lines:s.lines,ratios:s.ratios,notices:s.notices,paperMachine:s.paperMachine,productionRecords:(s.productionRecords||[]).slice(0,4)};
       const p=`你是造纸总工。根据最新工艺单和实际生产记录重新做综合研判，严格输出纯JSON数组:[{"type":"prod-cmp","title":"AI重新复盘：工艺与实测偏差","items":["..."]},{"type":"risk","title":"AI重新评估：最新纸病与化工风险","items":["..."]}]。数据：${JSON.stringify(clean)}`;
       const txt=await callGai(p,[]); const mA=strip(txt).match(/\[[\s\S]*\]/);
-      newCards=JSON.parse(mA?mA[0]:strip(txt)).map(c=>({...c,createdAt:tm}));
+      newCards=JSON.parse(mA?mA[0]:strip(txt)).map(c=>({...c,title:cleanTxt(c.title),items:cleanList(c.items),createdAt:tm}));
     }else{
       const da=deepAudit(s);
       newCards=[{type:"risk",title:"本地重新评估：实时纸病与化工快照",createdAt:tm,items:[...da.predict,...da.chem.slice(0,2)]}];
@@ -203,7 +308,7 @@ async function runRoleAi(){
 async function saveRoleToSheet(){
   const s=all.find(x=>x.id===$("roleSheetSel").value); if(!s||!tmpRoleCards.length)return;
   const tm=nowStr();
-  const cleanCards=tmpRoleCards.map(c=>({type:c.type||"field",title:`👷 ${c.title}`,createdAt:tm,items:c.items.map(i=>String(i).replace(/<[^>]+>/g,""))}));
+  const cleanCards=tmpRoleCards.map(c=>({type:c.type||"field",title:`👷 ${cleanTxt(c.title)}`,createdAt:tm,items:cleanList(c.items)}));
   s.analysis=[...cleanCards,...(s.analysis||[])]; s.updatedAt=Date.now();
   await dbPut(s); actId=s.id; cls("roleM"); swV("analysis"); autoP(); toast("✅ 岗位分析(带时间)已写入并云同步");
 }
@@ -271,7 +376,8 @@ function renderChatView(){
 
   let msgHtml=cur.msgs.length?cur.msgs.map((m,i)=>{
     if(m.role==="user") return `<div class="cmsg-row user"><div class="cmsg-meta">👨‍🔧 我 · ${m.sheetTitle?`📎 《${esc(m.sheetTitle)}》`:"纯问答"}${m.imgCount?` · 📷${m.imgCount}张图`:""}</div><div class="cmsg user">${esc(m.text)}</div></div>`;
-    return `<div class="cmsg-row ai"><div class="cmsg-meta">🤖 AI 工艺总工</div><div class="cmsg ai"><div style="white-space:pre-wrap">${esc(m.text)}</div><div class="cmsg-act">${m.adopted?`<span class="bok">✅ 已带时间写入《${esc(m.adoptedTo)}》并云同步</span>`:(m.dismissed?`<span style="font-size:11px;color:#94a3b8">已忽略</span>`:`${adoptTarget?`<button class="btn pm" onclick="adoptChat(${i})">✅ 采纳写入《${esc(adoptTarget.title)}》并云同步</button>`:""}<button class="btn" onclick="dismissChat(${i})">🙈 暂不使用</button>`)}</div></div></div>`;
+    const body=m.struct?`${aiStructHtml(m.struct)}<span class="ai-tag">· 已按字段结构化（结论 / 分块分析 / 工艺参数 / 生产数据）</span>`:`<div style="white-space:pre-wrap">${esc(m.text)}</div>`;
+    return `<div class="cmsg-row ai"><div class="cmsg-meta">🤖 AI 工艺总工</div><div class="cmsg ai">${body}<div class="cmsg-act">${m.adopted?`<span class="bok">✅ 已带时间写入《${esc(m.adoptedTo)}》并云同步</span>`:(m.dismissed?`<span style="font-size:11px;color:#94a3b8">已忽略</span>`:`${adoptTarget?`<button class="btn pm" onclick="adoptChat(${i})">✅ 采纳写入《${esc(adoptTarget.title)}》并云同步</button>`:""}<button class="btn" onclick="dismissChat(${i})">🙈 暂不使用</button>`)}</div></div></div>`;
   }).join(""):`<div style="text-align:center;padding:34px 16px;color:#64748b"><h3 style="color:var(--p);margin-bottom:8px">💬 AI 造纸工艺顾问</h3><p style="font-size:12.5px;line-height:1.8">• 顶部工艺单默认为空（纯通用问答）；如需要结合某份单据分析，在上方下拉框选中即可。<br>• 每次提问<strong>仅发送本次内容，不含上文</strong>，不串台更省额度。<br>• 支持把图片<strong>直接拖进聊天框</strong>或点下方 📷 一次传多张！</p></div>`;
 
   if(chatBusy) msgHtml+=`<div class="cmsg-row ai"><div class="cmsg-meta">🤖 AI 工艺总工</div><div class="cmsg ai" style="background:#f0f9ff;border-color:#7dd3fc;color:#0369a1">⏳ 正在使用 <strong>${esc(curMod)}</strong> 深入分析中（读取图片 → 结合工艺推演），请稍候...</div></div>`;
@@ -323,10 +429,15 @@ async function sendChat(){
       const clean={title:s.title,category:s.category,date:s.date,specs:s.specs,lines:s.lines,ratios:s.ratios,notices:s.notices,paperMachine:s.paperMachine,latestProduction:(s.productionRecords||[]).slice(0,2)};
       ctxStr=`\n【附带工艺与最新生产数据（不含历史对话）】：${JSON.stringify(clean)}`;
     }
-    const prompt=`你是资深造纸制浆与抄纸工艺总工。请针对本次提问给出专业可落地的分条建议（不假设任何历史对话）。${ctxStr}\n【本次问题】：${q}`;
+    const prompt=`你是资深造纸制浆与抄纸工艺总工。请针对本次提问给出专业可落地的建议（不假设任何历史对话），并严格按下列字段逐项填写，禁止把内容堆成一段。
+输出严格JSON：
+{"title":"本次主题(不超过18字)","conclusion":"一句话总体结论","sections":[{"type":"engine|linkage|control|risk|field","title":"分块标题(如 配浆与游离度、网压涂干燥联动、湿部化工、纸病风险、车间执行)","items":["可直接执行的一条建议","另一条建议"]}],"craft":[{"item":"工艺参数名(如 网速/压榨线压/耐折CD)","value":"建议取值","note":"依据或适用条件"}],"production":[{"item":"生产数据项(如 定量/水分/厚度)","value":"目标值或实测值","note":"调整方向"}]}
+【硬性要求】1 必须逐字段填写，sections、craft、production 分别写清，禁止整段文字；2 禁止出现 markdown、星号、井号、连字符列表符号与"1."式序号；3 items 每条只写一句话；4 提问或图中无依据的字段留空字符串，不要编造；5 只输出 JSON，不要解释文字。${ctxStr}
+【本次问题】：${q}`;
     const ans=await callGai(prompt,chatImgs);
     chatImgs=[];
-    cur.msgs.push({role:"ai",text:ans.trim(),qRef:q.slice(0,18)});
+    const st=parseStruct(ans);
+    cur.msgs.push({role:"ai",text:st.conclusion||cleanTxt(st.raw).slice(0,300),struct:st,qRef:q.slice(0,18)});
     cur.updatedAt=Date.now(); svChats(cs); autoP();
   }catch(e){
     cur.msgs.push({role:"ai",text:"❌ 请求失败："+e.message,dismissed:true}); svChats(cs);
@@ -335,11 +446,19 @@ async function sendChat(){
 async function adoptChat(idx){
   const cs=ensureChat(), cur=cs.find(x=>x.id===curChatId)||cs[0], s=(chatSheetId?all.find(x=>x.id===chatSheetId):null)||all.find(x=>x.id===actId), m=cur.msgs[idx];
   if(!s||!m)return;
-  const tm=nowStr(), items=m.text.split("\n").map(x=>x.trim()).filter(Boolean);
-  s.analysis=[{type:"field",title:`💬 AI顾问：${m.qRef||"工艺建议"}`,createdAt:tm,items},...(s.analysis||[])];
+  const tm=nowStr(), st=m.struct||parseStruct(m.text);
+  // ①分析类内容 → 分析页面（按块逐条，不整段）
+  const secs=(st.sections&&st.sections.length)?st.sections:[{type:"field",title:m.qRef||"工艺建议",items:cleanTxt(m.text).split("\n")}];
+  const cards=secs.map(c=>({type:c.type||"field",title:`💬 AI顾问：${cleanTxt(c.title)||m.qRef||"工艺建议"}`,createdAt:tm,items:(c.items||[]).map(x=>cleanTxt(x)).filter(Boolean)}));
+  if(st.conclusion) cards.unshift({type:"field",title:`💬 AI顾问结论：${m.qRef||"本次提问"}`,createdAt:tm,items:[cleanTxt(st.conclusion)]});
+  s.analysis=[...cards,...(s.analysis||[])];
+  // ②工艺要素/实际生产数据 → 生产页面（逐项入栏）
+  const craft=[...(st.craft||[]),...(st.production||[])];
+  if(craft.length) applyAiCraft(s,craft);
   s.updatedAt=Date.now(); await dbPut(s);
   m.adopted=true; m.adoptedTo=s.title; svChats(cs);
-  rSb(); rWs(); autoP(); toast(`✅ 已带时间(${tm})写入《${s.title}》并云同步`);
+  rSb(); rWs(); autoP();
+  toast(`✅ 分析 ${cards.length} 块已进预测分析页${craft.length?`；工艺/生产 ${craft.length} 项已填生产页`:""}，已云同步`);
 }
 function dismissChat(idx){const cs=ensureChat(),cur=cs.find(x=>x.id===curChatId)||cs[0];if(cur.msgs[idx]){cur.msgs[idx].dismissed=true;svChats(cs);rWs();}}
 
