@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>造纸工艺智能云台账 V14.0</title>
+<title>造纸工艺智能云台账 V14.1</title>
 <link rel="stylesheet" href="style.css?v=14.0" />
 </head>
 <body>
@@ -12,7 +12,7 @@
 
 <aside class="sb" id="sb">
   <div class="sbh">
-    <div><h2>造纸工艺台账 <button class="ver-btn" onclick="openVer()">V14.0 ▾</button></h2><p>AI识图 · 岗位分析 · 动态预测</p></div>
+    <div><h2>造纸工艺台账 <button class="ver-btn" onclick="openVer()">V14.1 ▾</button></h2><p>AI识图 · 岗位分析 · 动态预测</p></div>
     <button class="sbc" onclick="togSb(0)">✕</button>
   </div>
   <div class="sbctrl"><button class="bnew" onclick="openEd(null)">+ 手动新建工艺单</button><input class="si" id="qSearch" placeholder="搜索品名、客户、定量、化工..." oninput="rSb()" /></div>
@@ -36,7 +36,7 @@
       <button class="btn p" onclick="window.print()">🖨️ 打印</button>
       <button class="btn" onclick="togMore(event)">⚙️ 更多 ▾</button>
       <div class="more-menu hidden" id="moreMenu">
-        <button onclick="openVer()">📜 版本更新日志 (V14.0)</button>
+        <button onclick="openVer()">📜 版本更新日志 (V14.1)</button>
         <button onclick="edCur()">✏️ 编辑制浆标准</button>
         <button onclick="openPm()">✏️ 编辑抄纸标准</button>
         <button onclick="openProd(null)">🏭 + 新增生产班次</button>
@@ -59,18 +59,18 @@
   <div class="ws" id="ws"></div>
 </main>
 
-<div class="mbk hidden" id="verM" onclick="if(event.target===this)cls('verM')"><div class="md" style="max-width:700px"><div class="mdh"><h3>📜 版本升级历史与功能说明（当前 V14.0）</h3><button class="mdc" onclick="cls('verM')">✕</button></div><div class="mdb" id="verBody"></div></div></div>
+<div class="mbk hidden" id="verM" onclick="if(event.target===this)cls('verM')"><div class="md" style="max-width:700px"><div class="mdh"><h3>📜 版本升级历史与功能说明（当前 V14.1）</h3><button class="mdc" onclick="cls('verM')">✕</button></div><div class="mdb" id="verBody"></div></div></div>
 
 <div class="mbk hidden" id="gaiM" onclick="if(event.target===this)cls('gaiM')"><div class="md" style="max-width:820px">
   <div class="mdh" style="background:linear-gradient(90deg,#1e3a5f,#0284c7)"><h3>🤖 AI 配置与全能识图中心</h3><button class="mdc" onclick="cls('gaiM')">✕</button></div>
   <div class="mdb">
     <div class="cbx">
       <div class="fg">
-        <div class="fgr"><label>接口类型</label><select id="gProv" onchange="togGaiP()"><option value="gemini">Google Gemini 官方 (aistudio.google.com)</option><option value="openai">国内兼容接口 (硅基流动/百炼/智谱)</option></select></div>
-        <div class="fgr"><label>模型选择</label><select onchange="if(this.value)$('gMod').value=this.value"><option value="gemini-3.8-flash">gemini-3.8-flash (推荐·免费可用)</option><option value="gemini-4-hydrogen">gemini-4-hydrogen (Gemini4·免费)</option><option value="gemini-3-flash-preview">gemini-3-flash-preview</option><option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option><option value="Qwen/Qwen2.5-VL-72B-Instruct">硅基流动 Qwen2.5-VL</option><option value="qwen-vl-max">百炼 qwen-vl-max</option><option value="glm-4v-plus">智谱 glm-4v-plus</option><option value="">自定义...</option></select></div>
+        <div class="fgr"><label>AI 大模型平台</label><select id="gProv" onchange="togGaiP()"><option value="gemini">Google Gemini 官方 (免费额度/需海外网)</option><option value="chatgpt">ChatGPT / OpenAI 官方 (api.openai.com)</option><option value="openai">国内兼容或中转接口 (硅基流动/百炼/智谱)</option></select></div>
+        <div class="fgr"><label>模型快速选择</label><select onchange="if(this.value)$('gMod').value=this.value"><option value="gemini-3.8-flash">Gemini: gemini-3.8-flash (免费20次/天)</option><option value="gemini-4-hydrogen">Gemini: gemini-4-hydrogen (免费备用)</option><option value="gemini-3-flash-preview">Gemini: gemini-3-flash-preview (免费备用)</option><option value="gemini-3.5-flash-lite">Gemini: gemini-3.5-flash-lite (轻量备用)</option><option value="gpt-6.1-terra">ChatGPT: gpt-6.1-terra (视觉识图推荐)</option><option value="gpt-6-luna">ChatGPT: gpt-6-luna (超省费用轻量)</option><option value="gpt-6.2-sol">ChatGPT: gpt-6.2-sol (均衡主力)</option><option value="gpt-6.3-astra">ChatGPT: gpt-6.3-astra (旗舰深度)</option><option value="Qwen/Qwen2.5-VL-72B-Instruct">国内硅基流动: Qwen2.5-VL-72B</option><option value="qwen-vl-max">国内百炼: qwen-vl-max</option><option value="glm-4v-plus">国内智谱: glm-4v-plus</option><option value="">自定义...</option></select></div>
         <div class="fgr"><label>模型 ID</label><input id="gMod" value="gemini-3.8-flash" /></div>
         <div class="fgr"><label>API Key (仅存本机，不传GitHub)</label><input type="password" id="gKey" placeholder="AIza... 或 sk-..." /></div>
-        <div class="fgr full hidden" id="gUrlB"><label>兼容接口 Base URL</label><input id="gUrl" placeholder="https://api.siliconflow.cn/v1" /></div>
+        <div class="fgr full hidden" id="gUrlB"><label>兼容/中转接口 Base URL</label><input id="gUrl" placeholder="https://api.siliconflow.cn/v1" /></div>
       </div>
       <button class="btn p" style="margin-top:6px" onclick="svGai()">💾 保存 API 配置</button>
     </div>
@@ -201,6 +201,6 @@
 <div class="mbk hidden" id="orM" onclick="if(event.target===this)cls('orM')"><div class="md" style="max-width:880px"><div class="mdh"><h3>原图对照</h3><button class="mdc" onclick="cls('orM')">✕</button></div><div class="mdb" style="text-align:center"><img id="orF" style="max-width:100%" /></div></div></div>
 
 <script src="app.js?v=14.0"></script>
-<script src="ai_ext.js?v=14.0"></script>
+<script src="ai_ext.js?v=14.1"></script>
 </body>
 </html>
