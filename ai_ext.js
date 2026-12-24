@@ -1,9 +1,11 @@
 const VERSION_LOGS=[
+  {v:"V15.4",d:"2026-12-24",items:[
+    "多平台独立Key：Gemini / ChatGPT / DeepSeek / 智谱GLM / 阿里百炼 / Kimi 各自独立保存Key，切模型自动切换对应Key，新增👁️查看明文开关",
+    "修复AI顾问与识图弹窗配置串台问题：在AI顾问切换模型时正确读取对应平台与Key",
+    "更新国内主流最新模型：DeepSeek V4 (deepseek-flash支持识图 / deepseek-v4-pro)、智谱 GLM-5.4 / 5.3-flash / 5v-turbo、阿里 Qwen4-Max / Qwen3.7-Plus / Qwen3.8-Flash、Kimi K3.1 Pro"
+  ]},
   {v:"V15.3",d:"2026-12-24",items:[
-    "造纸学习升级：支持粘文章链接一键多路跨域提取正文（Jina/AllOrigins/CorsProxy），支持AI提炼要点与存记忆",
-    "目录布局调整：缩小【造纸学习】按钮、放大【插件扩展】按钮并自动屏蔽旧版故障插件",
-    "国内AI接口完善：内置 DeepSeek、智谱 GLM、阿里百炼、硅基流动、Kimi 一键填充官方地址与模型切换",
-    "手机版AI顾问大空间重构：自动压缩顶栏、隐藏冗余字体栏、选项可折叠，大幅增加聊天上下文显示空间"
+    "造纸学习支持粘文章链接一键多路跨域提取正文，手机版AI顾问大空间重构"
   ]},
   {v:"V15.0",d:"2026-12-24",items:[
     "统一云同步(Supabase+Gist+备份回退)、生产/分析自动倒序、Gemini/ChatGPT识图修复与记忆本模块"
@@ -22,7 +24,7 @@ const isLegacyKbPlg=p=>/造纸学习知识库|湿部化工百科/.test(String((p
     const bad=[];
     on.forEach(p=>{
       if(isLegacyGaiPlg(p)||isDupSbPlg(p)||isLegacyKbPlg(p)){
-        if(typeof plgLog==="function") plgLog(p.name,"已由 V15.3 内置升级接管");
+        if(typeof plgLog==="function") plgLog(p.name,"已由新版内置接管");
         return;
       }
       try{
@@ -39,10 +41,10 @@ const isLegacyKbPlg=p=>/造纸学习知识库|湿部化工百科/.test(String((p
   };
   window.rPlgL=function(){
     const ls=getPlgs(), hasLeg=ls.some(p=>isLegacyGaiPlg(p)||isLegacyKbPlg(p));
-    const ban=hasLeg?`<div class="mb w" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>检测到旧版识图/学习插件（V15.3 已自动屏蔽防止乱版，建议一键清理）</span><button class="btn d" onclick="purgeLegacyGaiPlg()">🧹 一键清理</button></div>`:"";
+    const ban=hasLeg?`<div class="mb w" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>检测到旧版识图/学习插件（已自动屏蔽防止乱版，建议一键清理）</span><button class="btn d" onclick="purgeLegacyGaiPlg()">🧹 一键清理</button></div>`:"";
     $("plgList").innerHTML=ban+(ls.length?ls.map(p=>{
       const leg=isLegacyGaiPlg(p)||isLegacyKbPlg(p)||isDupSbPlg(p), key=p.id||p.name;
-      return `<div class="cbx" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px"><div><strong>${esc(p.name)}</strong>${leg?` <span class="bwn">已由V15.3接管</span>`:""}<div style="font-size:11px;color:#64748b">${esc(p.desc||"")}</div></div><div style="flex-shrink:0">${leg?"":`<button class="btn" onclick="togPlg('${esc(key)}')">${p.on===false?"启用":"停用"}</button> `}<button class="btn d" onclick="delPlg('${esc(key)}')">卸载</button></div></div>`;
+      return `<div class="cbx" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px"><div><strong>${esc(p.name)}</strong>${leg?` <span class="bwn">已内置接管</span>`:""}<div style="font-size:11px;color:#64748b">${esc(p.desc||"")}</div></div><div style="flex-shrink:0">${leg?"":`<button class="btn" onclick="togPlg('${esc(key)}')">${p.on===false?"启用":"停用"}</button> `}<button class="btn d" onclick="delPlg('${esc(key)}')">卸载</button></div></div>`;
     }).join(""):"<p style='color:#64748b;font-size:12px'>暂未安装插件</p>");
   };
 })();
@@ -125,24 +127,47 @@ function openVer(){
 function addLog(boxId,msg){const b=$(boxId);if(!b)return;b.classList.remove("hidden");const t=new Date().toTimeString().slice(0,8),d=document.createElement("div");d.textContent=`[${t}] ${msg}`;b.appendChild(d);b.scrollTop=b.scrollHeight;}
 function setRunProg(pct,txt){const w=$("gRunProg"),b=$("gRunBar"),t=$("gRunTxt");if(!w)return;w.classList.remove("hidden");if(pct<0){b.style.width="100%";b.style.background="repeating-linear-gradient(45deg,#0f766e 0 10px,#14b8a6 10px 20px)";}else{b.style.background="";b.style.width=Math.max(0,Math.min(100,pct))+"%";}t.textContent=txt;}
 
-/* ============ 平台、模型与国内主流接口映射 ============ */
+/* ============ 平台、最新模型与多平台独立 Key 管理 ============ */
 const isOpenAiReasoning=m=>/^(gpt-5|gpt-6|o1|o3|o4)/i.test(String(m||"").trim());
 function inferProviderUrl(mod){
   const m=String(mod||"").trim();
   if(/^(gpt-|o[134]-)/i.test(m)) return {prov:"chatgpt",url:""};
   if(/^gemini-/i.test(m)) return {prov:"gemini",url:""};
-  if(/^deepseek-(chat|reasoner)/i.test(m)) return {prov:"openai",url:"https://api.deepseek.com/v1"};
+  if(/^deepseek-(?!ai\/)/i.test(m)) return {prov:"openai",url:"https://api.deepseek.com/v1"};
   if(/^glm-/i.test(m)) return {prov:"openai",url:"https://open.bigmodel.cn/api/paas/v4"};
-  if(/^qwen-/i.test(m)) return {prov:"openai",url:"https://dashscope.aliyuncs.com/compatible-mode/v1"};
-  if(/^(moonshot-|kimi-)/i.test(m)) return {prov:"openai",url:"https://api.moonshot.cn/v1"};
-  if(/^(Qwen\/|deepseek-ai\/)/i.test(m)) return {prov:"openai",url:"https://api.siliconflow.cn/v1"};
+  if(/^qwen/i.test(m)&&!/^Qwen\//.test(m)) return {prov:"openai",url:"https://dashscope.aliyuncs.com/compatible-mode/v1"};
+  if(/^(kimi-|moonshot-)/i.test(m)) return {prov:"openai",url:"https://api.moonshot.cn/v1"};
+  if(/^(Qwen\/|deepseek-ai\/|Pro\/)/i.test(m)) return {prov:"openai",url:"https://api.siliconflow.cn/v1"};
   return {prov:"openai",url:""};
+}
+function keyBucket(prov,url){
+  if(prov==="gemini") return "gemini";
+  if(prov==="chatgpt") return "chatgpt";
+  try{return new URL(url).host||"openai";}catch(e){return "openai";}
+}
+function loadBucketKey(prov,url){
+  const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
+  const k=c.keys&&c.keys[keyBucket(prov,url)];
+  if(k!==undefined) return k;
+  return (c.prov===prov&&(!url||c.url===url))?(c.key||""):"";
+}
+function togKeyEye(){
+  const inp=$("gKey"), btn=$("gKeyEye"); if(!inp) return;
+  const show=inp.type==="password";
+  inp.type=show?"text":"password";
+  if(btn) btn.textContent=show?"🙈 隐藏":"👁️ 查看";
+}
+function syncKeyBox(){
+  const prov=$("gProv").value, url=$("gUrl").value.trim().replace(/\/$/,"");
+  const bk=keyBucket(prov,url);
+  $("gKey").value=loadBucketKey(prov,url);
+  $("gKey").placeholder=`请填入 ${bk} 的 API Key`;
 }
 function setProvQuick(p){$("gProv").value=p;togGaiP(true);}
 function setUrlPreset(u,defMod){
   $("gProv").value="openai"; $("gUrl").value=u;
   if(defMod) $("gMod").value=defMod;
-  togGaiP(false); toast("已填入接口地址");
+  togGaiP(false); syncKeyBox(); toast("已填入接口地址与对应Key");
 }
 function onModSelChg(val){
   if(!val)return;
@@ -150,18 +175,19 @@ function onModSelChg(val){
   const inf=inferProviderUrl(val);
   $("gProv").value=inf.prov;
   if(inf.url) $("gUrl").value=inf.url;
-  togGaiP(false);
+  togGaiP(false); syncKeyBox();
 }
 function togGaiP(resetMod){
   const p=$("gProv").value;
   $("gUrlB").classList.toggle("hidden",p!=="openai");
   if(resetMod){
-    const def=p==="chatgpt"?"gpt-6.1-terra":(p==="gemini"?"gemini-3.8-flash":"glm-4v-plus");
+    const def=p==="chatgpt"?"gpt-6.1-terra":(p==="gemini"?"gemini-3.8-flash":"deepseek-flash");
     $("gMod").value=def;
     const inf=inferProviderUrl(def); if(inf.url)$("gUrl").value=inf.url;
   }
   const cur=$("gMod").value.trim(), sel=$("gModSel");
   sel.value=[...sel.options].some(o=>o.value===cur)?cur:"";
+  syncKeyBox();
 }
 
 function hideGaiErr(){const b=$("gErrBox");if(b){b.classList.add("hidden");b.innerHTML="";}}
@@ -175,7 +201,14 @@ function showGaiErr(e){
 function openGai(){
   const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
   $("gProv").value=c.prov||"gemini"; $("gMod").value=c.mod||"gemini-3.8-flash";
-  $("gKey").value=c.key||""; $("gUrl").value=c.url||"https://api.deepseek.com/v1";
+  $("gUrl").value=c.url||"https://api.deepseek.com/v1";
+  const keyLbl=$("gKey")?.previousElementSibling;
+  if(keyLbl&&!$("gKeyEye")){
+    keyLbl.style.cssText="display:flex;justify-content:space-between;align-items:center";
+    keyLbl.innerHTML=`<span>API Key (按平台独立保存于本机)</span><button type="button" id="gKeyEye" class="btn" style="padding:1px 6px;font-size:11px" onclick="togKeyEye()">👁️ 查看</button>`;
+  }
+  if($("gKey")) $("gKey").type="password";
+  if($("gKeyEye")) $("gKeyEye").textContent="👁️ 查看";
   const tg=$("gProdTarget");
   tg.innerHTML=`<option value="__auto__">🤖 AI逐条智能匹配对应工艺单（推荐）</option>`+all.map(s=>`<option value="${esc(s.id)}">[${esc(s.date||"")}] ${esc(s.title)} (${esc(s.specs||"")})</option>`).join("");
   if(actId) tg.value=actId;
@@ -187,7 +220,14 @@ function openGai(){
   if(!gImgs.length)$("gUpProg").classList.add("hidden");
   togGaiP(false); rGaiImgs(); $("gaiM").classList.remove("hidden");
 }
-function svGai(){localStorage.setItem("sop_gai_cfg",JSON.stringify({prov:$("gProv").value,mod:$("gMod").value.trim(),key:$("gKey").value.trim(),url:$("gUrl").value.trim().replace(/\/$/,"")}));toast("API 配置已保存");}
+function svGai(){
+  const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
+  const prov=$("gProv").value, mod=$("gMod").value.trim(), key=$("gKey").value.trim(), url=$("gUrl").value.trim().replace(/\/$/,"");
+  const keys=c.keys||{};
+  keys[keyBucket(prov,url)]=key;
+  localStorage.setItem("sop_gai_cfg",JSON.stringify({prov,mod,key,url,keys}));
+  toast(`✅ 已保存 ${keyBucket(prov,url)} 的配置`);
+}
 function addGaiImgs(e){readImgsProg(e.target.files,gImgs,"gUpProg","gUpBar","gUpTxt",rGaiImgs);e.target.value="";}
 function rGaiImgs(){$("gImgPrev").innerHTML=gImgs.map((u,i)=>`<div style="position:relative"><img src="${u}" style="max-height:92px;border:1px solid #cbd5e1;border-radius:4px" /><button onclick="event.stopPropagation();gImgs.splice(${i},1);rGaiImgs()" style="position:absolute;top:2px;right:2px;background:#dc2626;color:#fff;border:none;border-radius:3px;padding:0 4px;cursor:pointer">✕</button></div>`).join("");}
 
@@ -198,7 +238,7 @@ function buildHttpErr(status,text,prov,mod){
   e2.status=status; e2.raw=String(text||"").slice(0,3000);
   const hints={
     400:`请求参数或模型名(${mod})不被接受，或 API Key 无效`,
-    401:"API Key 缺失、过期或复制截断",
+    401:"API Key 缺失、过期或与当前平台不匹配",
     403:"当前 Key 无此模型权限，或地区受限",
     404:`模型 ID (${mod}) 不存在或 Base URL 有误`,
     429:`${mod} 额度或频率超限(429)，可切其他模型`,
@@ -232,18 +272,19 @@ function postJsonXhr(url,headers,bodyObj,prov,mod,onUp,onWait){
 
 async function callGai(prompt,imgs,opts={}){
   const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
-  const prov=$("gProv")?.value||c.prov||"gemini";
-  const mod=($("gMod")?.value||c.mod||"gemini-3.8-flash").trim();
-  const key=($("gKey")?.value||c.key||"").trim();
-  const url=($("gUrl")?.value||c.url||"https://api.deepseek.com/v1").trim().replace(/\/$/,"");
-  if(!key){const e=new Error("请先填入 API Key");e.hint="在【🤖 AI识图】上方填入 Key 后保存";throw e;}
+  const modalOpen=$("gaiM")&&!$("gaiM").classList.contains("hidden");
+  const prov=(modalOpen?$("gProv")?.value:c.prov)||c.prov||"gemini";
+  const mod=((modalOpen?$("gMod")?.value:c.mod)||c.mod||"gemini-3.8-flash").trim();
+  const url=((modalOpen?$("gUrl")?.value:c.url)||c.url||"https://api.deepseek.com/v1").trim().replace(/\/$/,"");
+  const key=((modalOpen?$("gKey")?.value:loadBucketKey(prov,url))||c.key||"").trim();
+  if(!key){const e=new Error(`请先填入 ${keyBucket(prov,url)} 的 API Key`);e.hint="点击【🤖 AI识图】或【🔑 Key/地址】填入当前平台对应的 Key 并保存";throw e;}
   if(!mod) throw new Error("模型 ID 不能为空");
 
   const rawImgs=imgs||[];
   const prepImgs=rawImgs.length?(await prepImgsForAi(rawImgs)):[];
-  if(prepImgs.length&&/^(deepseek-(chat|reasoner)|deepseek-ai\/DeepSeek-[VR]|glm-4-plus|qwen-(plus|max)|moonshot-v1)/i.test(mod)){
+  if(prepImgs.length&&/^(deepseek-v4-pro|deepseek-chat|deepseek-reasoner|glm-4-plus|qwen3\.7-max|qwen-plus|qwen-max|moonshot-v1)/i.test(mod)){
     const e=new Error(`模型 ${mod} 为纯文本模型，不支持识别图片`);
-    e.hint="图片识别请切换为 glm-4v-plus / glm-4.5v / qwen-vl-max / gemini-3.8-flash / gpt-6.1-terra";
+    e.hint="识图请切换为 deepseek-flash / glm-5.4 / glm-5.3-flash / qwen4-max / kimi-k3.1-pro / gemini-3.8-flash / gpt-6.1-terra";
     throw e;
   }
 
@@ -282,7 +323,7 @@ async function callGai(prompt,imgs,opts={}){
     if(!cand){
       if(d.promptFeedback?.blockReason){
         const e2=new Error("安全策略误拦截("+d.promptFeedback.blockReason+")");
-        e2.hint="可切 gemini-4-hydrogen / glm-4v-plus / gpt-6.1-terra，或裁剪只留表格";
+        e2.hint="可切 deepseek-flash / glm-5.4 / qwen4-max / gpt-6.1-terra，或裁剪只留表格";
         e2.raw=respText; throw e2;
       }
       const e2=new Error("Gemini 未返回有效候选结果");e2.raw=respText;throw e2;
@@ -509,8 +550,9 @@ async function reanalyzeSheet(){
   const tm=nowStr(), btn=$("reanaBtn"); if(btn){btn.disabled=1;btn.textContent="⏳ 更新分析中...";}
   try{
     const cfg=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
+    const activeK=loadBucketKey(cfg.prov||"gemini",cfg.url||"")||cfg.key;
     let newCards=[];
-    if(cfg.key){
+    if(activeK){
       const clean={title:s.title,category:s.category,date:s.date,specs:s.specs,lines:s.lines,ratios:s.ratios,notices:s.notices,paperMachine:s.paperMachine,productionRecords:(s.productionRecords||[]).slice(0,4)};
       const p=`这是造纸工业工艺复盘分析。根据工艺单和最新生产记录做综合研判，严格输出纯JSON对象:{"cards":[{"type":"prod-cmp","title":"AI复盘：工艺与实测偏差","items":["..."]},{"type":"risk","title":"AI评估：纸病与化工风险","items":["..."]}]}。数据：${JSON.stringify(clean)}`;
       const txt=await callGai(p,[],{expectJson:true,think:"LOW"});
@@ -587,7 +629,10 @@ function togChatOpt(){chatOptOpen=!chatOptOpen;$("chatOptDrawer")?.classList.tog
 function onQuickChatMod(val){
   const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}"), inf=inferProviderUrl(val);
   c.mod=val; c.prov=inf.prov; if(inf.url) c.url=inf.url;
-  localStorage.setItem("sop_gai_cfg",JSON.stringify(c)); toast(`已切换：${val}`);
+  const savedK=loadBucketKey(c.prov,c.url||"");
+  c.key=savedK||"";
+  localStorage.setItem("sop_gai_cfg",JSON.stringify(c));
+  toast(savedK?`已切换：${val}`:`已切换：${val}（请点🔑填写该平台Key）`,!savedK);
 }
 function rdChatImgs(e){readImgsProg(e.target.files,chatImgs,"chatUpProg","chatUpBar","chatUpTxt",()=>setTimeout(rWs,150));e.target.value="";}
 function quickAsk(txt){const inp=$("chatInput");if(inp){inp.value=txt;sendChat();}}
@@ -602,7 +647,6 @@ function saveChatToMem(idx){
   if(typeof quickSaveMem==="function") quickSaveMem(m.qRef||"AI顾问建议","AI顾问笔记",txt);
 }
 
-// 离开聊天页时自动移除 body.in-chat，恢复正常顶栏
 (function hookRwsInChat(){
   const origRws=window.rWs;
   window.rWs=function(){
@@ -621,13 +665,13 @@ function renderChatView(){
   const histHtml=cs.map(c=>`<div class="ch-item ${c.id===cur.id?'on':''}" onclick="selChatSess('${esc(c.id)}')"><span>💬 ${esc(c.title)}</span><button class="btn d" style="padding:0 5px;border:none" onclick="delChatSess('${esc(c.id)}',event)">✕</button></div>`).join("");
   const sessOpts=cs.map(c=>`<option value="${esc(c.id)}" ${c.id===cur.id?"selected":""}>💬 ${esc(c.title)}</option>`).join("");
   const sheetOpts=`<option value="" ${!chatSheetId?"selected":""}>— 不带工艺单 —</option>`+all.map(x=>`<option value="${esc(x.id)}" ${x.id===chatSheetId?"selected":""}>📎 ${esc(x.title)}</option>`).join("");
-  const modOpts=`<optgroup label="ChatGPT"><option value="gpt-6.1-terra" ${curMod==="gpt-6.1-terra"?"selected":""}>gpt-6.1-terra</option><option value="gpt-6.2-sol" ${curMod==="gpt-6.2-sol"?"selected":""}>gpt-6.2-sol</option><option value="gpt-6.2-astra" ${curMod==="gpt-6.2-astra"?"selected":""}>gpt-6.2-astra</option><option value="gpt-4o" ${curMod==="gpt-4o"?"selected":""}>gpt-4o</option></optgroup><optgroup label="Gemini"><option value="gemini-3.8-flash" ${curMod==="gemini-3.8-flash"?"selected":""}>gemini-3.8-flash</option><option value="gemini-4-hydrogen" ${curMod==="gemini-4-hydrogen"?"selected":""}>gemini-4-hydrogen</option><option value="gemini-2.5-flash" ${curMod==="gemini-2.5-flash"?"selected":""}>gemini-2.5-flash</option></optgroup><optgroup label="国内模型"><option value="deepseek-chat" ${curMod==="deepseek-chat"?"selected":""}>DeepSeek-V3</option><option value="deepseek-reasoner" ${curMod==="deepseek-reasoner"?"selected":""}>DeepSeek-R1</option><option value="glm-4v-plus" ${curMod==="glm-4v-plus"?"selected":""}>智谱 GLM-4V-Plus</option><option value="glm-4.5v" ${curMod==="glm-4.5v"?"selected":""}>智谱 GLM-4.5V</option><option value="glm-4-plus" ${curMod==="glm-4-plus"?"selected":""}>智谱 GLM-4-Plus</option><option value="qwen-vl-max" ${curMod==="qwen-vl-max"?"selected":""}>百炼 qwen-vl-max</option><option value="qwen-plus" ${curMod==="qwen-plus"?"selected":""}>百炼 qwen-plus</option><option value="Qwen/Qwen2.5-VL-72B-Instruct" ${curMod==="Qwen/Qwen2.5-VL-72B-Instruct"?"selected":""}>硅基 Qwen2.5-VL</option><option value="moonshot-v1-8k" ${curMod==="moonshot-v1-8k"?"selected":""}>Kimi</option></optgroup>`;
+  const modOpts=`<optgroup label="ChatGPT"><option value="gpt-6.1-terra" ${curMod==="gpt-6.1-terra"?"selected":""}>gpt-6.1-terra</option><option value="gpt-6.2-sol" ${curMod==="gpt-6.2-sol"?"selected":""}>gpt-6.2-sol</option><option value="gpt-6.2-astra" ${curMod==="gpt-6.2-astra"?"selected":""}>gpt-6.2-astra</option><option value="gpt-4o" ${curMod==="gpt-4o"?"selected":""}>gpt-4o</option></optgroup><optgroup label="Gemini"><option value="gemini-3.8-flash" ${curMod==="gemini-3.8-flash"?"selected":""}>gemini-3.8-flash</option><option value="gemini-4-hydrogen" ${curMod==="gemini-4-hydrogen"?"selected":""}>gemini-4-hydrogen</option><option value="gemini-2.5-flash" ${curMod==="gemini-2.5-flash"?"selected":""}>gemini-2.5-flash</option></optgroup><optgroup label="国内最新"><option value="deepseek-flash" ${curMod==="deepseek-flash"?"selected":""}>DeepSeek V4.1 Flash</option><option value="deepseek-v4-pro" ${curMod==="deepseek-v4-pro"?"selected":""}>DeepSeek V4 Pro</option><option value="glm-5.4" ${curMod==="glm-5.4"?"selected":""}>智谱 GLM-5.4</option><option value="glm-5.3-flash" ${curMod==="glm-5.3-flash"?"selected":""}>智谱 GLM-5.3-Flash</option><option value="glm-5v-turbo" ${curMod==="glm-5v-turbo"?"selected":""}>智谱 GLM-5V-Turbo</option><option value="glm-4.7-flash" ${curMod==="glm-4.7-flash"?"selected":""}>智谱 GLM-4.7-Flash</option><option value="qwen4-max" ${curMod==="qwen4-max"?"selected":""}>阿里 Qwen4-Max</option><option value="qwen3.7-plus" ${curMod==="qwen3.7-plus"?"selected":""}>阿里 Qwen3.7-Plus</option><option value="qwen3.8-flash" ${curMod==="qwen3.8-flash"?"selected":""}>阿里 Qwen3.8-Flash</option><option value="kimi-k3.1-pro" ${curMod==="kimi-k3.1-pro"?"selected":""}>Kimi K3.1 Pro</option><option value="kimi-k3" ${curMod==="kimi-k3"?"selected":""}>Kimi K3</option></optgroup>`;
 
   let msgHtml=cur.msgs.length?cur.msgs.map((m,i)=>{
     if(m.role==="user") return `<div class="cmsg-row user"><div class="cmsg-meta">👨‍🔧 我${m.sheetTitle?` · 📎${esc(m.sheetTitle)}`:""}${m.imgCount?` · 📷${m.imgCount}`:""}</div><div class="cmsg user"><div>${esc(m.text)}</div>${(m.imgs&&m.imgs.length)?`<div class="cmsg-imgs">${m.imgs.map(u=>`<img src="${u}" />`).join("")}</div>`:""}</div></div>`;
     const body=m.struct?`${aiStructHtml(m.struct)}<span class="ai-tag">· 已结构化</span>`:`<div style="white-space:pre-wrap">${esc(m.text)}</div>`;
     return `<div class="cmsg-row ai"><div class="cmsg-meta">🤖 AI 总工</div><div class="cmsg ai">${body}<div class="cmsg-act"><button class="btn" style="padding:3px 7px" onclick="copyChatMsg(${i})">📋 复制</button><button class="btn pu" style="padding:3px 7px" onclick="saveChatToMem(${i})">🧠 存记忆</button>${m.adopted?`<span class="bok">✅ 已写入《${esc(m.adoptedTo)}》</span>`:(m.dismissed?"":`${adoptTarget?`<button class="btn pm" style="padding:3px 7px" onclick="adoptChat(${i})">✅ 写入《${esc(adoptTarget.title)}》</button>`:""}<button class="btn" style="padding:3px 7px" onclick="dismissChat(${i})">🙈</button>`)}</div></div></div>`;
-  }).join(""):`<div style="text-align:center;padding:24px 12px;color:#64748b"><h3 style="color:var(--p);margin-bottom:6px">💬 AI 造纸工艺顾问</h3><p style="font-size:12px;line-height:1.7">顶部下拉选择工艺单，点右上 <strong>⚙️</strong> 可切 DeepSeek / 智谱 / Gemini / ChatGPT、开多轮上下文或点快捷提问。</p></div>`;
+  }).join(""):`<div style="text-align:center;padding:24px 12px;color:#64748b"><h3 style="color:var(--p);margin-bottom:6px">💬 AI 造纸工艺顾问</h3><p style="font-size:12px;line-height:1.7">顶部下拉选择工艺单，点右上 <strong>⚙️</strong> 可切 DeepSeek V4 / GLM-5.4 / Qwen4 / Gemini / ChatGPT、开多轮上下文或点快捷提问。</p></div>`;
 
   if(chatBusy) msgHtml+=`<div class="cmsg-row ai"><div class="cmsg-meta">🤖 AI 总工</div><div class="cmsg ai" style="background:#f0f9ff;border-color:#7dd3fc;color:#0369a1">⏳ 正在使用 <strong>${esc(curMod)}</strong> 分析中...</div></div>`;
 
@@ -649,7 +693,7 @@ function renderChatView(){
       <div class="chat-opt-drawer ${showDrawer?"":"hidden"}" id="chatOptDrawer">
         <div class="chat-opt-row">
           <label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" ${chatKeepCtx?"checked":""} onchange="togChatCtx(this.checked)" />带上下文(3轮)</label>
-          <select style="padding:3px 6px;border:1px solid var(--bd);border-radius:5px;font-size:12px;max-width:165px" onchange="onQuickChatMod(this.value)">${modOpts}</select>
+          <select style="padding:3px 6px;border:1px solid var(--bd);border-radius:5px;font-size:12px;max-width:175px" onchange="onQuickChatMod(this.value)">${modOpts}</select>
           <button class="btn" style="padding:3px 7px" onclick="openGai()">🔑 Key/地址</button>
           <button class="btn d" style="padding:3px 7px" onclick="delChatSess('${esc(cur.id)}')">🗑️ 删会话</button>
         </div>
@@ -677,7 +721,9 @@ function renderChatView(){
 async function sendChat(){
   if(chatBusy)return;
   const q=$("chatInput").value.trim(); if(!q&&!chatImgs.length)return toast("请输入问题或附图",1);
-  const cfg=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}"); if(!cfg.key){openGai();return alert("请先配置 API Key！");}
+  const cfg=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
+  const activeK=loadBucketKey(cfg.prov||"gemini",cfg.url||"")||cfg.key;
+  if(!activeK){openGai();return alert(`请先配置 ${keyBucket(cfg.prov||"gemini",cfg.url||"")} 的 API Key！`);}
   const cs=ensureChat(), cur=cs.find(x=>x.id===curChatId)||cs[0], s=chatSheetId?all.find(x=>x.id===chatSheetId):null;
   if(cur.msgs.length===0&&q) cur.title=q.slice(0,14);
   const thumbs=await Promise.all(chatImgs.slice(0,3).map(u=>prepImgForAi(u,480,0.7)));
@@ -714,7 +760,7 @@ async function adoptChat(idx){
   const tm=nowStr(), st=m.struct||parseStruct(m.text);
   const secs=(st.sections&&st.sections.length)?st.sections:[{type:"field",title:m.qRef||"工艺建议",items:cleanTxt(m.text).split("\n")}];
   const cards=secs.map(c=>({type:c.type||"field",title:`💬 AI顾问：${cleanTxt(c.title)||m.qRef||"工艺建议"}`,createdAt:tm,items:(c.items||[]).map(x=>cleanTxt(x)).filter(Boolean)}));
-  if(st.conclusion) cards.unshift({type:field||"field",title:`💬 AI顾问结论：${m.qRef||"本次提问"}`,createdAt:tm,items:[cleanTxt(st.conclusion)]});
+  if(st.conclusion) cards.unshift({type:"field",title:`💬 AI顾问结论：${m.qRef||"本次提问"}`,createdAt:tm,items:[cleanTxt(st.conclusion)]});
   s.analysis=[...cards,...(s.analysis||[])];
   const craft=[...(st.craft||[]),...(st.production||[])];
   if(craft.length) applyAiCraft(s,craft);
