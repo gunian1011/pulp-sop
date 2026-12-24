@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>造纸工艺智能云台账 V15.0</title>
-<link rel="stylesheet" href="style.css?v=15.0" />
+<link rel="stylesheet" href="style.css?v=15.1" />
 </head>
 <body>
 <div class="sb-mask" id="sbMask" onclick="togSb(0)"></div>
@@ -12,7 +12,7 @@
 
 <aside class="sb" id="sb">
   <div class="sbh">
-    <div><h2>造纸工艺台账 <button class="ver-btn" onclick="openVer()">V15.0 ▾</button></h2><p>AI识图 · 记忆本 · 知识库 · 双云备份</p></div>
+    <div><h2>造纸工艺台账 <button class="ver-btn" onclick="openVer()">V15.0 ▾</button></h2><p>AI识图 · 记忆本 · 双云备份</p></div>
     <button class="sbc" onclick="togSb(0)">✕</button>
   </div>
   <div class="sbctrl"><button class="bnew" onclick="openEd(null)">+ 手动新建工艺单</button><input class="si" id="qSearch" placeholder="搜索品名、客户、定量、化工..." oninput="rSb()" /></div>
@@ -20,8 +20,7 @@
     <button class="sbt pu" onclick="openDf()">🩺 纸病预测</button><button class="sbt te" onclick="openCo()">🔄 改纸分析</button>
     <button class="sbt" style="border-color:#0369a1;color:#0369a1;background:#eff6ff" onclick="openRole()">👷 岗位分析</button><button class="sbt te" onclick="openWC()">🧪 湿部化工</button>
     <button class="sbt w" onclick="openTr()">🚫 排产禁忌</button><button class="sbt" onclick="openCalc()">📐 松厚/流量</button>
-    <button class="sbt te" onclick="openKB()">📚 学习知识库</button><button class="sbt pu" onclick="openMem()">🧠 记忆本</button>
-    <button class="sbt" style="grid-column:1/-1" onclick="openPlg()">🧩 插件扩展（导入/管理自定义插件）</button>
+    <button class="sbt pu" onclick="openMem()">🧠 记忆本</button><button class="sbt" onclick="openPlg()">🧩 插件扩展</button>
   </div>
   <div class="qfb"><button class="on" onclick="setQf('all',this)">全部</button><button onclick="setQf('prod',this)">🏭含生产</button><button onclick="setQf('hl',this)">🟩重点</button><button onclick="setQf('pm',this)">纯抄纸</button><button onclick="setQf('pl',this)">纯制浆</button></div>
   <div class="cps" id="catPills"></div><div class="sl" id="sList"></div>
@@ -40,7 +39,6 @@
       <div class="more-menu hidden" id="moreMenu">
         <button onclick="openVer()">📜 版本更新日志 (V15.0)</button>
         <button onclick="openMem()">🧠 记忆本（笔记/易忘点）</button>
-        <button onclick="openKB()">📚 造纸学习知识库</button>
         <button onclick="openWC()">🧪 湿部化工百科</button>
         <button onclick="openPlg()">🧩 插件扩展管理</button>
         <button onclick="edCur()">✏️ 编辑制浆标准</button>
@@ -221,11 +219,11 @@
 </div></div>
 
 <div class="mbk hidden" id="qiM"><div class="md" style="max-width:660px">
-  <div class="mdh" style="background:var(--a)"><h3>📥 智能导入（工艺单 / 生产记录 / 预测分析 / 记忆本 / 知识库）</h3><button class="mdc" onclick="cls('qiM')">✕</button></div>
+  <div class="mdh" style="background:var(--a)"><h3>📥 智能导入（工艺单 / 生产记录 / 预测分析 / 记忆本）</h3><button class="mdc" onclick="cls('qiM')">✕</button></div>
   <div class="mdb">
-    <div class="fpb" id="qiFileDrop"><button class="btn a" onclick="$('qiF').click()">📂 选/拖入 .txt/.json 文件</button><span id="qiSt" style="font-size:12px;color:#0e7490">自动识别工艺单、生产班次、预测分析、记忆本或知识库 JSON</span><input type="file" id="qiF" accept=".txt,.json,text/plain,application/json" class="hidden" onchange="rdQiF(event)" /></div>
+    <div class="fpb" id="qiFileDrop"><button class="btn a" onclick="$('qiF').click()">📂 选/拖入 .txt/.json 文件</button><span id="qiSt" style="font-size:12px;color:#0e7490">自动识别工艺单、生产班次、预测分析或记忆本 JSON</span><input type="file" id="qiF" accept=".txt,.json,text/plain,application/json" class="hidden" onchange="rdQiF(event)" /></div>
     <div class="uz" id="qiImgDrop" onclick="$('qiI').click()"><div><strong>可选：点击/拖入/粘贴原图截图</strong></div><input type="file" id="qiI" accept="image/*" class="hidden" onchange="rdImg(event,'q')" /><div class="prog-wrap hidden" id="qiUpProg"><div class="prog-bar" id="qiUpBar"></div><span id="qiUpTxt">0%</span></div><img id="qiP" class="hidden" /></div>
-    <div class="fgr full"><label>JSON 内容（支持数组或单条对象）：</label><textarea id="qiT" rows="7" placeholder="粘贴工艺单、生产记录、预测分析、记忆本或知识库 JSON..."></textarea></div>
+    <div class="fgr full"><label>JSON 内容（支持数组或单条对象）：</label><textarea id="qiT" rows="7" placeholder="粘贴工艺单、生产记录、预测分析或记忆本 JSON..."></textarea></div>
   </div>
   <div class="mdf"><button class="btn" onclick="cls('qiM')">取消</button><button class="btn a" onclick="doQi()">校验并添加</button></div>
 </div></div>
@@ -286,8 +284,8 @@
 
 <div class="mbk hidden" id="orM"><div class="md" style="max-width:880px"><div class="mdh"><h3>原图对照</h3><button class="mdc" onclick="cls('orM')">✕</button></div><div class="mdb" style="text-align:center"><img id="orF" style="max-width:100%" /></div></div></div>
 
-<script src="app.js?v=15.0"></script>
-<script src="kb_mem.js?v=15.0"></script>
-<script src="ai_ext.js?v=15.0"></script>
+<script src="app.js?v=15.1"></script>
+<script src="kb_mem.js?v=15.1"></script>
+<script src="ai_ext.js?v=15.1"></script>
 </body>
 </html>
