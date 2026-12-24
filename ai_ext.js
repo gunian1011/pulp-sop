@@ -338,12 +338,18 @@ async function callGai(prompt,imgs,opts={}){
     const parts=[{text:prompt}];
     prepImgs.forEach(u=>{const m=u.match(/^data:([^;]+);base64,(.+)$/);if(m)parts.push({inlineData:{mimeType:m[1],data:m[2]}});});
     const ep=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mod)}:generateContent?key=${encodeURIComponent(key)}`;
+   const safetySettings=[
+      {category:"HARM_CATEGORY_HARASSMENT",threshold:"BLOCK_NONE"},
+      {category:"HARM_CATEGORY_HATE_SPEECH",threshold:"BLOCK_NONE"},
+      {category:"HARM_CATEGORY_SEXUALLY_EXPLICIT",threshold:"BLOCK_NONE"},
+      {category:"HARM_CATEGORY_DANGEROUS_CONTENT",threshold:"BLOCK_NONE"}
+    ];
     const mkBody=(useExtras=true)=>{
       const gc={temperature:0.1,maxOutputTokens:32768};
       if(opts.expectJson) gc.responseMimeType="application/json";
       if(useExtras&&prepImgs.length) gc.mediaResolution="MEDIA_RESOLUTION_HIGH";
       if(useExtras&&/^gemini-(3|4)/i.test(mod)&&!/lite/i.test(mod)) gc.thinkingConfig={thinkingLevel:opts.think||"LOW"};
-      return {contents:[{parts}],generationConfig:gc};
+      return {contents:[{parts}],safetySettings,generationConfig:gc};
     };
     let respText="";
     try{
