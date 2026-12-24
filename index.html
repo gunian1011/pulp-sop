@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>造纸工艺智能云台账 V15.0</title>
-<link rel="stylesheet" href="style.css?v=15.1" />
+<title>造纸工艺智能云台账 V15.3</title>
+<link rel="stylesheet" href="style.css?v=15.3" />
 </head>
 <body>
 <div class="sb-mask" id="sbMask" onclick="togSb(0)"></div>
@@ -12,7 +12,7 @@
 
 <aside class="sb" id="sb">
   <div class="sbh">
-    <div><h2>造纸工艺台账 <button class="ver-btn" onclick="openVer()">V15.0 ▾</button></h2><p>AI识图 · 记忆本 · 双云备份</p></div>
+    <div><h2>造纸工艺台账 <button class="ver-btn" onclick="openVer()">V15.3 ▾</button></h2><p>AI识图 · 记忆本 · 文章抓取 · 双云备份</p></div>
     <button class="sbc" onclick="togSb(0)">✕</button>
   </div>
   <div class="sbctrl"><button class="bnew" onclick="openEd(null)">+ 手动新建工艺单</button><input class="si" id="qSearch" placeholder="搜索品名、客户、定量、化工..." oninput="rSb()" /></div>
@@ -20,7 +20,8 @@
     <button class="sbt pu" onclick="openDf()">🩺 纸病预测</button><button class="sbt te" onclick="openCo()">🔄 改纸分析</button>
     <button class="sbt" style="border-color:#0369a1;color:#0369a1;background:#eff6ff" onclick="openRole()">👷 岗位分析</button><button class="sbt te" onclick="openWC()">🧪 湿部化工</button>
     <button class="sbt w" onclick="openTr()">🚫 排产禁忌</button><button class="sbt" onclick="openCalc()">📐 松厚/流量</button>
-    <button class="sbt pu" onclick="openMem()">🧠 记忆本</button><button class="sbt" onclick="openPlg()">🧩 插件扩展</button>
+    <button class="sbt te sm" onclick="openKB()">📚 造纸学习</button><button class="sbt pu" onclick="openMem()">🧠 记忆本</button>
+    <button class="sbt plg-big" style="grid-column:1/-1" onclick="openPlg()">🧩 插件扩展（导入 / 管理自定义插件）</button>
   </div>
   <div class="qfb"><button class="on" onclick="setQf('all',this)">全部</button><button onclick="setQf('prod',this)">🏭含生产</button><button onclick="setQf('hl',this)">🟩重点</button><button onclick="setQf('pm',this)">纯抄纸</button><button onclick="setQf('pl',this)">纯制浆</button></div>
   <div class="cps" id="catPills"></div><div class="sl" id="sList"></div>
@@ -37,8 +38,9 @@
       <button class="btn p" onclick="window.print()">🖨️ 打印</button>
       <button class="btn" onclick="togMore(event)">⚙️ 更多 ▾</button>
       <div class="more-menu hidden" id="moreMenu">
-        <button onclick="openVer()">📜 版本更新日志 (V15.0)</button>
+        <button onclick="openVer()">📜 版本更新日志 (V15.3)</button>
         <button onclick="openMem()">🧠 记忆本（笔记/易忘点）</button>
+        <button onclick="openKB()">📚 造纸学习（链接抓取）</button>
         <button onclick="openWC()">🧪 湿部化工百科</button>
         <button onclick="openPlg()">🧩 插件扩展管理</button>
         <button onclick="edCur()">✏️ 编辑制浆标准</button>
@@ -63,7 +65,7 @@
   <div class="ws" id="ws"></div>
 </main>
 
-<div class="mbk hidden" id="verM"><div class="md" style="max-width:700px"><div class="mdh"><h3>📜 版本升级历史与功能说明（当前 V15.0）</h3><button class="mdc" onclick="cls('verM')">✕</button></div><div class="mdb" id="verBody"></div></div></div>
+<div class="mbk hidden" id="verM"><div class="md" style="max-width:700px"><div class="mdh"><h3>📜 版本升级历史与功能说明（当前 V15.3）</h3><button class="mdc" onclick="cls('verM')">✕</button></div><div class="mdb" id="verBody"></div></div></div>
 
 <div class="mbk hidden" id="gaiM"><div class="md" style="max-width:860px">
   <div class="mdh" style="background:linear-gradient(90deg,#1e3a5f,#0284c7)"><h3>🤖 AI 配置与全能识图中心</h3><button class="mdc" onclick="cls('gaiM')">✕</button></div>
@@ -72,13 +74,13 @@
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
         <button class="btn p" id="pvBtnGem" onclick="setProvQuick('gemini')">✨ Google Gemini</button>
         <button class="btn pm" id="pvBtnGpt" onclick="setProvQuick('chatgpt')">🤖 ChatGPT / OpenAI 官方</button>
-        <button class="btn" id="pvBtnOai" onclick="setProvQuick('openai')">🇨🇳 国内接口 / 中转站</button>
+        <button class="btn a" id="pvBtnOai" onclick="setProvQuick('openai')">🇨🇳 国内主流接口 (DeepSeek/GLM/千问)</button>
       </div>
       <div class="fg">
-        <div class="fgr"><label>当前平台</label><select id="gProv" onchange="togGaiP(true)"><option value="gemini">Google Gemini 官方</option><option value="chatgpt">ChatGPT / OpenAI 官方 (api.openai.com)</option><option value="openai">国内兼容或中转接口</option></select></div>
-        <div class="fgr"><label>模型选择（选模型自动切平台）</label><select id="gModSel" onchange="onModSelChg(this.value)">
+        <div class="fgr"><label>当前平台</label><select id="gProv" onchange="togGaiP(true)"><option value="gemini">Google Gemini 官方</option><option value="chatgpt">ChatGPT / OpenAI 官方 (api.openai.com)</option><option value="openai">国内接口 / 兼容中转</option></select></div>
+        <div class="fgr"><label>模型选择（选模型自动填平台与官方地址）</label><select id="gModSel" onchange="onModSelChg(this.value)">
           <optgroup label="--- 🤖 ChatGPT / OpenAI 官方 ---">
-            <option value="gpt-6.1-terra">gpt-6.1-terra (ChatGPT视觉识图·推荐)</option>
+            <option value="gpt-6.1-terra">gpt-6.1-terra (视觉识图·推荐)</option>
             <option value="gpt-6.2-sol">gpt-6.2-sol (均衡主力)</option>
             <option value="gpt-6.2-astra">gpt-6.2-astra (旗舰深度)</option>
             <option value="gpt-6-luna">gpt-6-luna (超低价轻量)</option>
@@ -91,16 +93,40 @@
             <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (轻量备用)</option>
             <option value="gemini-2.5-flash">gemini-2.5-flash (稳定经典版)</option>
           </optgroup>
-          <optgroup label="--- 🇨🇳 国内视觉模型 ---">
-            <option value="Qwen/Qwen2.5-VL-72B-Instruct">硅基流动: Qwen2.5-VL-72B</option>
-            <option value="qwen-vl-max">百炼: qwen-vl-max</option>
-            <option value="glm-4v-plus">智谱: glm-4v-plus</option>
+          <optgroup label="--- 🇨🇳 DeepSeek 官方 (对话/分析) ---">
+            <option value="deepseek-chat">DeepSeek-V3 (deepseek-chat · 高性价比)</option>
+            <option value="deepseek-reasoner">DeepSeek-R1 (deepseek-reasoner · 深度推理)</option>
+          </optgroup>
+          <optgroup label="--- 🇨🇳 智谱 GLM 官方 ---">
+            <option value="glm-4v-plus">智谱 GLM-4V-Plus (视觉识图·推荐)</option>
+            <option value="glm-4.5v">智谱 GLM-4.5V (视觉推理)</option>
+            <option value="glm-4-plus">智谱 GLM-4-Plus (对话分析)</option>
+            <option value="glm-4.5-flash">智谱 GLM-4.5-Flash (免费轻量)</option>
+          </optgroup>
+          <optgroup label="--- 🇨🇳 阿里百炼 / 硅基流动 / Kimi ---">
+            <option value="qwen-vl-max">百炼: qwen-vl-max (视觉识图)</option>
+            <option value="qwen-plus">百炼: qwen-plus (对话分析)</option>
+            <option value="Qwen/Qwen2.5-VL-72B-Instruct">硅基流动: Qwen2.5-VL-72B (视觉)</option>
+            <option value="deepseek-ai/DeepSeek-V3">硅基流动: DeepSeek-V3</option>
+            <option value="moonshot-v1-8k">Kimi: moonshot-v1-8k</option>
           </optgroup>
           <option value="">自定义模型...</option>
         </select></div>
         <div class="fgr"><label>当前使用模型 ID</label><input id="gMod" value="gemini-3.8-flash" /></div>
         <div class="fgr"><label>API Key (仅存本机，不传云端)</label><input type="password" id="gKey" placeholder="AIza... 或 sk-..." /></div>
-        <div class="fgr full hidden" id="gUrlB"><label>兼容/中转接口 Base URL</label><input id="gUrl" placeholder="https://api.siliconflow.cn/v1" /></div>
+        <div class="fgr full hidden" id="gUrlB">
+          <label style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px">
+            <span>国内/兼容接口 Base URL（点击快捷填入）</span>
+            <span style="display:flex;gap:4px;flex-wrap:wrap">
+              <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="setUrlPreset('https://api.deepseek.com/v1','deepseek-chat')">DeepSeek</button>
+              <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="setUrlPreset('https://open.bigmodel.cn/api/paas/v4','glm-4v-plus')">智谱GLM</button>
+              <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="setUrlPreset('https://dashscope.aliyuncs.com/compatible-mode/v1','qwen-vl-max')">阿里百炼</button>
+              <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="setUrlPreset('https://api.siliconflow.cn/v1','Qwen/Qwen2.5-VL-72B-Instruct')">硅基流动</button>
+              <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="setUrlPreset('https://api.moonshot.cn/v1','moonshot-v1-8k')">Kimi</button>
+            </span>
+          </label>
+          <input id="gUrl" placeholder="https://api.deepseek.com/v1" />
+        </div>
       </div>
       <button class="btn p" style="margin-top:6px" onclick="svGai()">💾 保存 API 配置</button>
     </div>
@@ -219,9 +245,9 @@
 </div></div>
 
 <div class="mbk hidden" id="qiM"><div class="md" style="max-width:660px">
-  <div class="mdh" style="background:var(--a)"><h3>📥 智能导入（工艺单 / 生产记录 / 预测分析 / 记忆本）</h3><button class="mdc" onclick="cls('qiM')">✕</button></div>
+  <div class="mdh" style="background:var(--a)"><h3>📥 智能导入（工艺单 / 生产记录 / 预测分析 / 记忆本 / 文章知识）</h3><button class="mdc" onclick="cls('qiM')">✕</button></div>
   <div class="mdb">
-    <div class="fpb" id="qiFileDrop"><button class="btn a" onclick="$('qiF').click()">📂 选/拖入 .txt/.json 文件</button><span id="qiSt" style="font-size:12px;color:#0e7490">自动识别工艺单、生产班次、预测分析或记忆本 JSON</span><input type="file" id="qiF" accept=".txt,.json,text/plain,application/json" class="hidden" onchange="rdQiF(event)" /></div>
+    <div class="fpb" id="qiFileDrop"><button class="btn a" onclick="$('qiF').click()">📂 选/拖入 .txt/.json 文件</button><span id="qiSt" style="font-size:12px;color:#0e7490">自动识别工艺单、生产班次、预测分析、记忆本或知识 JSON</span><input type="file" id="qiF" accept=".txt,.json,text/plain,application/json" class="hidden" onchange="rdQiF(event)" /></div>
     <div class="uz" id="qiImgDrop" onclick="$('qiI').click()"><div><strong>可选：点击/拖入/粘贴原图截图</strong></div><input type="file" id="qiI" accept="image/*" class="hidden" onchange="rdImg(event,'q')" /><div class="prog-wrap hidden" id="qiUpProg"><div class="prog-bar" id="qiUpBar"></div><span id="qiUpTxt">0%</span></div><img id="qiP" class="hidden" /></div>
     <div class="fgr full"><label>JSON 内容（支持数组或单条对象）：</label><textarea id="qiT" rows="7" placeholder="粘贴工艺单、生产记录、预测分析或记忆本 JSON..."></textarea></div>
   </div>
@@ -284,8 +310,8 @@
 
 <div class="mbk hidden" id="orM"><div class="md" style="max-width:880px"><div class="mdh"><h3>原图对照</h3><button class="mdc" onclick="cls('orM')">✕</button></div><div class="mdb" style="text-align:center"><img id="orF" style="max-width:100%" /></div></div></div>
 
-<script src="app.js?v=15.1"></script>
-<script src="kb_mem.js?v=15.1"></script>
-<script src="ai_ext.js?v=15.1"></script>
+<script src="app.js?v=15.3"></script>
+<script src="kb_mem.js?v=15.3"></script>
+<script src="ai_ext.js?v=15.3"></script>
 </body>
 </html>

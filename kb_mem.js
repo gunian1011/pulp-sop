@@ -1,4 +1,4 @@
-/* ============ 记忆本富文本安全排版工具 ============ */
+/* ============ 富文本安全排版工具 ============ */
 function fmtRichHtml(raw){
   const lines=String(raw==null?"":raw).replace(/\r/g,"").split("\n");
   let html="", inUl=false;
@@ -45,7 +45,7 @@ function autoFormatText(raw){
   }).join("\n");
 }
 
-/* ============ 🧪 湿部化工百科（纯框架，零内置数据 + 云同步） ============ */
+/* ============ 🧪 湿部化工百科（纯框架，零数据） ============ */
 const getWCD=()=>{try{return JSON.parse(localStorage.getItem("sop_wet_chem_data")||"[]");}catch(e){return [];}};
 const svWCD=d=>{localStorage.setItem("sop_wet_chem_data",JSON.stringify(d));autoP();};
 let wcCat="全部";
@@ -68,19 +68,267 @@ function rWC(){
   if(!cs.includes(wcCat)) wcCat="全部";
   $("wcCats").innerHTML=cs.map(c=>`<span class="dfp ${c===wcCat?'on':''}" onclick="wcCat='${esc(c)}';rWC()">${esc(c)}</span>`).join("");
   const fl=ls.filter(x=>(wcCat==="全部"||(x.cat||"其他")===wcCat)&&(!q||JSON.stringify(x).toLowerCase().includes(q)));
-  $("wcList").innerHTML=fl.length?fl.map(x=>`<div class="ac linkage" style="margin-bottom:9px"><h4><span>🧪 ${esc(x.name)} <span class="rt">${esc(x.cat||"")}</span></span><span><button class="btn" style="padding:1px 6px;font-size:11px" onclick="saveWcToMem(${ls.indexOf(x)})">🧠 存记忆</button> <button class="btn d" style="padding:1px 6px;font-size:11px" onclick="delWC(${ls.indexOf(x)})">删</button></span></h4><p><strong>核心作用：</strong>${esc(x.role)}</p><p><strong>添加时机：</strong>${esc(x.timing)}</p><p><strong>加入量：</strong><strong>${esc(x.dosage)}</strong></p><p style="color:#991b1b;background:#fef2f2;padding:4px 7px;border-radius:4px;margin:4px 0"><strong>⚠ 过高/过低后果：</strong>${esc(x.overdose)}</p><p style="color:#475569"><strong>禁忌注意：</strong>${esc(x.note||"—")}</p></div>`).join(""):`<p style="text-align:center;color:#64748b;padding:20px">暂无化工数据，请点上方【📥 导入JSON】导入数据包或【+ 新增化工】。</p>`;
+  $("wcList").innerHTML=fl.length?fl.map(x=>`<div class="ac linkage" style="margin-bottom:9px"><h4><span>🧪 ${esc(x.name)} <span class="rt">${esc(x.cat||"")}</span></span><span><button class="btn" style="padding:1px 6px;font-size:11px" onclick="saveWcToMem(${ls.indexOf(x)})">🧠 存记忆</button> <button class="btn d" style="padding:1px 6px;font-size:11px" onclick="delWC(${ls.indexOf(x)})">删</button></span></h4><p><strong>核心作用：</strong>${esc(x.role)}</p><p><strong>添加时机：</strong>${esc(x.timing)}</p><p><strong>加入量：</strong><strong>${esc(x.dosage)}</strong></p><p style="color:#991b1b;background:#fef2f2;padding:4px 7px;border-radius:4px;margin:4px 0"><strong>⚠ 过高/过低后果：</strong>${esc(x.overdose)}</p><p style="color:#475569"><strong>禁忌注意：</strong>${esc(x.note||"—")}</p></div>`).join(""):`<p style="text-align:center;color:#64748b;padding:20px">暂无化工数据，请点上方【📥 导入JSON】或【+ 新增化工】。</p>`;
 }
 function impWC(){try{const arr=JSON.parse(strip($("wcT").value));const ls=Array.isArray(arr)?arr:[arr];const map=new Map(getWCD().map(x=>[x.name,x]));let c=0;ls.forEach(x=>{if(x&&x.name){map.set(x.name,x);c++;}});svWCD([...map.values()]);$("wcImpB").classList.add("hidden");$("wcT").value="";rWC();toast(`✅ 已导入 ${c} 种湿部化工`);}catch(e){alert("导入失败："+e.message);}}
 function addWC(){const n=$("wn").value.trim();if(!n)return alert("填名称");const d=getWCD();d.unshift({name:n,cat:$("wc").value.trim()||"其他",role:$("wr").value.trim(),timing:$("wt").value.trim(),dosage:$("wd").value.trim(),overdose:$("wo").value.trim(),note:$("wn2").value.trim()});svWCD(d);["wn","wc","wr","wt","wd","wo","wn2"].forEach(k=>$(k).value="");$("wcAddB").classList.add("hidden");rWC();toast("已保存");}
 function delWC(i){if(!confirm("删除？"))return;const d=getWCD();d.splice(i,1);svWCD(d);rWC();}
 
-/* ============ 🧠 记忆本（学习内容 & 易忘点 · 自动排版 + JSON导入导出 + 云同步） ============ */
+/* ============ 📚 造纸学习（文章链接多路跨域抓取 + 排版归档，纯框架零数据） ============ */
+const getKBD=()=>{try{return JSON.parse(localStorage.getItem("sop_kb_data")||"[]");}catch(e){return [];}};
+const svKBD=d=>{localStorage.setItem("sop_kb_data",JSON.stringify(d));autoP();};
+let kbCat="全部", kbEdId=null;
+
+function extractHtmlArticle(html,url){
+  const doc=new DOMParser().parseFromString(html,"text/html");
+  doc.querySelectorAll("script,style,noscript,iframe,nav,header,footer,.ad,.ads").forEach(el=>el.remove());
+  const title=(
+    doc.querySelector("#activity-name")?.textContent||
+    doc.querySelector('meta[property="og:title"]')?.getAttribute("content")||
+    doc.querySelector("h1")?.textContent||
+    doc.title||""
+  ).replace(/\s+/g," ").trim();
+  const root=doc.querySelector("#js_content, article, main, .article-content, .post-content, .rich_media_content, #content, .entry-content")||doc.body;
+  const blocks=[];
+  root?.querySelectorAll("h1,h2,h3,h4,p,li,blockquote,tr").forEach(el=>{
+    const txt=el.textContent.replace(/\s+/g," ").trim();
+    if(!txt||txt.length<2) return;
+    if(/^H[1-4]$/.test(el.tagName)) blocks.push(`【${txt}】`);
+    else if(el.tagName==="LI") blocks.push(`- ${txt}`);
+    else if(el.tagName==="TR"){
+      const cells=[...el.querySelectorAll("th,td")].map(c=>c.textContent.replace(/\s+/g," ").trim()).filter(Boolean);
+      if(cells.length) blocks.push(cells.join(" ｜ "));
+    }else blocks.push(txt);
+  });
+  const dedup=[];
+  blocks.forEach(b=>{if(dedup[dedup.length-1]!==b) dedup.push(b);});
+  let content=dedup.join("\n").trim();
+  if(!content&&root) content=root.textContent.replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();
+  return {title:title||url,content};
+}
+
+function cleanJinaMarkdown(txt,url){
+  const lines=String(txt||"").replace(/\r/g,"").split("\n");
+  let title="";
+  const body=[];
+  let inContent=false;
+  for(const l of lines){
+    if(!inContent&&/^Title:\s*/i.test(l)){title=l.replace(/^Title:\s*/i,"").trim();continue;}
+    if(!inContent&&/^(URL Source|Published Time|Warning):/i.test(l)) continue;
+    if(/^Markdown Content:/i.test(l)){inContent=true;continue;}
+    if(!inContent&&/^={3,}$/.test(l)) continue;
+    const t=l.trim();
+    if(/^!\[.*?\]\(.*?\)$/.test(t)) continue;
+    const clean=l.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,"$1");
+    body.push(clean);
+  }
+  const out=body.join("\n").replace(/\n{3,}/g,"\n\n").trim();
+  return {title:title||url,content:out};
+}
+
+async function fetchWithTimeout(u,opts={},ms=18000){
+  const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),ms);
+  try{return await fetch(u,{...opts,signal:ac.signal});}
+  finally{clearTimeout(tm);}
+}
+
+async function fetchArticleByUrl(rawUrl){
+  let u=String(rawUrl||"").trim();
+  if(!u) throw new Error("请输入文章链接");
+  if(!/^https?:\/\//i.test(u)) u="https://"+u;
+  const st=$("kbFetchSt"), customProxy=localStorage.getItem("kb_cors_proxy")||"";
+  const errs=[];
+
+  const tries=[];
+  if(customProxy){
+    tries.push({name:"自建代理",fn:async()=>{
+      const p=customProxy.includes("{url}")?customProxy.replace("{url}",encodeURIComponent(u)):customProxy+encodeURIComponent(u);
+      const r=await fetchWithTimeout(p); if(!r.ok) throw new Error("HTTP "+r.status);
+      const tx=await r.text(); return /<\w+[\s>]/.test(tx)?extractHtmlArticle(tx,u):{title:u,content:tx};
+    }});
+  }
+  // 通道1：Jina Reader（原生允许跨域 + 自动提取微信/知乎/博客正文）
+  tries.push({name:"智能正文通道(Jina)",fn:async()=>{
+    const r=await fetchWithTimeout("https://r.jina.ai/"+u,{headers:{"Accept":"text/plain"}});
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    const tx=await r.text();
+    const res=cleanJinaMarkdown(tx,u);
+    if(!res.content||res.content.length<40) throw new Error("正文过短或被防盗链拦截");
+    return res;
+  }});
+  // 通道2：AllOrigins JSON 包装跨域代理（绕过 CORS）
+  tries.push({name:"AllOrigins跨域通道",fn:async()=>{
+    const r=await fetchWithTimeout("https://api.allorigins.win/get?url="+encodeURIComponent(u));
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    const j=await r.json();
+    if(!j||!j.contents) throw new Error("返回为空");
+    const res=extractHtmlArticle(j.contents,u);
+    if(!res.content||res.content.length<30) throw new Error("未能提取正文");
+    return res;
+  }});
+  // 通道3：CorsProxy.io 备选代理
+  tries.push({name:"CorsProxy备选通道",fn:async()=>{
+    const r=await fetchWithTimeout("https://corsproxy.io/?url="+encodeURIComponent(u));
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    const tx=await r.text();
+    const res=extractHtmlArticle(tx,u);
+    if(!res.content||res.content.length<30) throw new Error("未能提取正文");
+    return res;
+  }});
+  // 通道4：直连（针对支持 CORS 的网页/Raw文本）
+  tries.push({name:"直连读取",fn:async()=>{
+    const r=await fetchWithTimeout(u,{},9000);
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    const tx=await r.text();
+    return /<\w+[\s>]/.test(tx)?extractHtmlArticle(tx,u):{title:u,content:tx};
+  }});
+
+  for(let i=0;i<tries.length;i++){
+    if(st) st.textContent=`⏳ 正在尝试通道 ${i+1}/${tries.length}：${tries[i].name}...`;
+    try{
+      const res=await tries[i].fn();
+      if(res&&res.content) return {...res,via:tries[i].name,url:u};
+    }catch(e){errs.push(`${tries[i].name}:${e.message}`);}
+  }
+  throw new Error("所有跨域通道均未能穿透目标站点限制（"+errs.join("；")+"）。如对方开启了严格防爬虫或登录验证，请复制正文直接粘贴到下方【正文内容】框自动排版！");
+}
+
+function openKB(){
+  let m=$("kbM");
+  if(!m){
+    m=document.createElement("div"); m.id="kbM"; m.className="mbk hidden";
+    m.innerHTML=`<div class="md" style="max-width:880px"><div class="mdh" style="background:linear-gradient(90deg,#0f766e,#0284c7)"><h3>📚 造纸学习（粘文章链接跨域抓取 + 自动排版）</h3><button class="mdc" onclick="cls('kbM')">✕</button></div><div class="mdb">
+      <div class="cbx" style="border-color:#0284c7;background:#f0f9ff">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <input id="kbUrlIn" class="si" style="flex:1;min-width:200px" placeholder="粘贴造纸文章/公众号/网页链接 (https://...) 一键抓取正文" />
+          <button class="btn a" id="kbFetchBtn" onclick="doFetchKbUrl()">🔗 获取文章内容</button>
+          <button class="btn" onclick="cfgKbProxy()" title="可选：填入自建 Cloudflare Worker 跨域代理">🌐 代理</button>
+        </div>
+        <div id="kbFetchSt" style="font-size:11.5px;color:#0369a1;margin-top:5px">已内置多路跨域穿透（Jina正文提取 + AllOrigins + CorsProxy），支持公众号/技术文章免跨域读取</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <input id="kbQ" class="si" style="flex:1;min-width:160px" placeholder="搜索文章标题、标签或正文..." oninput="rKB()" />
+        <button class="btn pm" onclick="openKbEd(null)">+ 手动写/粘贴文章</button>
+        <button class="btn a" onclick="$('kbImpB').classList.toggle('hidden')">📥 导入JSON</button>
+        <button class="btn" onclick="dlJ(getKBD(),'造纸学习文章库.json')">📤 导出JSON</button>
+      </div>
+      <div id="kbImpB" class="cbx hidden">
+        <div class="fpb" id="kbDrop" style="margin-bottom:6px">
+          <button class="btn a" onclick="$('kbF').click()">📂 选/拖入 .txt/.json 文件</button>
+          <input type="file" id="kbF" accept=".txt,.json" class="hidden" onchange="loadTxtFile(this.files[0],'kbImpT',null,impKB);this.value=''" />
+          <button class="btn pm" onclick="impKB()">确认导入</button>
+        </div>
+        <textarea id="kbImpT" rows="4" class="si" placeholder='粘贴 JSON：[{"title":"标题","cat":"分类","url":"来源链接","content":"正文"}]'></textarea>
+      </div>
+      <div id="kbEdB" class="cbx hidden">
+        <div class="fg">
+          <div class="fgr"><label>文章标题</label><input id="kbET" /></div>
+          <div class="fgr"><label>分类</label><input id="kbEC" placeholder="制浆打浆 / 抄纸湿部 / 纸病分析 / 综合" /></div>
+          <div class="fgr full"><label>原文链接（可选）</label><input id="kbEU" placeholder="https://..." /></div>
+          <div class="fgr full"><label>正文内容（支持【小标题】、- 列表、⚠ 红线高亮）</label><textarea id="kbEB" rows="7"></textarea></div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:7px;flex-wrap:wrap">
+          <button class="btn pm" onclick="svKbEd()">💾 保存到造纸学习</button>
+          <button class="btn ai" id="kbAiBtn" onclick="aiSummarizeKb()">🤖 AI 提炼核心要点</button>
+          <button class="btn" onclick="$('kbEB').value=autoFormatText($('kbEB').value)">✨ 自动排版</button>
+          <button class="btn" onclick="$('kbEdB').classList.add('hidden')">取消</button>
+        </div>
+      </div>
+      <div id="kbCats" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+      <div id="kbOut"></div>
+    </div></div>`;
+    document.body.appendChild(m);
+    bindDrop("kbDrop",fs=>loadTxtFile(fs[0],"kbImpT",null,impKB));
+  }
+  kbCat="全部"; rKB(); m.classList.remove("hidden");
+}
+function cfgKbProxy(){
+  const cur=localStorage.getItem("kb_cors_proxy")||"";
+  const v=prompt("可选：填入自建跨域代理前缀（如 https://你的域名/?url= ），留空则使用内置多路公共通道：",cur);
+  if(v!==null){localStorage.setItem("kb_cors_proxy",v.trim());toast("代理设置已更新");}
+}
+async function doFetchKbUrl(){
+  const inp=$("kbUrlIn"), btn=$("kbFetchBtn"), st=$("kbFetchSt");
+  const url=(inp?.value||"").trim(); if(!url) return alert("请先粘贴文章链接！");
+  btn.disabled=1; btn.textContent="⏳ 获取中...";
+  try{
+    const res=await fetchArticleByUrl(url);
+    kbEdId=null;
+    $("kbET").value=res.title; $("kbEC").value="网文摘录"; $("kbEU").value=res.url;
+    $("kbEB").value=autoFormatText(res.content.slice(0,18000));
+    $("kbEdB").classList.remove("hidden");
+    st.textContent=`✅ 已通过【${res.via}】抓取成功！请核对下方内容后点保存（也可点🤖AI提炼要点）`;
+    toast("✅ 文章获取成功");
+  }catch(e){
+    st.textContent="❌ "+e.message;
+    alert(e.message);
+  }finally{btn.disabled=0;btn.textContent="🔗 获取文章内容";}
+}
+async function aiSummarizeKb(){
+  const txt=$("kbEB").value.trim(), title=$("kbET").value.trim(), btn=$("kbAiBtn");
+  if(!txt) return alert("正文为空");
+  btn.disabled=1; btn.textContent="⏳ 提炼中...";
+  try{
+    const ans=await callGai(`你是资深造纸总工。请把下面这篇造纸技术文章提炼成结构清晰、方便车间查用的学习笔记（使用【小标题】、- 列表项、⚠ 红线注意的纯文本格式，不要 markdown 星号）：\n标题：${title}\n正文：\n${txt.slice(0,12000)}`,[],{expectJson:false,think:"LOW"});
+    $("kbEB").value=cleanTxt(ans);
+    toast("✅ AI 要点提炼完成");
+  }catch(e){alert("AI 提炼失败："+e.message);}finally{btn.disabled=0;btn.textContent="🤖 AI 提炼核心要点";}
+}
+function openKbEd(id){
+  kbEdId=id;
+  const hit=id?getKBD().find(x=>x.id===id):null;
+  $("kbET").value=hit?.title||""; $("kbEC").value=hit?.cat||"综合工艺";
+  $("kbEU").value=hit?.url||""; $("kbEB").value=hit?.content||"";
+  $("kbEdB").classList.remove("hidden");
+}
+function svKbEd(){
+  const title=$("kbET").value.trim(), content=$("kbEB").value.trim();
+  if(!title||!content) return alert("请填写标题和内容");
+  const cat=$("kbEC").value.trim()||"综合工艺", url=$("kbEU").value.trim();
+  const ls=getKBD(), idx=kbEdId?ls.findIndex(x=>x.id===kbEdId):-1;
+  const rec={id:kbEdId||("kb_"+Date.now()+"_"+Math.random().toString(36).slice(2,5)),title,cat,url,content,updatedAt:Date.now(),createdAt:idx>=0?ls[idx].createdAt:nowStr()};
+  if(idx>=0) ls[idx]=rec; else ls.unshift(rec);
+  svKBD(ls); $("kbEdB").classList.add("hidden"); rKB(); toast("✅ 已保存到造纸学习");
+}
+function delKB(id){if(!confirm("删除该文章？"))return;svKBD(getKBD().filter(x=>x.id!==id));rKB();}
+function saveKbToMem(id){const x=getKBD().find(i=>i.id===id);if(x)quickSaveMem(x.title,"学习笔记",x.content);}
+function impKB(){
+  try{
+    const raw=JSON.parse(strip($("kbImpT").value)), arr=Array.isArray(raw)?raw:[raw];
+    const ls=getKBD(), byT=new Map(ls.map(x=>[x.title,x]));
+    let cnt=0;
+    arr.forEach(x=>{
+      if(!x||typeof x!=="object") return;
+      const t=String(x.title||x.name||"").trim(), c=String(x.content||x.body||x.text||"").trim();
+      if(!t||!c) return;
+      byT.set(t,{id:x.id||("kb_"+Date.now()+"_"+Math.random().toString(36).slice(2,6)),title:t,cat:String(x.cat||x.category||"综合").trim(),url:String(x.url||""),content:c,updatedAt:Date.now(),createdAt:x.createdAt||nowStr()});
+      cnt++;
+    });
+    svKBD([...byT.values()]); $("kbImpB").classList.add("hidden"); $("kbImpT").value=""; rKB();
+    toast(`✅ 已导入 ${cnt} 篇文章`);
+  }catch(e){alert("导入失败："+e.message);}
+}
+function rKB(){
+  const ls=getKBD(), q=($("kbQ").value||"").trim().toLowerCase(), cs=["全部",...new Set(ls.map(x=>x.cat||"综合"))];
+  if(!cs.includes(kbCat)) kbCat="全部";
+  $("kbCats").innerHTML=cs.map(c=>`<span class="dfp ${c===kbCat?'on':''}" onclick="kbCat='${esc(c)}';rKB()">${esc(c)}</span>`).join("");
+  const fl=ls.filter(x=>(kbCat==="全部"||(x.cat||"综合")===kbCat)&&(!q||JSON.stringify(x).toLowerCase().includes(q)));
+  $("kbOut").innerHTML=fl.length?fl.map(x=>`<div class="mem-card">
+    <div class="mem-hd">
+      <div><strong>📖 ${esc(x.title)}</strong> <span class="rt">${esc(x.cat||"综合")}</span> <span style="font-size:11px;color:#64748b">${esc(x.createdAt||"")}</span>${x.url?`<div><a href="${esc(x.url)}" target="_blank" style="font-size:11px;color:#0284c7;word-break:break-all">${esc(x.url)}</a></div>`:""}</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap">
+        <button class="btn pu" style="padding:2px 7px;font-size:11px" onclick="saveKbToMem('${esc(x.id)}')">🧠 存记忆</button>
+        <button class="btn" style="padding:2px 7px;font-size:11px" onclick="openKbEd('${esc(x.id)}')">编辑</button>
+        <button class="btn d" style="padding:2px 7px;font-size:11px" onclick="delKB('${esc(x.id)}')">删</button>
+      </div>
+    </div>
+    <div class="mem-body">${fmtRichHtml(x.content)}</div>
+  </div>`).join(""):`<div style="text-align:center;padding:22px;color:#64748b;font-size:12.5px">暂无文章（纯框架不预设数据）。在上方粘贴文章链接点 <strong>🔗 获取文章内容</strong> 即可自动跨越跨域限制提取正文！</div>`;
+}
+
+/* ============ 🧠 记忆本（学习内容 & 易忘点 · 自动排版 + JSON导入导出） ============ */
 const getMems=()=>{try{return JSON.parse(localStorage.getItem("sop_memories")||"[]");}catch(e){return [];}};
-const svMems=d=>{
-  d.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.updatedAt||0)-(a.updatedAt||0));
-  localStorage.setItem("sop_memories",JSON.stringify(d));
-  autoP();
-};
+const svMems=d=>{d.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.updatedAt||0)-(a.updatedAt||0));localStorage.setItem("sop_memories",JSON.stringify(d));autoP();};
 let memCat="全部", memEdId=null;
 
 function openMem(){
@@ -105,7 +353,7 @@ function openMem(){
       </div>
       <div id="memEdB" class="cbx hidden">
         <div class="fg">
-          <div class="fgr"><label>标题（一句话概括要点）</label><input id="mmT" placeholder="例如：240g 防爆耐折必查点" /></div>
+          <div class="fgr"><label>标题</label><input id="mmT" placeholder="例如：240g 防爆耐折必查点" /></div>
           <div class="fgr"><label>分类</label><input id="mmC" list="mmCatsPr" placeholder="易忘红线" /><datalist id="mmCatsPr"><option value="易忘红线"></option><option value="学习笔记"></option><option value="调机口诀"></option><option value="化工要点"></option><option value="设备保养"></option><option value="交接备忘"></option></datalist></div>
           <div class="fgr"><label>标签（空格或逗号分隔）</label><input id="mmG" placeholder="耐折 颜店 40:60" /></div>
           <div class="fgr" style="justify-content:flex-end"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;padding-top:16px"><input type="checkbox" id="mmPin" style="width:auto" /> 📌 置顶到最前</label></div>
@@ -119,7 +367,7 @@ function openMem(){
                 <button type="button" class="btn a" style="padding:2px 6px;font-size:11px" onclick="$('mmB').value=autoFormatText($('mmB').value)">✨ 自动排版</button>
               </span>
             </label>
-            <textarea id="mmB" rows="6" placeholder="输入笔记或粘贴杂乱文本后点右上角【✨ 自动排版】..."></textarea>
+            <textarea id="mmB" rows="6" placeholder="输入笔记或粘贴文本后点右上角【✨ 自动排版】..."></textarea>
           </div>
         </div>
         <div style="display:flex;gap:6px;margin-top:7px"><button class="btn pu" onclick="svMemEd()">💾 保存并排版</button><button class="btn" onclick="$('memEdB').classList.add('hidden')">取消</button></div>
@@ -138,15 +386,12 @@ function openMemEd(id){
   const hit=id?getMems().find(x=>x.id===id):null;
   $("mmT").value=hit?.title||""; $("mmC").value=hit?.category||"易忘红线";
   $("mmG").value=(hit?.tags||[]).join(" "); $("mmPin").checked=!!hit?.pinned;
-  $("mmB").value=hit?.content||"";
-  $("memEdB").classList.remove("hidden");
+  $("mmB").value=hit?.content||""; $("memEdB").classList.remove("hidden");
 }
 function svMemEd(){
   const title=$("mmT").value.trim(), content=$("mmB").value.trim();
   if(!title||!content) return alert("请填写标题和内容");
-  const category=$("mmC").value.trim()||"学习笔记";
-  const tags=$("mmG").value.split(/[\s,，;；]+/).filter(Boolean);
-  const pinned=!!$("mmPin").checked;
+  const category=$("mmC").value.trim()||"学习笔记", tags=$("mmG").value.split(/[\s,，;；]+/).filter(Boolean), pinned=!!$("mmPin").checked;
   const ls=getMems(), idx=memEdId?ls.findIndex(x=>x.id===memEdId):-1;
   const rec={id:memEdId||("mem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5)),title,category,tags,pinned,content,createdAt:(idx>=0?ls[idx].createdAt:nowStr()),updatedAt:Date.now()};
   if(idx>=0) ls[idx]=rec; else ls.unshift(rec);
@@ -154,10 +399,7 @@ function svMemEd(){
 }
 function togPinMem(id){svMems(getMems().map(x=>x.id===id?{...x,pinned:!x.pinned,updatedAt:Date.now()}:x));rMem();}
 function delMem(id){if(!confirm("删除这条记忆？"))return;svMems(getMems().filter(x=>x.id!==id));rMem();}
-function cpMemTpl(){
-  $("memImpT").value=JSON.stringify([{title:"示例：易忘红线笔记",category:"易忘红线",tags:["耐折","换批"],pinned:true,content:"【操作核心】\n- 第一条要点\n- 第二条要点\n⚠ 严禁操作红线说明"}],null,2);
-  toast("已填入记忆本 JSON 模板");
-}
+function cpMemTpl(){$("memImpT").value=JSON.stringify([{title:"示例：易忘红线笔记",category:"易忘红线",tags:["耐折","换批"],pinned:true,content:"【操作核心】\n- 第一条要点\n- 第二条要点\n⚠ 严禁操作红线说明"}],null,2);toast("已填入记忆本 JSON 模板");}
 function importMemList(arr){
   const ls=getMems(), byId=new Map(ls.map(x=>[x.id,x])), byT=new Map(ls.map(x=>[x.title,x]));
   let cnt=0;
@@ -166,20 +408,16 @@ function importMemList(arr){
     const title=String(x.title||x.name||"").trim();
     const content=String(x.content!==undefined?x.content:(x.body!==undefined?x.body:(x.text!==undefined?x.text:(x.note||"")))).trim();
     if(!title||!content) return;
-    const hit=(x.id&&byId.get(x.id))||byT.get(title);
-    const id=hit?hit.id:(x.id||("mem_"+Date.now()+"_"+Math.random().toString(36).slice(2,6)));
+    const hit=(x.id&&byId.get(x.id))||byT.get(title), id=hit?hit.id:(x.id||("mem_"+Date.now()+"_"+Math.random().toString(36).slice(2,6)));
     const rec={id,title,category:String(x.category||x.cat||"学习笔记").trim(),tags:Array.isArray(x.tags)?x.tags:String(x.tags||"").split(/[\s,，]+/).filter(Boolean),pinned:!!x.pinned,content,createdAt:x.createdAt||hit?.createdAt||nowStr(),updatedAt:Date.now()};
     byId.set(id,rec); byT.set(title,rec); cnt++;
   });
-  svMems([...byId.values()]);
-  return cnt;
+  svMems([...byId.values()]); return cnt;
 }
 function impMemFromTxt(){
   try{
-    const raw=JSON.parse(strip($("memImpT").value));
-    const arr=Array.isArray(raw)?raw:(Array.isArray(raw?.memories)?raw.memories:[raw]);
-    const cnt=importMemList(arr);
-    $("memImpB").classList.add("hidden"); $("memImpT").value=""; rMem();
+    const raw=JSON.parse(strip($("memImpT").value)), arr=Array.isArray(raw)?raw:(Array.isArray(raw?.memories)?raw.memories:[raw]);
+    const cnt=importMemList(arr); $("memImpB").classList.add("hidden"); $("memImpT").value=""; rMem();
     toast(`✅ 已导入 ${cnt} 条记忆并排版`);
   }catch(e){alert("导入失败："+e.message);}
 }
@@ -188,8 +426,7 @@ function quickSaveMem(title,category,content){
   if(cnt) toast(`🧠 已存到记忆本《${String(title).slice(0,16)}》`);
 }
 function rMem(){
-  const ls=getMems(), q=($("memQ").value||"").trim().toLowerCase();
-  const cs=["全部","📌置顶",...new Set(ls.map(x=>x.category||"学习笔记"))];
+  const ls=getMems(), q=($("memQ").value||"").trim().toLowerCase(), cs=["全部","📌置顶",...new Set(ls.map(x=>x.category||"学习笔记"))];
   if(!cs.includes(memCat)) memCat="全部";
   $("memCats").innerHTML=cs.map(c=>`<span class="dfp ${c===memCat?'on':''}" onclick="memCat='${esc(c)}';rMem()">${esc(c)}</span>`).join("");
   const fl=ls.filter(x=>{
@@ -199,50 +436,44 @@ function rMem(){
   });
   $("memList").innerHTML=fl.length?fl.map(x=>`<div class="mem-card ${x.pinned?'pin':''}">
     <div class="mem-hd">
-      <div>
-        ${x.pinned?'<span class="bpr">📌 置顶</span> ':""}
-        <strong style="font-size:14px;color:var(--p)">${esc(x.title)}</strong>
-        <span class="rt">${esc(x.category||"笔记")}</span>
-        <span style="font-size:11px;color:#64748b;margin-left:4px">🕒 ${esc(x.createdAt||"")}</span>
-        ${(x.tags||[]).length?`<div style="margin-top:4px">${x.tags.map(t=>`<span class="mem-tag">#${esc(t)}</span>`).join("")}</div>`:""}
-      </div>
-      <div style="display:flex;gap:4px;flex-wrap:wrap">
-        <button class="btn" style="padding:2px 7px;font-size:11px" onclick="togPinMem('${esc(x.id)}')">${x.pinned?"取消置顶":"📌 置顶"}</button>
-        <button class="btn" style="padding:2px 7px;font-size:11px" onclick="openMemEd('${esc(x.id)}')">编辑</button>
-        <button class="btn d" style="padding:2px 7px;font-size:11px" onclick="delMem('${esc(x.id)}')">删</button>
-      </div>
+      <div>${x.pinned?'<span class="bpr">📌 置顶</span> ':""}<strong style="font-size:14px;color:var(--p)">${esc(x.title)}</strong> <span class="rt">${esc(x.category||"笔记")}</span> <span style="font-size:11px;color:#64748b;margin-left:4px">🕒 ${esc(x.createdAt||"")}</span>${(x.tags||[]).length?`<div style="margin-top:4px">${x.tags.map(t=>`<span class="mem-tag">#${esc(t)}</span>`).join("")}</div>`:""}</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap"><button class="btn" style="padding:2px 7px;font-size:11px" onclick="togPinMem('${esc(x.id)}')">${x.pinned?"取消置顶":"📌 置顶"}</button><button class="btn" style="padding:2px 7px;font-size:11px" onclick="openMemEd('${esc(x.id)}')">编辑</button><button class="btn d" style="padding:2px 7px;font-size:11px" onclick="delMem('${esc(x.id)}')">删</button></div>
     </div>
     <div class="mem-body">${fmtRichHtml(x.content)}</div>
-  </div>`).join(""):`<div style="text-align:center;padding:26px;color:#64748b;font-size:12.5px">记忆本暂无内容（纯框架，无预设数据）。<br>点 <strong>【+ 新建记忆】</strong>、<strong>【📥 导入JSON】</strong>，或在 AI 顾问/化工/纸病里点 <strong>🧠 存记忆</strong> 即可沉淀记录！</div>`;
+  </div>`).join(""):`<div style="text-align:center;padding:26px;color:#64748b;font-size:12.5px">记忆本暂无内容（纯框架，无预设数据）。<br>点 <strong>【+ 新建记忆】</strong>、<strong>【📥 导入JSON】</strong>，或在 AI 顾问/化工/纸病/造纸学习里点 <strong>🧠 存记忆</strong> 即可沉淀记录！</div>`;
 }
 
-/* ============ 扩展快速导入以支持湿部化工 JSON ============ */
-(function hookChemQi(){
-  const origDoQi=window.doQi;
+/* ============ 同步与导入钩子（支持 kbData 与湿部化工 + 修复更多菜单定位） ============ */
+(function hookKbAndMore(){
+  const origMk=window.mkBundle, origApply=window.applyBundle, origDoQi=window.doQi, origTogMore=window.togMore;
+  window.mkBundle=function(sheets,src){const bd=origMk(sheets,src);bd.kbData=getKBD();return bd;};
+  window.applyBundle=async function(data,syncPlugins){
+    if(data&&data.__bundle&&Array.isArray(data.kbData)) localStorage.setItem("sop_kb_data",JSON.stringify(data.kbData));
+    return origApply(data,syncPlugins);
+  };
   window.doQi=async function(){
     try{
       const raw=strip($("qiT").value);
       if(raw){
         const ps=JSON.parse(raw), ls=Array.isArray(ps)?ps:[ps];
         const isChem=x=>x&&typeof x==="object"&&!x.lines&&!x.shift&&x.name&&(x.role!==undefined||x.overdose!==undefined||x.dosage!==undefined);
+        const isKb=x=>x&&typeof x==="object"&&!x.lines&&!x.shift&&(x.url!==undefined||x.cat)&&(x.content!==undefined||x.body!==undefined)&&(x.title||x.name);
         if((!Array.isArray(ps)&&Array.isArray(ps?.wetChem)&&!ps.lines)||(ls.length&&ls.every(isChem))){
-          const arr=(!Array.isArray(ps)&&ps.wetChem)?ps.wetChem:ls;
-          const map=new Map(getWCD().map(x=>[x.name,x]));
-          arr.forEach(x=>{if(x&&x.name)map.set(x.name,x);});
-          svWCD([...map.values()]); cls("qiM"); openWC(); toast(`✅ 已导入 ${arr.length} 种湿部化工`); return;
+          const arr=(!Array.isArray(ps)&&ps.wetChem)?ps.wetChem:ls, map=new Map(getWCD().map(x=>[x.name,x]));
+          arr.forEach(x=>{if(x&&x.name)map.set(x.name,x);}); svWCD([...map.values()]); cls("qiM"); openWC(); toast(`✅ 已导入 ${arr.length} 种湿部化工`); return;
+        }
+        if((!Array.isArray(ps)&&Array.isArray(ps?.kbData)&&!ps.lines)||(ls.length&&ls.every(isKb))){
+          const arr=(!Array.isArray(ps)&&ps.kbData)?ps.kbData:ls, byT=new Map(getKBD().map(x=>[x.title,x]));
+          arr.forEach(x=>{const t=String(x.title||x.name||"").trim(),c=String(x.content||x.body||"").trim();if(t&&c)byT.set(t,{id:x.id||("kb_"+Date.now()+Math.random().toString(36).slice(2,5)),title:t,cat:x.cat||x.category||"综合",url:x.url||"",content:c,updatedAt:Date.now(),createdAt:x.createdAt||nowStr()});});
+          svKBD([...byT.values()]); cls("qiM"); openKB(); toast(`✅ 已导入 ${arr.length} 篇文章`); return;
         }
       }
     }catch(e){}
     return origDoQi();
   };
-  // 让“⚙️ 更多 ▾”菜单精准落在点击按钮正下方，不遮挡手机两行顶栏
-  const origTogMore=window.togMore;
   window.togMore=function(e){
     origTogMore(e);
     const mm=$("moreMenu"), btn=e?.currentTarget;
-    if(mm&&btn&&!mm.classList.contains("hidden")){
-      const rc=btn.getBoundingClientRect();
-      mm.style.top=Math.round(rc.bottom+4)+"px";
-    }
+    if(mm&&btn&&!mm.classList.contains("hidden")) mm.style.top=Math.round(btn.getBoundingClientRect().bottom+4)+"px";
   };
 })();
