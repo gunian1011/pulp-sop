@@ -78,7 +78,7 @@
       </div>
       <div class="fg">
         <div class="fgr"><label>当前平台</label><select id="gProv" onchange="togGaiP(true)"><option value="gemini">Google Gemini 官方</option><option value="chatgpt">ChatGPT / OpenAI 官方 (api.openai.com)</option><option value="openai">国内接口 / 兼容中转</option></select></div>
-        <div class="fgr"><label>模型选择（选模型自动填平台与官方地址）</label><select id="gModSel" onchange="onModSelChg(this.value)">
+        <div class="fgr"><label>模型选择（选模型自动填平台与官方地址）</label><div class="fgr"><label>模型选择（选模型自动填平台与官方地址）</label><select id="gModSel" onchange="onModSelChg(this.value)">
           <optgroup label="--- 🤖 ChatGPT / OpenAI 官方 ---">
             <option value="gpt-6.1-terra">gpt-6.1-terra (视觉识图·推荐)</option>
             <option value="gpt-6.2-sol">gpt-6.2-sol (均衡主力)</option>
@@ -93,28 +93,45 @@
             <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (轻量备用)</option>
             <option value="gemini-2.5-flash">gemini-2.5-flash (稳定经典版)</option>
           </optgroup>
-          <optgroup label="--- 🇨🇳 DeepSeek 官方 (对话/分析) ---">
-            <option value="deepseek-chat">DeepSeek-V3 (deepseek-chat · 高性价比)</option>
-            <option value="deepseek-reasoner">DeepSeek-R1 (deepseek-reasoner · 深度推理)</option>
+          <optgroup label="--- 🇨🇳 DeepSeek 官方 (V4) ---">
+            <option value="deepseek-flash">deepseek-flash (V4.1 Flash·支持识图)</option>
+            <option value="deepseek-v4-pro">deepseek-v4-pro (V4 Pro·深度推理/仅文本)</option>
           </optgroup>
-          <optgroup label="--- 🇨🇳 智谱 GLM 官方 ---">
-            <option value="glm-4v-plus">智谱 GLM-4V-Plus (视觉识图·推荐)</option>
-            <option value="glm-4.5v">智谱 GLM-4.5V (视觉推理)</option>
-            <option value="glm-4-plus">智谱 GLM-4-Plus (对话分析)</option>
-            <option value="glm-4.5-flash">智谱 GLM-4.5-Flash (免费轻量)</option>
+          <optgroup label="--- 🇨🇳 智谱 GLM 官方 (GLM-5) ---">
+            <option value="glm-5.4">glm-5.4 (智谱旗舰·支持识图)</option>
+            <option value="glm-5.3-flash">glm-5.3-flash (多模态·高速高性价比)</option>
+            <option value="glm-5v-turbo">glm-5v-turbo (视觉专精)</option>
+            <option value="glm-4.7-flash">glm-4.7-flash (免费轻量)</option>
+            <option value="glm-4v-plus">glm-4v-plus (兼容旧版视觉)</option>
           </optgroup>
-          <optgroup label="--- 🇨🇳 阿里百炼 / 硅基流动 / Kimi ---">
-            <option value="qwen-vl-max">百炼: qwen-vl-max (视觉识图)</option>
-            <option value="qwen-plus">百炼: qwen-plus (对话分析)</option>
-            <option value="Qwen/Qwen2.5-VL-72B-Instruct">硅基流动: Qwen2.5-VL-72B (视觉)</option>
-            <option value="deepseek-ai/DeepSeek-V3">硅基流动: DeepSeek-V3</option>
-            <option value="moonshot-v1-8k">Kimi: moonshot-v1-8k</option>
+          <optgroup label="--- 🇨🇳 阿里百炼 / 通义千问 ---">
+            <option value="qwen4-max">qwen4-max (Qwen4旗舰·支持识图)</option>
+            <option value="qwen3.7-plus">qwen3.7-plus (均衡主力·支持识图)</option>
+            <option value="qwen3.8-flash">qwen3.8-flash (极速轻量)</option>
+            <option value="qwen-vl-max">qwen-vl-max (兼容视觉)</option>
+          </optgroup>
+          <optgroup label="--- 🇨🇳 Kimi / 硅基流动 ---">
+            <option value="kimi-k3.1-pro">kimi-k3.1-pro (Kimi旗舰·支持识图)</option>
+            <option value="kimi-k3">kimi-k3 (K3多模态·支持识图)</option>
+            <option value="Qwen/Qwen2.5-VL-72B-Instruct">硅基流动: Qwen2.5-VL-72B</option>
           </optgroup>
           <option value="">自定义模型...</option>
         </select></div>
         <div class="fgr"><label>当前使用模型 ID</label><input id="gMod" value="gemini-3.8-flash" /></div>
         <div class="fgr"><label>API Key (仅存本机，不传云端)</label><input type="password" id="gKey" placeholder="AIza... 或 sk-..." /></div>
         <div class="fgr full hidden" id="gUrlB">
+          <label style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px">
+            <span>国内/兼容接口 Base URL（点击快捷填入）</span>
+            <span style="display:flex;gap:4px;flex-wrap:wrap">
+              <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="setUrlPreset('https://api.deepseek.com/v1','deepseek-flash')">DeepSeek</button>
+              <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="setUrlPreset('https://open.bigmodel.cn/api/paas/v4','glm-5.4')">智谱GLM</button>
+              <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="setUrlPreset('https://dashscope.aliyuncs.com/compatible-mode/v1','qwen4-max')">阿里百炼</button>
+              <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="setUrlPreset('https://api.moonshot.cn/v1','kimi-k3.1-pro')">Kimi</button>
+              <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="setUrlPreset('https://api.siliconflow.cn/v1','Qwen/Qwen2.5-VL-72B-Instruct')">硅基流动</button>
+            </span>
+          </label>
+          <input id="gUrl" placeholder="https://api.deepseek.com/v1" />
+        </div>
           <label style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px">
             <span>国内/兼容接口 Base URL（点击快捷填入）</span>
             <span style="display:flex;gap:4px;flex-wrap:wrap">
