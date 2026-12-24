@@ -15,7 +15,7 @@ body{font-family:"Microsoft YaHei","PingFang SC","SimHei",sans-serif;background:
 .sbtools{padding:7px 10px;border-bottom:1px solid #e2e8f0;background:#f8fafc;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:5px;flex-shrink:0}
 .sbtools > *{margin:0!important;min-width:0}
 .sbt{padding:6px 5px;font-size:11.5px;font-weight:700;border:1px solid #cbd5e1;background:#fff;color:#0369a1;border-radius:7px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sbt.sm{padding:4px 4px;font-size:11px;font-weight:600}
+.sbt.plg-big{padding:6px 8px;font-size:11.5px;border-color:#0284c7;background:#eff6ff;color:#0369a1}
 .sbt.plg-big{padding:6px 8px;font-size:11.5px;border-color:#0284c7;background:#eff6ff;color:#0369a1}
 .sbt.w{border-color:#fca5a5;color:#b91c1c;background:#fef2f2}.sbt.pu{border-color:#ddd6fe;color:var(--pu);background:#f5f3ff}.sbt.te{border-color:#99f6e4;color:var(--pm);background:#f0fdfa}
 .qfb{display:flex;gap:4px;padding:6px 11px;border-bottom:1px solid var(--bd);overflow-x:auto;-webkit-overflow-scrolling:touch;flex-shrink:0}
