@@ -1,14 +1,154 @@
 const VERSION_LOGS=[
-  {v:"V15.5",d:"2026-12-25",items:[
-    "造纸学习升级：分类卡片 + 舒展分块阅读界面 + 自动归类 + 微信防爬识别与剪贴板一键排版",
-    "手机浏览体验优化：非聊天页自动切回原生整页滚动(滑动可收起浏览器底部栏)，支持添加到主屏幕 PWA 全屏模式",
-    "多平台独立Key与最新国内模型：支持 Gemini / ChatGPT / DeepSeek V4 / 智谱 GLM-5 / 阿里 Qwen4 / Kimi K3.1 独立保存与自动切换"
+  {v:"V15.7",d:"2026-12-25",items:[
+    "AI 模型与各平台独立 Key 支持云端同步（Supabase / GitHub Gist / 本地回退快照全覆盖），新设备拉取即用",
+    "新增可选 AES-GCM 同步加密口令：保护 Supabase 云端里的 API Key 不以明文存放",
+    "保存全局 AI 配置后自动触发云端上传（需开启自动同步）"
   ]},
-  {v:"V15.0",d:"2026-12-24",items:[
-    "统一云同步(Supabase+Gist+备份回退)、生产/分析自动倒序、Gemini/ChatGPT识图修复与记忆本模块"
+  {v:"V15.6",d:"2026-12-25",items:[
+    "全站唯一 AI 模型与接口中心：所有 AI 功能共用同一套模型与 Key，不重复填 Key"
+  ]},
+  {v:"V15.5",d:"2026-12-25",items:[
+    "造纸学习卡片分类+舒展阅读、手机整页滚动隐藏底部栏、PWA 全屏配置"
   ]}
 ];
 
+/* ============ 全站唯一模型源 ============ */
+const AI_MODEL_GROUPS=[
+  {label:"--- 🤖 ChatGPT / OpenAI 官方 ---",prov:"chatgpt",url:"",items:[
+    {id:"gpt-6.1-terra",name:"gpt-6.1-terra (视觉识图·推荐)"},
+    {id:"gpt-6.2-sol",name:"gpt-6.2-sol (均衡主力)"},
+    {id:"gpt-6.2-astra",name:"gpt-6.2-astra (旗舰深度)"},
+    {id:"gpt-6-luna",name:"gpt-6-luna (超低价轻量)"},
+    {id:"gpt-4o",name:"gpt-4o (兼容旧Key)"}
+  ]},
+  {label:"--- ✨ Google Gemini 官方 ---",prov:"gemini",url:"",items:[
+    {id:"gemini-3.8-flash",name:"gemini-3.8-flash (推荐·免费可用)"},
+    {id:"gemini-4-hydrogen",name:"gemini-4-hydrogen (Gemini4·免费备用)"},
+    {id:"gemini-3-flash-preview",name:"gemini-3-flash-preview (备用)"},
+    {id:"gemini-3.5-flash-lite",name:"gemini-3.5-flash-lite (轻量备用)"},
+    {id:"gemini-2.5-flash",name:"gemini-2.5-flash (稳定经典版)"}
+  ]},
+  {label:"--- 🇨🇳 DeepSeek 官方 (V4) ---",prov:"openai",url:"https://api.deepseek.com/v1",items:[
+    {id:"deepseek-flash",name:"deepseek-flash (V4.1 Flash·支持识图+对话)"},
+    {id:"deepseek-v4-pro",name:"deepseek-v4-pro (V4 Pro·深度推理/仅文本)"}
+  ]},
+  {label:"--- 🇨🇳 智谱 GLM 官方 (GLM-5) ---",prov:"openai",url:"https://open.bigmodel.cn/api/paas/v4",items:[
+    {id:"glm-5.4",name:"glm-5.4 (智谱旗舰·支持识图)"},
+    {id:"glm-5.3-flash",name:"glm-5.3-flash (多模态·高速高性价比)"},
+    {id:"glm-5v-turbo",name:"glm-5v-turbo (视觉专精)"},
+    {id:"glm-4.7-flash",name:"glm-4.7-flash (免费轻量)"},
+    {id:"glm-4v-plus",name:"glm-4v-plus (兼容旧版视觉)"}
+  ]},
+  {label:"--- 🇨🇳 阿里百炼 / 通义千问 ---",prov:"openai",url:"https://dashscope.aliyuncs.com/compatible-mode/v1",items:[
+    {id:"qwen4-max",name:"qwen4-max (Qwen4旗舰·支持识图)"},
+    {id:"qwen3.7-plus",name:"qwen3.7-plus (均衡主力·支持识图)"},
+    {id:"qwen3.8-flash",name:"qwen3.8-flash (极速轻量)"},
+    {id:"qwen-vl-max",name:"qwen-vl-max (兼容视觉)"}
+  ]},
+  {label:"--- 🇨🇳 Kimi / 硅基流动 ---",prov:"openai",url:"https://api.moonshot.cn/v1",items:[
+    {id:"kimi-k3.1-pro",name:"kimi-k3.1-pro (Kimi旗舰·支持识图)"},
+    {id:"kimi-k3",name:"kimi-k3 (K3多模态·支持识图)"},
+    {id:"Qwen/Qwen2.5-VL-72B-Instruct",name:"硅基流动: Qwen2.5-VL-72B (视觉)"},
+    {id:"deepseek-ai/DeepSeek-V3",name:"硅基流动: DeepSeek-V3 (文本)"}
+  ]}
+];
+
+function buildModelOptionsHtml(curMod){
+  return AI_MODEL_GROUPS.map(g=>`<optgroup label="${esc(g.label)}">${g.items.map(it=>`<option value="${esc(it.id)}" ${it.id===curMod?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`).join("")+`<option value="">自定义模型...</option>`;
+}
+
+/* ============ AI Key 云端加密与同步工具 ============ */
+const u8ToB64=u=>{let s="";for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s);};
+const b64ToU8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function getAiSyncOpt(){
+  return {
+    enabled:localStorage.getItem("sop_ai_sync_on")!=="0", // 默认开启同步
+    pin:localStorage.getItem("sop_ai_sync_pin")||""
+  };
+}
+async function derivePinKey(pin,salt){
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(String(pin)),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:50000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function encAiCfg(cfgObj,pin){
+  const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+  const k=await derivePinKey(pin,salt);
+  const pt=new TextEncoder().encode(JSON.stringify(cfgObj));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,pt));
+  return {v:1,s:u8ToB64(salt),iv:u8ToB64(iv),ct:u8ToB64(ct)};
+}
+async function decAiCfg(encObj,pin){
+  const k=await derivePinKey(pin,b64ToU8(encObj.s));
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64ToU8(encObj.iv)},k,b64ToU8(encObj.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function refreshAiCfgEncCache(){
+  const {enabled,pin}=getAiSyncOpt();
+  if(!enabled||!pin||!window.crypto?.subtle){localStorage.removeItem("sop_gai_cfg_enc");return;}
+  try{
+    const cfg=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
+    const enc=await encAiCfg(cfg,pin);
+    localStorage.setItem("sop_gai_cfg_enc",JSON.stringify(enc));
+  }catch(e){console.warn("加密缓存失败",e);}
+}
+function mergeAiCfg(rem){
+  if(!rem||typeof rem!=="object") return;
+  const loc=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
+  const next={
+    prov:rem.prov||loc.prov||"gemini",
+    mod:rem.mod||loc.mod||"gemini-3.8-flash",
+    url:rem.url||loc.url||"",
+    key:rem.key||loc.key||"",
+    keys:{...(loc.keys||{}),...(rem.keys||{})}
+  };
+  localStorage.setItem("sop_gai_cfg",JSON.stringify(next));
+  refreshAiCfgEncCache();
+  refreshAiBadges();
+  if(cView==="chat") renderChatView();
+}
+
+function renderClAiSyncBox(){
+  const mdb=$("clM")?.querySelector(".mdb"); if(!mdb) return;
+  let box=$("clAiSyncBox");
+  if(!box){
+    box=document.createElement("div");
+    box.id="clAiSyncBox";
+    box.className="cbx";
+    box.style.cssText="border-color:#8b5cf6;background:#f5f3ff";
+    box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+      <strong style="color:#5b21b6">🔑 AI 模型与各平台 Key 云同步（多设备拉取即用）</strong>
+      <span id="clAiEncBadge" class="rt">未设口令</span>
+    </div>
+    <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-bottom:7px;cursor:pointer">
+      <input type="checkbox" id="clAiSyncChk" /> 随云同步打包 AI 模型、接口地址与各平台 Key
+    </label>
+    <div class="fg">
+      <div class="fgr full"><label>可选加密口令（使用 Supabase 建议设置简短口令；私有 Gist 可留空）</label><input type="password" id="clAiPin" placeholder="留空不加密；填写后云端仅存密文，新设备输入一次即可解密" /></div>
+    </div>
+    <div style="display:flex;gap:7px;margin-top:7px;align-items:center;flex-wrap:wrap">
+      <button class="btn pu" onclick="svAiSyncOpt()">💾 保存 AI 同步设置</button>
+      <span style="font-size:11.5px;color:#64748b">保存后会自动更新加密缓存并同步到云端</span>
+    </div>`;
+    const bakCard=$("clBakList")?.closest(".cbx");
+    if(bakCard) mdb.insertBefore(box,bakCard); else mdb.appendChild(box);
+  }
+  const opt=getAiSyncOpt();
+  $("clAiSyncChk").checked=opt.enabled;
+  $("clAiPin").value=opt.pin;
+  $("clAiEncBadge").textContent=!opt.enabled?"已关闭":(opt.pin?"AES加密同步":"明文同步(仅建议私有Gist)");
+}
+async function svAiSyncOpt(){
+  const on=!!$("clAiSyncChk")?.checked, pin=($("clAiPin")?.value||"").trim();
+  if(pin&&!window.crypto?.subtle) return alert("当前非 HTTPS 安全环境，浏览器不支持加密，请清空口令后保存。");
+  localStorage.setItem("sop_ai_sync_on",on?"1":"0");
+  localStorage.setItem("sop_ai_sync_pin",pin);
+  await refreshAiCfgEncCache();
+  renderClAiSyncBox();
+  autoP();
+  toast(on?(pin?"✅ 已开启 AI Key AES加密云同步":"✅ 已开启 AI Key 云同步"):"已关闭 AI Key 云同步");
+}
+
+/* ============ 屏蔽旧版劫持插件 ============ */
 const isLegacyGaiPlg=p=>String((p&&p.id)||"")==="plg_gemini_ai_pro"||/Gemini\s*全能\s*AI\s*识图/.test(String((p&&p.name)||""));
 const isDupSbPlg=p=>String((p&&p.id)||"")==="supabase-sync"||/Supabase\s*云端同步/.test(String((p&&p.name)||""));
 const isLegacyKbPlg=p=>/造纸学习知识库|湿部化工百科/.test(String((p&&p.name)||""));
@@ -19,25 +159,16 @@ const isLegacyKbPlg=p=>/造纸学习知识库|湿部化工百科/.test(String((p
     if(!on.length) return;
     const bad=[];
     on.forEach(p=>{
-      if(isLegacyGaiPlg(p)||isDupSbPlg(p)||isLegacyKbPlg(p)){
-        if(typeof plgLog==="function") plgLog(p.name,"已由新版内置接管");
-        return;
-      }
-      try{
-        new Function("API",p.code)({$,all:()=>all,act:()=>all.find(x=>x.id===actId),dbPut,dbAll,rSb,rWs,cls,esc});
-        if(typeof plgLog==="function") plgLog(p.name,null);
-      }catch(e){if(typeof plgLog==="function") plgLog(p.name,e);bad.push(p.name);}
+      if(isLegacyGaiPlg(p)||isDupSbPlg(p)||isLegacyKbPlg(p)){if(typeof plgLog==="function")plgLog(p.name,"已由新版接管");return;}
+      try{new Function("API",p.code)({$,all:()=>all,act:()=>all.find(x=>x.id===actId),dbPut,dbAll,rSb,rWs,cls,esc});if(typeof plgLog==="function")plgLog(p.name,null);}
+      catch(e){if(typeof plgLog==="function")plgLog(p.name,e);bad.push(p.name);}
     });
     if(bad.length) toast("⚠ 插件执行出错："+bad.join("、"));
   };
-  window.purgeLegacyGaiPlg=function(){
-    svPlgs(getPlgs().filter(p=>!isLegacyGaiPlg(p)&&!isLegacyKbPlg(p)));
-    const oldBtn=$("btnGai"); if(oldBtn) oldBtn.remove();
-    rPlgL(); runAllPlgs(); plgSync(); toast("✅ 已清理旧版接管插件");
-  };
+  window.purgeLegacyGaiPlg=function(){svPlgs(getPlgs().filter(p=>!isLegacyGaiPlg(p)&&!isLegacyKbPlg(p)));const b=$("btnGai");if(b)b.remove();rPlgL();runAllPlgs();plgSync();toast("✅ 已清理旧版接管插件");};
   window.rPlgL=function(){
     const ls=getPlgs(), hasLeg=ls.some(p=>isLegacyGaiPlg(p)||isLegacyKbPlg(p));
-    const ban=hasLeg?`<div class="mb w" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>检测到旧版识图/学习插件（已自动屏蔽防止乱版，建议一键清理）</span><button class="btn d" onclick="purgeLegacyGaiPlg()">🧹 一键清理</button></div>`:"";
+    const ban=hasLeg?`<div class="mb w" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span>检测到旧版识图/学习插件（已自动屏蔽防止乱版）</span><button class="btn d" onclick="purgeLegacyGaiPlg()">🧹 一键清理</button></div>`:"";
     $("plgList").innerHTML=ban+(ls.length?ls.map(p=>{
       const leg=isLegacyGaiPlg(p)||isLegacyKbPlg(p)||isDupSbPlg(p), key=p.id||p.name;
       return `<div class="cbx" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px"><div><strong>${esc(p.name)}</strong>${leg?` <span class="bwn">已内置接管</span>`:""}<div style="font-size:11px;color:#64748b">${esc(p.desc||"")}</div></div><div style="flex-shrink:0">${leg?"":`<button class="btn" onclick="togPlg('${esc(key)}')">${p.on===false?"启用":"停用"}</button> `}<button class="btn d" onclick="delPlg('${esc(key)}')">卸载</button></div></div>`;
@@ -45,6 +176,7 @@ const isLegacyKbPlg=p=>/造纸学习知识库|湿部化工百科/.test(String((p
   };
 })();
 
+/* ============ 解析、图片压缩与清洗工具 ============ */
 function parseJson(t){
   const raw=strip(t||"");
   try{return JSON.parse(raw);}catch(e){}
@@ -122,7 +254,7 @@ function openVer(){
 function addLog(boxId,msg){const b=$(boxId);if(!b)return;b.classList.remove("hidden");const t=new Date().toTimeString().slice(0,8),d=document.createElement("div");d.textContent=`[${t}] ${msg}`;b.appendChild(d);b.scrollTop=b.scrollHeight;}
 function setRunProg(pct,txt){const w=$("gRunProg"),b=$("gRunBar"),t=$("gRunTxt");if(!w)return;w.classList.remove("hidden");if(pct<0){b.style.width="100%";b.style.background="repeating-linear-gradient(45deg,#0f766e 0 10px,#14b8a6 10px 20px)";}else{b.style.background="";b.style.width=Math.max(0,Math.min(100,pct))+"%";}t.textContent=txt;}
 
-/* ============ 平台、最新模型与多平台独立 Key 管理 ============ */
+/* ============ 全站唯一 AI 模型与 Key 配置中心 ============ */
 const isOpenAiReasoning=m=>/^(gpt-5|gpt-6|o1|o3|o4)/i.test(String(m||"").trim());
 function inferProviderUrl(mod){
   const m=String(mod||"").trim();
@@ -146,64 +278,124 @@ function loadBucketKey(prov,url){
   if(k!==undefined) return k;
   return (c.prov===prov&&(!url||c.url===url))?(c.key||""):"";
 }
-function togKeyEye(){
-  const inp=$("gKey"), btn=$("gKeyEye"); if(!inp) return;
-  const show=inp.type==="password";
-  inp.type=show?"text":"password";
-  if(btn) btn.textContent=show?"🙈 隐藏":"👁️ 查看";
+function getActiveAiCfg(){
+  const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
+  const prov=c.prov||"gemini", mod=(c.mod||"gemini-3.8-flash").trim();
+  const url=(c.url||inferProviderUrl(mod).url||"https://api.deepseek.com/v1").trim().replace(/\/$/,"");
+  const key=(loadBucketKey(prov,url)||c.key||"").trim();
+  return {prov,mod,url,key,bucket:keyBucket(prov,url)};
 }
-function syncKeyBox(){
-  const prov=$("gProv").value, url=$("gUrl").value.trim().replace(/\/$/,"");
-  const bk=keyBucket(prov,url);
-  $("gKey").value=loadBucketKey(prov,url);
-  $("gKey").placeholder=`请填入 ${bk} 的 API Key`;
+function refreshAiBadges(){
+  const ac=getActiveAiCfg(), hasK=!!ac.key;
+  const gs=$("gaiCurModTxt"); if(gs) gs.innerHTML=`<strong>${esc(ac.mod)}</strong> <span class="${hasK?"bok":"bwn"}">${hasK?"Key已就绪":"未填Key"}</span>`;
+  const rb=$("roleCurModTxt"); if(rb) rb.innerHTML=`当前全局AI：<strong>${esc(ac.mod)}</strong> <span class="${hasK?"bok":"bwn"}">${hasK?"就绪":"未填Key"}</span>`;
+  const cb=$("chatAiModBtn"); if(cb) cb.textContent=`🤖 ${ac.mod}${hasK?"":" (未填Key)"}`;
 }
-function setProvQuick(p){$("gProv").value=p;togGaiP(true);}
-function setUrlPreset(u,defMod){
-  $("gProv").value="openai"; $("gUrl").value=u;
-  if(defMod) $("gMod").value=defMod;
-  togGaiP(false); syncKeyBox(); toast("已填入接口地址与对应Key");
+
+function openAiCfg(){
+  let m=$("aiCfgM");
+  if(!m){
+    m=document.createElement("div"); m.id="aiCfgM"; m.className="mbk hidden"; m.style.zIndex="1150";
+    m.innerHTML=`<div class="md" style="max-width:760px">
+      <div class="mdh" style="background:linear-gradient(90deg,#1e3a5f,#0284c7)"><h3>🔑 全局 AI 模型与接口中心（支持云同步，多端通用）</h3><button class="mdc" onclick="cls('aiCfgM')">✕</button></div>
+      <div class="mdb">
+        <div class="mb ok" style="margin-bottom:4px">选好模型与 Key 保存后，<strong>全站所有 AI 功能</strong>共用此配置，且会随云同步自动备份到其他设备！</div>
+        <div class="cbx">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+            <button class="btn p" onclick="acSetProvQuick('gemini')">✨ Google Gemini</button>
+            <button class="btn pm" onclick="acSetProvQuick('chatgpt')">🤖 ChatGPT / OpenAI 官方</button>
+            <button class="btn a" onclick="acSetProvQuick('openai')">🇨🇳 国内主流接口 (DeepSeek/GLM/千问/Kimi)</button>
+          </div>
+          <div class="fg">
+            <div class="fgr"><label>当前平台</label><select id="acProv" onchange="acTogProv(true)"><option value="gemini">Google Gemini 官方</option><option value="chatgpt">ChatGPT / OpenAI 官方 (api.openai.com)</option><option value="openai">国内接口 / 兼容中转</option></select></div>
+            <div class="fgr"><label>模型选择（选模型自动填平台与官方地址）</label><select id="acModSel" onchange="acOnModSel(this.value)"></select></div>
+            <div class="fgr"><label>当前使用模型 ID</label><input id="acMod" /></div>
+            <div class="fgr">
+              <label style="display:flex;justify-content:space-between;align-items:center">
+                <span>API Key（按平台独立记忆）</span>
+                <button type="button" id="acKeyEye" class="btn" style="padding:1px 6px;font-size:11px" onclick="acTogEye()">👁️ 查看</button>
+              </label>
+              <input type="password" id="acKey" placeholder="AIza... 或 sk-..." />
+            </div>
+            <div class="fgr full hidden" id="acUrlB">
+              <label style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px">
+                <span>国内/兼容接口 Base URL（点击快捷填入）</span>
+                <span style="display:flex;gap:4px;flex-wrap:wrap">
+                  <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="acUrlPreset('https://api.deepseek.com/v1','deepseek-flash')">DeepSeek</button>
+                  <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="acUrlPreset('https://open.bigmodel.cn/api/paas/v4','glm-5.4')">智谱GLM</button>
+                  <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="acUrlPreset('https://dashscope.aliyuncs.com/compatible-mode/v1','qwen4-max')">阿里百炼</button>
+                  <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="acUrlPreset('https://api.moonshot.cn/v1','kimi-k3.1-pro')">Kimi</button>
+                  <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="acUrlPreset('https://api.siliconflow.cn/v1','Qwen/Qwen2.5-VL-72B-Instruct')">硅基流动</button>
+                </span>
+              </label>
+              <input id="acUrl" placeholder="https://api.deepseek.com/v1" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="mdf"><button class="btn" onclick="cls('aiCfgM')">取消</button><button class="btn p" onclick="svAiCfg()">💾 保存并同步云端</button></div>
+    </div>`;
+    document.body.appendChild(m);
+  }
+  const c=getActiveAiCfg();
+  $("acModSel").innerHTML=buildModelOptionsHtml(c.mod);
+  $("acProv").value=c.prov; $("acMod").value=c.mod; $("acUrl").value=c.url;
+  $("acKey").type="password"; $("acKeyEye").textContent="👁️ 查看";
+  acTogProv(false); m.classList.remove("hidden");
 }
-function onModSelChg(val){
-  if(!val)return;
-  $("gMod").value=val;
-  const inf=inferProviderUrl(val);
-  $("gProv").value=inf.prov;
-  if(inf.url) $("gUrl").value=inf.url;
-  togGaiP(false); syncKeyBox();
-}
-function togGaiP(resetMod){
-  const p=$("gProv").value;
-  $("gUrlB").classList.toggle("hidden",p!=="openai");
+function acTogEye(){const i=$("acKey"),b=$("acKeyEye");if(!i)return;const s=i.type==="password";i.type=s?"text":"password";b.textContent=s?"🙈 隐藏":"👁️ 查看";}
+function acSyncKey(){const p=$("acProv").value,u=$("acUrl").value.trim().replace(/\/$/,"");$("acKey").value=loadBucketKey(p,u);$("acKey").placeholder=`请填入 ${keyBucket(p,u)} 的 API Key`;}
+function acSetProvQuick(p){$("acProv").value=p;acTogProv(true);}
+function acUrlPreset(u,defMod){$("acProv").value="openai";$("acUrl").value=u;if(defMod)$("acMod").value=defMod;acTogProv(false);acSyncKey();toast("已填入接口地址与对应Key");}
+function acOnModSel(val){if(!val)return;$("acMod").value=val;const inf=inferProviderUrl(val);$("acProv").value=inf.prov;if(inf.url)$("acUrl").value=inf.url;acTogProv(false);acSyncKey();}
+function acTogProv(resetMod){
+  const p=$("acProv").value;
+  $("acUrlB").classList.toggle("hidden",p!=="openai");
   if(resetMod){
     const def=p==="chatgpt"?"gpt-6.1-terra":(p==="gemini"?"gemini-3.8-flash":"deepseek-flash");
-    $("gMod").value=def;
-    const inf=inferProviderUrl(def); if(inf.url)$("gUrl").value=inf.url;
+    $("acMod").value=def; const inf=inferProviderUrl(def); if(inf.url)$("acUrl").value=inf.url;
   }
-  const cur=$("gMod").value.trim(), sel=$("gModSel");
+  const cur=$("acMod").value.trim(), sel=$("acModSel");
   sel.value=[...sel.options].some(o=>o.value===cur)?cur:"";
-  syncKeyBox();
+  acSyncKey();
 }
+async function svAiCfg(){
+  const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
+  const prov=$("acProv").value, mod=$("acMod").value.trim(), key=$("acKey").value.trim(), url=$("acUrl").value.trim().replace(/\/$/,"");
+  if(!mod) return alert("请填写模型 ID");
+  const keys=c.keys||{}; keys[keyBucket(prov,url)]=key;
+  localStorage.setItem("sop_gai_cfg",JSON.stringify({prov,mod,key,url,keys}));
+  await refreshAiCfgEncCache();
+  cls("aiCfgM"); refreshAiBadges();
+  if(cView==="chat") renderChatView();
+  autoP();
+  toast(`✅ 全局 AI 已保存为 ${mod}（已触发云同步）`);
+}
+
+window.setProvQuick=p=>{openAiCfg();acSetProvQuick(p);};
+window.setUrlPreset=(u,m)=>{openAiCfg();acUrlPreset(u,m);};
+window.onModSelChg=v=>{openAiCfg();acOnModSel(v);};
+window.togGaiP=r=>{openAiCfg();acTogProv(r);};
+window.svGai=()=>{openAiCfg();};
 
 function hideGaiErr(){const b=$("gErrBox");if(b){b.classList.add("hidden");b.innerHTML="";}}
 function showGaiErr(e){
   const b=$("gErrBox");if(!b)return;
   const msg=(e&&e.message)||String(e)||"未知错误";
-  b.innerHTML=`<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:9px 11px;font-size:12px;color:#7f1d1d"><div style="font-weight:700">❌ 请求失败：${esc(msg)}</div>${e&&e.hint?`<div style="margin-top:4px;color:#9a3412">💡 排查建议：${esc(e.hint)}</div>`:""}${e&&e.raw?`<details style="margin-top:5px"><summary style="cursor:pointer">查看原始返回</summary><pre style="white-space:pre-wrap;word-break:break-all;background:#fff;border:1px solid #fecaca;border-radius:4px;padding:6px;max-height:130px;overflow:auto;font-size:11px;margin-top:4px">${esc(String(e.raw).slice(0,1500))}</pre></details>`:""}<div style="margin-top:7px;display:flex;gap:6px"><button class="btn a" onclick="runGai()">🔁 立即重试</button><button class="btn" onclick="hideGaiErr()">关闭提示</button></div></div>`;
+  b.innerHTML=`<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:9px 11px;font-size:12px;color:#7f1d1d"><div style="font-weight:700">❌ 请求失败：${esc(msg)}</div>${e&&e.hint?`<div style="margin-top:4px;color:#9a3412">💡 排查建议：${esc(e.hint)}</div>`:""}${e&&e.raw?`<details style="margin-top:5px"><summary style="cursor:pointer">查看原始返回</summary><pre style="white-space:pre-wrap;word-break:break-all;background:#fff;border:1px solid #fecaca;border-radius:4px;padding:6px;max-height:130px;overflow:auto;font-size:11px;margin-top:4px">${esc(String(e.raw).slice(0,1500))}</pre></details>`:""}<div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn a" onclick="runGai()">🔁 重试</button><button class="btn p" onclick="openAiCfg()">🔑 换模型/改Key</button><button class="btn" onclick="hideGaiErr()">关闭</button></div></div>`;
   b.classList.remove("hidden");
 }
 
 function openGai(){
-  const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
-  $("gProv").value=c.prov||"gemini"; $("gMod").value=c.mod||"gemini-3.8-flash";
-  $("gUrl").value=c.url||"https://api.deepseek.com/v1";
-  const keyLbl=$("gKey")?.previousElementSibling;
-  if(keyLbl&&!$("gKeyEye")){
-    keyLbl.style.cssText="display:flex;justify-content:space-between;align-items:center";
-    keyLbl.innerHTML=`<span>API Key (按平台独立保存于本机)</span><button type="button" id="gKeyEye" class="btn" style="padding:1px 6px;font-size:11px" onclick="togKeyEye()">👁️ 查看</button>`;
+  const oldCbx=$("gaiBody")?.querySelector(":scope > .cbx");
+  if(oldCbx) oldCbx.classList.add("hidden");
+  if($("gaiBody")&&!$("gaiCfgStrip")){
+    const stripDiv=document.createElement("div");
+    stripDiv.id="gaiCfgStrip"; stripDiv.className="fpb"; stripDiv.style.justifyContent="space-between";
+    stripDiv.innerHTML=`<span>当前全局 AI：<span id="gaiCurModTxt">加载中...</span></span><button class="btn p" style="padding:4px 10px" onclick="openAiCfg()">🔑 切换模型 / 配置Key</button>`;
+    $("gaiBody").prepend(stripDiv);
   }
-  if($("gKey")) $("gKey").type="password";
-  if($("gKeyEye")) $("gKeyEye").textContent="👁️ 查看";
+  refreshAiBadges();
   const tg=$("gProdTarget");
   tg.innerHTML=`<option value="__auto__">🤖 AI逐条智能匹配对应工艺单（推荐）</option>`+all.map(s=>`<option value="${esc(s.id)}">[${esc(s.date||"")}] ${esc(s.title)} (${esc(s.specs||"")})</option>`).join("");
   if(actId) tg.value=actId;
@@ -213,15 +405,7 @@ function openGai(){
   if($("gPreviewBox")){$("gPreviewBox").classList.add("hidden");$("gPreviewBox").innerHTML="";}
   window._gaiPending=null;
   if(!gImgs.length)$("gUpProg").classList.add("hidden");
-  togGaiP(false); rGaiImgs(); $("gaiM").classList.remove("hidden");
-}
-function svGai(){
-  const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
-  const prov=$("gProv").value, mod=$("gMod").value.trim(), key=$("gKey").value.trim(), url=$("gUrl").value.trim().replace(/\/$/,"");
-  const keys=c.keys||{};
-  keys[keyBucket(prov,url)]=key;
-  localStorage.setItem("sop_gai_cfg",JSON.stringify({prov,mod,key,url,keys}));
-  toast(`✅ 已保存 ${keyBucket(prov,url)} 的配置`);
+  rGaiImgs(); $("gaiM").classList.remove("hidden");
 }
 function addGaiImgs(e){readImgsProg(e.target.files,gImgs,"gUpProg","gUpBar","gUpTxt",rGaiImgs);e.target.value="";}
 function rGaiImgs(){$("gImgPrev").innerHTML=gImgs.map((u,i)=>`<div style="position:relative"><img src="${u}" style="max-height:92px;border:1px solid #cbd5e1;border-radius:4px" /><button onclick="event.stopPropagation();gImgs.splice(${i},1);rGaiImgs()" style="position:absolute;top:2px;right:2px;background:#dc2626;color:#fff;border:none;border-radius:3px;padding:0 4px;cursor:pointer">✕</button></div>`).join("");}
@@ -266,20 +450,14 @@ function postJsonXhr(url,headers,bodyObj,prov,mod,onUp,onWait){
 }
 
 async function callGai(prompt,imgs,opts={}){
-  const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
-  const modalOpen=$("gaiM")&&!$("gaiM").classList.contains("hidden");
-  const prov=(modalOpen?$("gProv")?.value:c.prov)||c.prov||"gemini";
-  const mod=((modalOpen?$("gMod")?.value:c.mod)||c.mod||"gemini-3.8-flash").trim();
-  const url=((modalOpen?$("gUrl")?.value:c.url)||c.url||"https://api.deepseek.com/v1").trim().replace(/\/$/,"");
-  const key=((modalOpen?$("gKey")?.value:loadBucketKey(prov,url))||c.key||"").trim();
-  if(!key){const e=new Error(`请先填入 ${keyBucket(prov,url)} 的 API Key`);e.hint="点击【🤖 AI识图】或【🔑 Key/地址】填入当前平台对应的 Key 并保存";throw e;}
+  const {prov,mod,url,key,bucket}=getActiveAiCfg();
+  if(!key){openAiCfg();const e=new Error(`请先填入 ${bucket} 的 API Key`);e.hint="已在上方打开【全局 AI 模型与接口中心】，填入 Key 保存后重试";throw e;}
   if(!mod) throw new Error("模型 ID 不能为空");
 
-  const rawImgs=imgs||[];
-  const prepImgs=rawImgs.length?(await prepImgsForAi(rawImgs)):[];
+  const rawImgs=imgs||[], prepImgs=rawImgs.length?(await prepImgsForAi(rawImgs)):[];
   if(prepImgs.length&&/^(deepseek-v4-pro|deepseek-chat|deepseek-reasoner|glm-4-plus|qwen3\.7-max|qwen-plus|qwen-max|moonshot-v1)/i.test(mod)){
     const e=new Error(`模型 ${mod} 为纯文本模型，不支持识别图片`);
-    e.hint="识图请切换为 deepseek-flash / glm-5.4 / glm-5.3-flash / qwen4-max / kimi-k3.1-pro / gemini-3.8-flash / gpt-6.1-terra";
+    e.hint="识图请点【🔑 切换模型】换用 deepseek-flash / glm-5.4 / glm-5.3-flash / qwen4-max / kimi-k3.1-pro / gemini-3.8-flash / gpt-6.1-terra";
     throw e;
   }
 
@@ -454,14 +632,14 @@ async function commitGaiPending(){
 async function runGai(){
   const md=$("gMode").value, b=$("gRunB"), st=$("gSt"), lb="gLogBox";
   if(md!=="ask"&&!gImgs.length) return alert("请先上传、拖入或粘贴图片");
-  svGai(); hideGaiErr();
+  hideGaiErr();
   if($("gPreviewBox")){$("gPreviewBox").classList.add("hidden");$("gPreviewBox").innerHTML="";}
   window._gaiPending=null; b.disabled=1; $(lb).innerHTML=""; st.textContent="分析中...";
   const extra=cleanTxt($("gText")?$("gText").value:"");
   const extraLine=extra?`\n【用户补充文字信息（冲突时以本段为准）】：${extra}`:"";
 
   try{
-    const td=todayStr(), tm=nowStr(), statusCb=(pct,msg)=>setRunProg(pct,msg);
+    const {mod}=getActiveAiCfg(), td=todayStr(), tm=nowStr(), statusCb=(pct,msg)=>setRunProg(pct,msg);
     if(md==="ask"){
       const cur=all.find(x=>x.id===actId)||null;
       setRunProg(25,"1/2 正在分析诊断...");
@@ -474,7 +652,7 @@ async function runGai(){
     }
 
     setRunProg(12,"1/4 正在高清预处理图片...");
-    addLog(lb,`加载 ${gImgs.length} 张图片，模型：${$("gMod").value}`);
+    addLog(lb,`加载 ${gImgs.length} 张图片，全局模型：${mod}`);
 
     if(md==="sop"){
       const p=`这是造纸工业厂内工艺标准数字化归档任务。你是资深造纸总工。请完整读取图片中的表格、重点标注与手写内容(多张图合并为同一份工艺单)，并做工程解析。
@@ -544,10 +722,9 @@ async function reanalyzeSheet(){
   const s=all.find(x=>x.id===actId); if(!s) return;
   const tm=nowStr(), btn=$("reanaBtn"); if(btn){btn.disabled=1;btn.textContent="⏳ 更新分析中...";}
   try{
-    const cfg=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
-    const activeK=loadBucketKey(cfg.prov||"gemini",cfg.url||"")||cfg.key;
+    const {key}=getActiveAiCfg();
     let newCards=[];
-    if(activeK){
+    if(key){
       const clean={title:s.title,category:s.category,date:s.date,specs:s.specs,lines:s.lines,ratios:s.ratios,notices:s.notices,paperMachine:s.paperMachine,productionRecords:(s.productionRecords||[]).slice(0,4)};
       const p=`这是造纸工业工艺复盘分析。根据工艺单和最新生产记录做综合研判，严格输出纯JSON对象:{"cards":[{"type":"prod-cmp","title":"AI复盘：工艺与实测偏差","items":["..."]},{"type":"risk","title":"AI评估：纸病与化工风险","items":["..."]}]}。数据：${JSON.stringify(clean)}`;
       const txt=await callGai(p,[],{expectJson:true,think:"LOW"});
@@ -569,7 +746,13 @@ function openRole(){
   $("roleSheetSel").innerHTML=all.map(s=>`<option value="${esc(s.id)}">[${esc(s.date||"")}] ${esc(s.title)}</option>`).join("");
   if(actId) $("roleSheetSel").value=actId;
   $("roleLogBox").innerHTML=""; $("roleLogBox").classList.add("hidden");
-  runRoleLocal(); $("roleM").classList.remove("hidden");
+  const mBody=$("roleM").querySelector(".mdb");
+  if(mBody&&!$("roleCfgStrip")){
+    const st=document.createElement("div"); st.id="roleCfgStrip"; st.className="fpb"; st.style.justifyContent="space-between";
+    st.innerHTML=`<span id="roleCurModTxt" style="font-size:12px"></span><button class="btn p" style="padding:3px 9px" onclick="openAiCfg()">🔑 切换模型</button>`;
+    mBody.prepend(st);
+  }
+  refreshAiBadges(); runRoleLocal(); $("roleM").classList.remove("hidden");
 }
 function rRolePreview(){runRoleLocal();}
 function runRoleLocal(){
@@ -588,7 +771,8 @@ async function runRoleAi(){
   const s=all.find(x=>x.id===$("roleSheetSel").value); if(!s)return;
   const lb="roleLogBox", btn=$("roleAiBtn"); btn.disabled=1; $(lb).innerHTML="";
   try{
-    addLog(lb,`汇总《${s.title}》工艺与最近生产记录...`);
+    const {mod}=getActiveAiCfg();
+    addLog(lb,`汇总《${s.title}》工艺与最近生产记录（全局模型：${mod}）...`);
     const clean={title:s.title,category:s.category,specs:s.specs,lines:s.lines,ratios:s.ratios,notices:s.notices,paperMachine:s.paperMachine,latestProd:(s.productionRecords||[]).slice(0,2)};
     const p=`你是造纸厂长。根据工艺单和生产记录拆解车间各岗位重点与防错方向。严格输出纯JSON对象:{"cards":[{"type":"engine","title":"1. 碎浆配浆岗","items":[]},{"type":"control","title":"2. 磨浆盘磨岗","items":[]},{"type":"linkage","title":"3. 湿部化工岗","items":[]},{"type":"field","title":"4. 网部压榨干燥涂布岗","items":[]},{"type":"risk","title":"5. 物检复卷与班长统筹岗","items":[]}]}。数据：${JSON.stringify(clean)}`;
     const txt=await callGai(p,[],{expectJson:true,think:"LOW"});
@@ -621,14 +805,6 @@ function delChatSess(id,e){if(e)e.stopPropagation();let cs=getChats();if(cs.leng
 function onChatSheetChange(val){chatSheetId=val;rWs();}
 function togChatCtx(v){chatKeepCtx=!!v;localStorage.setItem("sop_chat_ctx",v?"1":"0");}
 function togChatOpt(){chatOptOpen=!chatOptOpen;$("chatOptDrawer")?.classList.toggle("hidden",!chatOptOpen);}
-function onQuickChatMod(val){
-  const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}"), inf=inferProviderUrl(val);
-  c.mod=val; c.prov=inf.prov; if(inf.url) c.url=inf.url;
-  const savedK=loadBucketKey(c.prov,c.url||"");
-  c.key=savedK||"";
-  localStorage.setItem("sop_gai_cfg",JSON.stringify(c));
-  toast(savedK?`已切换：${val}`:`已切换：${val}（请点🔑填写该平台Key）`,!savedK);
-}
 function rdChatImgs(e){readImgsProg(e.target.files,chatImgs,"chatUpProg","chatUpBar","chatUpTxt",()=>setTimeout(rWs,150));e.target.value="";}
 function quickAsk(txt){const inp=$("chatInput");if(inp){inp.value=txt;sendChat();}}
 function copyChatMsg(idx){
@@ -642,8 +818,9 @@ function saveChatToMem(idx){
   if(typeof quickSaveMem==="function") quickSaveMem(m.qRef||"AI顾问建议","AI顾问笔记",txt);
 }
 
-(function hookRwsInChat(){
-  const origRws=window.rWs;
+/* ============ 钩子：统一云同步 AI Key + 更多菜单入口 + 整页滚动切换 ============ */
+(function hookGlobalAiAndSync(){
+  const origRws=window.rWs, origMk=window.mkBundle, origApply=window.applyBundle, origOpenCl=window.openCl;
   window.rWs=function(){
     const ic=(cView==="chat");
     document.documentElement.classList.toggle("in-chat",ic);
@@ -651,28 +828,63 @@ function saveChatToMem(idx){
     if(!ic) window.scrollTo(0,0);
     return origRws();
   };
+  const mm=$("moreMenu");
+  if(mm&&!$("moreAiCfgBtn")){
+    const b=document.createElement("button");
+    b.id="moreAiCfgBtn"; b.textContent="🔑 全局AI模型与Key设置";
+    b.onclick=()=>openAiCfg();
+    mm.insertBefore(b,mm.children[1]||null);
+  }
+  window.mkBundle=function(sheets,src){
+    const bd=origMk(sheets,src);
+    if(getAiSyncOpt().enabled){
+      const pin=getAiSyncOpt().pin, enc=localStorage.getItem("sop_gai_cfg_enc");
+      if(pin&&enc){try{bd.aiCfgEnc=JSON.parse(enc);}catch(_){}}
+      else{
+        const cfg=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
+        if(cfg.key||(cfg.keys&&Object.keys(cfg.keys).length)) bd.aiCfg=cfg;
+      }
+    }
+    return bd;
+  };
+  window.applyBundle=async function(data,syncPlugins){
+    const res=await origApply(data,syncPlugins);
+    if(data&&data.__bundle&&getAiSyncOpt().enabled){
+      if(data.aiCfgEnc){
+        let pin=getAiSyncOpt().pin;
+        if(!pin){
+          pin=prompt("检测到云端有加密的 AI Key 备份，请输入解密口令（点取消可跳过）：")||"";
+          if(pin) localStorage.setItem("sop_ai_sync_pin",pin);
+        }
+        if(pin){
+          try{const dec=await decAiCfg(data.aiCfgEnc,pin);mergeAiCfg(dec);}
+          catch(e){toast("⚠ AI Key 解密口令有误，可在【☁️ 云同步】重设口令",1);}
+        }
+      }else if(data.aiCfg) mergeAiCfg(data.aiCfg);
+    }
+    return res;
+  };
+  window.openCl=function(){origOpenCl();renderClAiSyncBox();};
 })();
 
 function renderChatView(){
   document.documentElement.classList.add("in-chat");
   document.body.classList.add("in-chat");
-  const cs=ensureChat(), cur=cs.find(x=>x.id===curChatId)||cs[0], cfg=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
+  const cs=ensureChat(), cur=cs.find(x=>x.id===curChatId)||cs[0], ac=getActiveAiCfg();
   if(chatSheetId&&!all.some(x=>x.id===chatSheetId)) chatSheetId="";
   const bindS=chatSheetId?all.find(x=>x.id===chatSheetId):null, adoptTarget=bindS||all.find(x=>x.id===actId)||null;
-  const curMod=cfg.mod||"gemini-3.8-flash";
 
   const histHtml=cs.map(c=>`<div class="ch-item ${c.id===cur.id?'on':''}" onclick="selChatSess('${esc(c.id)}')"><span>💬 ${esc(c.title)}</span><button class="btn d" style="padding:0 5px;border:none" onclick="delChatSess('${esc(c.id)}',event)">✕</button></div>`).join("");
   const sessOpts=cs.map(c=>`<option value="${esc(c.id)}" ${c.id===cur.id?"selected":""}>💬 ${esc(c.title)}</option>`).join("");
   const sheetOpts=`<option value="" ${!chatSheetId?"selected":""}>— 不带工艺单 —</option>`+all.map(x=>`<option value="${esc(x.id)}" ${x.id===chatSheetId?"selected":""}>📎 ${esc(x.title)}</option>`).join("");
-  const modOpts=`<optgroup label="ChatGPT"><option value="gpt-6.1-terra" ${curMod==="gpt-6.1-terra"?"selected":""}>gpt-6.1-terra</option><option value="gpt-6.2-sol" ${curMod==="gpt-6.2-sol"?"selected":""}>gpt-6.2-sol</option><option value="gpt-6.2-astra" ${curMod==="gpt-6.2-astra"?"selected":""}>gpt-6.2-astra</option><option value="gpt-4o" ${curMod==="gpt-4o"?"selected":""}>gpt-4o</option></optgroup><optgroup label="Gemini"><option value="gemini-3.8-flash" ${curMod==="gemini-3.8-flash"?"selected":""}>gemini-3.8-flash</option><option value="gemini-4-hydrogen" ${curMod==="gemini-4-hydrogen"?"selected":""}>gemini-4-hydrogen</option><option value="gemini-2.5-flash" ${curMod==="gemini-2.5-flash"?"selected":""}>gemini-2.5-flash</option></optgroup><optgroup label="国内最新"><option value="deepseek-flash" ${curMod==="deepseek-flash"?"selected":""}>DeepSeek V4.1 Flash</option><option value="deepseek-v4-pro" ${curMod==="deepseek-v4-pro"?"selected":""}>DeepSeek V4 Pro</option><option value="glm-5.4" ${curMod==="glm-5.4"?"selected":""}>智谱 GLM-5.4</option><option value="glm-5.3-flash" ${curMod==="glm-5.3-flash"?"selected":""}>智谱 GLM-5.3-Flash</option><option value="glm-5v-turbo" ${curMod==="glm-5v-turbo"?"selected":""}>智谱 GLM-5V-Turbo</option><option value="glm-4.7-flash" ${curMod==="glm-4.7-flash"?"selected":""}>智谱 GLM-4.7-Flash</option><option value="qwen4-max" ${curMod==="qwen4-max"?"selected":""}>阿里 Qwen4-Max</option><option value="qwen3.7-plus" ${curMod==="qwen3.7-plus"?"selected":""}>阿里 Qwen3.7-Plus</option><option value="qwen3.8-flash" ${curMod==="qwen3.8-flash"?"selected":""}>阿里 Qwen3.8-Flash</option><option value="kimi-k3.1-pro" ${curMod==="kimi-k3.1-pro"?"selected":""}>Kimi K3.1 Pro</option><option value="kimi-k3" ${curMod==="kimi-k3"?"selected":""}>Kimi K3</option></optgroup>`;
 
   let msgHtml=cur.msgs.length?cur.msgs.map((m,i)=>{
     if(m.role==="user") return `<div class="cmsg-row user"><div class="cmsg-meta">👨‍🔧 我${m.sheetTitle?` · 📎${esc(m.sheetTitle)}`:""}${m.imgCount?` · 📷${m.imgCount}`:""}</div><div class="cmsg user"><div>${esc(m.text)}</div>${(m.imgs&&m.imgs.length)?`<div class="cmsg-imgs">${m.imgs.map(u=>`<img src="${u}" />`).join("")}</div>`:""}</div></div>`;
     const body=m.struct?`${aiStructHtml(m.struct)}<span class="ai-tag">· 已结构化</span>`:`<div style="white-space:pre-wrap">${esc(m.text)}</div>`;
     return `<div class="cmsg-row ai"><div class="cmsg-meta">🤖 AI 总工</div><div class="cmsg ai">${body}<div class="cmsg-act"><button class="btn" style="padding:3px 7px" onclick="copyChatMsg(${i})">📋 复制</button><button class="btn pu" style="padding:3px 7px" onclick="saveChatToMem(${i})">🧠 存记忆</button>${m.adopted?`<span class="bok">✅ 已写入《${esc(m.adoptedTo)}》</span>`:(m.dismissed?"":`${adoptTarget?`<button class="btn pm" style="padding:3px 7px" onclick="adoptChat(${i})">✅ 写入《${esc(adoptTarget.title)}》</button>`:""}<button class="btn" style="padding:3px 7px" onclick="dismissChat(${i})">🙈</button>`)}</div></div></div>`;
-  }).join(""):`<div style="text-align:center;padding:24px 12px;color:#64748b"><h3 style="color:var(--p);margin-bottom:6px">💬 AI 造纸工艺顾问</h3><p style="font-size:12px;line-height:1.7">顶部下拉选择工艺单，点右上 <strong>⚙️</strong> 可切 DeepSeek V4 / GLM-5.4 / Qwen4 / Gemini / ChatGPT、开多轮上下文或点快捷提问。</p></div>`;
+  }).join(""):`<div style="text-align:center;padding:24px 12px;color:#64748b"><h3 style="color:var(--p);margin-bottom:6px">💬 AI 造纸工艺顾问</h3><p style="font-size:12px;line-height:1.7">顶部可选工艺单，点右上 <strong>⚙️ 选项</strong> 可切换全局模型/Key、开启3轮上下文或快捷提问。</p></div>`;
 
-  if(chatBusy) msgHtml+=`<div class="cmsg-row ai"><div class="cmsg-meta">🤖 AI 总工</div><div class="cmsg ai" style="background:#f0f9ff;border-color:#7dd3fc;color:#0369a1">⏳ 正在使用 <strong>${esc(curMod)}</strong> 分析中...</div></div>`;
+  if(chatBusy) msgHtml+=`<div class="cmsg-row ai"><div class="cmsg-meta">🤖 AI 总工</div><div class="cmsg ai" style="background:#f0f9ff;border-color:#7dd3fc;color:#0369a1">⏳ 正在使用全局模型 <strong>${esc(ac.mod)}</strong> 分析中...</div></div>`;
 
   const quickChips=`<button class="qchip" onclick="quickAsk('根据当前工艺单和最近生产数据，预测下班风险并给出调机措施')">🔮 预测下班风险</button><button class="qchip" onclick="quickAsk('对比最近两班实际生产参数波动原因和调整顺序')">📊 对比两班波动</button><button class="qchip" onclick="quickAsk('整理本班交接重点与红线清单')">📝 交接要点</button><button class="qchip" onclick="quickAsk('耐折不足、表面掉粉、分层怎么按优先级调机？')">⚙️ 调机优先级</button>`;
   const showDrawer=chatOptOpen||(window.innerWidth>900&&!cur.msgs.length);
@@ -692,8 +904,7 @@ function renderChatView(){
       <div class="chat-opt-drawer ${showDrawer?"":"hidden"}" id="chatOptDrawer">
         <div class="chat-opt-row">
           <label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" ${chatKeepCtx?"checked":""} onchange="togChatCtx(this.checked)" />带上下文(3轮)</label>
-          <select style="padding:3px 6px;border:1px solid var(--bd);border-radius:5px;font-size:12px;max-width:175px" onchange="onQuickChatMod(this.value)">${modOpts}</select>
-          <button class="btn" style="padding:3px 7px" onclick="openGai()">🔑 Key/地址</button>
+          <button class="btn p" id="chatAiModBtn" style="padding:3px 8px" onclick="openAiCfg()">🤖 ${esc(ac.mod)}${ac.key?"":" (未填Key)"}</button>
           <button class="btn d" style="padding:3px 7px" onclick="delChatSess('${esc(cur.id)}')">🗑️ 删会话</button>
         </div>
         <div class="chat-quick-bar">${quickChips}</div>
@@ -720,9 +931,8 @@ function renderChatView(){
 async function sendChat(){
   if(chatBusy)return;
   const q=$("chatInput").value.trim(); if(!q&&!chatImgs.length)return toast("请输入问题或附图",1);
-  const cfg=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
-  const activeK=loadBucketKey(cfg.prov||"gemini",cfg.url||"")||cfg.key;
-  if(!activeK){openGai();return alert(`请先配置 ${keyBucket(cfg.prov||"gemini",cfg.url||"")} 的 API Key！`);}
+  const {key,bucket}=getActiveAiCfg();
+  if(!key){openAiCfg();return alert(`请先配置 ${bucket} 的 API Key！`);}
   const cs=ensureChat(), cur=cs.find(x=>x.id===curChatId)||cs[0], s=chatSheetId?all.find(x=>x.id===chatSheetId):null;
   if(cur.msgs.length===0&&q) cur.title=q.slice(0,14);
   const thumbs=await Promise.all(chatImgs.slice(0,3).map(u=>prepImgForAi(u,480,0.7)));
@@ -781,4 +991,5 @@ window.addEventListener("paste",e=>{
   else readImgsProg(files,chatImgs,"chatUpProg","chatUpBar","chatUpTxt",()=>setTimeout(rWs,150));
 });
 
+refreshAiCfgEncCache();
 boot();
