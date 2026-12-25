@@ -1,32 +1,35 @@
 const VERSION_LOGS=[
+  {v:"V15.8",d:"2026-12-25",items:[
+    "ChatGPT 模型优化：恢复经典高性价比 gpt-4o / gpt-4o-mini / gpt-4.1 / gpt-4.1-mini 到主力位置，保留 gpt-5/6 供选",
+    "新增【🔍 测试连接 & 测延迟】按钮：实时测出接口延迟(ms)与连通性，失败显示精确原因",
+    "新增【🌐 海外 AI 代理转发地址】与 240s 抗超时自动重试：支持通过自建 Cloudflare / Deno 代理直连 Gemini 与 ChatGPT，无需手机挂梯子"
+  ]},
   {v:"V15.7",d:"2026-12-25",items:[
-    "AI 模型与各平台独立 Key 支持云端同步（Supabase / GitHub Gist / 本地回退快照全覆盖），新设备拉取即用",
-    "新增可选 AES-GCM 同步加密口令：保护 Supabase 云端里的 API Key 不以明文存放",
-    "保存全局 AI 配置后自动触发云端上传（需开启自动同步）"
+    "AI 模型与各平台独立 Key 支持云端同步（含可选 AES-GCM 加密口令）"
   ]},
-  {v:"V15.6",d:"2026-12-25",items:[
-    "全站唯一 AI 模型与接口中心：所有 AI 功能共用同一套模型与 Key，不重复填 Key"
-  ]},
-  {v:"V15.5",d:"2026-12-25",items:[
-    "造纸学习卡片分类+舒展阅读、手机整页滚动隐藏底部栏、PWA 全屏配置"
+  {v:"V15.0~V15.6",d:"2026-12-24",items:[
+    "统一全局AI中心、造纸学习分类卡片阅读、记忆本、统一云同步与备份回退"
   ]}
 ];
 
 /* ============ 全站唯一模型源 ============ */
 const AI_MODEL_GROUPS=[
   {label:"--- 🤖 ChatGPT / OpenAI 官方 ---",prov:"chatgpt",url:"",items:[
-    {id:"gpt-6.1-terra",name:"gpt-6.1-terra (视觉识图·推荐)"},
-    {id:"gpt-6.2-sol",name:"gpt-6.2-sol (均衡主力)"},
-    {id:"gpt-6.2-astra",name:"gpt-6.2-astra (旗舰深度)"},
-    {id:"gpt-6-luna",name:"gpt-6-luna (超低价轻量)"},
-    {id:"gpt-4o",name:"gpt-4o (兼容旧Key)"}
+    {id:"gpt-4o",name:"gpt-4o (经典主力·识图稳快)"},
+    {id:"gpt-4o-mini",name:"gpt-4o-mini (超快低价·支持识图)"},
+    {id:"gpt-4.1",name:"gpt-4.1 (高精度·支持识图)"},
+    {id:"gpt-4.1-mini",name:"gpt-4.1-mini (轻量高性价比)"},
+    {id:"gpt-5-mini",name:"gpt-5-mini (GPT-5 轻量)"},
+    {id:"gpt-5.2",name:"gpt-5.2 (GPT-5.2 深度)"},
+    {id:"gpt-6-luna",name:"gpt-6-luna (GPT-6 轻量)"},
+    {id:"gpt-6.1-terra",name:"gpt-6.1-terra (GPT-6 视觉)"}
   ]},
   {label:"--- ✨ Google Gemini 官方 ---",prov:"gemini",url:"",items:[
     {id:"gemini-3.8-flash",name:"gemini-3.8-flash (推荐·免费可用)"},
     {id:"gemini-4-hydrogen",name:"gemini-4-hydrogen (Gemini4·免费备用)"},
+    {id:"gemini-2.5-flash",name:"gemini-2.5-flash (稳定经典版)"},
     {id:"gemini-3-flash-preview",name:"gemini-3-flash-preview (备用)"},
-    {id:"gemini-3.5-flash-lite",name:"gemini-3.5-flash-lite (轻量备用)"},
-    {id:"gemini-2.5-flash",name:"gemini-2.5-flash (稳定经典版)"}
+    {id:"gemini-3.5-flash-lite",name:"gemini-3.5-flash-lite (轻量备用)"}
   ]},
   {label:"--- 🇨🇳 DeepSeek 官方 (V4) ---",prov:"openai",url:"https://api.deepseek.com/v1",items:[
     {id:"deepseek-flash",name:"deepseek-flash (V4.1 Flash·支持识图+对话)"},
@@ -57,23 +60,17 @@ function buildModelOptionsHtml(curMod){
   return AI_MODEL_GROUPS.map(g=>`<optgroup label="${esc(g.label)}">${g.items.map(it=>`<option value="${esc(it.id)}" ${it.id===curMod?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`).join("")+`<option value="">自定义模型...</option>`;
 }
 
-/* ============ AI Key 云端加密与同步工具 ============ */
+/* ============ AI Key 云端加密与同步 ============ */
 const u8ToB64=u=>{let s="";for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s);};
 const b64ToU8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-function getAiSyncOpt(){
-  return {
-    enabled:localStorage.getItem("sop_ai_sync_on")!=="0", // 默认开启同步
-    pin:localStorage.getItem("sop_ai_sync_pin")||""
-  };
-}
+function getAiSyncOpt(){return {enabled:localStorage.getItem("sop_ai_sync_on")!=="0",pin:localStorage.getItem("sop_ai_sync_pin")||""};}
 async function derivePinKey(pin,salt){
   const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(String(pin)),"PBKDF2",false,["deriveKey"]);
   return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:50000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
 }
 async function encAiCfg(cfgObj,pin){
   const salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
-  const k=await derivePinKey(pin,salt);
-  const pt=new TextEncoder().encode(JSON.stringify(cfgObj));
+  const k=await derivePinKey(pin,salt), pt=new TextEncoder().encode(JSON.stringify(cfgObj));
   const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,pt));
   return {v:1,s:u8ToB64(salt),iv:u8ToB64(iv),ct:u8ToB64(ct)};
 }
@@ -85,25 +82,19 @@ async function decAiCfg(encObj,pin){
 async function refreshAiCfgEncCache(){
   const {enabled,pin}=getAiSyncOpt();
   if(!enabled||!pin||!window.crypto?.subtle){localStorage.removeItem("sop_gai_cfg_enc");return;}
-  try{
-    const cfg=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
-    const enc=await encAiCfg(cfg,pin);
-    localStorage.setItem("sop_gai_cfg_enc",JSON.stringify(enc));
-  }catch(e){console.warn("加密缓存失败",e);}
+  try{const cfg=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");localStorage.setItem("sop_gai_cfg_enc",JSON.stringify(await encAiCfg(cfg,pin)));}catch(e){}
 }
 function mergeAiCfg(rem){
   if(!rem||typeof rem!=="object") return;
   const loc=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
   const next={
-    prov:rem.prov||loc.prov||"gemini",
-    mod:rem.mod||loc.mod||"gemini-3.8-flash",
-    url:rem.url||loc.url||"",
-    key:rem.key||loc.key||"",
+    prov:rem.prov||loc.prov||"gemini", mod:rem.mod||loc.mod||"gemini-3.8-flash",
+    url:rem.url||loc.url||"", key:rem.key||loc.key||"",
+    aiProxy:rem.aiProxy!==undefined?rem.aiProxy:(loc.aiProxy||""),
     keys:{...(loc.keys||{}),...(rem.keys||{})}
   };
   localStorage.setItem("sop_gai_cfg",JSON.stringify(next));
-  refreshAiCfgEncCache();
-  refreshAiBadges();
+  refreshAiCfgEncCache(); refreshAiBadges();
   if(cView==="chat") renderChatView();
 }
 
@@ -111,40 +102,31 @@ function renderClAiSyncBox(){
   const mdb=$("clM")?.querySelector(".mdb"); if(!mdb) return;
   let box=$("clAiSyncBox");
   if(!box){
-    box=document.createElement("div");
-    box.id="clAiSyncBox";
-    box.className="cbx";
-    box.style.cssText="border-color:#8b5cf6;background:#f5f3ff";
+    box=document.createElement("div"); box.id="clAiSyncBox"; box.className="cbx"; box.style.cssText="border-color:#8b5cf6;background:#f5f3ff";
     box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
-      <strong style="color:#5b21b6">🔑 AI 模型与各平台 Key 云同步（多设备拉取即用）</strong>
+      <strong style="color:#5b21b6">🔑 AI 模型、代理与各平台 Key 云同步（多设备拉取即用）</strong>
       <span id="clAiEncBadge" class="rt">未设口令</span>
     </div>
     <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-bottom:7px;cursor:pointer">
-      <input type="checkbox" id="clAiSyncChk" /> 随云同步打包 AI 模型、接口地址与各平台 Key
+      <input type="checkbox" id="clAiSyncChk" /> 随云同步打包 AI 模型、代理地址与各平台 Key
     </label>
-    <div class="fg">
-      <div class="fgr full"><label>可选加密口令（使用 Supabase 建议设置简短口令；私有 Gist 可留空）</label><input type="password" id="clAiPin" placeholder="留空不加密；填写后云端仅存密文，新设备输入一次即可解密" /></div>
-    </div>
+    <div class="fg"><div class="fgr full"><label>可选加密口令（使用 Supabase 建议填；私有 Gist 可留空）</label><input type="password" id="clAiPin" placeholder="留空不加密；填写后云端仅存密文" /></div></div>
     <div style="display:flex;gap:7px;margin-top:7px;align-items:center;flex-wrap:wrap">
       <button class="btn pu" onclick="svAiSyncOpt()">💾 保存 AI 同步设置</button>
-      <span style="font-size:11.5px;color:#64748b">保存后会自动更新加密缓存并同步到云端</span>
     </div>`;
     const bakCard=$("clBakList")?.closest(".cbx");
     if(bakCard) mdb.insertBefore(box,bakCard); else mdb.appendChild(box);
   }
   const opt=getAiSyncOpt();
-  $("clAiSyncChk").checked=opt.enabled;
-  $("clAiPin").value=opt.pin;
-  $("clAiEncBadge").textContent=!opt.enabled?"已关闭":(opt.pin?"AES加密同步":"明文同步(仅建议私有Gist)");
+  $("clAiSyncChk").checked=opt.enabled; $("clAiPin").value=opt.pin;
+  $("clAiEncBadge").textContent=!opt.enabled?"已关闭":(opt.pin?"AES加密同步":"明文同步");
 }
 async function svAiSyncOpt(){
   const on=!!$("clAiSyncChk")?.checked, pin=($("clAiPin")?.value||"").trim();
-  if(pin&&!window.crypto?.subtle) return alert("当前非 HTTPS 安全环境，浏览器不支持加密，请清空口令后保存。");
+  if(pin&&!window.crypto?.subtle) return alert("当前非 HTTPS 环境，不支持加密，请清空口令");
   localStorage.setItem("sop_ai_sync_on",on?"1":"0");
   localStorage.setItem("sop_ai_sync_pin",pin);
-  await refreshAiCfgEncCache();
-  renderClAiSyncBox();
-  autoP();
+  await refreshAiCfgEncCache(); renderClAiSyncBox(); autoP();
   toast(on?(pin?"✅ 已开启 AI Key AES加密云同步":"✅ 已开启 AI Key 云同步"):"已关闭 AI Key 云同步");
 }
 
@@ -254,7 +236,7 @@ function openVer(){
 function addLog(boxId,msg){const b=$(boxId);if(!b)return;b.classList.remove("hidden");const t=new Date().toTimeString().slice(0,8),d=document.createElement("div");d.textContent=`[${t}] ${msg}`;b.appendChild(d);b.scrollTop=b.scrollHeight;}
 function setRunProg(pct,txt){const w=$("gRunProg"),b=$("gRunBar"),t=$("gRunTxt");if(!w)return;w.classList.remove("hidden");if(pct<0){b.style.width="100%";b.style.background="repeating-linear-gradient(45deg,#0f766e 0 10px,#14b8a6 10px 20px)";}else{b.style.background="";b.style.width=Math.max(0,Math.min(100,pct))+"%";}t.textContent=txt;}
 
-/* ============ 全站唯一 AI 模型与 Key 配置中心 ============ */
+/* ============ 全站唯一 AI 模型、Key 与云端代理配置中心 ============ */
 const isOpenAiReasoning=m=>/^(gpt-5|gpt-6|o1|o3|o4)/i.test(String(m||"").trim());
 function inferProviderUrl(mod){
   const m=String(mod||"").trim();
@@ -283,23 +265,35 @@ function getActiveAiCfg(){
   const prov=c.prov||"gemini", mod=(c.mod||"gemini-3.8-flash").trim();
   const url=(c.url||inferProviderUrl(mod).url||"https://api.deepseek.com/v1").trim().replace(/\/$/,"");
   const key=(loadBucketKey(prov,url)||c.key||"").trim();
-  return {prov,mod,url,key,bucket:keyBucket(prov,url)};
+  const aiProxy=String(c.aiProxy||"").trim();
+  return {prov,mod,url,key,aiProxy,bucket:keyBucket(prov,url)};
+}
+function applyAiProxy(targetEp,proxyStr,prov){
+  const px=String(proxyStr||"").trim();
+  if(!px||(prov==="openai")) return targetEp; // 国内接口直连更快，海外 Gemini/ChatGPT 走代理
+  if(px.includes("{url}")) return px.replace("{url}",encodeURIComponent(targetEp));
+  if(/url=$/i.test(px)) return px+encodeURIComponent(targetEp);
+  const base=px.replace(/\/+$/,"");
+  if(prov==="gemini") return targetEp.replace("https://generativelanguage.googleapis.com",`${base}/gemini`);
+  if(prov==="chatgpt") return targetEp.replace("https://api.openai.com",`${base}/openai`);
+  return `${base}/?url=${encodeURIComponent(targetEp)}`;
 }
 function refreshAiBadges(){
   const ac=getActiveAiCfg(), hasK=!!ac.key;
-  const gs=$("gaiCurModTxt"); if(gs) gs.innerHTML=`<strong>${esc(ac.mod)}</strong> <span class="${hasK?"bok":"bwn"}">${hasK?"Key已就绪":"未填Key"}</span>`;
-  const rb=$("roleCurModTxt"); if(rb) rb.innerHTML=`当前全局AI：<strong>${esc(ac.mod)}</strong> <span class="${hasK?"bok":"bwn"}">${hasK?"就绪":"未填Key"}</span>`;
-  const cb=$("chatAiModBtn"); if(cb) cb.textContent=`🤖 ${ac.mod}${hasK?"":" (未填Key)"}`;
+  const pxTag=ac.aiProxy&&(ac.prov!=="openai")?" · 🌐代理":"";
+  const gs=$("gaiCurModTxt"); if(gs) gs.innerHTML=`<strong>${esc(ac.mod)}</strong>${pxTag} <span class="${hasK?"bok":"bwn"}">${hasK?"Key已就绪":"未填Key"}</span>`;
+  const rb=$("roleCurModTxt"); if(rb) rb.innerHTML=`当前全局AI：<strong>${esc(ac.mod)}</strong>${pxTag} <span class="${hasK?"bok":"bwn"}">${hasK?"就绪":"未填Key"}</span>`;
+  const cb=$("chatAiModBtn"); if(cb) cb.textContent=`🤖 ${ac.mod}${ac.key?"":" (未填Key)"}`;
 }
 
 function openAiCfg(){
   let m=$("aiCfgM");
   if(!m){
     m=document.createElement("div"); m.id="aiCfgM"; m.className="mbk hidden"; m.style.zIndex="1150";
-    m.innerHTML=`<div class="md" style="max-width:760px">
-      <div class="mdh" style="background:linear-gradient(90deg,#1e3a5f,#0284c7)"><h3>🔑 全局 AI 模型与接口中心（支持云同步，多端通用）</h3><button class="mdc" onclick="cls('aiCfgM')">✕</button></div>
+    m.innerHTML=`<div class="md" style="max-width:780px">
+      <div class="mdh" style="background:linear-gradient(90deg,#1e3a5f,#0284c7)"><h3>🔑 全局 AI 模型与接口中心（全站共用 · 测试延迟 · 云端代理）</h3><button class="mdc" onclick="cls('aiCfgM')">✕</button></div>
       <div class="mdb">
-        <div class="mb ok" style="margin-bottom:4px">选好模型与 Key 保存后，<strong>全站所有 AI 功能</strong>共用此配置，且会随云同步自动备份到其他设备！</div>
+        <div class="mb ok" style="margin-bottom:2px">选好模型与 Key 保存后，<strong>全站所有 AI 功能</strong>共用此配置，并随云同步自动备份到其他设备！</div>
         <div class="cbx">
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
             <button class="btn p" onclick="acSetProvQuick('gemini')">✨ Google Gemini</button>
@@ -330,17 +324,27 @@ function openAiCfg(){
               </label>
               <input id="acUrl" placeholder="https://api.deepseek.com/v1" />
             </div>
+            <div class="fgr full" id="acProxyB">
+              <label>🌐 海外 AI 云端代理转发地址（可选，填自建 Cloudflare / Deno 代理如 https://你的域名/?url= ，手机免开梯子直连 Gemini/ChatGPT）</label>
+              <input id="acProxy" placeholder="留空表示直连（若填 Cloudflare 建议绑定自有域名，国内直连 DeepSeek/GLM 不受此限制）" />
+            </div>
           </div>
+          <div id="acTestRes" class="hidden" style="margin-top:8px"></div>
         </div>
       </div>
-      <div class="mdf"><button class="btn" onclick="cls('aiCfgM')">取消</button><button class="btn p" onclick="svAiCfg()">💾 保存并同步云端</button></div>
+      <div class="mdf">
+        <button class="btn a" id="acTestBtn" onclick="testAiCfg()">🔍 测试连接 & 测延迟</button>
+        <button class="btn" onclick="cls('aiCfgM')">取消</button>
+        <button class="btn p" onclick="svAiCfg()">💾 保存并同步云端</button>
+      </div>
     </div>`;
     document.body.appendChild(m);
   }
   const c=getActiveAiCfg();
   $("acModSel").innerHTML=buildModelOptionsHtml(c.mod);
-  $("acProv").value=c.prov; $("acMod").value=c.mod; $("acUrl").value=c.url;
+  $("acProv").value=c.prov; $("acMod").value=c.mod; $("acUrl").value=c.url; $("acProxy").value=c.aiProxy;
   $("acKey").type="password"; $("acKeyEye").textContent="👁️ 查看";
+  $("acTestRes").classList.add("hidden"); $("acTestRes").innerHTML="";
   acTogProv(false); m.classList.remove("hidden");
 }
 function acTogEye(){const i=$("acKey"),b=$("acKeyEye");if(!i)return;const s=i.type==="password";i.type=s?"text":"password";b.textContent=s?"🙈 隐藏":"👁️ 查看";}
@@ -351,8 +355,9 @@ function acOnModSel(val){if(!val)return;$("acMod").value=val;const inf=inferProv
 function acTogProv(resetMod){
   const p=$("acProv").value;
   $("acUrlB").classList.toggle("hidden",p!=="openai");
+  $("acProxyB")?.classList.toggle("hidden",p==="openai");
   if(resetMod){
-    const def=p==="chatgpt"?"gpt-6.1-terra":(p==="gemini"?"gemini-3.8-flash":"deepseek-flash");
+    const def=p==="chatgpt"?"gpt-4o":(p==="gemini"?"gemini-3.8-flash":"deepseek-flash");
     $("acMod").value=def; const inf=inferProviderUrl(def); if(inf.url)$("acUrl").value=inf.url;
   }
   const cur=$("acMod").value.trim(), sel=$("acModSel");
@@ -361,15 +366,39 @@ function acTogProv(resetMod){
 }
 async function svAiCfg(){
   const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
-  const prov=$("acProv").value, mod=$("acMod").value.trim(), key=$("acKey").value.trim(), url=$("acUrl").value.trim().replace(/\/$/,"");
+  const prov=$("acProv").value, mod=$("acMod").value.trim(), key=$("acKey").value.trim(), url=$("acUrl").value.trim().replace(/\/$/,""), aiProxy=($("acProxy")?.value||"").trim();
   if(!mod) return alert("请填写模型 ID");
   const keys=c.keys||{}; keys[keyBucket(prov,url)]=key;
-  localStorage.setItem("sop_gai_cfg",JSON.stringify({prov,mod,key,url,keys}));
+  localStorage.setItem("sop_gai_cfg",JSON.stringify({prov,mod,key,url,aiProxy,keys}));
   await refreshAiCfgEncCache();
   cls("aiCfgM"); refreshAiBadges();
   if(cView==="chat") renderChatView();
   autoP();
-  toast(`✅ 全局 AI 已保存为 ${mod}（已触发云同步）`);
+  toast(`✅ 全局 AI 已保存为 ${mod}`);
+}
+
+async function testAiCfg(){
+  const btn=$("acTestBtn"), resBox=$("acTestRes");
+  const prov=$("acProv").value, mod=$("acMod").value.trim(), key=$("acKey").value.trim(), url=$("acUrl").value.trim().replace(/\/$/,""), aiProxy=($("acProxy")?.value||"").trim();
+  if(!key) return alert("请先填入 API Key 再测试");
+  if(!mod) return alert("请先填写模型 ID");
+  btn.disabled=1; btn.textContent="⏳ 测速中...";
+  resBox.className="mb ok"; resBox.textContent=`⏳ 正在测试连接 ${mod}${aiProxy&&prov!=="openai"?" (经由云端代理)":""}...`;
+  resBox.classList.remove("hidden");
+  const t0=Date.now();
+  try{
+    const ans=await callGai("请只回复两个字母：OK",[],{
+      expectJson:false,think:"LOW",noRetry:true,
+      overrideCfg:{prov,mod,url,key,aiProxy,bucket:keyBucket(prov,url)}
+    });
+    const ms=Date.now()-t0;
+    resBox.className="mb ok";
+    resBox.innerHTML=`✅ 连接成功！实测延迟：<strong>${ms} ms</strong>（${(ms/1000).toFixed(2)} 秒） ｜ 模型回复：<strong>${esc(cleanTxt(ans).slice(0,40)||"OK")}</strong>`;
+  }catch(e){
+    const ms=Date.now()-t0;
+    resBox.className="mb w";
+    resBox.innerHTML=`❌ 连接失败（耗时 ${ms} ms）：${esc(e.message)}${e.hint?`<br><span style="font-weight:400">💡 ${esc(e.hint)}</span>`:""}`;
+  }finally{btn.disabled=0;btn.textContent="🔍 测试连接 & 测延迟";}
 }
 
 window.setProvQuick=p=>{openAiCfg();acSetProvQuick(p);};
@@ -382,7 +411,7 @@ function hideGaiErr(){const b=$("gErrBox");if(b){b.classList.add("hidden");b.inn
 function showGaiErr(e){
   const b=$("gErrBox");if(!b)return;
   const msg=(e&&e.message)||String(e)||"未知错误";
-  b.innerHTML=`<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:9px 11px;font-size:12px;color:#7f1d1d"><div style="font-weight:700">❌ 请求失败：${esc(msg)}</div>${e&&e.hint?`<div style="margin-top:4px;color:#9a3412">💡 排查建议：${esc(e.hint)}</div>`:""}${e&&e.raw?`<details style="margin-top:5px"><summary style="cursor:pointer">查看原始返回</summary><pre style="white-space:pre-wrap;word-break:break-all;background:#fff;border:1px solid #fecaca;border-radius:4px;padding:6px;max-height:130px;overflow:auto;font-size:11px;margin-top:4px">${esc(String(e.raw).slice(0,1500))}</pre></details>`:""}<div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn a" onclick="runGai()">🔁 重试</button><button class="btn p" onclick="openAiCfg()">🔑 换模型/改Key</button><button class="btn" onclick="hideGaiErr()">关闭</button></div></div>`;
+  b.innerHTML=`<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:9px 11px;font-size:12px;color:#7f1d1d"><div style="font-weight:700">❌ 请求失败：${esc(msg)}</div>${e&&e.hint?`<div style="margin-top:4px;color:#9a3412">💡 排查建议：${esc(e.hint)}</div>`:""}${e&&e.raw?`<details style="margin-top:5px"><summary style="cursor:pointer">查看原始返回</summary><pre style="white-space:pre-wrap;word-break:break-all;background:#fff;border:1px solid #fecaca;border-radius:4px;padding:6px;max-height:130px;overflow:auto;font-size:11px;margin-top:4px">${esc(String(e.raw).slice(0,1500))}</pre></details>`:""}<div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn a" onclick="runGai()">🔁 重试</button><button class="btn p" onclick="openAiCfg()">🔑 换模型/测试/配代理</button><button class="btn" onclick="hideGaiErr()">关闭</button></div></div>`;
   b.classList.remove("hidden");
 }
 
@@ -392,7 +421,7 @@ function openGai(){
   if($("gaiBody")&&!$("gaiCfgStrip")){
     const stripDiv=document.createElement("div");
     stripDiv.id="gaiCfgStrip"; stripDiv.className="fpb"; stripDiv.style.justifyContent="space-between";
-    stripDiv.innerHTML=`<span>当前全局 AI：<span id="gaiCurModTxt">加载中...</span></span><button class="btn p" style="padding:4px 10px" onclick="openAiCfg()">🔑 切换模型 / 配置Key</button>`;
+    stripDiv.innerHTML=`<span>当前全局 AI：<span id="gaiCurModTxt">加载中...</span></span><button class="btn p" style="padding:4px 10px" onclick="openAiCfg()">🔑 切换模型 / 测速 / 代理</button>`;
     $("gaiBody").prepend(stripDiv);
   }
   refreshAiBadges();
@@ -418,11 +447,11 @@ function buildHttpErr(status,text,prov,mod){
   const hints={
     400:`请求参数或模型名(${mod})不被接受，或 API Key 无效`,
     401:"API Key 缺失、过期或与当前平台不匹配",
-    403:"当前 Key 无此模型权限，或地区受限",
-    404:`模型 ID (${mod}) 不存在或 Base URL 有误`,
+    403:/country|region|territory/i.test(msg)?"出口节点地区受限(如Cloudflare落到香港节点)，建议改用 Deno Deploy 代理或国内模型":"当前 Key 无此模型权限，或地区受限",
+    404:`模型 ID (${mod}) 不存在或接口/代理地址有误`,
     429:`${mod} 额度或频率超限(429)，可切其他模型`,
     500:"接口服务端临时异常，请重试",
-    502:"网关错误，请检查网络",
+    502:"网关错误，请检查网络或代理地址",
     503:"模型服务繁忙，请稍后重试",
     504:"网关超时，请减少图片张数重试"
   };
@@ -438,26 +467,35 @@ function postJsonXhr(url,headers,bodyObj,prov,mod,onUp,onWait){
     const startWait=()=>{stop();if(typeof onWait==="function")timer=setInterval(()=>onWait(((Date.now()-t0)/1000).toFixed(1),recv),500);};
     xhr.open("POST",url,true);
     Object.entries(headers||{}).forEach(([k,v])=>xhr.setRequestHeader(k,v));
-    xhr.timeout=180000;
+    xhr.timeout=240000; // 延长至 240 秒防长图片/深思考超时
     xhr.upload.onprogress=ev=>{if(ev.lengthComputable&&typeof onUp==="function")onUp(ev.loaded,ev.total);};
     xhr.upload.onloadend=()=>{if(!upDone){upDone=true;startWait();}};
     xhr.onprogress=ev=>{recv=ev.loaded;};
-    xhr.onerror=()=>{stop();const e=new Error("网络请求失败（连接中断或跨域/代理拦截）");e.hint=prov==="gemini"?"直连 Gemini 需代理；国内推荐用 DeepSeek / 智谱GLM / 阿里百炼":"请检查网络或 Base URL";rej(e);};
-    xhr.ontimeout=()=>{stop();const e=new Error("请求超时（180秒未返回）");e.hint="可减少图片张数或换更快模型";rej(e);};
+    xhr.onerror=()=>{stop();const e=new Error("网络请求失败（连接中断或未配代理）");e.status=0;e.hint=prov==="gemini"||prov==="chatgpt"?"海外官方接口需在【🔑 全局AI设置】填写云端代理（或手机挂代理），也可直接切 DeepSeek/智谱/百炼":"请检查网络或 Base URL";rej(e);};
+    xhr.ontimeout=()=>{stop();const e=new Error("请求超时（240秒未返回）");e.hint="可减少图片张数或换更快模型(如 gpt-4o-mini / gemini-3.8-flash)";rej(e);};
     xhr.onload=()=>{stop();const t=xhr.responseText||"";if(xhr.status>=200&&xhr.status<300)res(t);else rej(buildHttpErr(xhr.status,t,prov,mod));};
     try{xhr.send(body);setTimeout(()=>{if(!upDone){upDone=true;startWait();}},1500);}catch(err){stop();rej(new Error("发送请求失败："+(err&&err.message||err)));}
   });
 }
 
+async function postWithRetry(url,headers,bodyObj,prov,mod,onUp,onWait,noRetry){
+  try{return await postJsonXhr(url,headers,bodyObj,prov,mod,onUp,onWait);}
+  catch(e){
+    if(noRetry||!(e&&(e.status===0||e.status===429||e.status>=500))) throw e;
+    await new Promise(r=>setTimeout(r,2000));
+    return postJsonXhr(url,headers,bodyObj,prov,mod,onUp,onWait);
+  }
+}
+
 async function callGai(prompt,imgs,opts={}){
-  const {prov,mod,url,key,bucket}=getActiveAiCfg();
+  const {prov,mod,url,key,aiProxy,bucket}=opts.overrideCfg||getActiveAiCfg();
   if(!key){openAiCfg();const e=new Error(`请先填入 ${bucket} 的 API Key`);e.hint="已在上方打开【全局 AI 模型与接口中心】，填入 Key 保存后重试";throw e;}
   if(!mod) throw new Error("模型 ID 不能为空");
 
   const rawImgs=imgs||[], prepImgs=rawImgs.length?(await prepImgsForAi(rawImgs)):[];
   if(prepImgs.length&&/^(deepseek-v4-pro|deepseek-chat|deepseek-reasoner|glm-4-plus|qwen3\.7-max|qwen-plus|qwen-max|moonshot-v1)/i.test(mod)){
     const e=new Error(`模型 ${mod} 为纯文本模型，不支持识别图片`);
-    e.hint="识图请点【🔑 切换模型】换用 deepseek-flash / glm-5.4 / glm-5.3-flash / qwen4-max / kimi-k3.1-pro / gemini-3.8-flash / gpt-6.1-terra";
+    e.hint="识图请点【🔑 切换模型】换用 gpt-4o / deepseek-flash / glm-5.4 / qwen4-max / gemini-3.8-flash";
     throw e;
   }
 
@@ -467,7 +505,8 @@ async function callGai(prompt,imgs,opts={}){
   if(prov==="gemini"){
     const parts=[{text:prompt}];
     prepImgs.forEach(u=>{const m=u.match(/^data:([^;]+);base64,(.+)$/);if(m)parts.push({inlineData:{mimeType:m[1],data:m[2]}});});
-    const ep=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mod)}:generateContent?key=${encodeURIComponent(key)}`;
+    const rawEp=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mod)}:generateContent?key=${encodeURIComponent(key)}`;
+    const ep=applyAiProxy(rawEp,aiProxy,prov);
     const safetySettings=[
       {category:"HARM_CATEGORY_HARASSMENT",threshold:"BLOCK_NONE"},
       {category:"HARM_CATEGORY_HATE_SPEECH",threshold:"BLOCK_NONE"},
@@ -484,11 +523,11 @@ async function callGai(prompt,imgs,opts={}){
       return b;
     };
     let respText="";
-    try{respText=await postJsonXhr(ep,{"Content-Type":"application/json"},mkBody(0),prov,mod,onUp,onWait);}
+    try{respText=await postWithRetry(ep,{"Content-Type":"application/json"},mkBody(0),prov,mod,onUp,onWait,opts.noRetry);}
     catch(e1){
       if(e1&&e1.status===400){
-        try{respText=await postJsonXhr(ep,{"Content-Type":"application/json"},mkBody(1),prov,mod,onUp,onWait);}
-        catch(e2){if(e2&&e2.status===400)respText=await postJsonXhr(ep,{"Content-Type":"application/json"},mkBody(2),prov,mod,onUp,onWait);else throw e2;}
+        try{respText=await postWithRetry(ep,{"Content-Type":"application/json"},mkBody(1),prov,mod,onUp,onWait,opts.noRetry);}
+        catch(e2){if(e2&&e2.status===400)respText=await postWithRetry(ep,{"Content-Type":"application/json"},mkBody(2),prov,mod,onUp,onWait,opts.noRetry);else throw e2;}
       }else throw e1;
     }
     let d; try{d=JSON.parse(respText);}catch(e){const e2=new Error("Gemini 返回体不是合法 JSON");e2.raw=respText;throw e2;}
@@ -496,7 +535,7 @@ async function callGai(prompt,imgs,opts={}){
     if(!cand){
       if(d.promptFeedback?.blockReason){
         const e2=new Error("安全策略误拦截("+d.promptFeedback.blockReason+")");
-        e2.hint="可切 deepseek-flash / glm-5.4 / qwen4-max / gpt-6.1-terra，或裁剪只留表格";
+        e2.hint="可切 gpt-4o / deepseek-flash / glm-5.4 / qwen4-max，或裁剪只留表格";
         e2.raw=respText; throw e2;
       }
       const e2=new Error("Gemini 未返回有效候选结果");e2.raw=respText;throw e2;
@@ -506,7 +545,8 @@ async function callGai(prompt,imgs,opts={}){
   }
 
   if(prov==="openai"&&!url) throw new Error("请填写兼容接口 Base URL");
-  const ep=prov==="chatgpt"?"https://api.openai.com/v1/chat/completions":`${url}/chat/completions`;
+  const rawEp=prov==="chatgpt"?"https://api.openai.com/v1/chat/completions":`${url}/chat/completions`;
+  const ep=applyAiProxy(rawEp,aiProxy,prov);
   const ct=prepImgs.length?[{type:"text",text:prompt},...prepImgs.map(u=>({type:"image_url",image_url:{url:u,detail:"high"}}))]:prompt;
   const hdr={"Content-Type":"application/json","Authorization":"Bearer "+key};
   const isReasoner=/deepseek-reasoner/i.test(mod);
@@ -523,11 +563,11 @@ async function callGai(prompt,imgs,opts={}){
     return p;
   };
   let respText="";
-  try{respText=await postJsonXhr(ep,hdr,mkOai(0),prov,mod,onUp,onWait);}
+  try{respText=await postWithRetry(ep,hdr,mkOai(0),prov,mod,onUp,onWait,opts.noRetry);}
   catch(e1){
     if(e1&&e1.status===400){
-      try{respText=await postJsonXhr(ep,hdr,mkOai(1),prov,mod,onUp,onWait);}
-      catch(e2){if(e2&&e2.status===400)respText=await postJsonXhr(ep,hdr,mkOai(2),prov,mod,onUp,onWait);else throw e2;}
+      try{respText=await postWithRetry(ep,hdr,mkOai(1),prov,mod,onUp,onWait,opts.noRetry);}
+      catch(e2){if(e2&&e2.status===400)respText=await postWithRetry(ep,hdr,mkOai(2),prov,mod,onUp,onWait,opts.noRetry);else throw e2;}
     }else throw e1;
   }
   let d; try{d=JSON.parse(respText);}catch(e){const e2=new Error("接口返回不是合法 JSON");e2.raw=respText;throw e2;}
@@ -637,6 +677,7 @@ async function runGai(){
   window._gaiPending=null; b.disabled=1; $(lb).innerHTML=""; st.textContent="分析中...";
   const extra=cleanTxt($("gText")?$("gText").value:"");
   const extraLine=extra?`\n【用户补充文字信息（冲突时以本段为准）】：${extra}`:"";
+  const t0=Date.now();
 
   try{
     const {mod}=getActiveAiCfg(), td=todayStr(), tm=nowStr(), statusCb=(pct,msg)=>setRunProg(pct,msg);
@@ -645,7 +686,7 @@ async function runGai(){
       setRunProg(25,"1/2 正在分析诊断...");
       const p=`这是造纸工业厂内生产工艺分析任务。你是资深造纸工艺总工。当前参考工艺单：${cur?JSON.stringify({title:cur.title,specs:cur.specs,lines:cur.lines,ratios:cur.ratios,notices:cur.notices}):"无"}。${extraLine}\n请给出针对性的成因排查与可执行调机方案（纯文本分段）。`;
       const ans=await callGai(p,gImgs,{expectJson:false,think:"LOW",onStatus:statusCb});
-      setRunProg(100,"✅ 诊断完成");
+      setRunProg(100,`✅ 诊断完成 (${((Date.now()-t0)/1000).toFixed(1)}s)`);
       const pb=$("gPreviewBox");
       pb.innerHTML=`<div style="border:1.5px solid #0284c7;background:#f8fafc;border-radius:8px;padding:10px"><strong style="color:var(--p)">🩺 AI 工艺诊断结论</strong><div style="white-space:pre-wrap;font-size:12.5px;line-height:1.65;margin-top:6px;background:#fff;padding:9px;border-radius:6px;border:1px solid #e2e8f0">${esc(cleanTxt(ans))}</div></div>`;
       pb.classList.remove("hidden"); st.textContent="✅ 完成"; return;
@@ -676,7 +717,7 @@ async function runGai(){
       const rec={...parsed,id:"sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),imageData:thumb||"",userInput:extra,updatedAt:Date.now()};
       applyAiCraft(rec,craft);
       window._gaiPending={mode:"sop",rec,tm};
-      setRunProg(100,"4/4 ✅ 识别完成，请在下方核对后确认入库");
+      setRunProg(100,`4/4 ✅ 识别完成 (${((Date.now()-t0)/1000).toFixed(1)}s)，请核对后确认入库`);
       st.textContent="待确认入库"; renderGaiPreview();
     }
 
@@ -712,7 +753,7 @@ async function runGai(){
       }).sort((a,b)=>b.rec.date.localeCompare(a.rec.date)||shiftRank(b.rec.shift)-shiftRank(a.rec.shift));
 
       window._gaiPending={mode:"prod",items,craft,tm};
-      setRunProg(100,`4/4 ✅ 识别 ${items.length} 条，请在下方核对后确认入库`);
+      setRunProg(100,`4/4 ✅ 识别 ${items.length} 条 (${((Date.now()-t0)/1000).toFixed(1)}s)，请核对后确认入库`);
       st.textContent=`待确认 (${items.length}条)`; renderGaiPreview();
     }
   }catch(e){setRunProg(0,"❌ 识别中断");addLog(lb,"❌ 错误："+e.message);st.textContent="❌ 失败";showGaiErr(e);}finally{b.disabled=0;}
@@ -818,7 +859,7 @@ function saveChatToMem(idx){
   if(typeof quickSaveMem==="function") quickSaveMem(m.qRef||"AI顾问建议","AI顾问笔记",txt);
 }
 
-/* ============ 钩子：统一云同步 AI Key + 更多菜单入口 + 整页滚动切换 ============ */
+/* ============ 钩子：统一云同步 AI Key + 更多菜单 + 整页滚动切换 ============ */
 (function hookGlobalAiAndSync(){
   const origRws=window.rWs, origMk=window.mkBundle, origApply=window.applyBundle, origOpenCl=window.openCl;
   window.rWs=function(){
@@ -842,7 +883,7 @@ function saveChatToMem(idx){
       if(pin&&enc){try{bd.aiCfgEnc=JSON.parse(enc);}catch(_){}}
       else{
         const cfg=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
-        if(cfg.key||(cfg.keys&&Object.keys(cfg.keys).length)) bd.aiCfg=cfg;
+        if(cfg.key||(cfg.keys&&Object.keys(cfg.keys).length)||cfg.aiProxy) bd.aiCfg=cfg;
       }
     }
     return bd;
@@ -880,7 +921,7 @@ function renderChatView(){
 
   let msgHtml=cur.msgs.length?cur.msgs.map((m,i)=>{
     if(m.role==="user") return `<div class="cmsg-row user"><div class="cmsg-meta">👨‍🔧 我${m.sheetTitle?` · 📎${esc(m.sheetTitle)}`:""}${m.imgCount?` · 📷${m.imgCount}`:""}</div><div class="cmsg user"><div>${esc(m.text)}</div>${(m.imgs&&m.imgs.length)?`<div class="cmsg-imgs">${m.imgs.map(u=>`<img src="${u}" />`).join("")}</div>`:""}</div></div>`;
-    const body=m.struct?`${aiStructHtml(m.struct)}<span class="ai-tag">· 已结构化</span>`:`<div style="white-space:pre-wrap">${esc(m.text)}</div>`;
+    const body=m.struct?`${aiStructHtml(m.struct)}<span class="ai-tag">· 已结构化${m.ms?` · ${(m.ms/1000).toFixed(1)}s`:""}</span>`:`<div style="white-space:pre-wrap">${esc(m.text)}</div>`;
     return `<div class="cmsg-row ai"><div class="cmsg-meta">🤖 AI 总工</div><div class="cmsg ai">${body}<div class="cmsg-act"><button class="btn" style="padding:3px 7px" onclick="copyChatMsg(${i})">📋 复制</button><button class="btn pu" style="padding:3px 7px" onclick="saveChatToMem(${i})">🧠 存记忆</button>${m.adopted?`<span class="bok">✅ 已写入《${esc(m.adoptedTo)}》</span>`:(m.dismissed?"":`${adoptTarget?`<button class="btn pm" style="padding:3px 7px" onclick="adoptChat(${i})">✅ 写入《${esc(adoptTarget.title)}》</button>`:""}<button class="btn" style="padding:3px 7px" onclick="dismissChat(${i})">🙈</button>`)}</div></div></div>`;
   }).join(""):`<div style="text-align:center;padding:24px 12px;color:#64748b"><h3 style="color:var(--p);margin-bottom:6px">💬 AI 造纸工艺顾问</h3><p style="font-size:12px;line-height:1.7">顶部可选工艺单，点右上 <strong>⚙️ 选项</strong> 可切换全局模型/Key、开启3轮上下文或快捷提问。</p></div>`;
 
@@ -939,6 +980,7 @@ async function sendChat(){
   cur.msgs.push({role:"user",text:q||"（分析附图）",sheetTitle:s?.title||"",imgCount:chatImgs.length,imgs:thumbs});
   cur.updatedAt=Date.now(); svChats(cs); chatBusy=true; rWs();
 
+  const t0=Date.now();
   try{
     let ctxStr="";
     if(s){
@@ -956,7 +998,7 @@ async function sendChat(){
     const ans=await callGai(prompt,chatImgs,{expectJson:true,think:"LOW"});
     chatImgs=[];
     const st=parseStruct(ans);
-    cur.msgs.push({role:"ai",text:st.conclusion||cleanTxt(st.raw).slice(0,300),struct:st,qRef:q.slice(0,18)});
+    cur.msgs.push({role:"ai",text:st.conclusion||cleanTxt(st.raw).slice(0,300),struct:st,qRef:q.slice(0,18),ms:Date.now()-t0});
     cur.updatedAt=Date.now(); svChats(cs); autoP();
   }catch(e){
     cur.msgs.push({role:"ai",text:"❌ 请求失败："+e.message+(e.hint?"\n💡 "+e.hint:""),dismissed:true}); svChats(cs);
