@@ -708,3 +708,78 @@ function dlJ(o,fn){const b=new Blob([JSON.stringify(o,null,2)],{type:"applicatio
 async function expAll(){dlJ(await dbAll(),`造纸工艺全库_${todayStr()}.json`);}
 function expOne(){const s=all.find(x=>x.id===actId);if(s)dlJ(s,`${(s.title||"工艺").replace(/[\\/:*?"<>|]/g,"_")}_${s.date||""}.json`);}
 function impBakFn(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async v=>{try{const p=JSON.parse(strip(v.target.result)),ls=Array.isArray(p)?p:(Array.isArray(p?.sheets)?p.sheets:[p]);for(const it of ls)if(it&&it.title)await dbPut({...it,id:it.id||("sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)),updatedAt:Date.now()});all=sortSheets(await dbAll());actId=all[0]?.id||null;rSb();rWs();autoP();toast(`✅ 导入 ${ls.length} 份单据并自动排序`);}catch(err){alert("失败:"+err.message);}};r.readAsText(f,"UTF-8");e.target.value="";}
+
+/* ===================================================================
+   [滚动锁补丁 v1.0] 弹窗 / 目录抽屉 / 更多菜单打开时锁定整页滚动
+   仅在 max-width:900px 生效；桌面端原样不动。
+   弹窗关闭后自动恢复原来滚动位置，"上滑隐藏浏览器工具栏"能力保留。
+   =================================================================== */
+(function sopScrollLock(){
+  if(window.__sopScrollLock) return;
+  var html=document.documentElement, body=document.body;
+  var locked=false, lockY=0;
+  function isPhone(){ return window.innerWidth<=900; }
+  function modalOpen(){ return !!document.querySelector('.mbk:not(.hidden)'); }
+  function drawerOpen(){
+    var mk=document.getElementById('sbMask');
+    return isPhone() && !!mk && mk.classList.contains('on');
+  }
+  function moreOpen(){
+    var m=document.getElementById('moreMenu');
+    return !!m && !m.classList.contains('hidden');
+  }
+  function need(){ return modalOpen()||drawerOpen()||moreOpen(); }
+
+  function lock(){
+    if(locked || !isPhone()) return;
+    lockY = window.pageYOffset || html.scrollTop || 0;
+    html.style.setProperty('--sop-lock-y', lockY+'px');
+    html.classList.add('sop-scroll-lock');
+    body.classList.add('sop-scroll-lock');
+    locked=true;
+  }
+  function unlock(){
+    if(!locked) return;
+    html.classList.remove('sop-scroll-lock');
+    body.classList.remove('sop-scroll-lock');
+    html.style.removeProperty('--sop-lock-y');
+    locked=false;
+    window.scrollTo(0, lockY);
+  }
+  function sync(){ if(need()) lock(); else unlock(); }
+
+  var moAttr=new MutationObserver(function(){ sync(); });
+  function watch(el){
+    if(!el || el.__sopW) return;
+    el.__sopW=1;
+    moAttr.observe(el,{attributes:true,attributeFilter:['class','style']});
+  }
+  function watchAll(){
+    var ls=document.querySelectorAll('.mbk,.more-menu,#sbMask');
+    for(var i=0;i<ls.length;i++) watch(ls[i]);
+  }
+  watchAll();
+  /* 插件会动态创建弹窗，整棵子树兜底捕获 */
+  new MutationObserver(function(muts){
+    var added=false;
+    for(var i=0;i<muts.length;i++){
+      var ns=muts[i].addedNodes||[];
+      for(var j=0;j<ns.length;j++){
+        var n=ns[j];
+        if(n.nodeType!==1) continue;
+        if(n.id==='sbMask'||n.id==='moreMenu'||(n.classList&&(n.classList.contains('mbk')||n.classList.contains('more-menu')))){ watch(n); added=true; }
+        else if(n.querySelectorAll){ var inner=n.querySelectorAll('.mbk,.more-menu'); if(inner.length){ for(var k=0;k<inner.length;k++) watch(inner[k]); added=true; } }
+      }
+    }
+    if(added) sync();
+  }).observe(body,{childList:true,subtree:true});
+
+  /* 点击后校准一次，覆盖内联 style 切换显示的弹窗 */
+  document.addEventListener('click',function(){ setTimeout(sync,60); },true);
+  window.addEventListener('resize',function(){ if(!isPhone()) unlock(); else sync(); });
+  window.addEventListener('orientationchange',function(){ setTimeout(sync,350); });
+  document.addEventListener('visibilitychange',function(){ if(document.hidden) unlock(); });
+  sync();
+
+  window.__sopScrollLock={lock:lock,unlock:unlock,sync:sync,isLocked:function(){return locked;},y:function(){return lockY;}};
+})();

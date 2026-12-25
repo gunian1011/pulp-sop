@@ -215,3 +215,40 @@ th{background:var(--bgl);color:var(--p);font-weight:700;text-align:center}.pmt t
 .cmsg table.ai-fld.craft td.v{color:#b45309;font-weight:700}.cmsg table.ai-fld.prod td.v{color:#0e7490;font-weight:700}
 .cmsg .ai-tag{display:inline-block;margin:8px 0 0;font-size:11px;color:#64748b}
 @media print{.cmsg .ai-sec,.cmsg table.ai-fld{break-inside:avoid}}
+
+/* ===================================================================
+   [滚动锁补丁] 弹窗 / 目录抽屉 / 更多菜单打开时禁止整页滑动
+   目的：保留"上滑隐藏手机浏览器工具栏"的整页滚动，但打开弹窗或目录栏时
+        背景页面不得跟随手指滑动（避免弹窗漂移、目录栏被拖动、滚动穿透）
+   =================================================================== */
+.sop-scroll-lock,
+html.sop-scroll-lock,
+html.sop-scroll-lock body{
+  overflow:hidden!important;
+  height:100%!important;
+  min-height:0!important;
+  max-height:100%!important;
+  overscroll-behavior:none!important
+}
+/* 用 top 负偏移模拟原有滚动位置，避免锁定时页面跳到顶部（iOS/微信/夸克通用） */
+html.sop-scroll-lock body{
+  position:fixed!important;
+  left:0;right:0;width:100%;
+  top:calc(-1 * var(--sop-lock-y,0px));
+  bottom:auto
+}
+/* 滚动链阻断：内层滚到边不再把手势传给背景页面 */
+.mdb,.sl,.cps,.qfb,.more-menu,.sb,.kb-reader{overscroll-behavior:contain}
+html.sop-scroll-lock .mdb,
+html.sop-scroll-lock .sl,
+html.sop-scroll-lock .more-menu,
+html.sop-scroll-lock .md,
+html.sop-scroll-lock .sb{overscroll-behavior:contain!important}
+/* 遮罩本身不吃滚动手势（.md 弹窗本体不受影响，仍可内部滚动） */
+.sb-mask{touch-action:none;overscroll-behavior:contain}
+.mbk{overscroll-behavior:contain}
+@media(max-width:900px){
+  /* 整页滚动模式下，弹窗高度改用视口差量，地址栏伸缩时不跳动 */
+  .md{max-height:calc(100dvh - 20px)}
+  .mbk{padding:10px}
+}
