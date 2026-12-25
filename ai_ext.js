@@ -1,18 +1,14 @@
 const VERSION_LOGS=[
-  {v:"V15.4",d:"2026-12-24",items:[
-    "多平台独立Key：Gemini / ChatGPT / DeepSeek / 智谱GLM / 阿里百炼 / Kimi 各自独立保存Key，切模型自动切换对应Key，新增👁️查看明文开关",
-    "修复AI顾问与识图弹窗配置串台问题：在AI顾问切换模型时正确读取对应平台与Key",
-    "更新国内主流最新模型：DeepSeek V4 (deepseek-flash支持识图 / deepseek-v4-pro)、智谱 GLM-5.4 / 5.3-flash / 5v-turbo、阿里 Qwen4-Max / Qwen3.7-Plus / Qwen3.8-Flash、Kimi K3.1 Pro"
-  ]},
-  {v:"V15.3",d:"2026-12-24",items:[
-    "造纸学习支持粘文章链接一键多路跨域提取正文，手机版AI顾问大空间重构"
+  {v:"V15.5",d:"2026-12-25",items:[
+    "造纸学习升级：分类卡片 + 舒展分块阅读界面 + 自动归类 + 微信防爬识别与剪贴板一键排版",
+    "手机浏览体验优化：非聊天页自动切回原生整页滚动(滑动可收起浏览器底部栏)，支持添加到主屏幕 PWA 全屏模式",
+    "多平台独立Key与最新国内模型：支持 Gemini / ChatGPT / DeepSeek V4 / 智谱 GLM-5 / 阿里 Qwen4 / Kimi K3.1 独立保存与自动切换"
   ]},
   {v:"V15.0",d:"2026-12-24",items:[
     "统一云同步(Supabase+Gist+备份回退)、生产/分析自动倒序、Gemini/ChatGPT识图修复与记忆本模块"
   ]}
 ];
 
-/* ============ 屏蔽旧版劫持插件 ============ */
 const isLegacyGaiPlg=p=>String((p&&p.id)||"")==="plg_gemini_ai_pro"||/Gemini\s*全能\s*AI\s*识图/.test(String((p&&p.name)||""));
 const isDupSbPlg=p=>String((p&&p.id)||"")==="supabase-sync"||/Supabase\s*云端同步/.test(String((p&&p.name)||""));
 const isLegacyKbPlg=p=>/造纸学习知识库|湿部化工百科/.test(String((p&&p.name)||""));
@@ -49,7 +45,6 @@ const isLegacyKbPlg=p=>/造纸学习知识库|湿部化工百科/.test(String((p
   };
 })();
 
-/* ============ 解析、图片压缩与清洗工具 ============ */
 function parseJson(t){
   const raw=strip(t||"");
   try{return JSON.parse(raw);}catch(e){}
@@ -650,12 +645,16 @@ function saveChatToMem(idx){
 (function hookRwsInChat(){
   const origRws=window.rWs;
   window.rWs=function(){
-    document.body.classList.toggle("in-chat",cView==="chat");
+    const ic=(cView==="chat");
+    document.documentElement.classList.toggle("in-chat",ic);
+    document.body.classList.toggle("in-chat",ic);
+    if(!ic) window.scrollTo(0,0);
     return origRws();
   };
 })();
 
 function renderChatView(){
+  document.documentElement.classList.add("in-chat");
   document.body.classList.add("in-chat");
   const cs=ensureChat(), cur=cs.find(x=>x.id===curChatId)||cs[0], cfg=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
   if(chatSheetId&&!all.some(x=>x.id===chatSheetId)) chatSheetId="";

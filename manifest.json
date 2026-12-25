@@ -1,0 +1,8 @@
+{
+  "name": "造纸工艺智能云台账",
+  "short_name": "造纸台账",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#1e3a5f"
+}

@@ -29,18 +29,40 @@ function fmtRichHtml(raw){
       return;
     }
     closeUl();
-    html+=`<p style="margin:3px 0">${inlineFmt(t)}</p>`;
+    html+=`<p style="margin:4px 0">${inlineFmt(t)}</p>`;
   });
   closeUl();
   return html||'<p style="color:#94a3b8">（空内容）</p>';
+}
+
+// 造纸学习文章舒展分块排版（按【小标题】自动切分独立区块，避免文字挤成一团）
+function fmtArticleHtml(raw){
+  const lines=String(raw==null?"":raw).replace(/\r/g,"").split("\n");
+  const secs=[];
+  let cur={title:"",lines:[]};
+  lines.forEach(line=>{
+    const t=line.trim();
+    if(!t) return;
+    if(/^#{1,4}\s+/.test(t)||/^【[^】]{1,40}】$/.test(t)){
+      if(cur.title||cur.lines.length) secs.push(cur);
+      cur={title:t.replace(/^#{1,4}\s+/,"").replace(/^【|】$/g,""),lines:[]};
+    }else cur.lines.push(line);
+  });
+  if(cur.title||cur.lines.length) secs.push(cur);
+  if(!secs.length) return '<p style="color:#94a3b8">（空内容）</p>';
+  return secs.map(s=>{
+    const body=fmtRichHtml(s.lines.join("\n"));
+    if(s.title) return `<div class="kb-sec"><div class="kb-sec-t">📌 ${esc(s.title)}</div><div>${body}</div></div>`;
+    return `<div style="margin:6px 0">${body}</div>`;
+  }).join("");
 }
 
 function autoFormatText(raw){
   const lines=String(raw||"").replace(/\r/g,"").split("\n").map(x=>x.trim()).filter(Boolean);
   return lines.map(t=>{
     if(/^【.+】/.test(t)||/^#{1,4}\s/.test(t)||/^[-•*]\s/.test(t)||/^\d{1,2}[.、]/.test(t)) return t;
-    if(t.length<=24&&/[：:]$/.test(t)) return `【${t.replace(/[：:]$/,"")}】`;
-    if(/^(严禁|注意|红线|禁止)/.test(t)) return `⚠ ${t}`;
+    if(t.length<=26&&/[：:]$/.test(t)) return `【${t.replace(/[：:]$/,"")}】`;
+    if(/^(严禁|注意|红线|禁止|关键)/.test(t)) return `⚠ ${t}`;
     return `- ${t}`;
   }).join("\n");
 }
@@ -74,20 +96,36 @@ function impWC(){try{const arr=JSON.parse(strip($("wcT").value));const ls=Array.
 function addWC(){const n=$("wn").value.trim();if(!n)return alert("填名称");const d=getWCD();d.unshift({name:n,cat:$("wc").value.trim()||"其他",role:$("wr").value.trim(),timing:$("wt").value.trim(),dosage:$("wd").value.trim(),overdose:$("wo").value.trim(),note:$("wn2").value.trim()});svWCD(d);["wn","wc","wr","wt","wd","wo","wn2"].forEach(k=>$(k).value="");$("wcAddB").classList.add("hidden");rWC();toast("已保存");}
 function delWC(i){if(!confirm("删除？"))return;const d=getWCD();d.splice(i,1);svWCD(d);rWC();}
 
-/* ============ 📚 造纸学习（文章链接多路跨域抓取 + 排版归档，纯框架零数据） ============ */
+/* ============ 📚 造纸学习（卡片归类 + 舒展分块阅读 + 微信多路抓取/剪贴板兜底） ============ */
 const getKBD=()=>{try{return JSON.parse(localStorage.getItem("sop_kb_data")||"[]");}catch(e){return [];}};
 const svKBD=d=>{localStorage.setItem("sop_kb_data",JSON.stringify(d));autoP();};
-let kbCat="全部", kbEdId=null;
+const KB_CATS=["制浆打浆","抄纸湿部","湿部化工","涂布施胶","纸病诊断","设备保养","网文摘录"];
+let kbCat="全部", kbEdId=null, kbReadId=null;
+
+function guessKbCat(title,text){
+  const s=(title+" "+text.slice(0,800)).toLowerCase();
+  if(/akd|松香|助留|助滤|湿强|pae|干强|硫酸铝|消泡|阳离子淀粉|施胶/.test(s)) return "湿部化工";
+  if(/掉粉|掉毛|起泡|分层|压花|耐折|爆色|翘曲|荷叶边|压黑|纸病|尘埃|黑点/.test(s)) return "纸病诊断";
+  if(/涂布|刮棒|表胶|表面施胶|压光|pps|粗糙度|光泽/.test(s)) return "涂布施胶";
+  if(/游离度|csf|磨浆|打浆|碎浆|配比|疏解|损纸|叩解/.test(s)) return "制浆打浆";
+  if(/流浆箱|网部|压榨|烘缸|毛毯|真空|水线|着网|抄造/.test(s)) return "抄纸湿部";
+  if(/保养|维修|磨片|刮刀|圆刀|清洗|轴承|更换/.test(s)) return "设备保养";
+  return "网文摘录";
+}
+function kbCatCls(c){
+  if(/制浆/.test(c)) return "c-pulp";
+  if(/化工/.test(c)) return "c-chem";
+  if(/纸病/.test(c)) return "c-def";
+  if(/涂布/.test(c)) return "c-coat";
+  if(/抄纸/.test(c)) return "c-pm";
+  return "";
+}
+const isBlockedArticle=t=>/环境异常|完成验证后即可继续|请在微信客户端打开|该内容已被发布者删除|此内容因违规无法查看|Just a moment/i.test(String(t||""));
 
 function extractHtmlArticle(html,url){
   const doc=new DOMParser().parseFromString(html,"text/html");
   doc.querySelectorAll("script,style,noscript,iframe,nav,header,footer,.ad,.ads").forEach(el=>el.remove());
-  const title=(
-    doc.querySelector("#activity-name")?.textContent||
-    doc.querySelector('meta[property="og:title"]')?.getAttribute("content")||
-    doc.querySelector("h1")?.textContent||
-    doc.title||""
-  ).replace(/\s+/g," ").trim();
+  const title=(doc.querySelector("#activity-name")?.textContent||doc.querySelector('meta[property="og:title"]')?.getAttribute("content")||doc.querySelector("h1")?.textContent||doc.title||"").replace(/\s+/g," ").trim();
   const root=doc.querySelector("#js_content, article, main, .article-content, .post-content, .rich_media_content, #content, .entry-content")||doc.body;
   const blocks=[];
   root?.querySelectorAll("h1,h2,h3,h4,p,li,blockquote,tr").forEach(el=>{
@@ -100,36 +138,29 @@ function extractHtmlArticle(html,url){
       if(cells.length) blocks.push(cells.join(" ｜ "));
     }else blocks.push(txt);
   });
-  const dedup=[];
-  blocks.forEach(b=>{if(dedup[dedup.length-1]!==b) dedup.push(b);});
+  const dedup=[]; blocks.forEach(b=>{if(dedup[dedup.length-1]!==b) dedup.push(b);});
   let content=dedup.join("\n").trim();
   if(!content&&root) content=root.textContent.replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();
   return {title:title||url,content};
 }
 
 function cleanJinaMarkdown(txt,url){
-  const lines=String(txt||"").replace(/\r/g,"").split("\n");
-  let title="";
-  const body=[];
-  let inContent=false;
+  const lines=String(txt||"").replace(/\r/g,"").split("\n"), body=[];
+  let title="", inContent=false;
   for(const l of lines){
     if(!inContent&&/^Title:\s*/i.test(l)){title=l.replace(/^Title:\s*/i,"").trim();continue;}
     if(!inContent&&/^(URL Source|Published Time|Warning):/i.test(l)) continue;
     if(/^Markdown Content:/i.test(l)){inContent=true;continue;}
     if(!inContent&&/^={3,}$/.test(l)) continue;
-    const t=l.trim();
-    if(/^!\[.*?\]\(.*?\)$/.test(t)) continue;
-    const clean=l.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,"$1");
-    body.push(clean);
+    if(/^!\[.*?\]\(.*?\)$/.test(l.trim())) continue;
+    body.push(l.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,"$1"));
   }
-  const out=body.join("\n").replace(/\n{3,}/g,"\n\n").trim();
-  return {title:title||url,content:out};
+  return {title:title||url,content:body.join("\n").replace(/\n{3,}/g,"\n\n").trim()};
 }
 
 async function fetchWithTimeout(u,opts={},ms=18000){
   const ac=new AbortController(), tm=setTimeout(()=>ac.abort(),ms);
-  try{return await fetch(u,{...opts,signal:ac.signal});}
-  finally{clearTimeout(tm);}
+  try{return await fetch(u,{...opts,signal:ac.signal});}finally{clearTimeout(tm);}
 }
 
 async function fetchArticleByUrl(rawUrl){
@@ -137,78 +168,61 @@ async function fetchArticleByUrl(rawUrl){
   if(!u) throw new Error("请输入文章链接");
   if(!/^https?:\/\//i.test(u)) u="https://"+u;
   const st=$("kbFetchSt"), customProxy=localStorage.getItem("kb_cors_proxy")||"";
-  const errs=[];
-
-  const tries=[];
+  const errs=[], tries=[];
   if(customProxy){
-    tries.push({name:"自建代理",fn:async()=>{
+    tries.push({name:"自建私人代理",fn:async()=>{
       const p=customProxy.includes("{url}")?customProxy.replace("{url}",encodeURIComponent(u)):customProxy+encodeURIComponent(u);
       const r=await fetchWithTimeout(p); if(!r.ok) throw new Error("HTTP "+r.status);
-      const tx=await r.text(); return /<\w+[\s>]/.test(tx)?extractHtmlArticle(tx,u):{title:u,content:tx};
+      const tx=await r.text(); if(isBlockedArticle(tx)) throw new Error("触发验证页");
+      return /<\w+[\s>]/.test(tx)?extractHtmlArticle(tx,u):{title:u,content:tx};
     }});
   }
-  // 通道1：Jina Reader（原生允许跨域 + 自动提取微信/知乎/博客正文）
-  tries.push({name:"智能正文通道(Jina)",fn:async()=>{
+  tries.push({name:"CodeTabs通道",fn:async()=>{
+    const r=await fetchWithTimeout("https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u));
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    const tx=await r.text(); if(isBlockedArticle(tx)) throw new Error("触发微信验证");
+    const res=extractHtmlArticle(tx,u); if(!res.content||res.content.length<40) throw new Error("正文为空");
+    return res;
+  }});
+  tries.push({name:"Jina正文通道",fn:async()=>{
     const r=await fetchWithTimeout("https://r.jina.ai/"+u,{headers:{"Accept":"text/plain"}});
     if(!r.ok) throw new Error("HTTP "+r.status);
-    const tx=await r.text();
-    const res=cleanJinaMarkdown(tx,u);
-    if(!res.content||res.content.length<40) throw new Error("正文过短或被防盗链拦截");
+    const tx=await r.text(); if(isBlockedArticle(tx)) throw new Error("触发反爬验证");
+    const res=cleanJinaMarkdown(tx,u); if(!res.content||res.content.length<40) throw new Error("正文过短");
     return res;
   }});
-  // 通道2：AllOrigins JSON 包装跨域代理（绕过 CORS）
-  tries.push({name:"AllOrigins跨域通道",fn:async()=>{
+  tries.push({name:"AllOrigins通道",fn:async()=>{
     const r=await fetchWithTimeout("https://api.allorigins.win/get?url="+encodeURIComponent(u));
     if(!r.ok) throw new Error("HTTP "+r.status);
-    const j=await r.json();
-    if(!j||!j.contents) throw new Error("返回为空");
-    const res=extractHtmlArticle(j.contents,u);
-    if(!res.content||res.content.length<30) throw new Error("未能提取正文");
+    const j=await r.json(); if(!j||!j.contents||isBlockedArticle(j.contents)) throw new Error("触发验证或为空");
+    const res=extractHtmlArticle(j.contents,u); if(!res.content||res.content.length<30) throw new Error("未能提取正文");
     return res;
   }});
-  // 通道3：CorsProxy.io 备选代理
-  tries.push({name:"CorsProxy备选通道",fn:async()=>{
-    const r=await fetchWithTimeout("https://corsproxy.io/?url="+encodeURIComponent(u));
-    if(!r.ok) throw new Error("HTTP "+r.status);
-    const tx=await r.text();
-    const res=extractHtmlArticle(tx,u);
-    if(!res.content||res.content.length<30) throw new Error("未能提取正文");
-    return res;
-  }});
-  // 通道4：直连（针对支持 CORS 的网页/Raw文本）
-  tries.push({name:"直连读取",fn:async()=>{
-    const r=await fetchWithTimeout(u,{},9000);
-    if(!r.ok) throw new Error("HTTP "+r.status);
-    const tx=await r.text();
-    return /<\w+[\s>]/.test(tx)?extractHtmlArticle(tx,u):{title:u,content:tx};
-  }});
-
   for(let i=0;i<tries.length;i++){
-    if(st) st.textContent=`⏳ 正在尝试通道 ${i+1}/${tries.length}：${tries[i].name}...`;
-    try{
-      const res=await tries[i].fn();
-      if(res&&res.content) return {...res,via:tries[i].name,url:u};
-    }catch(e){errs.push(`${tries[i].name}:${e.message}`);}
+    if(st) st.textContent=`⏳ 尝试 ${i+1}/${tries.length}：${tries[i].name}...`;
+    try{const res=await tries[i].fn();if(res&&res.content&&res.content.length>=30)return{...res,via:tries[i].name,url:u};}
+    catch(e){errs.push(`${tries[i].name}:${e.message}`);}
   }
-  throw new Error("所有跨域通道均未能穿透目标站点限制（"+errs.join("；")+"）。如对方开启了严格防爬虫或登录验证，请复制正文直接粘贴到下方【正文内容】框自动排版！");
+  throw new Error("目标站拦截了公共代理（"+errs.join("；")+"）。\n\n💡 微信文章最快解决办法：在微信里点全选复制正文，回来点【📋 粘贴正文】直接自动排版入库！");
 }
 
 function openKB(){
   let m=$("kbM");
   if(!m){
     m=document.createElement("div"); m.id="kbM"; m.className="mbk hidden";
-    m.innerHTML=`<div class="md" style="max-width:880px"><div class="mdh" style="background:linear-gradient(90deg,#0f766e,#0284c7)"><h3>📚 造纸学习（粘文章链接跨域抓取 + 自动排版）</h3><button class="mdc" onclick="cls('kbM')">✕</button></div><div class="mdb">
+    m.innerHTML=`<div class="md" style="max-width:900px"><div class="mdh" style="background:linear-gradient(90deg,#0f766e,#0284c7)"><h3>📚 造纸学习中心（分类卡片 · 舒展阅读 · 一键排版）</h3><button class="mdc" onclick="cls('kbM')">✕</button></div><div class="mdb">
       <div class="cbx" style="border-color:#0284c7;background:#f0f9ff">
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-          <input id="kbUrlIn" class="si" style="flex:1;min-width:200px" placeholder="粘贴造纸文章/公众号/网页链接 (https://...) 一键抓取正文" />
-          <button class="btn a" id="kbFetchBtn" onclick="doFetchKbUrl()">🔗 获取文章内容</button>
-          <button class="btn" onclick="cfgKbProxy()" title="可选：填入自建 Cloudflare Worker 跨域代理">🌐 代理</button>
+          <input id="kbUrlIn" class="si" style="flex:1;min-width:190px" placeholder="粘贴文章链接 (https://...) 或先在微信复制正文点右侧【📋 粘贴正文】" />
+          <button class="btn a" id="kbFetchBtn" onclick="doFetchKbUrl()">🔗 抓取链接</button>
+          <button class="btn pm" onclick="pasteKbFromClip()">📋 粘贴正文</button>
+          <button class="btn" onclick="cfgKbProxy()" title="填入自建代理地址">🌐 代理</button>
         </div>
-        <div id="kbFetchSt" style="font-size:11.5px;color:#0369a1;margin-top:5px">已内置多路跨域穿透（Jina正文提取 + AllOrigins + CorsProxy），支持公众号/技术文章免跨域读取</div>
+        <div id="kbFetchSt" style="font-size:11.5px;color:#0369a1;margin-top:5px">支持文章链接抓取与微信复制正文一键排版，自动按内容智能归类</div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-        <input id="kbQ" class="si" style="flex:1;min-width:160px" placeholder="搜索文章标题、标签或正文..." oninput="rKB()" />
-        <button class="btn pm" onclick="openKbEd(null)">+ 手动写/粘贴文章</button>
+        <input id="kbQ" class="si" style="flex:1;min-width:150px" placeholder="搜索文章标题、分类或正文..." oninput="kbReadId=null;rKB()" />
+        <button class="btn pm" onclick="openKbEd(null)">+ 新建文章</button>
         <button class="btn a" onclick="$('kbImpB').classList.toggle('hidden')">📥 导入JSON</button>
         <button class="btn" onclick="dlJ(getKBD(),'造纸学习文章库.json')">📤 导出JSON</button>
       </div>
@@ -218,18 +232,18 @@ function openKB(){
           <input type="file" id="kbF" accept=".txt,.json" class="hidden" onchange="loadTxtFile(this.files[0],'kbImpT',null,impKB);this.value=''" />
           <button class="btn pm" onclick="impKB()">确认导入</button>
         </div>
-        <textarea id="kbImpT" rows="4" class="si" placeholder='粘贴 JSON：[{"title":"标题","cat":"分类","url":"来源链接","content":"正文"}]'></textarea>
+        <textarea id="kbImpT" rows="4" class="si" placeholder='粘贴 JSON：[{"title":"标题","cat":"制浆打浆","url":"链接","content":"正文"}]'></textarea>
       </div>
       <div id="kbEdB" class="cbx hidden">
         <div class="fg">
           <div class="fgr"><label>文章标题</label><input id="kbET" /></div>
-          <div class="fgr"><label>分类</label><input id="kbEC" placeholder="制浆打浆 / 抄纸湿部 / 纸病分析 / 综合" /></div>
+          <div class="fgr"><label>归类</label><input id="kbEC" list="kbCatsPr" placeholder="制浆打浆" /><datalist id="kbCatsPr">${KB_CATS.map(c=>`<option value="${c}"></option>`).join("")}</datalist></div>
           <div class="fgr full"><label>原文链接（可选）</label><input id="kbEU" placeholder="https://..." /></div>
-          <div class="fgr full"><label>正文内容（支持【小标题】、- 列表、⚠ 红线高亮）</label><textarea id="kbEB" rows="7"></textarea></div>
+          <div class="fgr full"><label>正文内容（按【小标题】自动分块排版）</label><textarea id="kbEB" rows="7"></textarea></div>
         </div>
         <div style="display:flex;gap:6px;margin-top:7px;flex-wrap:wrap">
           <button class="btn pm" onclick="svKbEd()">💾 保存到造纸学习</button>
-          <button class="btn ai" id="kbAiBtn" onclick="aiSummarizeKb()">🤖 AI 提炼核心要点</button>
+          <button class="btn ai" id="kbAiBtn" onclick="aiSummarizeKb()">🤖 AI 提炼分块要点</button>
           <button class="btn" onclick="$('kbEB').value=autoFormatText($('kbEB').value)">✨ 自动排版</button>
           <button class="btn" onclick="$('kbEdB').classList.add('hidden')">取消</button>
         </div>
@@ -240,11 +254,11 @@ function openKB(){
     document.body.appendChild(m);
     bindDrop("kbDrop",fs=>loadTxtFile(fs[0],"kbImpT",null,impKB));
   }
-  kbCat="全部"; rKB(); m.classList.remove("hidden");
+  kbCat="全部"; kbReadId=null; rKB(); m.classList.remove("hidden");
 }
 function cfgKbProxy(){
   const cur=localStorage.getItem("kb_cors_proxy")||"";
-  const v=prompt("可选：填入自建跨域代理前缀（如 https://你的域名/?url= ），留空则使用内置多路公共通道：",cur);
+  const v=prompt("可选：填入自建 Cloudflare Worker 代理前缀（如 https://xxx.workers.dev/?url= ）：",cur);
   if(v!==null){localStorage.setItem("kb_cors_proxy",v.trim());toast("代理设置已更新");}
 }
 async function doFetchKbUrl(){
@@ -253,45 +267,62 @@ async function doFetchKbUrl(){
   btn.disabled=1; btn.textContent="⏳ 获取中...";
   try{
     const res=await fetchArticleByUrl(url);
-    kbEdId=null;
-    $("kbET").value=res.title; $("kbEC").value="网文摘录"; $("kbEU").value=res.url;
+    kbEdId=null; kbReadId=null;
+    $("kbET").value=res.title; $("kbEC").value=guessKbCat(res.title,res.content); $("kbEU").value=res.url;
     $("kbEB").value=autoFormatText(res.content.slice(0,18000));
     $("kbEdB").classList.remove("hidden");
-    st.textContent=`✅ 已通过【${res.via}】抓取成功！请核对下方内容后点保存（也可点🤖AI提炼要点）`;
+    st.textContent=`✅ 已通过【${res.via}】抓取并自动归类为《${$("kbEC").value}》，可点🤖AI提炼或直接保存`;
     toast("✅ 文章获取成功");
+  }catch(e){st.textContent="❌ 抓取受阻，建议点【📋 粘贴正文】";alert(e.message);}
+  finally{btn.disabled=0;btn.textContent="🔗 抓取链接";}
+}
+async function pasteKbFromClip(){
+  try{
+    const tx=await navigator.clipboard.readText();
+    if(!tx||!tx.trim()) return alert("剪贴板为空，请先在微信内全选复制文章内容");
+    const lines=tx.trim().split("\n").map(x=>x.trim()).filter(Boolean), title=(lines[0]||"微信文章笔记").slice(0,40);
+    kbEdId=null; kbReadId=null;
+    $("kbET").value=title; $("kbEC").value=guessKbCat(title,tx);
+    $("kbEU").value=($("kbUrlIn")?.value||"").trim();
+    $("kbEB").value=autoFormatText(tx.slice(0,20000));
+    $("kbEdB").classList.remove("hidden");
+    $("kbFetchSt").textContent=`📋 已从剪贴板导入并自动归类为《${$("kbEC").value}》，核对后点保存即可`;
+    toast("📋 已读取剪贴板并排版");
   }catch(e){
-    st.textContent="❌ "+e.message;
-    alert(e.message);
-  }finally{btn.disabled=0;btn.textContent="🔗 获取文章内容";}
+    openKbEd(null);
+    toast("请长按下方【正文内容】框粘贴，再点✨自动排版");
+  }
 }
 async function aiSummarizeKb(){
   const txt=$("kbEB").value.trim(), title=$("kbET").value.trim(), btn=$("kbAiBtn");
   if(!txt) return alert("正文为空");
   btn.disabled=1; btn.textContent="⏳ 提炼中...";
   try{
-    const ans=await callGai(`你是资深造纸总工。请把下面这篇造纸技术文章提炼成结构清晰、方便车间查用的学习笔记（使用【小标题】、- 列表项、⚠ 红线注意的纯文本格式，不要 markdown 星号）：\n标题：${title}\n正文：\n${txt.slice(0,12000)}`,[],{expectJson:false,think:"LOW"});
+    const ans=await callGai(`你是资深造纸总工。请把下面造纸技术文章提炼为分块清晰的学习笔记，每个主题用【小标题】单独成行，下面用 - 列表项，关键禁忌用 ⚠ 开头，纯文本禁止 markdown 星号：\n标题：${title}\n正文：\n${txt.slice(0,12000)}`,[],{expectJson:false,think:"LOW"});
     $("kbEB").value=cleanTxt(ans);
-    toast("✅ AI 要点提炼完成");
-  }catch(e){alert("AI 提炼失败："+e.message);}finally{btn.disabled=0;btn.textContent="🤖 AI 提炼核心要点";}
+    if(!$("kbEC").value) $("kbEC").value=guessKbCat(title,ans);
+    toast("✅ AI 分块提炼完成");
+  }catch(e){alert("AI 提炼失败："+e.message);}finally{btn.disabled=0;btn.textContent="🤖 AI 提炼分块要点";}
 }
 function openKbEd(id){
   kbEdId=id;
   const hit=id?getKBD().find(x=>x.id===id):null;
-  $("kbET").value=hit?.title||""; $("kbEC").value=hit?.cat||"综合工艺";
+  $("kbET").value=hit?.title||""; $("kbEC").value=hit?.cat||"制浆打浆";
   $("kbEU").value=hit?.url||""; $("kbEB").value=hit?.content||"";
   $("kbEdB").classList.remove("hidden");
 }
 function svKbEd(){
   const title=$("kbET").value.trim(), content=$("kbEB").value.trim();
   if(!title||!content) return alert("请填写标题和内容");
-  const cat=$("kbEC").value.trim()||"综合工艺", url=$("kbEU").value.trim();
+  const cat=$("kbEC").value.trim()||guessKbCat(title,content), url=$("kbEU").value.trim();
   const ls=getKBD(), idx=kbEdId?ls.findIndex(x=>x.id===kbEdId):-1;
   const rec={id:kbEdId||("kb_"+Date.now()+"_"+Math.random().toString(36).slice(2,5)),title,cat,url,content,updatedAt:Date.now(),createdAt:idx>=0?ls[idx].createdAt:nowStr()};
   if(idx>=0) ls[idx]=rec; else ls.unshift(rec);
-  svKBD(ls); $("kbEdB").classList.add("hidden"); rKB(); toast("✅ 已保存到造纸学习");
+  svKBD(ls); $("kbEdB").classList.add("hidden"); kbReadId=rec.id; rKB(); toast("✅ 已保存并切换到阅读视图");
 }
-function delKB(id){if(!confirm("删除该文章？"))return;svKBD(getKBD().filter(x=>x.id!==id));rKB();}
-function saveKbToMem(id){const x=getKBD().find(i=>i.id===id);if(x)quickSaveMem(x.title,"学习笔记",x.content);}
+function delKB(id){if(!confirm("删除该文章？"))return;if(kbReadId===id)kbReadId=null;svKBD(getKBD().filter(x=>x.id!==id));rKB();}
+function saveKbToMem(id){const x=getKBD().find(i=>i.id===id);if(x)quickSaveMem(x.title,x.cat||"学习笔记",x.content);}
+function openKbRead(id){kbReadId=id;$("kbEdB")?.classList.add("hidden");rKB();}
 function impKB(){
   try{
     const raw=JSON.parse(strip($("kbImpT").value)), arr=Array.isArray(raw)?raw:[raw];
@@ -301,29 +332,70 @@ function impKB(){
       if(!x||typeof x!=="object") return;
       const t=String(x.title||x.name||"").trim(), c=String(x.content||x.body||x.text||"").trim();
       if(!t||!c) return;
-      byT.set(t,{id:x.id||("kb_"+Date.now()+"_"+Math.random().toString(36).slice(2,6)),title:t,cat:String(x.cat||x.category||"综合").trim(),url:String(x.url||""),content:c,updatedAt:Date.now(),createdAt:x.createdAt||nowStr()});
+      byT.set(t,{id:x.id||("kb_"+Date.now()+"_"+Math.random().toString(36).slice(2,6)),title:t,cat:String(x.cat||x.category||guessKbCat(t,c)).trim(),url:String(x.url||""),content:c,updatedAt:Date.now(),createdAt:x.createdAt||nowStr()});
       cnt++;
     });
-    svKBD([...byT.values()]); $("kbImpB").classList.add("hidden"); $("kbImpT").value=""; rKB();
+    svKBD([...byT.values()]); $("kbImpB").classList.add("hidden"); $("kbImpT").value=""; kbReadId=null; rKB();
     toast(`✅ 已导入 ${cnt} 篇文章`);
   }catch(e){alert("导入失败："+e.message);}
 }
 function rKB(){
-  const ls=getKBD(), q=($("kbQ").value||"").trim().toLowerCase(), cs=["全部",...new Set(ls.map(x=>x.cat||"综合"))];
+  const ls=getKBD(), q=($("kbQ").value||"").trim().toLowerCase(), catsEl=$("kbCats"), out=$("kbOut");
+  if(kbReadId){
+    const hit=ls.find(x=>x.id===kbReadId);
+    if(hit){
+      catsEl.innerHTML="";
+      out.innerHTML=`<div class="kb-reader">
+        <div class="kb-reader-bar">
+          <button class="btn p" onclick="kbReadId=null;rKB()">← 返回文章列表</button>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button class="btn pu" onclick="saveKbToMem('${esc(hit.id)}')">🧠 存记忆本</button>
+            <button class="btn" onclick="openKbEd('${esc(hit.id)}')">✏️ 编辑/AI提炼</button>
+            ${hit.url?`<a class="btn a" href="${esc(hit.url)}" target="_blank" style="text-decoration:none">🔗 原文</a>`:""}
+            <button class="btn d" onclick="delKB('${esc(hit.id)}')">🗑️ 删除</button>
+          </div>
+        </div>
+        <div class="kb-reader-title">${esc(hit.title)}</div>
+        <div class="kb-meta">
+          <span class="kb-cat ${kbCatCls(hit.cat)}">${esc(hit.cat||"网文摘录")}</span>
+          <span>🕒 ${esc(hit.createdAt||"")}</span>
+          <span>📄 约 ${String(hit.content||"").length} 字</span>
+        </div>
+        <div class="kb-reader-body">${fmtArticleHtml(hit.content)}</div>
+      </div>`;
+      return;
+    }
+    kbReadId=null;
+  }
+  const exCats=new Set(ls.map(x=>x.cat||"网文摘录"));
+  const cs=["全部",...new Set([...exCats,...KB_CATS])];
   if(!cs.includes(kbCat)) kbCat="全部";
-  $("kbCats").innerHTML=cs.map(c=>`<span class="dfp ${c===kbCat?'on':''}" onclick="kbCat='${esc(c)}';rKB()">${esc(c)}</span>`).join("");
-  const fl=ls.filter(x=>(kbCat==="全部"||(x.cat||"综合")===kbCat)&&(!q||JSON.stringify(x).toLowerCase().includes(q)));
-  $("kbOut").innerHTML=fl.length?fl.map(x=>`<div class="mem-card">
-    <div class="mem-hd">
-      <div><strong>📖 ${esc(x.title)}</strong> <span class="rt">${esc(x.cat||"综合")}</span> <span style="font-size:11px;color:#64748b">${esc(x.createdAt||"")}</span>${x.url?`<div><a href="${esc(x.url)}" target="_blank" style="font-size:11px;color:#0284c7;word-break:break-all">${esc(x.url)}</a></div>`:""}</div>
-      <div style="display:flex;gap:4px;flex-wrap:wrap">
-        <button class="btn pu" style="padding:2px 7px;font-size:11px" onclick="saveKbToMem('${esc(x.id)}')">🧠 存记忆</button>
-        <button class="btn" style="padding:2px 7px;font-size:11px" onclick="openKbEd('${esc(x.id)}')">编辑</button>
-        <button class="btn d" style="padding:2px 7px;font-size:11px" onclick="delKB('${esc(x.id)}')">删</button>
+  catsEl.innerHTML=cs.map(c=>{
+    const cnt=c==="全部"?ls.length:ls.filter(x=>(x.cat||"网文摘录")===c).length;
+    if(c!=="全部"&&!cnt) return "";
+    return `<span class="dfp ${c===kbCat?'on':''}" onclick="kbCat='${esc(c)}';rKB()">${esc(c)} (${cnt})</span>`;
+  }).join("");
+  const fl=ls.filter(x=>(kbCat==="全部"||(x.cat||"网文摘录")===kbCat)&&(!q||JSON.stringify(x).toLowerCase().includes(q)));
+  out.innerHTML=fl.length?fl.map(x=>{
+    const cleanPrev=cleanTxt(x.content).replace(/\n+/g," ").slice(0,140);
+    let host=""; try{if(x.url)host=new URL(x.url).host;}catch(_){}
+    return `<div class="kb-card">
+      <div class="kb-card-top">
+        <div class="kb-title" onclick="openKbRead('${esc(x.id)}')">📖 ${esc(x.title)}</div>
+        <span class="kb-cat ${kbCatCls(x.cat)}">${esc(x.cat||"网文摘录")}</span>
       </div>
-    </div>
-    <div class="mem-body">${fmtRichHtml(x.content)}</div>
-  </div>`).join(""):`<div style="text-align:center;padding:22px;color:#64748b;font-size:12.5px">暂无文章（纯框架不预设数据）。在上方粘贴文章链接点 <strong>🔗 获取文章内容</strong> 即可自动跨越跨域限制提取正文！</div>`;
+      <div class="kb-meta"><span>🕒 ${esc(x.createdAt||"")}</span><span>📄 ${String(x.content||"").length} 字</span>${host?`<span>🌐 ${esc(host)}</span>`:""}</div>
+      <div class="kb-preview">${esc(cleanPrev||"（点击展开阅读全文）")}</div>
+      <div class="kb-acts">
+        <button class="btn p" style="padding:4px 11px" onclick="openKbRead('${esc(x.id)}')">📖 展开阅读</button>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn pu" style="padding:4px 8px" onclick="saveKbToMem('${esc(x.id)}')">🧠 存记忆</button>
+          <button class="btn" style="padding:4px 8px" onclick="openKbEd('${esc(x.id)}')">编辑</button>
+          <button class="btn d" style="padding:4px 8px" onclick="delKB('${esc(x.id)}')">删</button>
+        </div>
+      </div>
+    </div>`;
+  }).join(""):`<div style="text-align:center;padding:24px;color:#64748b;font-size:12.5px">暂无文章（纯框架不预存数据）。<br>粘贴链接点 <strong>🔗 抓取链接</strong>，或在微信复制正文后点 <strong>📋 粘贴正文</strong> 即可分类排版入库！</div>`;
 }
 
 /* ============ 🧠 记忆本（学习内容 & 易忘点 · 自动排版 + JSON导入导出） ============ */
@@ -382,8 +454,7 @@ function openMem(){
 }
 function insMemFmt(prefix){const el=$("mmB");if(!el)return;const s=el.selectionStart||0,v=el.value;el.value=v.slice(0,s)+(s>0&&v[s-1]!=="\n"?"\n":"")+prefix+v.slice(s);el.focus();}
 function openMemEd(id){
-  memEdId=id;
-  const hit=id?getMems().find(x=>x.id===id):null;
+  memEdId=id; const hit=id?getMems().find(x=>x.id===id):null;
   $("mmT").value=hit?.title||""; $("mmC").value=hit?.category||"易忘红线";
   $("mmG").value=(hit?.tags||[]).join(" "); $("mmPin").checked=!!hit?.pinned;
   $("mmB").value=hit?.content||""; $("memEdB").classList.remove("hidden");
@@ -443,7 +514,7 @@ function rMem(){
   </div>`).join(""):`<div style="text-align:center;padding:26px;color:#64748b;font-size:12.5px">记忆本暂无内容（纯框架，无预设数据）。<br>点 <strong>【+ 新建记忆】</strong>、<strong>【📥 导入JSON】</strong>，或在 AI 顾问/化工/纸病/造纸学习里点 <strong>🧠 存记忆</strong> 即可沉淀记录！</div>`;
 }
 
-/* ============ 同步与导入钩子（支持 kbData 与湿部化工 + 修复更多菜单定位） ============ */
+/* ============ 同步与导入钩子 + 修复更多菜单定位 ============ */
 (function hookKbAndMore(){
   const origMk=window.mkBundle, origApply=window.applyBundle, origDoQi=window.doQi, origTogMore=window.togMore;
   window.mkBundle=function(sheets,src){const bd=origMk(sheets,src);bd.kbData=getKBD();return bd;};
@@ -464,7 +535,7 @@ function rMem(){
         }
         if((!Array.isArray(ps)&&Array.isArray(ps?.kbData)&&!ps.lines)||(ls.length&&ls.every(isKb))){
           const arr=(!Array.isArray(ps)&&ps.kbData)?ps.kbData:ls, byT=new Map(getKBD().map(x=>[x.title,x]));
-          arr.forEach(x=>{const t=String(x.title||x.name||"").trim(),c=String(x.content||x.body||"").trim();if(t&&c)byT.set(t,{id:x.id||("kb_"+Date.now()+Math.random().toString(36).slice(2,5)),title:t,cat:x.cat||x.category||"综合",url:x.url||"",content:c,updatedAt:Date.now(),createdAt:x.createdAt||nowStr()});});
+          arr.forEach(x=>{const t=String(x.title||x.name||"").trim(),c=String(x.content||x.body||"").trim();if(t&&c)byT.set(t,{id:x.id||("kb_"+Date.now()+Math.random().toString(36).slice(2,5)),title:t,cat:x.cat||x.category||guessKbCat(t,c),url:x.url||"",content:c,updatedAt:Date.now(),createdAt:x.createdAt||nowStr()});});
           svKBD([...byT.values()]); cls("qiM"); openKB(); toast(`✅ 已导入 ${arr.length} 篇文章`); return;
         }
       }
