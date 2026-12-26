@@ -783,3 +783,91 @@ function impBakFn(e){const f=e.target.files[0];if(!f)return;const r=new FileRead
 
   window.__sopScrollLock={lock:lock,unlock:unlock,sync:sync,isLocked:function(){return locked;},y:function(){return lockY;}};
 })();
+
+/* ===================================================================
+   [返回键关闭弹窗 v1.0] 手机物理返回键 / 手势返回 = 关闭最上层弹窗
+   不改变原有 ✕ 按钮逻辑；点 ✕ 关闭时自动清掉压入的历史，不会越点越多。
+   追加桌面 Esc 关闭支持。
+   =================================================================== */
+(function sopBackClose(){
+  if(window.__sopBackClose) return;
+  window.__sopBackClose=1;
+  var stack=[];        /* [{id,ok}] 按打开顺序 */
+  var suppress=0;      /* 自己触发的 back 次数 */
+  var state={};        /* id -> 上次可见状态 */
+  var mo=new MutationObserver(function(){ scan(); });
+
+  function isVis(el){ return !!el && !el.classList.contains('hidden'); }
+  function hasEntry(id){ for(var i=0;i<stack.length;i++) if(stack[i].id===id) return true; return false; }
+
+  function onOpen(id){
+    if(hasEntry(id)) return;
+    var ok=false;
+    try{ history.pushState({sopModal:id,lv:stack.length+1},''); ok=true; }catch(e){ ok=false; }
+    stack.push({id:id,ok:ok});
+  }
+  function onClose(id){
+    var idx=-1;
+    for(var i=stack.length-1;i>=0;i--){ if(stack[i].id===id){ idx=i; break; } }
+    if(idx<0) return;
+    var e=stack.splice(idx,1)[0];
+    if(e.ok){
+      suppress++;
+      try{ history.back(); }catch(err){}
+      setTimeout(function(){ if(suppress>0) suppress--; },500);
+    }
+  }
+  function watch(el){
+    if(!el || el.__sopB) return;
+    el.__sopB=1;
+    mo.observe(el,{attributes:true,attributeFilter:['class','style']});
+  }
+  function scan(){
+    var es=document.querySelectorAll('.mbk');
+    for(var i=0;i<es.length;i++){
+      var el=es[i];
+      if(!el.id) continue;
+      var v=isVis(el);
+      if(state[el.id]===undefined){ state[el.id]=v; watch(el); continue; }
+      if(v===state[el.id]) continue;
+      state[el.id]=v;
+      if(v) onOpen(el.id); else onClose(el.id);
+    }
+  }
+  for(var i=0;i<document.querySelectorAll('.mbk').length;i++) watch(document.querySelectorAll('.mbk')[i]);
+  /* 插件会动态创建弹窗 */
+  new MutationObserver(function(muts){
+    var added=false;
+    for(var i=0;i<muts.length;i++){
+      var ns=muts[i].addedNodes||[];
+      for(var j=0;j<ns.length;j++){
+        var n=ns[j];
+        if(n.nodeType!==1) continue;
+        if(n.classList && n.classList.contains('mbk')){ watch(n); added=true; }
+        else if(n.querySelectorAll){ var inn=n.querySelectorAll('.mbk'); if(inn.length){ for(var k=0;k<inn.length;k++) watch(inn[k]); added=true; } }
+      }
+    }
+    if(added) scan();
+  }).observe(document.body,{childList:true,subtree:true});
+
+  window.addEventListener('popstate',function(){
+    if(suppress>0){ suppress--; return; }
+    var e=stack.pop();
+    if(!e) return;
+    if(!e.ok) return;
+    var el=document.getElementById(e.id);
+    if(el){ el.classList.add('hidden'); state[e.id]=false; }
+    if(window.__sopScrollLock && window.__sopScrollLock.sync) setTimeout(window.__sopScrollLock.sync,0);
+  });
+
+  document.addEventListener('keydown',function(ev){
+    if(ev.key!=='Escape') return;
+    for(var i=stack.length-1;i>=0;i--){
+      var el=document.getElementById(stack[i].id);
+      if(isVis(el)){ el.classList.add('hidden'); return; }
+    }
+  });
+
+  scan();
+  window.__sopBackClose={stack:function(){return stack.slice();},open:function(){return stack.length;}};
+})();

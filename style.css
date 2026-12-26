@@ -252,3 +252,10 @@ html.sop-scroll-lock .sb{overscroll-behavior:contain!important}
   .md{max-height:calc(100dvh - 20px)}
   .mbk{padding:10px}
 }
+
+/* ===== [字号条] 从顶部工具条移入「更多」菜单后的样式 ===== */
+.more-menu .mfs{display:flex;align-items:center;gap:5px;padding:5px 7px;margin:0 0 2px;border:1px solid var(--bd);border-radius:6px;background:var(--bgl);font-size:12px;color:var(--mu);font-weight:700}
+.more-menu .mfs>span{flex:0 0 auto;white-space:nowrap;padding-right:1px}
+.more-menu .mfs .fb{flex:1 1 0;min-width:0;padding:5px 2px;text-align:center;border:1px solid var(--bd);background:#fff;border-radius:4px;font-size:12px;font-weight:700;color:var(--tx);cursor:pointer;white-space:nowrap}
+.more-menu .mfs .fb:active{background:#e0f2fe}
+.more-menu .mfs strong{flex:0 0 auto;min-width:40px;text-align:center;color:var(--p);font-size:12px}

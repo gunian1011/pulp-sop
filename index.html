@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1e3a5f" />
 <link rel="manifest" href="manifest.json" />
 <title>造纸工艺智能云台账 V15.5</title>
-<link rel="stylesheet" href="style.css?v=15.5" />
+<link rel="stylesheet" href="style.css?v=15.6" />
 </head>
 <body>
 <div class="sb-mask" id="sbMask" onclick="togSb(0)"></div>
@@ -42,14 +42,13 @@
       <button class="btn p" onclick="window.print()">🖨️ 打印</button>
       <button class="btn" onclick="togMore(event)">⚙️ 更多 ▾</button>
       <div class="more-menu hidden" id="moreMenu">
-        <button onclick="openVer()">📜 版本更新日志 (V15.5)</button>
+        <div class="mfs"><span>🔠 字号</span><button class="fb" onclick="event.stopPropagation();chFs(-1)">A-</button><strong id="fsV">13px</strong><button class="fb" onclick="event.stopPropagation();chFs(1)">A+</button><button class="fb" onclick="event.stopPropagation();setFs(13)">重置</button></div>
         <button onclick="openMem()">🧠 记忆本（笔记/易忘点）</button>
         <button onclick="openKB()">📚 造纸学习（文章抓取）</button>
         <button onclick="openWC()">🧪 湿部化工百科</button>
         <button onclick="openPlg()">🧩 插件扩展管理</button>
         <button onclick="edCur()">✏️ 编辑制浆标准</button>
         <button onclick="openPm()">✏️ 编辑抄纸标准</button>
-        <button onclick="openProd(null)">🏭 + 新增生产班次</button>
         <button onclick="openRole()">👷 AI岗位分析</button>
         <button id="bOrig" onclick="openOrig()">📷 查看原图对照</button>
         <button onclick="expOne()">📤 导出当前(.json)</button>
@@ -64,7 +63,6 @@
       <button class="vtb" id="t3" onclick="swV('analysis')">🔍 预测分析</button>
       <button class="vtb" id="t4" onclick="swV('chat')">💬 AI顾问</button>
     </div>
-    <div class="fc"><span>字体：</span><button class="fb" onclick="chFs(-1)">A-</button><strong id="fsV" style="min-width:32px;text-align:center">13px</strong><button class="fb" onclick="chFs(1)">A+</button><button class="fb" onclick="setFs(13)">重置</button></div>
   </div>
   <div class="ws" id="ws"></div>
 </main>
@@ -319,8 +317,8 @@
 
 <div class="mbk hidden" id="orM"><div class="md" style="max-width:880px"><div class="mdh"><h3>原图对照</h3><button class="mdc" onclick="cls('orM')">✕</button></div><div class="mdb" style="text-align:center"><img id="orF" style="max-width:100%" /></div></div></div>
 
-<script src="app.js?v=15.5"></script>
-<script src="kb_mem.js?v=15.5"></script>
-<script src="ai_ext.js?v=15.5"></script>
+<script src="app.js?v=15.6"></script>
+<script src="kb_mem.js?v=15.6"></script>
+<script src="ai_ext.js?v=15.6"></script>
 </body>
 </html>
