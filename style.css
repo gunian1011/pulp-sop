@@ -259,3 +259,22 @@ html.sop-scroll-lock .sb{overscroll-behavior:contain!important}
 .more-menu .mfs .fb{flex:1 1 0;min-width:0;padding:5px 2px;text-align:center;border:1px solid var(--bd);background:#fff;border-radius:4px;font-size:12px;font-weight:700;color:var(--tx);cursor:pointer;white-space:nowrap}
 .more-menu .mfs .fb:active{background:#e0f2fe}
 .more-menu .mfs strong{flex:0 0 auto;min-width:40px;text-align:center;color:var(--p);font-size:12px}
+
+/* ===== [V15.7] 分析结论条目：去掉重复日期，改有序编号显示 ===== */
+.ac ol.acl{padding-left:20px;margin:0}
+.ac ol.acl>li{margin-bottom:4px;list-style:decimal}
+.ac ol.acl>li::marker{color:#0369a1;font-weight:700}
+
+/* ===== [V15.7] 宽表在手机端转为逐行卡片（层/浆线），消除横向溢出与截断 ===== */
+@media(max-width:900px){
+  .tw.wide table.lyr{min-width:0;display:block;border:0;background:transparent}
+  .tw.wide table.lyr thead{display:none}
+  .tw.wide table.lyr tbody{display:block}
+  .tw.wide table.lyr tbody>tr{display:block;border:1px solid var(--bd);border-radius:7px;margin-bottom:7px;padding:6px 9px;background:#fff}
+  .tw.wide table.lyr tbody>tr>td{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border:0;padding:2.5px 0;text-align:right;width:auto!important;font-size:calc(var(--fs)*0.95)}
+  .tw.wide table.lyr tbody>tr>td::before{content:attr(data-l);flex:0 0 auto;color:var(--mu);font-weight:700;font-size:11.5px;text-align:left}
+  .tw.wide table.lyr tbody>tr>td:empty{display:none}
+  .tw.wide table.lyr tbody>tr>td:first-child{justify-content:flex-start;border-bottom:1px dashed var(--bd);padding-bottom:4px;margin-bottom:3px}
+  .tw.wide table.lyr tbody>tr>td:first-child::before{display:none}
+  .tw.wide table.lyr tbody>tr>td:first-child strong{color:var(--p);font-size:calc(var(--fs)*1.02)}
+}
