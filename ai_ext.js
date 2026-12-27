@@ -1,33 +1,43 @@
 const VERSION_LOGS=[
-  {v:"V16.0",d:"2026-12-27",items:[
-    "弹窗/手机目录背景防穿透锁死：打开任意弹窗或侧边栏后，底层页面不再随手指滑动；弹窗内输入框最小高度全面放大防挤压",
-    "同步备份降频：仅在上传云端(自动上传每30分钟最多1次)或手动备份时保存快照，最多保留5份",
-    "AI识图实际生产结构重构：完整还原纸机12项层参数(pmLayers)+运行摘要(pmSummary)+制浆明细(refining)+物检结论，支持纸机/制浆双图自动合并",
-    "生产记录全库去重与默认最新：相同班次记录只保留在一个工艺单内(重复自动合并/迁移)，同类工艺单默认匹配最新日期版本",
-    "目录栏布局优化：【🧠 记忆本】常驻目录最上方，无需展开即可一键打开"
+  {v:"V15.9",d:"2026-12-27",items:[
+    "修复生产记录日期被统一写成当天：识图不再用今天替换图中月/日，年份按当年补全，新增 dateRaw 原文校验，原图无日期时标红提示待补",
+    "修复生产记录误挂旧工艺单：默认改为逐条智能匹配，匹配不到（纸种简写/克重对不上）不再自动落到最新单，必须人工选择后才能入库",
+    "纸种简写与克重匹配增强：支持白芯/烟包/康美/利乐/本色/重包/白卡/液包等简称与 ±5g/±15g 克重容差，并显示匹配依据",
+    "分析结论排版修正：条目不再重复显示日期，改为有序编号（1.2.3.）逐条列出",
+    "纸机层与制浆表在手机端改为逐行卡片（字段名—数值），消除横向溢出与右侧截断",
+    "识图完整度约束：各字段缺失写空值，禁止整块省略；班次结论要求 3-5 条按「现象→原因→措施」完整输出"
   ]},
   {v:"V15.8",d:"2026-12-25",items:[
-    "全站唯一AI中心、测试延迟、云端代理(Cloudflare/Supabase)、AI Key加密同步及经典GPT-4o/4.1模型回归"
+    "ChatGPT 模型优化：恢复经典高性价比 gpt-4o / gpt-4o-mini / gpt-4.1 / gpt-4.1-mini 到主力位置，保留 gpt-5/6 供选",
+    "新增【🔍 测试连接 & 测延迟】按钮：实时测出接口延迟(ms)与连通性，失败显示精确原因",
+    "新增【🌐 海外 AI 代理转发地址】与 240s 抗超时自动重试：支持通过自建 Cloudflare / Deno 代理直连 Gemini 与 ChatGPT，无需手机挂梯子"
+  ]},
+  {v:"V15.7",d:"2026-12-25",items:[
+    "AI 模型与各平台独立 Key 支持云端同步（含可选 AES-GCM 加密口令）"
+  ]},
+  {v:"V15.0~V15.6",d:"2026-12-24",items:[
+    "统一全局AI中心、造纸学习分类卡片阅读、记忆本、统一云同步与备份回退"
   ]}
 ];
 
 /* ============ 全站唯一模型源 ============ */
 const AI_MODEL_GROUPS=[
-  {label:"--- 🤖 ChatGPT / OpenAI 官方 (需Billing余额) ---",prov:"chatgpt",url:"",items:[
-    {id:"gpt-4o",name:"gpt-4o (经典主力·支持识图)"},
-    {id:"gpt-4o-mini",name:"gpt-4o-mini (快速低价·支持识图)"},
+  {label:"--- 🤖 ChatGPT / OpenAI 官方 ---",prov:"chatgpt",url:"",items:[
+    {id:"gpt-4o",name:"gpt-4o (经典主力·识图稳快)"},
+    {id:"gpt-4o-mini",name:"gpt-4o-mini (超快低价·支持识图)"},
     {id:"gpt-4.1",name:"gpt-4.1 (高精度·支持识图)"},
     {id:"gpt-4.1-mini",name:"gpt-4.1-mini (轻量高性价比)"},
-    {id:"gpt-6-luna",name:"gpt-6-luna (GPT-6 超低价替代4o-mini)"},
-    {id:"gpt-6.1-terra",name:"gpt-6.1-terra (GPT-6 视觉主力)"},
-    {id:"gpt-6.2-sol",name:"gpt-6.2-sol (GPT-6 均衡主力)"},
-    {id:"gpt-6.3-astra",name:"gpt-6.3-astra (GPT-6 旗舰)"}
+    {id:"gpt-5-mini",name:"gpt-5-mini (GPT-5 轻量)"},
+    {id:"gpt-5.2",name:"gpt-5.2 (GPT-5.2 深度)"},
+    {id:"gpt-6-luna",name:"gpt-6-luna (GPT-6 轻量)"},
+    {id:"gpt-6.1-terra",name:"gpt-6.1-terra (GPT-6 视觉)"}
   ]},
-  {label:"--- ✨ Google Gemini 官方 (免费额度可用) ---",prov:"gemini",url:"",items:[
+  {label:"--- ✨ Google Gemini 官方 ---",prov:"gemini",url:"",items:[
     {id:"gemini-3.8-flash",name:"gemini-3.8-flash (推荐·免费可用)"},
     {id:"gemini-4-hydrogen",name:"gemini-4-hydrogen (Gemini4·免费备用)"},
-    {id:"gemini-3.5-flash-lite",name:"gemini-3.5-flash-lite (轻量备用)"},
-    {id:"gemini-3-flash-preview",name:"gemini-3-flash-preview (备用)"}
+    {id:"gemini-2.5-flash",name:"gemini-2.5-flash (稳定经典版)"},
+    {id:"gemini-3-flash-preview",name:"gemini-3-flash-preview (备用)"},
+    {id:"gemini-3.5-flash-lite",name:"gemini-3.5-flash-lite (轻量备用)"}
   ]},
   {label:"--- 🇨🇳 DeepSeek 官方 (V4) ---",prov:"openai",url:"https://api.deepseek.com/v1",items:[
     {id:"deepseek-flash",name:"deepseek-flash (V4.1 Flash·支持识图+对话)"},
@@ -192,33 +202,22 @@ function prepImgForAi(dataUrl,maxEdge=2048,quality=0.88){
 }
 async function prepImgsForAi(list){const out=[];for(const u of (list||[]))out.push(await prepImgForAi(u));return out;}
 
-const hasAnyVal=o=>!!o&&Object.values(o).some(v=>v!==undefined&&v!==null&&String(v).trim()!==""&&String(v).trim()!=="—");
-
 function normRec(raw,tm,extra){
   const r=raw||{},cs=v=>cleanTxt(v);
-  const date=normDate(r.date), shift=normShift(r.shift||(String(r.label||"").match(/(早|中|夜|白|晚)班?/)||[])[0]);
+  const rawDate=cs(r.dateRaw), pd=normDateStrict(rawDate)||normDateStrict(r.date), tdNow=todayStr(), date=pd||tdNow;
+  /* 原图无日期原文、且结果恰好等于今天 → 视为"未读到，需人工确认"，绝不静默当成当天 */
+  const dateGuessed=(pd&&(rawDate||pd!==tdNow))?"":1;
+  const shift=normShift(r.shift||(String(r.label||"").match(/(早|中|夜|白|晚)班?/)||[])[0]);
   const p=r.pmSummary||{}, g=r.pulpLog||{}, l=r.labResults||{};
-  const pmObj={speed:cs(p.speed),coat:cs(p.coat),calender:cs(p.calender),press:cs(p.press),rod:cs(p.rod),plyConc:cs(p.plyConc),moisture:cs(p.moisture),basisWt:cs(p.basisWt),thickness:cs(p.thickness),dryers:cs(p.dryers),additives:cs(p.additives),note:cs(p.note)};
-  if(pmObj.thickness&&/m\/min/i.test(pmObj.thickness)&&!pmObj.speed){pmObj.speed=pmObj.thickness;pmObj.thickness="";}
-  const pmSummary=hasAnyVal(pmObj)?pmObj:null;
-
-  const pmLayers=(Array.isArray(r.pmLayers)?r.pmLayers:[])
-    .filter(x=>x&&!/^(损纸|面浆|底浆|化针|化阔|机针|机阔)/.test(String(x.layer||"").trim()))
-    .map(x=>({layer:cs(x.layer),ratio:cs(x.ratio),dry:cs(x.dry),wtFlow:cs(x.wtFlow),jwHead:cs(x.jwHead),currFreq:cs(x.currFreq),ph:cs(x.ph),alum:cs(x.alum),pid:cs(x.pid),rosin:cs(x.rosin),blade:cs(x.blade),defoam:cs(x.defoam)}))
-    .filter(x=>x.layer||x.ratio||x.wtFlow||x.dry);
-
-  const tl=cleanList(g.ratioTimeline);
-  const rf=(Array.isArray(g.refining)?g.refining:[]).map(x=>({line:cs(x.line),pulp:cs(x.pulp),power:cs(x.power),energy:cs(x.energy),flow:cs(x.flow),csfStd:cs(x.csfStd)})).filter(x=>x.line||x.pulp||x.power||x.flow);
-  const pulpLog=(tl.length||rf.length)?{ratioTimeline:tl,refining:rf}:null;
-
+  const pmSummary={speed:cs(p.speed),coat:cs(p.coat),calender:cs(p.calender),press:cs(p.press),rod:cs(p.rod),plyConc:cs(p.plyConc),moisture:cs(p.moisture),basisWt:cs(p.basisWt),thickness:cs(p.thickness),dryers:cs(p.dryers),additives:cs(p.additives),note:cs(p.note)};
+  if(pmSummary.thickness&&/m\/min/i.test(pmSummary.thickness)&&!pmSummary.speed){pmSummary.speed=pmSummary.thickness;pmSummary.thickness="";}
+  const pmLayers=(Array.isArray(r.pmLayers)?r.pmLayers:[]).filter(x=>x&&!/^(损纸|面浆|底浆|化针|化阔|机针|机阔)/.test(String(x.layer||"").trim())).map(x=>({layer:cs(x.layer),ratio:cs(x.ratio),dry:cs(x.dry),wtFlow:cs(x.wtFlow),jwHead:cs(x.jwHead),currFreq:cs(x.currFreq),ph:cs(x.ph),alum:cs(x.alum),pid:cs(x.pid),rosin:cs(x.rosin),blade:cs(x.blade),defoam:cs(x.defoam)}));
+  const pulpLog={ratioTimeline:cleanList(g.ratioTimeline),refining:(Array.isArray(g.refining)?g.refining:[]).map(x=>({line:cs(x.line),pulp:cs(x.pulp),power:cs(x.power),energy:cs(x.energy),flow:cs(x.flow),csfStd:cs(x.csfStd)}))};
   const insight=cs(l.shiftInsight);
-  const labObj={pressure:cs(l.pressure),moisture:cs(l.moisture),foldCD:cs(l.foldCD),foldMD:cs(l.foldMD),bond:cs(l.bond),stiffCD:cs(l.stiffCD),stiffMD:cs(l.stiffMD),pickTop:cs(l.pickTop),pickBot:cs(l.pickBot),color:cs(l.color),shiftInsight:insight};
-  const labResults=hasAnyVal(labObj)?labObj:null;
-
-  const grade=cs(r.grade)||cs(r.categoryHint)||cs(pmSummary?.basisWt);
-  const label=cs(r.label)||`${date.slice(5)} ${shift}${grade?" ("+grade.slice(0,12)+")":""}`;
+  const labResults={pressure:cs(l.pressure),moisture:cs(l.moisture),foldCD:cs(l.foldCD),foldMD:cs(l.foldMD),bond:cs(l.bond),stiffCD:cs(l.stiffCD),stiffMD:cs(l.stiffMD),pickTop:cs(l.pickTop),pickBot:cs(l.pickBot),color:cs(l.color),shiftInsight:insight};
+  const grade=cs(r.grade)||cs(r.categoryHint), label=cs(r.label)||`${date.slice(5)} ${shift}${grade?" ("+grade.slice(0,12)+")":""}`;
   const insightItems=insight?cleanList(insight.split(/\n|[；;]/)).filter(x=>x.length>1):[];
-  return {categoryHint:cs(r.categoryHint),label,date,shift,grade,pmSummary,pmLayers,pulpLog,labResults,insightItems,userInput:extra||"",createdAt:tm,updatedAt:Date.now()};
+  return {categoryHint:cs(r.categoryHint),label,date,dateRaw:rawDate,dateGuessed,shift,grade,pmSummary,pmLayers,pulpLog,labResults,insightItems,userInput:extra||"",createdAt:tm,updatedAt:Date.now()};
 }
 
 function parseStruct(txt){
@@ -282,7 +281,7 @@ function getActiveAiCfg(){
 }
 function applyAiProxy(targetEp,proxyStr,prov){
   const px=String(proxyStr||"").trim();
-  if(!px||(prov==="openai")) return targetEp;
+  if(!px||(prov==="openai")) return targetEp; // 国内接口直连更快，海外 Gemini/ChatGPT 走代理
   if(px.includes("{url}")) return px.replace("{url}",encodeURIComponent(targetEp));
   if(/url=$/i.test(px)) return px+encodeURIComponent(targetEp);
   const base=px.replace(/\/+$/,"");
@@ -295,9 +294,8 @@ function refreshAiBadges(){
   const pxTag=ac.aiProxy&&(ac.prov!=="openai")?" · 🌐代理":"";
   const gs=$("gaiCurModTxt"); if(gs) gs.innerHTML=`<strong>${esc(ac.mod)}</strong>${pxTag} <span class="${hasK?"bok":"bwn"}">${hasK?"Key已就绪":"未填Key"}</span>`;
   const rb=$("roleCurModTxt"); if(rb) rb.innerHTML=`当前全局AI：<strong>${esc(ac.mod)}</strong>${pxTag} <span class="${hasK?"bok":"bwn"}">${hasK?"就绪":"未填Key"}</span>`;
-  const cb=$("chatAiModBtn"); if(cb) cb.textContent=`🤖 ${ac.mod}${hasK?"":" (未填Key)"}`;
+  const cb=$("chatAiModBtn"); if(cb) cb.textContent=`🤖 ${ac.mod}${ac.key?"":" (未填Key)"}`;
 }
-function acClearTest(){const r=$("acTestRes");if(r){r.classList.add("hidden");r.innerHTML="";}}
 
 function openAiCfg(){
   let m=$("aiCfgM");
@@ -338,8 +336,8 @@ function openAiCfg(){
               <input id="acUrl" placeholder="https://api.deepseek.com/v1" />
             </div>
             <div class="fgr full" id="acProxyB">
-              <label>🌐 海外 AI 云端代理转发地址（可选，填 Supabase Edge Function 如 https://xxx.supabase.co/functions/v1/ai-proxy?url= ）</label>
-              <input id="acProxy" placeholder="留空表示直连；国内免梯子使用 DeepSeek/GLM 不受此限制" />
+              <label>🌐 海外 AI 云端代理转发地址（可选，填自建 Cloudflare / Deno 代理如 https://你的域名/?url= ，手机免开梯子直连 Gemini/ChatGPT）</label>
+              <input id="acProxy" placeholder="留空表示直连（若填 Cloudflare 建议绑定自有域名，国内直连 DeepSeek/GLM 不受此限制）" />
             </div>
           </div>
           <div id="acTestRes" class="hidden" style="margin-top:8px"></div>
@@ -357,13 +355,14 @@ function openAiCfg(){
   $("acModSel").innerHTML=buildModelOptionsHtml(c.mod);
   $("acProv").value=c.prov; $("acMod").value=c.mod; $("acUrl").value=c.url; $("acProxy").value=c.aiProxy;
   $("acKey").type="password"; $("acKeyEye").textContent="👁️ 查看";
-  acTogProv(false); acClearTest(); m.classList.remove("hidden");
+  $("acTestRes").classList.add("hidden"); $("acTestRes").innerHTML="";
+  acTogProv(false); m.classList.remove("hidden");
 }
 function acTogEye(){const i=$("acKey"),b=$("acKeyEye");if(!i)return;const s=i.type==="password";i.type=s?"text":"password";b.textContent=s?"🙈 隐藏":"👁️ 查看";}
 function acSyncKey(){const p=$("acProv").value,u=$("acUrl").value.trim().replace(/\/$/,"");$("acKey").value=loadBucketKey(p,u);$("acKey").placeholder=`请填入 ${keyBucket(p,u)} 的 API Key`;}
 function acSetProvQuick(p){$("acProv").value=p;acTogProv(true);}
-function acUrlPreset(u,defMod){$("acProv").value="openai";$("acUrl").value=u;if(defMod)$("acMod").value=defMod;acTogProv(false);acSyncKey();acClearTest();toast("已填入接口地址与对应Key");}
-function acOnModSel(val){if(!val)return;$("acMod").value=val;const inf=inferProviderUrl(val);$("acProv").value=inf.prov;if(inf.url)$("acUrl").value=inf.url;acTogProv(false);acSyncKey();acClearTest();}
+function acUrlPreset(u,defMod){$("acProv").value="openai";$("acUrl").value=u;if(defMod)$("acMod").value=defMod;acTogProv(false);acSyncKey();toast("已填入接口地址与对应Key");}
+function acOnModSel(val){if(!val)return;$("acMod").value=val;const inf=inferProviderUrl(val);$("acProv").value=inf.prov;if(inf.url)$("acUrl").value=inf.url;acTogProv(false);acSyncKey();}
 function acTogProv(resetMod){
   const p=$("acProv").value;
   $("acUrlB").classList.toggle("hidden",p!=="openai");
@@ -374,7 +373,7 @@ function acTogProv(resetMod){
   }
   const cur=$("acMod").value.trim(), sel=$("acModSel");
   sel.value=[...sel.options].some(o=>o.value===cur)?cur:"";
-  acSyncKey(); acClearTest();
+  acSyncKey();
 }
 async function svAiCfg(){
   const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
@@ -405,7 +404,7 @@ async function testAiCfg(){
     });
     const ms=Date.now()-t0;
     resBox.className="mb ok";
-    resBox.innerHTML=`✅ 连接成功！实测延迟：<strong>${ms} ms</strong>（${(ms/1000).toFixed(2)} 秒） ｜ 回复：<strong>${esc(cleanTxt(ans).slice(0,40)||"OK")}</strong><br><span style="font-weight:400;font-size:11.5px">请点击右下角「💾 保存并同步云端」使配置生效。</span>`;
+    resBox.innerHTML=`✅ 连接成功！实测延迟：<strong>${ms} ms</strong>（${(ms/1000).toFixed(2)} 秒） ｜ 模型回复：<strong>${esc(cleanTxt(ans).slice(0,40)||"OK")}</strong>`;
   }catch(e){
     const ms=Date.now()-t0;
     resBox.className="mb w";
@@ -428,6 +427,8 @@ function showGaiErr(e){
 }
 
 function openGai(){
+  const oldCbx=$("gaiBody")?.querySelector(":scope > .cbx");
+  if(oldCbx) oldCbx.classList.add("hidden");
   if($("gaiBody")&&!$("gaiCfgStrip")){
     const stripDiv=document.createElement("div");
     stripDiv.id="gaiCfgStrip"; stripDiv.className="fpb"; stripDiv.style.justifyContent="space-between";
@@ -436,8 +437,8 @@ function openGai(){
   }
   refreshAiBadges();
   const tg=$("gProdTarget");
-  tg.innerHTML=`<option value="__auto__">🤖 AI逐条智能匹配对应工艺单（同类默认选最新）</option>`+all.map(s=>`<option value="${esc(s.id)}">[${esc(s.date||"")}] ${esc(s.title)} (${esc(s.specs||"")})</option>`).join("");
-  if(actId) tg.value=actId;
+  tg.innerHTML=`<option value="__auto__">🤖 AI逐条智能匹配对应工艺单（推荐）</option>`+all.map(s=>`<option value="${esc(s.id)}">[${esc(s.date||"")}] ${esc(s.title)} (${esc(s.specs||"")})</option>`).join("");
+  tg.value="__auto__"; /* V15.7：默认走逐条智能匹配，绝不默认挂到当前/最新工艺单 */
   $("gProdTBox").classList.toggle("hidden",$("gMode").value!=="prod");
   $("gLogBox").innerHTML=""; $("gLogBox").classList.add("hidden");
   $("gRunProg").classList.add("hidden"); hideGaiErr();
@@ -457,7 +458,7 @@ function buildHttpErr(status,text,prov,mod){
   const hints={
     400:`请求参数或模型名(${mod})不被接受，或 API Key 无效`,
     401:"API Key 缺失、过期或与当前平台不匹配",
-    403:/country|region|territory/i.test(msg)?"出口节点地区受限，建议更换代理或使用国内模型":"当前 Key 无此模型权限，或地区受限",
+    403:/country|region|territory/i.test(msg)?"出口节点地区受限(如Cloudflare落到香港节点)，建议改用 Deno Deploy 代理或国内模型":"当前 Key 无此模型权限，或地区受限",
     404:`模型 ID (${mod}) 不存在或接口/代理地址有误`,
     429:`${mod} 额度或频率超限(429)，可切其他模型`,
     500:"接口服务端临时异常，请重试",
@@ -477,11 +478,11 @@ function postJsonXhr(url,headers,bodyObj,prov,mod,onUp,onWait){
     const startWait=()=>{stop();if(typeof onWait==="function")timer=setInterval(()=>onWait(((Date.now()-t0)/1000).toFixed(1),recv),500);};
     xhr.open("POST",url,true);
     Object.entries(headers||{}).forEach(([k,v])=>xhr.setRequestHeader(k,v));
-    xhr.timeout=240000;
+    xhr.timeout=240000; // 延长至 240 秒防长图片/深思考超时
     xhr.upload.onprogress=ev=>{if(ev.lengthComputable&&typeof onUp==="function")onUp(ev.loaded,ev.total);};
     xhr.upload.onloadend=()=>{if(!upDone){upDone=true;startWait();}};
     xhr.onprogress=ev=>{recv=ev.loaded;};
-    xhr.onerror=()=>{stop();const e=new Error("网络请求失败（连接中断或未配代理）");e.status=0;e.hint=prov==="gemini"||prov==="chatgpt"?"海外官方接口需在【🔑 全局AI设置】填写云端代理，也可切 DeepSeek/智谱/百炼":"请检查网络或 Base URL";rej(e);};
+    xhr.onerror=()=>{stop();const e=new Error("网络请求失败（连接中断或未配代理）");e.status=0;e.hint=prov==="gemini"||prov==="chatgpt"?"海外官方接口需在【🔑 全局AI设置】填写云端代理（或手机挂代理），也可直接切 DeepSeek/智谱/百炼":"请检查网络或 Base URL";rej(e);};
     xhr.ontimeout=()=>{stop();const e=new Error("请求超时（240秒未返回）");e.hint="可减少图片张数或换更快模型(如 gpt-4o-mini / gemini-3.8-flash)";rej(e);};
     xhr.onload=()=>{stop();const t=xhr.responseText||"";if(xhr.status>=200&&xhr.status<300)res(t);else rej(buildHttpErr(xhr.status,t,prov,mod));};
     try{xhr.send(body);setTimeout(()=>{if(!upDone){upDone=true;startWait();}},1500);}catch(err){stop();rej(new Error("发送请求失败："+(err&&err.message||err)));}
@@ -586,26 +587,30 @@ async function callGai(prompt,imgs,opts={}){
   return Array.isArray(mc)?mc.map(x=>x.text||"").join(""):String(mc||"");
 }
 
-/* ============ 智能匹配工艺单：相同类型严格默认取最新日期工艺单 ============ */
 function smartMatchSheet(rec){
-  if(!all.length) return {sheet:null,score:-1};
-  const sorted=[...all].sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.updatedAt||0)-(a.updatedAt||0));
-  let best=sorted[0], bestScore=-999;
-  const gt=((rec.grade||"")+" "+(rec.categoryHint||"")+" "+(rec.label||"")).toLowerCase();
-  const gw=(gt.match(/\d{3}/g)||[]);
-  sorted.forEach(s=>{
-    let sc=0;
-    const csTxt=(s.paperMachine?.customerSpecs||[]).map(c=>`${c.customer||""} ${c.craft||""}`).join(" ");
-    const st=((s.category||"")+" "+(s.title||"")+" "+(s.subtitle||"")+" "+(s.specs||"")+" "+csTxt).toLowerCase();
-    ["白芯","烟包","手工烟","红烟","康美","利乐","液包","本色","纸杯","重包","白卡","本白","黄金叶","紫江","防爆","框架"].forEach(k=>{
-      if(gt.includes(k)&&st.includes(k)) sc+=(k==="手工烟"||k==="红烟"||k==="黄金叶"||k==="本白")?18:10;
+  if(!all.length) return {sheet:null,score:-1,reason:"库里还没有工艺单"};
+  const KW=[["手工烟",20],["红烟",20],["黄金叶",18],["本白",18],["防伪",16],["白芯",12],["烟包",12],["烟标",12],["康美",12],["利乐",12],["液包",12],["液体包",12],["本色",10],["纸杯",12],["咖啡杯",12],["重包",12],["白卡",12],["食品卡",12],["防爆",14],["框架",10],["紫江",14],["紫丹",12],["吉宏",10],["庞度",10],["普乐",10],["淋膜",10],["转移",10],["凹印",10],["胶印",8],["高松",10],["万国",10],["金上海",12],["金鱼",10],["颜店",8],["天成",8]];
+  const gtTxt=(((rec.grade||"")+" "+(rec.categoryHint||"")+" "+(rec.label||""))).toLowerCase();
+  const numOf=t=>(String(t||"").replace(/\d{4}\s*[-/.年]\s*\d{1,2}\s*[-/.月]\s*\d{1,2}\s*日?/g," ").replace(/\d{1,2}[-/.]\d{1,2}/g," ").match(/\d{3}(?:\.\d)?/g)||[]).map(v=>parseFloat(v)).filter(v=>v>=80&&v<=600);
+  const gw=numOf(gtTxt);
+  let best=null,bestScore=0,bestWhy="";
+  all.forEach(sh=>{
+    let sc=0; const why=[];
+    const csTxt=(sh.paperMachine?.customerSpecs||[]).map(c=>`${c.customer||""} ${c.craft||""}`).join(" ");
+    const st=(((sh.category||"")+" "+(sh.title||"")+" "+(sh.subtitle||"")+" "+(sh.specs||"")+" "+csTxt+" "+((sh.lines||[]).map(l=>l.furnish||"").join(" ")))).toLowerCase();
+    let kwHit=0;
+    KW.forEach(([k,w])=>{ if(gtTxt.includes(k)&&st.includes(k)){ sc+=w; kwHit++; why.push(k); } });
+    if(!gtTxt.includes("手工烟")&&!gtTxt.includes("红烟")&&st.includes("手工烟")) sc-=8;
+    const sw=numOf(st);
+    gw.forEach(g=>{
+      if(sw.some(x=>Math.abs(x-g)<=5)){ sc+=kwHit?10:6; why.push(g+"g同克重"); }
+      else if(sw.some(x=>Math.abs(x-g)<=15)){ sc+=kwHit?4:2; why.push("≈"+g+"g"); }
     });
-    gw.forEach(w=>{if(st.includes(w)) sc+=12;});
-    if(!gt.includes("手工烟")&&!gt.includes("红烟")&&st.includes("手工烟")) sc-=8;
-    // 严格比较 > bestScore：sorted 已按最新排序，相同匹配度时自动锁定最新的工艺单
-    if(sc>bestScore){bestScore=sc;best=s;}
+    if(sh.date&&rec.date&&rec.date>=sh.date) sc+=5;
+    if(sc>bestScore){ bestScore=sc; best=sh; bestWhy=why.slice(0,4).join(" + "); }
   });
-  return {sheet:best,score:bestScore};
+  if(!best||bestScore<10) return {sheet:null,score:bestScore,reason:bestScore>0?"纸种/克重匹配度过低，需人工确认":"未匹配到纸种或克重"};
+  return {sheet:best,score:bestScore,reason:bestWhy};
 }
 function buildRefSheetsCtx(){
   if(!all.length) return "";
@@ -622,33 +627,29 @@ function renderGaiPreview(){
   if(p.mode==="prod"){
     const cards=p.items.map((it,idx)=>{
       const r=it.rec, rf=r.pulpLog?.refining||[], l=r.labResults||{}, pm=r.pmSummary||{};
-      const ck=chkMatch(all.find(x=>x.id===it.targetId),r.date,r.grade);
-      const rk=normProdKey(r);
-      const dupSheet=all.find(s=>(s.productionRecords||[]).some(x=>normProdKey(x)===rk));
-      const dupNote=dupSheet?(dupSheet.id===it.targetId?`🔄 库内已有同班记录，确认后将自动合并补全`:`🔄 将从《${dupSheet.title}》合并迁移至当前单（全库仅留一份）`):"";
-      return `<div class="cbx" style="background:#fff;margin-bottom:8px;border-color:#93c5fd">
+      const tgt=all.find(x=>x.id===it.targetId)||null;
+      const ck=tgt?chkMatch(tgt,r.date,r.grade):{ok:false,msg:"⚠️ 未匹配到工艺单，请手动选择"};
+      const mtag=it.match&&it.match.auto?(it.match.reason?`（AI匹配：${esc(it.match.reason)}）`:""):"（手动指定）";
+      return `<div class="cbx" style="background:#fff;margin-bottom:8px;border-color:${tgt?"#93c5fd":"#f59e0b"}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">
           <label style="font-weight:700;color:var(--p);display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" ${it.checked?"checked":""} onchange="window._gaiPending.items[${idx}].checked=this.checked" /> 记录 #${idx+1}</label>
           <span class="${ck.ok?"bok":"bwn"}">${esc(ck.msg)}</span>
         </div>
-        ${dupNote?`<div style="font-size:11.5px;color:#0369a1;background:#e0f2fe;padding:3px 7px;border-radius:4px;margin-bottom:6px">${esc(dupNote)}</div>`:""}
         <div class="fg3" style="margin-bottom:6px">
-          <div class="fgr"><label>日期</label><input value="${esc(r.date)}" oninput="window._gaiPending.items[${idx}].rec.date=this.value" /></div>
+          <div class="fgr"><label>日期${r.dateGuessed?' <span style="color:#dc2626">⚠️原图未读到，请改</span>':""}</label><input style="${r.dateGuessed?"border-color:#dc2626;background:#fef2f2":""}" value="${esc(r.date)}" oninput="window._gaiPending.items[${idx}].rec.date=this.value;window._gaiPending.items[${idx}].rec.dateGuessed=0" /></div>
           <div class="fgr"><label>班别</label><input value="${esc(r.shift)}" oninput="window._gaiPending.items[${idx}].rec.shift=this.value" /></div>
           <div class="fgr"><label>纸种 / 节点</label><input value="${esc(r.grade)}" oninput="window._gaiPending.items[${idx}].rec.grade=this.value" /></div>
-          <div class="fgr full"><label>归属工艺单（默认选最新匹配单，可改选）</label><select onchange="window._gaiPending.items[${idx}].targetId=this.value;renderGaiPreview()">${all.map(s=>`<option value="${esc(s.id)}" ${s.id===it.targetId?"selected":""}>[${esc(s.date||"")}] ${esc(s.title)} (${esc(s.specs||"")})</option>`).join("")}</select></div>
+          <div class="fgr full"><label>归属工艺单 ${mtag}</label><select onchange="window._gaiPending.items[${idx}].targetId=this.value;window._gaiPending.items[${idx}].match={auto:false,reason:'手动指定'};renderGaiPreview()"><option value="" ${it.targetId?"":"selected"}>⚠️ 请选择归属工艺单（不自动挂单）</option>${all.map(s=>`<option value="${esc(s.id)}" ${s.id===it.targetId?"selected":""}>[${esc(s.date||"")}] ${esc(s.title)} (${esc(s.specs||"")})</option>`).join("")}</select></div>
         </div>
-        <div style="font-size:11.5px;line-height:1.6;color:#334155;background:#f8fafc;padding:7px 9px;border-radius:5px;border:1px solid #e2e8f0">
-          ${r.pmSummary?`<div><strong>纸机运行：</strong>网速 ${esc(pm.speed||"—")} ｜ 定量 ${esc(pm.basisWt||"—")} ｜ 厚度 ${esc(pm.thickness||"—")} ｜ 水分 ${esc(pm.moisture||"—")} ｜ 涂布 ${esc(pm.coat||"—")} ｜ 压光 ${esc(pm.calender||"—")}</div>`:""}
-          ${(r.pmLayers||[]).length?`<div><strong>纸机分层(${r.pmLayers.length}层)：</strong>${r.pmLayers.map(x=>`${esc(x.layer)}(${esc(x.ratio||"")},绝干${esc(x.dry||"—")},流${esc(x.wtFlow||"—")},pH${esc(x.ph||"—")})`).join(" ； ")}</div>`:""}
-          ${rf.length?`<div><strong>制浆(${rf.length}线)：</strong>${rf.map(x=>`${esc(x.line)}[${esc(x.pulp||"")} ${esc(x.power||"—")} 流${esc(x.flow||"—")}]`).join(" ｜ ")}</div>`:""}
-          ${(r.pulpLog?.ratioTimeline||[]).length?`<div><strong>配比轴：</strong>${esc(r.pulpLog.ratioTimeline.join(" ｜ "))}</div>`:""}
-          ${r.labResults?`<div><strong>物检：</strong>耐折(${esc(l.foldCD||"—")}/${esc(l.foldMD||"—")}) ｜ 结合(${esc(l.bond||"—")}) ｜ 挺度(${esc(l.stiffCD||"—")}/${esc(l.stiffMD||"—")}) ｜ 表强(正:${esc(l.pickTop||"—")} 反:${esc(l.pickBot||"—")}) ｜ 色相:${esc(l.color||"—")}</div>`:""}
-          ${l.shiftInsight?`<div style="color:#0369a1;margin-top:3px"><strong>结论：</strong>${esc(l.shiftInsight)}</div>`:""}
+        <div style="font-size:11.5px;line-height:1.55;color:#334155;background:#f8fafc;padding:6px 8px;border-radius:5px;border:1px solid #e2e8f0">
+          ${rf.length?`<div><strong>制浆(${rf.length}线)：</strong>${rf.map(x=>`${esc(x.line)}[${esc(x.power||"—")}]`).join(" ｜ ")}</div>`:""}
+          ${(r.pmLayers||[]).length?`<div><strong>纸机层(${r.pmLayers.length})：</strong>${r.pmLayers.map(x=>`${esc(x.layer)}(${esc(x.ratio||"")})`).join(" ｜ ")}</div>`:""}
+          <div><strong>物检：</strong>耐折(${esc(l.foldCD||"—")}/${esc(l.foldMD||"—")}) ｜ 结合(${esc(l.bond||"—")}) ｜ 挺度(${esc(l.stiffCD||"—")}/${esc(l.stiffMD||"—")}) ｜ 表强(正:${esc(l.pickTop||"—")} 反:${esc(l.pickBot||"—")}) ｜ 水:${esc(l.moisture||pm.moisture||"—")}</div>
+          ${l.shiftInsight?`<div style="color:#0369a1"><strong>分析：</strong>${esc(l.shiftInsight)}</div>`:""}
         </div>
       </div>`;
     }).join("");
-    pb.innerHTML=`<div style="border:1.5px solid #0284c7;background:#f8fafc;border-radius:8px;padding:10px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px"><strong style="color:var(--p)">🏭 识别到 ${p.items.length} 条记录（已自动同班去重，核对后点确认入库）</strong><button class="btn pm" onclick="commitGaiPending()">✅ 确认入库并云同步</button></div>${cards}</div>`;
+    pb.innerHTML=`<div style="border:1.5px solid #0284c7;background:#f8fafc;border-radius:8px;padding:10px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px"><strong style="color:var(--p)">🏭 识别到 ${p.items.length} 条记录（核对后点击确认入库）</strong><button class="btn pm" onclick="commitGaiPending()">✅ 确认入库并云同步</button></div>${cards}</div>`;
     pb.classList.remove("hidden");
   }
 }
@@ -668,29 +669,25 @@ async function commitGaiPending(){
     }
     if(p.mode==="prod"){
       const chosen=p.items.filter(x=>x.checked); if(!chosen.length) return alert("请至少勾选一条记录！");
-      let cntNew=0, cntUpd=0, cntMoved=0, lastSheet=null;
+      const noTg=chosen.filter(x=>!x.targetId||!all.some(s=>s.id===x.targetId));
+      if(noTg.length) return alert(`有 ${noTg.length} 条记录还没有归属工艺单，请在预览里逐条选择后再入库（不会自动挂到最新工艺单）。`);
+      const gd=chosen.filter(x=>x.rec&&x.rec.dateGuessed);
+      if(gd.length&&!confirm(`有 ${gd.length} 条记录的日期在原图中未读到、当前显示的是今天。确定按此日期入库吗？（建议先在预览里改成正确日期）`)) return;
+      let added=0, lastSheet=null;
       for(const it of chosen){
         const r=it.rec, tg=all.find(x=>x.id===it.targetId); if(!tg) continue;
-        r.date=normDate(r.date); r.shift=normShift(r.shift);
+        r.date=normDateStrict(r.date)||normDate(r.date); r.dateGuessed=0; r.shift=normShift(r.shift);
         r.label=`${r.date.slice(5)} ${r.shift}${r.grade?" ("+r.grade.slice(0,12)+")":""}`;
         const ins=[...(r.insightItems||[])], pure={...r}; delete pure.insightItems;
-        const res=await upsertProdToSheet(tg,pure);
-        if(res.action==="added") cntNew++;
-        else if(res.action==="moved") cntMoved++;
-        else cntUpd++;
+        tg.productionRecords=[{...pure,id:"rec-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),updatedAt:Date.now()},...(tg.productionRecords||[])];
         if(p.craft&&p.craft.length) applyAiCraft(tg,p.craft);
-        if(ins.length){
-          const anaTitle=`🏭 ${r.date} ${r.shift} 班次分析结论`;
-          tg.analysis=(tg.analysis||[]).filter(a=>a.title!==anaTitle);
-          tg.analysis.unshift({type:"prod-cmp",title:anaTitle,createdAt:p.tm,items:ins});
-          await dbPut(tg);
-        }
-        lastSheet=tg;
+        if(ins.length) tg.analysis=[{type:"prod-cmp",title:`🏭 ${r.date} ${r.shift} 班次分析结论`,createdAt:p.tm,items:ins},...(tg.analysis||[])];
+        tg.updatedAt=Date.now(); await dbPut(tg); lastSheet=tg; added++;
       }
       if(lastSheet){all=sortSheets(await dbAll());actId=lastSheet.id;rSb();swV("production",0);autoP();}
       window._gaiPending=null; $("gPreviewBox").classList.add("hidden");
       if($("gText"))$("gText").value=""; cls("gaiM");
-      toast(`✅ 入库完成：新增 ${cntNew}，合并更新 ${cntUpd}${cntMoved?`，跨单去重迁移 ${cntMoved}`:""}`);
+      toast(`✅ 已入库 ${added} 条记录并自动按最新排序`);
     }
   }catch(e){alert("写入失败："+e.message);}
 }
@@ -750,25 +747,16 @@ async function runGai(){
     if(md==="prod"){
       if(!all.length) throw new Error("请先导入或创建标准工艺单");
       const refCtx=buildRefSheetsCtx(), selTarget=$("gProdTarget").value;
-      const mkProdPrompt=(idxTxt)=>`这是造纸工业厂内车间生产记录归档任务。你是资深造纸工艺统计审核员，请逐段完整读取图片(${idxTxt})中的手写【纸机运行记录表】或【制浆运行记录表】。
-【两种表格的严格映射规则】
-一、通用规则：
-1. 一页纸经常上下包含 2 个独立表单：必须逐块单独输出成多条 record，严禁合并或漏掉下半张。
-2. 留意手写笔迹：部分记录员把数字"9"写得像字母"P"（如 560/P0=560/90、P0=90、P4.0=94.0、2P=29、PP=99、10/P0=10:90），请结合数值范围合理还原。
-3. 只填图片真实可见的值，空白或无此表格栏位一律输出 ""，严禁编造；无年份时 date 一律输出 "${td}"；纯文本禁止 markdown 与列表符号。
-
-二、若是【纸机运行记录表】（含 衬/芯/底 三层、网速、涂布、压榨、烘缸）：
-- pmSummary: speed(网速/卷曲)、coat(涂布量/MB真空/喷淋浓度)、calender(硬压/软压/温度)、press(一压/二压/三压及底部实测线压)、rod(上棒/下棒/压力/浓度)、plyConc(各浆浓度与绝干)、moisture(原纸/成纸水分)、basisWt(原纸/成纸定量)、thickness(原纸/成纸厚度)、dryers(高压/低压/前烘/后烘及各烘缸组压力)、additives(摇振/干强剂/芯2%/底1%/稀释水)、note(底部备注如客户/改纸说明)。
-- pmLayers: 必须逐层完整提取【衬(面)、芯、底】三行到 pmLayers 数组，每层字段为：{"layer":"衬(面)/芯/底","ratio":"配比","dry":"绝干","wtFlow":"定量/流量","jwHead":"浆网/压头","currFreq":"电流/频率","ph":"上网PH","alum":"硫酸铝","pid":"PID","rosin":"松香胶","blade":"刀口","defoam":"消泡剂"}。严禁把制浆线塞入 pmLayers！
-
-三、若是【制浆运行记录表】（含 化针/化阔/机针/机阔/损纸/面浆/底浆 + T/U/F/B + 物检）：
-- pulpLog.refining: 逐行提取 化针/化阔/机针/机阔/损纸/面浆/底浆，字段 {"line":"浆线(可带左侧浆浓%)","pulp":"木浆明细/实测CSF","power":"功率","energy":"能耗","flow":"流量","csfStd":"游离度标准"}。
-- pulpLog.ratioTimeline: 按时间顺序提取 几点改/几点到 与 T/U/F/B 配比行。
-- 若厚度格写有带 m/min 的车速，填入 pmSummary.speed；各层绝干填入 pmSummary.plyConc；压力/水分填入 pmSummary 或 labResults。
-- labResults: 完整提取 pressure, moisture, foldCD, foldMD, bond, stiffCD, stiffMD, pickTop(多个数值用/保留), pickBot, color("芯:... ｜ 正:... ｜ 反:...")，并在 shiftInsight 中结合本厂标准写出本班偏差与可落地调机建议。
-
-【只输出纯 JSON 对象】：
-{"records":[{"categoryHint":"","label":"","date":"YYYY-MM-DD","shift":"","grade":"","pmSummary":{"speed":"","coat":"","calender":"","press":"","rod":"","plyConc":"","moisture":"","basisWt":"","thickness":"","dryers":"","additives":"","note":""},"pmLayers":[{"layer":"","ratio":"","dry":"","wtFlow":"","jwHead":"","currFreq":"","ph":"","alum":"","pid":"","rosin":"","blade":"","defoam":""}],"pulpLog":{"ratioTimeline":[],"refining":[{"line":"","pulp":"","power":"","energy":"","flow":"","csfStd":""}]},"labResults":{"pressure":"","moisture":"","foldCD":"","foldMD":"","bond":"","stiffCD":"","stiffMD":"","pickTop":"","pickBot":"","color":"","shiftInsight":""}}],"craftFields":[{"item":"","value":"","note":""}]}
+      const mkProdPrompt=(idxTxt)=>`这是造纸工业厂内车间生产记录归档任务。你是造纸统计审核员，请逐段完整读取图片(${idxTxt})中的手写纸机或制浆生产记录。
+【关键防错规则】
+1. 一页纸常上下包含2个独立表单：必须逐块单独输出，严禁合并或漏掉下半张。
+2. 制浆表的浆线(化针/化阔/机针/机阔/损纸/面浆/底浆)必须放入 pulpLog.refining，严禁塞入 pmLayers；纸机表的(面/衬/芯/底)放入 pmLayers。
+3. 留意手写笔迹中部分记录员把数字"9"写成近似字母"P"(如P0→90、P4.0→94.0、2P→29)，请结合上下文合理辨识。
+4. 若厚度格写有 m/min 车速，填入 pmSummary.speed；"各层绝干"填入 pmSummary.plyConc；"T/U/F/B"写入 pulpLog.ratioTimeline；"成纸色相"正反两行写清。
+5. 【日期铁律】只转录图片中真实出现的年月日，逐块独立判断。图中只写月/日(如 12.25、12/25、12月25日、25/12)，必须保留该月日、年份按 ${td.slice(0,4)} 年补全后输出 "YYYY-MM-DD"，严禁替换成今天；同时把图中日期原样抄进 dateRaw。只有整块表单彻底没有日期时，才令 date 与 dateRaw 都为 ""，不得猜测。
+6. 【完整性】pmSummary / pmLayers / pulpLog.refining / labResults 的每个字段都要给出，图中没有的写 ""，禁止整块省略、禁止只输出部分字段。
+7. shiftInsight 写成 3-5 条，每条一行、条间用换行分隔，按"现象→原因→措施"完整表述；只填真实可见值，空白写 ""；纯文本禁止 markdown 与列表符号。
+6. 只输出纯 JSON 对象：{"records":[{"categoryHint":"","label":"","date":"YYYY-MM-DD","dateRaw":"","shift":"","grade":"","pmSummary":{"speed":"","coat":"","calender":"","press":"","rod":"","plyConc":"","moisture":"","basisWt":"","thickness":"","dryers":"","additives":"","note":""},"pmLayers":[],"pulpLog":{"ratioTimeline":[],"refining":[{"line":"","pulp":"","power":"","energy":"","flow":"","csfStd":""}]},"labResults":{"pressure":"","moisture":"","foldCD":"","foldMD":"","bond":"","stiffCD":"","stiffMD":"","pickTop":"","pickBot":"","color":"","shiftInsight":""}}],"craftFields":[{"item":"","value":"","note":""}]}
 【本厂参考工艺单】：\n${refCtx}${extraLine}`;
 
       let rawList=[], craft=[];
@@ -783,23 +771,11 @@ async function runGai(){
         if(Array.isArray(parsed.craftFields)) craft=craft.concat(parsed.craftFields);
       }
       if(!rawList.length) throw new Error("未识别到有效班次记录");
-
-      // 清洗并把本次多张图里同日期同班次(如 纸机图+制浆图)自动合并为一条完整记录
-      const mergedMap=new Map();
-      rawList.forEach(raw=>{
+      const items=rawList.map(raw=>{
         const rec=normRec(raw,tm,extra);
-        const k=normProdKey(rec);
-        if(mergedMap.has(k)){
-          const prev=mergedMap.get(k);
-          const m=mergeProdRec(prev,rec);
-          m.insightItems=[...new Set([...(prev.insightItems||[]),...(rec.insightItems||[])])];
-          mergedMap.set(k,m);
-        }else mergedMap.set(k,rec);
-      });
-
-      const items=[...mergedMap.values()].map(rec=>{
-        const tg=selTarget==="__auto__"?smartMatchSheet(rec).sheet:all.find(x=>x.id===selTarget);
-        return {checked:true,rec,targetId:tg?tg.id:(all[0]?.id||"")};
+        const mm=selTarget==="__auto__"?smartMatchSheet(rec):{sheet:all.find(x=>x.id===selTarget)||null,score:999,reason:"手动指定"};
+        const tg=mm.sheet||null;
+        return {checked:true,rec,targetId:tg?tg.id:"",match:{score:mm.score||0,reason:mm.reason||"",auto:selTarget==="__auto__"}};
       }).sort((a,b)=>b.rec.date.localeCompare(a.rec.date)||shiftRank(b.rec.shift)-shiftRank(a.rec.shift));
 
       window._gaiPending={mode:"prod",items,craft,tm};
@@ -916,7 +892,7 @@ function saveChatToMem(idx){
     const ic=(cView==="chat");
     document.documentElement.classList.toggle("in-chat",ic);
     document.body.classList.toggle("in-chat",ic);
-    if(!ic&&!document.body.classList.contains("overlay-lock")) window.scrollTo(0,0);
+    if(!ic) window.scrollTo(0,0);
     return origRws();
   };
   const mm=$("moreMenu");
@@ -1005,7 +981,7 @@ function renderChatView(){
         <div class="prog-wrap hidden" id="chatUpProg" style="margin-top:0"><div class="prog-bar" id="chatUpBar"></div><span id="chatUpTxt">0%</span></div>
         ${chatImgs.length?`<div class="chat-imgs">${chatImgs.map((u,i)=>`<img src="${u}" style="height:42px;border:1px solid var(--bd);border-radius:6px;flex-shrink:0" onclick="chatImgs.splice(${i},1);rWs()" title="点击删除" />`).join("")}</div>`:""}
         <div class="chat-composer">
-          <textarea id="chatInput" rows="1" placeholder="输入造纸问题，或上传现场图片..." oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,110)+'px'" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+          <textarea id="chatInput" rows="1" placeholder="输入造纸问题，或上传现场图片..." oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,84)+'px'" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
           <div style="display:flex;gap:4px;align-items:center;flex-shrink:0">
             <input type="file" id="chatImgIn" accept="image/*" multiple class="hidden" onchange="rdChatImgs(event)" />
             <button class="btn" style="padding:6px 8px" onclick="$('chatImgIn').click()" title="传图">📷${chatImgs.length?"("+chatImgs.length+")":""}</button>
