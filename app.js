@@ -724,7 +724,7 @@ async function delCur(){const s=all.find(x=>x.id===actId);if(!s||!confirm(`删�
 function cls(id){$(id).classList.add("hidden");}
 function dlJ(o,fn){const b=new Blob([JSON.stringify(o,null,2)],{type:"application/json;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(u),1000);}
 async function expAll(){dlJ(await dbAll(),`造纸工艺全库_${todayStr()}.json`);}
-function expOne(){const s=all.find(x=>x.id===actId);if(s)dlJ(s,`${(s.title||"工艺").replace(/[\\/:*?"<>|]/g,"_")}_${s.date||""}.json`);}
+function expOne(){const s=all.find(x=>x.id===actId);if(!s){toast("⚠️ 请先选中一张工艺单再导出");return;}dlJ(s,`${(s.title||"工艺").replace(/[\\/:*?"<>|]/g,"_")}_${s.date||""}.json`);}
 function impBakFn(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async v=>{try{const p=JSON.parse(strip(v.target.result)),ls=Array.isArray(p)?p:(Array.isArray(p?.sheets)?p.sheets:[p]);for(const it of ls)if(it&&it.title)await dbPut({...it,id:it.id||("sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)),updatedAt:Date.now()});all=sortSheets(await dbAll());actId=all[0]?.id||null;rSb();rWs();autoP();toast(`✅ 导入 ${ls.length} 份单据并自动排序`);}catch(err){alert("失败:"+err.message);}};r.readAsText(f,"UTF-8");e.target.value="";}
 
 /* ===================================================================
