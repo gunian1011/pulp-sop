@@ -3,15 +3,21 @@
 html,body{height:100%;height:100dvh;overflow:hidden}
 body{font-family:"Microsoft YaHei","PingFang SC","SimHei",sans-serif;background:var(--bga);color:var(--tx);display:flex}
 
-/* 左侧目录栏（按钮正常大小，插件扩展仅加宽） */
-.sb{width:290px;max-width:88vw;background:#fff;border-right:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;height:100%;z-index:900}.sb.col{display:none}
-.sb-mask{position:fixed;inset:0;background:rgba(15,23,42,.38);z-index:850;display:none}.sb-mask.on{display:block}
+/* 打开弹窗或手机目录时彻底锁死底层页面，禁止穿透滚动 */
+html.overlay-lock,body.overlay-lock{height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important}
+body.overlay-lock{position:fixed!important;left:0;right:0;width:100%!important}
+
+/* 左侧目录栏 */
+.sb{width:290px;max-width:88vw;background:#fff;border-right:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;height:100%;z-index:900;overscroll-behavior:contain}.sb.col{display:none}
+.sb-mask{position:fixed;inset:0;background:rgba(15,23,42,.38);z-index:850;display:none;touch-action:none}.sb-mask.on{display:block}
 .sbh{padding:11px 13px;background:var(--p);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-shrink:0}.sbh h2{font-size:14.5px;display:flex;align-items:center;gap:6px}.sbh p{font-size:11px;opacity:.85;margin-top:2px}
 .ver-btn{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:10px;cursor:pointer}
 .sbc{background:rgba(255,255,255,.2);border:none;color:#fff;width:28px;height:28px;border-radius:5px;cursor:pointer;flex-shrink:0}
 .sbctrl{padding:8px 11px;border-bottom:1px solid var(--bd);display:flex;flex-direction:column;gap:6px;flex-shrink:0}
-.bnew{width:100%;padding:8px;background:var(--a);color:#fff;border:none;border-radius:6px;font-size:12.5px;font-weight:700;cursor:pointer}
-.si{width:100%;padding:7px 9px;border:1px solid var(--bd);border-radius:5px;font-size:13px;outline:none}
+.sbctrl-row{display:flex;gap:6px;align-items:stretch}
+.bnew{width:100%;padding:8px 6px;background:var(--a);color:#fff;border:none;border-radius:6px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.bnew.bmem{background:linear-gradient(90deg,#6d28d9,#4f46e5)}
+.si{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:5px;font-size:13px;outline:none;min-height:36px}
 .sbtools{padding:7px 10px;border-bottom:1px solid #e2e8f0;background:#f8fafc;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:5px;flex-shrink:0}
 .sbtools > *{margin:0!important;min-width:0}
 .sbt{padding:6px 5px;font-size:11.5px;font-weight:700;border:1px solid #cbd5e1;background:#fff;color:#0369a1;border-radius:7px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -21,7 +27,7 @@ body{font-family:"Microsoft YaHei","PingFang SC","SimHei",sans-serif;background:
 .qfb button{font-size:11px;padding:3px 8px;border-radius:4px;border:1px solid var(--bd);background:var(--bgl);color:var(--mu);cursor:pointer;white-space:nowrap;flex-shrink:0}.qfb button.on{background:var(--a);color:#fff;border-color:var(--a);font-weight:600}
 .cps{display:flex;flex-wrap:wrap;gap:4px;padding:6px 11px;border-bottom:1px solid var(--bd);background:var(--bgl);max-height:84px;overflow-y:auto;-webkit-overflow-scrolling:touch;flex-shrink:0}
 .cp{font-size:11px;padding:2px 7px;border-radius:11px;border:1px solid var(--bd);background:#fff;color:var(--mu);cursor:pointer}.cp.on{background:var(--p);color:#fff;border-color:var(--p);font-weight:600}.cp.em{opacity:.65;border-style:dashed}
-.sl{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:7px 7px calc(24px + env(safe-area-inset-bottom))}
+.sl{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:7px 7px calc(24px + env(safe-area-inset-bottom))}
 .sit{padding:9px 10px;border:1px solid transparent;border-radius:6px;margin-bottom:4px;cursor:pointer}.sit:hover{background:var(--bgl);border-color:var(--bd)}.sit.on{background:#eff6ff;border-color:var(--a)}
 .sit-t{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;gap:4px}.sit-t span:first-child{font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
 .sit-c{font-size:10px;padding:1px 5px;border-radius:4px;background:#e2e8f0;color:#334155;font-weight:600;flex-shrink:0}.sit-m{font-size:11px;color:var(--mu);display:flex;justify-content:space-between}
@@ -50,7 +56,7 @@ body{font-family:"Microsoft YaHei","PingFang SC","SimHei",sans-serif;background:
 .prog-bar{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#0284c7,#38bdf8);width:0%;transition:width .25s}
 .prog-bar.run{background:linear-gradient(90deg,#0f766e,#14b8a6)}
 .prog-wrap span{position:relative;z-index:2;font-size:11px;font-weight:700;color:#0f172a}
-.ai-log{background:#0f172a;color:#38bdf8;font-family:Consolas,monospace;font-size:11.5px;line-height:1.5;padding:8px 10px;border-radius:6px;height:68px;overflow-y:auto;border:1px solid #334155}
+.ai-log{background:#0f172a;color:#38bdf8;font-family:Consolas,monospace;font-size:11.5px;line-height:1.55;padding:8px 10px;border-radius:6px;height:96px;min-height:96px;overflow-y:auto;border:1px solid #334155}
 .drag-on{background:#dbeafe!important;border-color:#0284c7!important;box-shadow:inset 0 0 0 2px #38bdf8}
 
 /* 弹性纸张与班次按钮 */
@@ -111,9 +117,9 @@ th{background:var(--bgl);color:var(--p);font-weight:700;text-align:center}.pmt t
 .cmsg-imgs{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.cmsg-imgs img{max-height:76px;border-radius:6px;border:1px solid rgba(255,255,255,.35)}
 .cmsg-act{margin-top:8px;padding-top:7px;border-top:1px dashed var(--bd);display:flex;gap:5px;flex-wrap:wrap;align-items:center}
 .chat-in{padding:6px 9px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);background:#fff;display:flex;flex-direction:column;gap:5px;flex-shrink:0}
-.chat-composer{display:flex;gap:6px;align-items:flex-end;background:#f8fafc;border:1.5px solid var(--bd);border-radius:10px;padding:5px 8px}
+.chat-composer{display:flex;gap:6px;align-items:flex-end;background:#f8fafc;border:1.5px solid var(--bd);border-radius:10px;padding:6px 8px}
 .chat-composer:focus-within{border-color:var(--a);background:#fff}
-.chat-composer textarea{flex:1;min-width:0;border:none;background:transparent;font-size:14px;font-family:inherit;resize:none;outline:none;line-height:1.4;max-height:84px}
+.chat-composer textarea{flex:1;min-width:0;min-height:30px;border:none;background:transparent;font-size:14px;font-family:inherit;resize:none;outline:none;line-height:1.45;max-height:110px}
 .chat-imgs{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch}
 
 /* 造纸学习文章卡片 + 舒展阅读界面 + 记忆本排版 */
@@ -145,10 +151,9 @@ th{background:var(--bgl);color:var(--p);font-weight:700;text-align:center}.pmt t
 .mem-tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:#f1f5f9;color:#475569;margin-right:4px}
 
 @media(max-width:900px){
-  /* 手机非聊天页面采用原生整页滚动，让浏览器底部/顶部工具栏随滑动自动隐藏 */
-  html:not(.in-chat), body:not(.in-chat){height:auto;min-height:100dvh;overflow-y:auto;overflow-x:hidden}
-  body:not(.in-chat) .ma, body:not(.in-chat) .ws{height:auto;overflow:visible}
-  body:not(.in-chat) .ws{overflow-x:hidden}
+  html:not(.in-chat):not(.overlay-lock), body:not(.in-chat):not(.overlay-lock){height:auto;min-height:100dvh;overflow-y:auto;overflow-x:hidden}
+  body:not(.in-chat):not(.overlay-lock) .ma, body:not(.in-chat):not(.overlay-lock) .ws{height:auto;overflow:visible}
+  body:not(.in-chat):not(.overlay-lock) .ws{overflow-x:hidden}
   html.in-chat, body.in-chat{height:100%;height:100dvh;overflow:hidden}
   .sb{position:fixed;left:0;top:0;height:100dvh;box-shadow:4px 0 24px rgba(0,0,0,.28)}
   .tb{flex-direction:column;align-items:stretch;gap:6px;padding:7px 10px}
@@ -179,15 +184,20 @@ th{background:var(--bgl);color:var(--p);font-weight:700;text-align:center}.pmt t
   .tw.wide table{min-width:680px}
 }
 
-.mbk{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:10px}
+/* 弹窗：彻底防背景滚动穿透 + 禁止内部输入框被压缩 */
+.mbk{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:10px;touch-action:none;overscroll-behavior:none}
 .md{background:#fff;width:100%;max-width:850px;max-height:92dvh;border-radius:9px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.25)}
 .mdh{padding:11px 15px;background:var(--p);color:#fff;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}.mdh h3{font-size:14.5px}
 .mdc{background:rgba(255,255,255,.22);border:none;color:#fff;width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:15px;font-weight:700;flex-shrink:0}
-.mdb{flex:1;min-height:0;padding:13px 15px calc(18px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:9px}
+.mdb{flex:1;min-height:0;padding:13px 15px calc(18px + env(safe-area-inset-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;display:flex;flex-direction:column;gap:9px}
+.mdb > *{flex-shrink:0}
 .mdf{padding:9px 15px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end;gap:7px;background:var(--bgl);flex-shrink:0}
 .fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .fgr{display:flex;flex-direction:column;gap:3px;min-width:0}.fgr.full{grid-column:1/-1}.fgr label{font-size:11.5px;font-weight:700;color:var(--p)}
-.fgr input,.fgr textarea,.fgr select{padding:7px 8px;border:1px solid var(--bd);border-radius:5px;font-size:13px;font-family:inherit;width:100%;min-width:0}
+.fgr input,.fgr textarea,.fgr select{padding:8px 9px;border:1px solid var(--bd);border-radius:5px;font-size:13px;font-family:inherit;width:100%;min-width:0;min-height:36px}
+textarea.si,.fgr textarea{min-height:96px;line-height:1.55;resize:vertical}
+#plgTxt,#qiT,#wcT,#kbImpT,#memImpT{min-height:120px}
+#mmB,#kbEB{min-height:150px}
 .uz{border:2px dashed var(--a);background:#f0f9ff;border-radius:7px;padding:10px;text-align:center;cursor:pointer;font-size:12px}.uz img{max-height:140px;max-width:100%;margin-top:6px}
 .fpb{display:flex;align-items:center;gap:8px;background:#ecfeff;border:1px solid #a5f3fc;padding:8px 11px;border-radius:6px;flex-wrap:wrap}
 .cbx{border:1px solid var(--bd);border-radius:7px;padding:10px;background:var(--bgl)}.crs{margin-top:7px;padding:7px 9px;background:#dcfce7;color:#14532d;border-radius:5px;font-weight:700;font-size:12.5px}
@@ -196,7 +206,7 @@ th{background:var(--bgl);color:var(--p);font-weight:700;text-align:center}.pmt t
 @page{size:A4 portrait;margin:10mm}
 @media print{html,body{height:auto;overflow:visible}body{background:#fff;display:block}.sb,.sb-mask,.tb,.vt,.jc,.shb,.mbk,.toast,.no-print{display:none!important}.ma,.ws{display:block;height:auto;overflow:visible;padding:0}.page{width:210mm;min-height:auto;margin:0;padding:0;box-shadow:none;page-break-after:always}.page:last-child{page-break-after:auto}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
 
-#gText{width:100%;min-height:64px;resize:vertical;font-family:inherit;line-height:1.5}
+#gText{width:100%;min-height:84px;resize:vertical;font-family:inherit;line-height:1.55}
 .fgr textarea#gText{background:#fffdf7}
 .cmsg .ai-concl{background:#eff6ff;border-left:3px solid #0369a1;padding:7px 10px;border-radius:6px;font-weight:700;color:#0c4a6e;margin-bottom:8px;line-height:1.6}
 .cmsg .ai-sec{margin:8px 0 0;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;background:#fff}
@@ -215,66 +225,3 @@ th{background:var(--bgl);color:var(--p);font-weight:700;text-align:center}.pmt t
 .cmsg table.ai-fld.craft td.v{color:#b45309;font-weight:700}.cmsg table.ai-fld.prod td.v{color:#0e7490;font-weight:700}
 .cmsg .ai-tag{display:inline-block;margin:8px 0 0;font-size:11px;color:#64748b}
 @media print{.cmsg .ai-sec,.cmsg table.ai-fld{break-inside:avoid}}
-
-/* ===================================================================
-   [滚动锁补丁] 弹窗 / 目录抽屉 / 更多菜单打开时禁止整页滑动
-   目的：保留"上滑隐藏手机浏览器工具栏"的整页滚动，但打开弹窗或目录栏时
-        背景页面不得跟随手指滑动（避免弹窗漂移、目录栏被拖动、滚动穿透）
-   =================================================================== */
-.sop-scroll-lock,
-html.sop-scroll-lock,
-html.sop-scroll-lock body{
-  overflow:hidden!important;
-  height:100%!important;
-  min-height:0!important;
-  max-height:100%!important;
-  overscroll-behavior:none!important
-}
-/* 用 top 负偏移模拟原有滚动位置，避免锁定时页面跳到顶部（iOS/微信/夸克通用） */
-html.sop-scroll-lock body{
-  position:fixed!important;
-  left:0;right:0;width:100%;
-  top:calc(-1 * var(--sop-lock-y,0px));
-  bottom:auto
-}
-/* 滚动链阻断：内层滚到边不再把手势传给背景页面 */
-.mdb,.sl,.cps,.qfb,.more-menu,.sb,.kb-reader{overscroll-behavior:contain}
-html.sop-scroll-lock .mdb,
-html.sop-scroll-lock .sl,
-html.sop-scroll-lock .more-menu,
-html.sop-scroll-lock .md,
-html.sop-scroll-lock .sb{overscroll-behavior:contain!important}
-/* 遮罩本身不吃滚动手势（.md 弹窗本体不受影响，仍可内部滚动） */
-.sb-mask{touch-action:none;overscroll-behavior:contain}
-.mbk{overscroll-behavior:contain}
-@media(max-width:900px){
-  /* 整页滚动模式下，弹窗高度改用视口差量，地址栏伸缩时不跳动 */
-  .md{max-height:calc(100dvh - 20px)}
-  .mbk{padding:10px}
-}
-
-/* ===== [字号条] 从顶部工具条移入「更多」菜单后的样式 ===== */
-.more-menu .mfs{display:flex;align-items:center;gap:5px;padding:5px 7px;margin:0 0 2px;border:1px solid var(--bd);border-radius:6px;background:var(--bgl);font-size:12px;color:var(--mu);font-weight:700}
-.more-menu .mfs>span{flex:0 0 auto;white-space:nowrap;padding-right:1px}
-.more-menu .mfs .fb{flex:1 1 0;min-width:0;padding:5px 2px;text-align:center;border:1px solid var(--bd);background:#fff;border-radius:4px;font-size:12px;font-weight:700;color:var(--tx);cursor:pointer;white-space:nowrap}
-.more-menu .mfs .fb:active{background:#e0f2fe}
-.more-menu .mfs strong{flex:0 0 auto;min-width:40px;text-align:center;color:var(--p);font-size:12px}
-
-/* ===== [V15.7] 分析结论条目：去掉重复日期，改有序编号显示 ===== */
-.ac ol.acl{padding-left:20px;margin:0}
-.ac ol.acl>li{margin-bottom:4px;list-style:decimal}
-.ac ol.acl>li::marker{color:#0369a1;font-weight:700}
-
-/* ===== [V15.7] 宽表在手机端转为逐行卡片（层/浆线），消除横向溢出与截断 ===== */
-@media(max-width:900px){
-  .tw.wide table.lyr{min-width:0;display:block;border:0;background:transparent}
-  .tw.wide table.lyr thead{display:none}
-  .tw.wide table.lyr tbody{display:block}
-  .tw.wide table.lyr tbody>tr{display:block;border:1px solid var(--bd);border-radius:7px;margin-bottom:7px;padding:6px 9px;background:#fff}
-  .tw.wide table.lyr tbody>tr>td{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border:0;padding:2.5px 0;text-align:right;width:auto!important;font-size:calc(var(--fs)*0.95)}
-  .tw.wide table.lyr tbody>tr>td::before{content:attr(data-l);flex:0 0 auto;color:var(--mu);font-weight:700;font-size:11.5px;text-align:left}
-  .tw.wide table.lyr tbody>tr>td:empty{display:none}
-  .tw.wide table.lyr tbody>tr>td:first-child{justify-content:flex-start;border-bottom:1px dashed var(--bd);padding-bottom:4px;margin-bottom:3px}
-  .tw.wide table.lyr tbody>tr>td:first-child::before{display:none}
-  .tw.wide table.lyr tbody>tr>td:first-child strong{color:var(--p);font-size:calc(var(--fs)*1.02)}
-}
