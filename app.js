@@ -470,9 +470,12 @@ async function applyBundle(data,syncPlugins=true){
   return ls.length;
 }
 
-async function saveSyncBackup(source,label){
+async function saveSyncBackup(source,label,force){
   try{
     const sheets=await dbAll();
+    /* 降频：同一来源、工艺单份数没变、90 秒内不重复建快照（手动备份 / 清空前保护不受限） */
+    const prevList=await bkAll(), prevBk=prevList[0];
+    if(!force&&prevBk&&prevBk.source===source&&prevBk.count===sheets.length&&Date.now()-(prevBk.ts||0)<90000) return;
     const bd=mkBundle(sheets,source);
     const id="bak_"+Date.now()+"_"+Math.random().toString(36).slice(2,5);
     await bkPut({id,ts:Date.now(),time:nowStr(),source,label,count:sheets.length,memCount:(bd.memories||[]).length,bundle:bd});
@@ -490,7 +493,7 @@ async function rBakList(){
     <div style="display:flex;gap:5px"><button class="btn pr" style="padding:3px 8px;font-size:11.5px" onclick="rollbackBackup('${esc(b.id)}')">⏪ 回退到此版本</button><button class="btn d" style="padding:3px 7px;font-size:11.5px" onclick="delBackup('${esc(b.id)}')">删</button></div>
   </div>`).join("");
 }
-async function mkManualBackup(){await saveSyncBackup("manual","手动备份快照");toast("✅ 已创建本机快照备份");}
+async function mkManualBackup(){await saveSyncBackup("manual","手动备份快照",true);toast("✅ 已创建本机快照备份");}
 async function delBackup(id){if(!confirm("删除这条备份？"))return;await bkDel(id);rBakList();}
 async function rollbackBackup(id){
   const ls=await bkAll(), hit=ls.find(x=>x.id===id);
@@ -539,7 +542,7 @@ async function sbPush(si){
   const ep=`${sbRestBase(c.url)}/rest/v1/${encodeURIComponent(c.table)}`;
   try{
     setClB("☁️ 上传中","a");
-    await saveSyncBackup("supabase","上传前本机备份");
+    if(!si) await saveSyncBackup("supabase","上传前本机备份");
     try{
       const gr=await fetch(`${ep}?id=eq.${encodeURIComponent(c.docId)}&select=payload`,{headers:sbHeaders(c.key)});
       if(gr.ok){
@@ -566,7 +569,7 @@ async function sbPull(si){
     if(!r.ok) throw new Error(`HTTP ${r.status}: ${await r.text()}`);
     const rows=await r.json();
     if(!rows||!rows.length||!rows[0].payload){if(!si)alert("Supabase 云端暂无该文档 ID 的数据");updClBtn();return;}
-    await saveSyncBackup("supabase","拉取前本机备份");
+    /* 拉取不再建快照：按需只在【上传】时备份一次，避免备份列表被拉取记录刷满 */
     const cnt=await applyBundle(rows[0].payload,c.syncPlg);
     localStorage.setItem("cl_ls","SB拉取 "+new Date().toLocaleTimeString());
     setClB("☁️ 已同步","pm"); toast(`☁️ Supabase 拉取成功 (${cnt}份)`);
@@ -593,7 +596,7 @@ async function pushCl(si){
   const c=getCl();if(!hasCl())return !si&&alert("请先配置 Gist/REST！");
   try{
     setClB("☁️ 上传中","a");
-    await saveSyncBackup(c.mode,"上传前本机备份");
+    if(!si) await saveSyncBackup(c.mode,"上传前本机备份");
     const bd=mkBundle(await dbAll(),c.mode);
     if(c.mode==="gist"){
       const files={"paper_mill_sop_db.json":{content:JSON.stringify(bd)}};
@@ -627,7 +630,7 @@ async function pullCl(si){
       const hd={};if(c.key)hd["Authorization"]="Bearer "+c.key;
       const r=await fetch(c.url,{headers:hd});if(!r.ok)throw new Error("HTTP "+r.status);data=await r.json();
     }
-    await saveSyncBackup(c.mode,"拉取前本机备份");
+    /* 拉取不再建快照：按需只在【上传】时备份一次 */
     const cnt=await applyBundle(data,true);
     localStorage.setItem("cl_ls","Gist拉取 "+new Date().toLocaleTimeString());
     setClB("☁️ 已同步","pm"); toast("☁️ Gist 已同步云端("+cnt+"份)");
@@ -800,37 +803,48 @@ function impBakFn(e){const f=e.target.files[0];if(!f)return;const r=new FileRead
 })();
 
 /* ===================================================================
-   [返回键关闭弹窗 v1.0] 手机物理返回键 / 手势返回 = 关闭最上层弹窗
-   不改变原有 ✕ 按钮逻辑；点 ✕ 关闭时自动清掉压入的历史，不会越点越多。
-   追加桌面 Esc 关闭支持。
+   [返回键关闭弹窗 v2.0] 手机物理返回键 / 手势返回 = 关闭最上层弹窗
+   机制：全站只压一条"守卫"历史记录（history.state.sopGuard）
+        返回键触发 popstate 时，先关闭当前可见的最上层弹窗；
+        若还有其他弹窗，立即把守卫重新压回，因此只要有弹窗，返回键绝不会离开本页。
+        弹窗由 ✕ / Esc 关闭时自动回收守卫，历史不留垃圾，没有计数竞态。
    =================================================================== */
 (function sopBackClose(){
   if(window.__sopBackClose) return;
   window.__sopBackClose=1;
-  var stack=[];        /* [{id,ok}] 按打开顺序 */
-  var suppress=0;      /* 自己触发的 back 次数 */
+  var stack=[];        /* [{id}] 按打开顺序，仅记录当前可见弹窗 */
   var state={};        /* id -> 上次可见状态 */
+  var ign=0, ignAt=0;  /* 自己触发的 back，忽略一次 popstate */
   var mo=new MutationObserver(function(){ scan(); });
 
   function isVis(el){ return !!el && !el.classList.contains('hidden'); }
   function hasEntry(id){ for(var i=0;i<stack.length;i++) if(stack[i].id===id) return true; return false; }
 
+  function guard(){
+    try{
+      if(!(history.state&&history.state.sopGuard)) history.pushState({sopGuard:1},'');
+    }catch(e){}
+  }
+  function dropGuard(){
+    try{
+      if(history.state&&history.state.sopGuard){
+        ign++; ignAt=Date.now();
+        setTimeout(function(){ if(ign>0&&Date.now()-ignAt>=700) ign=0; },900);
+        history.back();
+      }
+    }catch(e){}
+  }
   function onOpen(id){
     if(hasEntry(id)) return;
-    var ok=false;
-    try{ history.pushState({sopModal:id,lv:stack.length+1},''); ok=true; }catch(e){ ok=false; }
-    stack.push({id:id,ok:ok});
+    stack.push({id:id});
+    guard();
   }
   function onClose(id){
     var idx=-1;
     for(var i=stack.length-1;i>=0;i--){ if(stack[i].id===id){ idx=i; break; } }
     if(idx<0) return;
-    var e=stack.splice(idx,1)[0];
-    if(e.ok){
-      suppress++;
-      try{ history.back(); }catch(err){}
-      setTimeout(function(){ if(suppress>0) suppress--; },500);
-    }
+    stack.splice(idx,1);
+    if(!stack.length) dropGuard();
   }
   function watch(el){
     if(!el || el.__sopB) return;
@@ -843,7 +857,7 @@ function impBakFn(e){const f=e.target.files[0];if(!f)return;const r=new FileRead
       var el=es[i];
       if(!el.id) continue;
       var v=isVis(el);
-      if(state[el.id]===undefined){ state[el.id]=v; watch(el); continue; }
+      if(state[el.id]===undefined){ state[el.id]=v; watch(el); if(v) onOpen(el.id); continue; }
       if(v===state[el.id]) continue;
       state[el.id]=v;
       if(v) onOpen(el.id); else onClose(el.id);
@@ -866,13 +880,20 @@ function impBakFn(e){const f=e.target.files[0];if(!f)return;const r=new FileRead
   }).observe(document.body,{childList:true,subtree:true});
 
   window.addEventListener('popstate',function(){
-    if(suppress>0){ suppress--; return; }
-    var e=stack.pop();
-    if(!e) return;
-    if(!e.ok) return;
-    var el=document.getElementById(e.id);
-    if(el){ el.classList.add('hidden'); state[e.id]=false; }
+    if(ign>0){ ign--; return; }
+    if(!stack.length) return;   /* 没有弹窗：交回浏览器正常返回，不拦截 */
+    for(var i=stack.length-1;i>=0;i--){
+      var el=document.getElementById(stack[i].id);
+      if(el&&isVis(el)){
+        el.classList.add('hidden');
+        state[stack[i].id]=false;
+        stack.splice(i,1);
+        break;
+      }
+      stack.splice(i,1);   /* 已不可见的残留项清掉 */
+    }
     if(window.__sopScrollLock && window.__sopScrollLock.sync) setTimeout(window.__sopScrollLock.sync,0);
+    if(stack.length) guard();   /* 还有弹窗：把守卫压回，下一次返回继续关弹窗 */
   });
 
   document.addEventListener('keydown',function(ev){
@@ -884,5 +905,5 @@ function impBakFn(e){const f=e.target.files[0];if(!f)return;const r=new FileRead
   });
 
   scan();
-  window.__sopBackClose={stack:function(){return stack.slice();},open:function(){return stack.length;}};
+  window.__sopBackClose={version:"2.0",stack:function(){return stack.slice();},open:function(){return stack.length;}};
 })();
