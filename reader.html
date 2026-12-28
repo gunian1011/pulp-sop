@@ -8,7 +8,7 @@
 <style>
 :root{
   --bg:#f8f4ea;--card:#fffdf7;--tx:#1f2937;--mu:#64748b;--bd:#e2d9c5;
-  --ac:#1e3a5f;--ac2:#0f766e;--hl:#fef08a;--fs:17px;--lh:1.85;--rw:760px;
+  --ac:#1e3a5f;--ac2:#0f766e;--hl:#fef08a;--fs:17px;--lh:1.85;--rw:780px;
 }
 body.th-day{--bg:#f1f5f9;--card:#ffffff;--tx:#0f172a;--mu:#64748b;--bd:#cbd5e1;--hl:#dbeafe}
 body.th-night{--bg:#0f172a;--card:#1e293b;--tx:#e2e8f0;--mu:#94a3b8;--bd:#334155;--ac:#38bdf8;--ac2:#2dd4bf;--hl:#1e40af}
@@ -30,13 +30,16 @@ html,body{height:100%;font-family:"Microsoft YaHei","PingFang SC","Noto Serif SC
 .cit small{font-size:11px;color:var(--mu);flex-shrink:0}
 .main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
 .topbar{background:var(--card);border-bottom:1px solid var(--bd);padding:7px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;z-index:20}
-.tbl,.tbr{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.btn{padding:6px 10px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.tbl,.tbr{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.btn{padding:5px 9px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
 .btn.p{background:#1e3a5f;color:#fff;border-color:#1e3a5f}
 .btn.te{background:#0f766e;color:#fff;border-color:#0f766e}
 .btn.a{background:#0284c7;color:#fff;border-color:#0284c7}
 .btn.pu{background:#6d28d9;color:#fff;border-color:#6d28d9}
+.btn.am{background:#b45309;color:#fff;border-color:#b45309}
 .btn.w{background:#fef2f2;color:#b91c1c;border-color:#fca5a5}
+.style-bar{background:rgba(0,0,0,.025);border-bottom:1px solid var(--bd);padding:5px 12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px}
+.style-bar .btn{padding:3px 8px;font-size:11.5px}
 .reader-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 14px 120px}
 .paper{width:min(var(--rw),100%);margin:0 auto;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:24px 26px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
 .chap-head{border-bottom:2px solid var(--bd);padding-bottom:12px;margin-bottom:18px}
@@ -47,9 +50,19 @@ html,body{height:100%;font-family:"Microsoft YaHei","PingFang SC","Noto Serif SC
 .article h2{font-size:calc(var(--fs)*1.16)}.article h3{font-size:calc(var(--fs)*1.06)}
 .article blockquote{border-left:4px solid #d97706;background:rgba(217,119,6,.07);padding:9px 13px;border-radius:0 6px 6px 0;margin:10px 0;font-size:calc(var(--fs)*.96)}
 .article ul,.article ol{padding-left:22px;margin:8px 0}
-.rd-p{padding:5px 7px;margin:6px -7px;border-radius:6px;cursor:pointer;transition:background .15s}
+.rd-p{padding:5px 8px;margin:6px -8px;border-radius:6px;cursor:pointer;transition:background .15s}
 .rd-p:hover{background:rgba(2,132,199,.07)}
-.rd-p.sel{background:var(--hl);outline:1.5px solid #eab308}
+.rd-p.sel{background:var(--hl)!important;outline:1.5px solid #eab308}
+
+/* 文白对照 & 古籍样式 */
+.zz-year{margin:18px 0 8px;padding:6px 11px;border-radius:6px;background:rgba(30,58,95,.09);border-left:4px solid #1e3a5f;font-weight:700;color:var(--ac);font-size:calc(var(--fs)*.96)}
+.zz-orig{border-left:3.5px solid #b45309;background:rgba(180,83,9,.06);padding:9px 12px;margin:10px 0 4px;border-radius:0 7px 7px 0;font-weight:600}
+.zz-orig::before{content:"原文";display:inline-block;font-size:11px;padding:0 5px;border-radius:4px;background:#b45309;color:#fff;margin-right:7px;vertical-align:1px}
+.zz-trans{border-left:3px solid #0284c7;background:rgba(2,132,199,.04);padding:8px 12px;margin:2px 0 12px;border-radius:0 7px 7px 0;font-size:calc(var(--fs)*.95);opacity:.94}
+.zz-trans::before{content:"白话";display:inline-block;font-size:11px;padding:0 5px;border-radius:4px;background:#0284c7;color:#fff;margin-right:7px;vertical-align:1px}
+body.zz-only-orig .zz-trans{display:none}
+body.zz-only-trans .zz-orig{display:none}
+
 .chap-nav{display:flex;justify-content:space-between;gap:10px;margin-top:26px;padding-top:14px;border-top:1px dashed var(--bd)}
 .sel-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 10px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:95vw;z-index:80}
 .sel-bar.hidden{display:none}
@@ -65,11 +78,12 @@ html,body{height:100%;font-family:"Microsoft YaHei","PingFang SC","Noto Serif SC
 .amsg-act{margin-top:8px;padding-top:6px;border-top:1px dashed var(--bd);display:flex;gap:6px;flex-wrap:wrap}
 .ai-in{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);display:flex;gap:6px;align-items:flex-end}
 .ai-in textarea{flex:1;min-height:42px;max-height:100px;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-family:inherit;font-size:13.5px;resize:none;outline:none}
-.mbk{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:12px}
+.mbk{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:10px}
 .mbk.hidden{display:none}
-.md{background:var(--card);color:var(--tx);width:min(640px,100%);max-height:88dvh;border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.3)}
-.mdh{padding:11px 14px;background:#1e3a5f;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.md{background:var(--card);color:var(--tx);width:min(680px,100%);max-height:90dvh;border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.3)}
+.mdh{padding:10px 14px;background:#1e3a5f;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .mdb{flex:1;overflow-y:auto;padding:13px;display:flex;flex-direction:column;gap:9px}
+.orig-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:7px 12px;background:#fffbeb;border-bottom:1px solid #fde68a;align-items:center}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 16px;border-radius:20px;font-size:12.5px;font-weight:700;z-index:200;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .toast.hidden{display:none}
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40;display:none}
@@ -77,7 +91,7 @@ html,body{height:100%;font-family:"Microsoft YaHei","PingFang SC","Noto Serif SC
   .toc{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%)}
   .toc.open{transform:translateX(0)}
   .mask.on{display:block}
-  .paper{padding:16px 14px}
+  .paper{padding:16px 13px}
   .ai-drawer{position:fixed;inset:0;width:100vw;border-left:none}
 }
 </style>
@@ -119,11 +133,20 @@ html,body{height:100%;font-family:"Microsoft YaHei","PingFang SC","Noto Serif SC
         <button class="btn" onclick="chgFs(-1)">A-</button>
         <button class="btn" onclick="chgFs(1)">A+</button>
         <button class="btn" onclick="cycleTheme()" id="thBtn">📜 护眼</button>
+        <button class="btn am" onclick="openOrigSite()" title="打开三本书对应的开源交互站/方法论/图谱">🗺️ 原版交互</button>
         <button class="btn" onclick="addBookmarkHere()">🔖 书签</button>
         <button class="btn te" onclick="openAiWithChapter()">✨ 本章精讲</button>
         <button class="btn p" onclick="togAiDrawer()">🤖 AI书童</button>
       </div>
     </header>
+
+    <div class="style-bar" id="styleBar">
+      <span style="color:var(--mu);font-weight:700">排版模式：</span>
+      <button class="btn" id="st_card" onclick="setReadStyle('card')">✨ 文白对照卡</button>
+      <button class="btn" id="st_orig" onclick="setReadStyle('orig')">📜 只看原文</button>
+      <button class="btn" id="st_trans" onclick="setReadStyle('trans')">💬 只看白话</button>
+      <button class="btn" id="st_plain" onclick="setReadStyle('plain')">📄 普通连续</button>
+    </div>
 
     <div class="reader-scroll" id="readerScroll">
       <div class="paper">
@@ -134,8 +157,8 @@ html,body{height:100%;font-family:"Microsoft YaHei","PingFang SC","Noto Serif SC
           </div>
         </div>
         <div class="article" id="articleBody">
-          <p class="rd-p">💡 提示：本阅读器支持 <strong>《资治通鉴》《道德经》《毛泽东选集》</strong> 按章懒加载与本机离线缓存，自动记住你的阅读进度和书签。</p>
-          <p class="rd-p">💡 读到触动你的段落时，电脑可直接划词、手机直接轻点段落高亮，就可以选择「生活例子精讲」「造纸实战映射」「能力提升行动」或一键存入台账的 <strong>📖 阅读记忆</strong>！</p>
+          <p class="rd-p">💡 提示：支持 <strong>《资治通鉴》《道德经》《毛泽东选集》</strong> 按章懒加载与本机离线缓存，自动记住阅读进度和书签。</p>
+          <p class="rd-p">💡 点顶部 <strong>「🗺️ 原版交互」</strong> 可直接切换体验三本书的开源特色项目（如通鉴人物时间轴、老子引文对话与多版本图谱、毛选51张方法论+102职场生活案例等）；不喜欢随时关闭或删掉该块即可。</p>
         </div>
         <div class="chap-nav">
           <button class="btn" id="prevChapBtn" onclick="stepChap(-1)">← 上一章</button>
@@ -184,6 +207,21 @@ html,body{height:100%;font-family:"Microsoft YaHei","PingFang SC","Noto Serif SC
   </aside>
 </div>
 
+<!-- [可选扩展模块：原版交互弹窗] 不好用可连同对应 JS 函数一并删除 -->
+<div class="mbk hidden" id="origSiteModal">
+  <div class="md" style="width:min(1200px,98vw);height:92dvh">
+    <div class="mdh" style="background:linear-gradient(90deg,#92400e,#b45309)">
+      <h3 id="origSiteTitle">🗺️ 开源特色交互站预览</h3>
+      <div style="display:flex;gap:6px;align-items:center">
+        <a class="btn a" id="origExtLink" href="#" target="_blank" style="text-decoration:none">↗ 新窗口打开</a>
+        <button class="btn" onclick="cls('origSiteModal');$('origFrame').src='about:blank'">✕ 关闭</button>
+      </div>
+    </div>
+    <div class="orig-tabs" id="origSiteTabs"></div>
+    <iframe id="origFrame" src="about:blank" style="flex:1;width:100%;border:none;background:#fff"></iframe>
+  </div>
+</div>
+
 <div class="mbk hidden" id="bmModal">
   <div class="md">
     <div class="mdh"><h3>🔖 我的阅读书签</h3><button class="btn" onclick="cls('bmModal')">✕</button></div>
@@ -195,13 +233,13 @@ html,body{height:100%;font-family:"Microsoft YaHei","PingFang SC","Noto Serif SC
   <div class="md">
     <div class="mdh"><h3>⚙️ 书源仓库与阅读设置</h3><button class="btn" onclick="cls('setModal')">✕</button></div>
     <div class="mdb">
-      <div style="font-size:12.5px;line-height:1.65;color:var(--mu)">默认优先从你的 GitHub 账号读取，未 Fork 时自动兜底原开源仓库，读过的章节自动离线缓存到本机。</div>
-      <label style="font-size:12px;font-weight:700">GitHub 用户名（Fork 到自己名下填自己用户名）</label>
+      <div style="font-size:12.5px;line-height:1.65;color:var(--mu)">默认优先从你填写的 GitHub 账号读取（未 Fork 时自动秒切原开源仓库），读过的章节自动离线缓存到本机。</div>
+      <label style="font-size:12px;font-weight:700">GitHub 用户名（若已 Fork 到自己名下填自己用户名）</label>
       <input class="inp" id="cfgOwner" placeholder="gunian1011" />
       <label style="font-size:12px;font-weight:700">书源方式</label>
       <select class="inp" id="cfgMode">
-        <option value="github">GitHub 在线直连（自动走 jsDelivr CDN + Raw 兜底）</option>
-        <option value="local">本仓库 ./books/ 目录（如果你自己把书放进了 books/ 文件夹）</option>
+        <option value="github">GitHub 在线直连（jsDelivr CDN 优先 + Raw / API 兜底）</option>
+        <option value="local">本仓库 ./books/ 目录（若自己把书放进了 books/ 文件夹）</option>
       </select>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
         <button class="btn p" onclick="saveSettings()">💾 保存并刷新目录</button>
@@ -221,16 +259,35 @@ function cls(id){$(id).classList.add("hidden");}
 
 const LS_CFG="sop_reader_cfg_v1", LS_PROG="sop_reader_progress_v1", LS_BM="sop_reader_bookmarks_v1", LS_AI="sop_reader_ai_v1", MEM_KEY="sop_memories";
 const BOOKS={
-  zizhitongjian:{id:"zizhitongjian",title:"资治通鉴（文白对照）",short:"资治通鉴",repo:"zizhitongjian",upOwner:"JY0284",branch:"main",upBranch:"main",type:"summary",localBase:"./books/zizhitongjian/"},
+  zizhitongjian:{id:"zizhitongjian",title:"资治通鉴（文白对照）",short:"资治通鉴",repo:"zizhitongjian",upOwner:"JY0284",branch:"main",upBranch:"main",type:"summary",dir:"chapters",localBase:"./books/zizhitongjian/"},
   daodejing:{id:"daodejing",title:"道德经（译注全本）",short:"道德经",repo:"laozi",upOwner:"tt24h",branch:"main",upBranch:"main",type:"single_ddj",file:"index.md",fallbackFile:"纯原文.md",localBase:"./books/daodejing/"},
-  maoxuan:{id:"maoxuan",title:"毛泽东选集（1-5卷）",short:"毛泽东选集",repo:"MaoZeDongAnthology",upOwner:"weiyinfu",branch:"master",upBranch:"master",type:"maoxuan",localBase:"./books/maoxuan/"}
+  maoxuan:{id:"maoxuan",title:"毛泽东选集（1-5卷）",short:"毛泽东选集",repo:"MaoZeDongAnthology",upOwner:"weiyinfu",branch:"master",upBranch:"master",type:"maoxuan",dir:"src",localBase:"./books/maoxuan/"}
+};
+
+/* 三本书对应的开源交互站 / 方法论 / 图谱站点（可按需删改） */
+const BOOK_SITES={
+  zizhitongjian:[
+    {name:"🗺️ 人物与时间轴探索",url:"https://jy0284.github.io/zizhitongjian/explore/",tip:"前五卷 React+D3 人物关系图、时间轴与历史地图"},
+    {name:"📖 mdBook 文白阅读站",url:"https://jy0284.github.io/zizhitongjian/",tip:"原作者 mdBook 在线电子书样式"}
+  ],
+  daodejing:[
+    {name:"🌿 静雅老子(引文问道)",url:"https://ohhhqz-star.github.io/laozi/",tip:"纯静态水墨风格，81章检索+引经据典对话(可Fork)"},
+    {name:"📚 多版本+概念图谱",url:"https://daodejing.vercel.app",tip:"王弼/帛书/楚简三版本并列 + 概念图谱与语义考古"},
+    {name:"🎨 573张漫画读本",url:"https://daodejing.qiaomu.ai",tip:"每句配白话与16:9漫画卡片，轻松入门"},
+    {name:"📜 校勘古籍原文",url:"https://tt24h.github.io/laozi/",tip:"tt24h 原仓库单页译注样式"}
+  ],
+  maoxuan:[
+    {name:"🧠 方法论+102职场生活案例",url:"https://btcgallon.github.io/mao-knowledge/",tip:"51张方法论卡 + 102个职场/生活案例 + 现实拆解(可Fork)"},
+    {name:"🖼️ 图文图解+语音版",url:"https://king-jingxiang.github.io/MaoXuan-Annotated/",tip:"每篇配知识图解大图 + 时间线 + AI语音朗读"},
+    {name:"📖 mdBook 原版电子书",url:"https://weiyinfu.github.io/MaoZeDongAnthology/",tip:"原作者 mdBook 在线电子书样式"}
+  ]
 };
 
 let cfg=loadCfg(), curBookId=cfg.lastBook||"zizhitongjian", curChapters=[], curChapIdx=0, curChapText="";
 let selParaIdxs=new Set(), selCustomText="", activeQuoteText="", aiAbortCtl=null, scrollTimer=null;
 
 function loadCfg(){
-  try{return Object.assign({owner:"gunian1011",mode:"github",fs:17,theme:"warm",lastBook:"zizhitongjian"},JSON.parse(localStorage.getItem(LS_CFG)||"{}"));}catch(e){return {owner:"gunian1011",mode:"github",fs:17,theme:"warm",lastBook:"zizhitongjian"};}
+  try{return Object.assign({owner:"gunian1011",mode:"github",fs:17,theme:"warm",readStyle:"card",lastBook:"zizhitongjian"},JSON.parse(localStorage.getItem(LS_CFG)||"{}"));}catch(e){return {owner:"gunian1011",mode:"github",fs:17,theme:"warm",readStyle:"card",lastBook:"zizhitongjian"};}
 }
 function saveCfg(){try{localStorage.setItem(LS_CFG,JSON.stringify(cfg));}catch(e){}}
 function getProg(){try{return JSON.parse(localStorage.getItem(LS_PROG)||"{}");}catch(e){return {};}}
@@ -257,32 +314,33 @@ async function cacheGet(key){await initRDB();return new Promise(res=>{const r=rd
 async function cachePut(key,val){await initRDB();return new Promise(res=>{const r=rdb.transaction("cache","readwrite").objectStore("cache").put({key,val,ts:Date.now()});r.onsuccess=()=>res();r.onerror=()=>res();});}
 async function clearBookCache(){await initRDB();await new Promise(res=>{const r=rdb.transaction("cache","readwrite").objectStore("cache").clear();r.onsuccess=()=>res();});toast("已清空章节离线缓存");}
 
-/* ============ 多源抓取（自己Fork → 原仓 → jsDelivr/Raw） ============ */
+/* ============ 多源抓取 ============ */
 function encPath(p){return String(p||"").split("/").filter(Boolean).map(s=>{try{return encodeURIComponent(decodeURIComponent(s));}catch(e){return encodeURIComponent(s);}}).join("/");}
 function candidateUrls(book,relPath){
-  const p=encPath(relPath), list=[];
-  if(cfg.mode==="local"){list.push(book.localBase+p);}
-  const owners=[];
-  if(cfg.owner&&cfg.owner.trim()&&cfg.owner.trim()!==book.upOwner) owners.push({o:cfg.owner.trim(),bs:[book.branch,"main","master"]});
-  owners.push({o:book.upOwner,bs:[book.upBranch]});
+  const p=encPath(relPath), cdnList=[], rawList=[];
+  if(cfg.mode==="local") cdnList.push(book.localBase+p);
+  const pairs=[];
+  const customOwner=(cfg.owner||"").trim();
+  if(customOwner&&customOwner!==book.upOwner) pairs.push({o:customOwner,b:book.branch});
+  pairs.push({o:book.upOwner,b:book.upBranch});
+  const altBranch=book.upBranch==="main"?"master":"main";
+  pairs.push({o:book.upOwner,b:altBranch});
   const seen=new Set();
-  owners.forEach(({o,bs})=>{
-    bs.forEach(br=>{
-      const k1=`https://cdn.jsdelivr.net/gh/${o}/${book.repo}@${br}/${p}`;
-      const k2=`https://raw.githubusercontent.com/${o}/${book.repo}/${br}/${p}`;
-      if(!seen.has(k1)){seen.add(k1);list.push(k1);}
-      if(!seen.has(k2)){seen.add(k2);list.push(k2);}
-    });
+  pairs.forEach(({o,b})=>{
+    const u1=`https://cdn.jsdelivr.net/gh/${o}/${book.repo}@${b}/${p}`;
+    const u2=`https://raw.githubusercontent.com/${o}/${book.repo}/${b}/${p}`;
+    if(!seen.has(u1)){seen.add(u1);cdnList.push(u1);}
+    if(!seen.has(u2)){seen.add(u2);rawList.push(u2);}
   });
-  return list;
+  return [...cdnList,...rawList];
 }
 async function fetchTextSmart(book,relPath,cacheKey){
   if(cacheKey){const hit=await cacheGet(cacheKey);if(hit&&hit.val)return {text:hit.val,cached:true};}
   const urls=candidateUrls(book,relPath);
-  let lastErr="加载失败";
+  let lastErr="无法连接书源";
   for(const u of urls){
     try{
-      const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),11000);
+      const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),9000);
       const r=await fetch(u,{signal:ctl.signal});
       clearTimeout(tm);
       if(r.ok){
@@ -293,14 +351,36 @@ async function fetchTextSmart(book,relPath,cacheKey){
         }
       }
       lastErr=`HTTP ${r.status}`;
-    }catch(e){lastErr=e.message||"网络受阻";}
+    }catch(e){lastErr=e.name==="AbortError"?"请求超时":(e.message||"网络受阻");}
   }
   throw new Error(lastErr);
 }
 
+async function fetchDirViaGitHubApi(book,dir){
+  const owners=[];
+  const co=(cfg.owner||"").trim();
+  if(co&&co!==book.upOwner) owners.push(co);
+  owners.push(book.upOwner);
+  for(const o of owners){
+    try{
+      const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),9000);
+      const r=await fetch(`https://api.github.com/repos/${o}/${book.repo}/contents/${dir}`,{signal:ctl.signal});
+      clearTimeout(tm);
+      if(!r.ok) continue;
+      const arr=await r.json();
+      if(Array.isArray(arr)&&arr.length){
+        const files=arr.filter(x=>x&&x.type==="file"&&/\.md$/i.test(x.name)&&!/目录|README|SUMMARY/i.test(x.name));
+        files.sort((a,b)=>a.name.localeCompare(b.name,"zh-CN"));
+        return files.map(x=>({id:x.path,title:x.name.replace(/\.md$/i,"").replace(/^\d+[_-]/,""),path:x.path}));
+      }
+    }catch(e){}
+  }
+  return [];
+}
+
 /* ============ 目录解析 ============ */
 function parseZztjSummary(md){
-  const out=[], re=/\[([^\]]+)\]\(([^)]+\.md)\)/g;
+  const out=[], re=/\[([^\]]+)\]\(([^\n<>]*?\.md)\)/g;
   let m;
   while((m=re.exec(md))!==null){
     const title=m[1].trim(), path=m[2].replace(/^\.\//,"").trim();
@@ -313,19 +393,22 @@ function parseMaoToc(md){
   md.split(/\r?\n/).forEach(line=>{
     const vh=line.match(/^#{1,3}\s+(.+)/);
     if(vh&&!/目录/.test(vh[1])){vol=vh[1].replace(/[#*]/g,"").trim();return;}
-    const m=line.match(/\[([^\]]+)\]\(([^)]+\.md)\)/);
+    const m=line.match(/\[([^\]]+)\]\(([^\n<>]*?\.md)\)/);
     if(m){
       let path=m[2].replace(/^\.\//,"").trim();
       if(!path.startsWith("src/")) path="src/"+path;
-      out.push({id:path,title:m[1].trim(),sub:vol,path});
+      if(!/(?:目录|SUMMARY)\.md$/i.test(path)) out.push({id:path,title:m[1].trim(),sub:vol,path});
     }
   });
   return out;
 }
 function splitDaoDeJing(md){
-  const lines=md.replace(/\r/g,"").split("\n"), out=[];
+  let clean=String(md||"").replace(/\r/g,"").replace(/^---[\s\S]*?---\n*/,"");
+  const p1=clean.indexOf("第1遍"), p2=clean.indexOf("第2遍");
+  if(p1>=0&&p2>p1) clean=clean.slice(p1,p2);
+  const lines=clean.split("\n"), out=[];
   let curTitle="", buf=[];
-  const isChap=l=>/^(?:#{1,4}\s*)?(?:第[一二三四五六七八九十百零〇0-9]+章|\d{1,2}\s*[、.．])/.test(l.trim());
+  const isChap=l=>/^(?:#{1,4}\s*)?(?:第?[一二三四五六七八九十百零〇0-9]+章|\d{1,2}\s*[、.．])(?:\s|$)/.test(l.trim());
   for(const l of lines){
     if(isChap(l)){
       if(curTitle&&buf.join("\n").trim()) out.push({id:"ddj_"+out.length,title:curTitle,content:buf.join("\n").trim()});
@@ -334,7 +417,7 @@ function splitDaoDeJing(md){
     }else if(curTitle){buf.push(l);}
   }
   if(curTitle&&buf.join("\n").trim()) out.push({id:"ddj_"+out.length,title:curTitle,content:buf.join("\n").trim()});
-  if(out.length<10) return [{id:"ddj_all",title:"道德经全本",content:md}];
+  if(out.length<10) return [{id:"ddj_all",title:"道德经全本",content:clean}];
   return out;
 }
 
@@ -343,20 +426,38 @@ async function switchBook(bookId,targetChapIdx,targetScrollPct){
   $("tab_zz").classList.toggle("on",bookId==="zizhitongjian");
   $("tab_dd").classList.toggle("on",bookId==="daodejing");
   $("tab_mx").classList.toggle("on",bookId==="maoxuan");
+  $("styleBar").style.display=(bookId==="maoxuan")?"none":"flex";
   const book=BOOKS[bookId];
   $("curBookTitle").textContent=book.title;
   $("tocList").innerHTML=`<div style="padding:16px;font-size:12.5px;color:var(--mu)">⏳ 正在加载《${esc(book.short)}》目录...</div>`;
   try{
+    curChapters=[];
     if(book.type==="summary"){
-      const res=await fetchTextSmart(book,"SUMMARY.md",`toc_${book.id}`);
-      curChapters=parseZztjSummary(res.text);
+      try{const res=await fetchTextSmart(book,"SUMMARY.md",`toc_v2_${book.id}`);curChapters=parseZztjSummary(res.text);}catch(e){}
+      if(!curChapters.length){
+        const cachedApi=await cacheGet(`toc_api_v2_${book.id}`);
+        if(cachedApi&&Array.isArray(cachedApi.val)&&cachedApi.val.length) curChapters=cachedApi.val;
+        else{curChapters=await fetchDirViaGitHubApi(book,book.dir||"chapters");if(curChapters.length)await cachePut(`toc_api_v2_${book.id}`,curChapters);}
+      }
+      if(!curChapters.length) throw new Error("未解析到《资治通鉴》章节目录，请检查网络");
     }else if(book.type==="maoxuan"){
-      const res=await fetchTextSmart(book,"src/目录.md",`toc_${book.id}`);
-      curChapters=parseMaoToc(res.text);
+      for(const tocFile of ["src/SUMMARY.md","README.md","src/目录.md"]){
+        try{
+          const res=await fetchTextSmart(book,tocFile,`toc_v3_${book.id}_${tocFile}`);
+          const parsed=parseMaoToc(res.text);
+          if(parsed.length>=10){curChapters=parsed;break;}
+        }catch(e){}
+      }
+      if(!curChapters.length){
+        const cachedApi=await cacheGet(`toc_api_v2_${book.id}`);
+        if(cachedApi&&Array.isArray(cachedApi.val)&&cachedApi.val.length) curChapters=cachedApi.val;
+        else{curChapters=await fetchDirViaGitHubApi(book,book.dir||"src");if(curChapters.length)await cachePut(`toc_api_v2_${book.id}`,curChapters);}
+      }
+      if(!curChapters.length) throw new Error("未解析到《毛泽东选集》篇目，请检查网络");
     }else if(book.type==="single_ddj"){
       let res;
-      try{res=await fetchTextSmart(book,book.file,`book_${book.id}`);}
-      catch(e){res=await fetchTextSmart(book,book.fallbackFile,`book_${book.id}_raw`);}
+      try{res=await fetchTextSmart(book,book.file,`book_v2_${book.id}`);}
+      catch(e){res=await fetchTextSmart(book,book.fallbackFile,`book_v2_${book.id}_raw`);}
       curChapters=splitDaoDeJing(res.text);
     }
     const prog=getProg()[bookId];
@@ -365,7 +466,7 @@ async function switchBook(bookId,targetChapIdx,targetScrollPct){
     renderToc();
     await loadChapter(Math.max(0,Math.min(curChapters.length-1,idx)),pct);
   }catch(e){
-    $("tocList").innerHTML=`<div style="padding:14px;font-size:12.5px;color:#b91c1c">❌ 目录加载失败：${esc(e.message)}<br><br><button class="btn p" onclick="switchBook('${bookId}')">重试</button></div>`;
+    $("tocList").innerHTML=`<div style="padding:14px;font-size:12.5px;color:#b91c1c;line-height:1.6">❌ 目录加载失败：${esc(e.message)}<br><br><button class="btn p" onclick="switchBook('${bookId}')">🔁 重试</button> <button class="btn" onclick="openSettings()">⚙ 检查源设置</button></div>`;
   }
 }
 
@@ -375,34 +476,57 @@ function renderToc(){
   $("tocList").innerHTML=list.length?list.map(({c,i})=>`<div class="cit ${i===curChapIdx?"on":""}" onclick="loadChapter(${i},0);if(window.innerWidth<=960)togToc(false)"><span>${esc(c.title)}</span>${c.sub?`<small>${esc(c.sub.slice(0,6))}</small>`:""}</div>`).join(""):`<div style="padding:14px;font-size:12px;color:var(--mu)">无匹配章节</div>`;
 }
 
-/* ============ Markdown 渲染（按段加交互） ============ */
+/* ============ 排版渲染（含通鉴文白对照 & 道德经译注样式） ============ */
 function inlineMd(s){
   return esc(s).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/\*([^*]+)\*/g,"<em>$1</em>").replace(/`([^`]+)`/g,"<code>$1</code>");
 }
+function isZzYearLine(t){
+  return t.length<=45 && (/^[起终]/.test(t)||/^(?:周|秦|汉|魏|晋|宋|齐|梁|陈|隋|唐|后梁|后唐|后晋|后汉|后周|公元前)/.test(t)&&/(?:年|纪|元年)/.test(t));
+}
+function looksModernZh(t){
+  const m=(t.match(/(?:的|了|着|在|把|被|他们|于是|因此|所以|自己|如果|因为|但是|然后|时候)/g)||[]).length;
+  return m>=2 || /^译[：:]/.test(t);
+}
 function renderMarkdown(md){
-  const lines=String(md||"").replace(/\r/g,"").split("\n");
-  let html="", pIdx=0, inList=false;
+  const lines=String(md||"").replace(/\r/g,"").replace(/<br\s*\/?>/gi,"\n").split("\n");
+  const useCard=(cfg.readStyle!=="plain")&&(curBookId==="zizhitongjian"||curBookId==="daodejing");
+  let html="", pIdx=0, inList=false, zzExpectTrans=false;
   const closeList=()=>{if(inList){html+="</ul>";inList=false;}};
   for(let i=0;i<lines.length;i++){
     const raw=lines[i], t=raw.trim();
     if(!t){closeList();continue;}
     if(/^#{1,4}\s+/.test(t)){
-      closeList();
+      closeList(); zzExpectTrans=false;
       const lv=Math.min(4,(t.match(/^#+/)||["#"])[0].length+1);
       html+=`<h${lv}>${inlineMd(t.replace(/^#+\s+/,""))}</h${lv}>`;
     }else if(/^>\s?/.test(t)){
       closeList();
       let qLines=[t.replace(/^>\s?/,"")];
       while(i+1<lines.length&&/^>\s?/.test(lines[i+1].trim())){i++;qLines.push(lines[i].trim().replace(/^>\s?/,""));}
-      html+=`<blockquote class="rd-p" data-pidx="${pIdx++}">${qLines.map(inlineMd).join("<br>")}</blockquote>`;
-    }else if(/^[-*]\s+/.test(t)){
+      const clsExtra=useCard?" zz-orig":"";
+      html+=`<blockquote class="rd-p${clsExtra}" data-pidx="${pIdx++}">${qLines.map(inlineMd).join("<br>")}</blockquote>`;
+      zzExpectTrans=true;
+    }else if(/^[-*•]\s+/.test(t)){
       if(!inList){html+="<ul>";inList=true;}
-      html+=`<li class="rd-p" data-pidx="${pIdx++}">${inlineMd(t.replace(/^[-*]\s+/,""))}</li>`;
+      html+=`<li class="rd-p" data-pidx="${pIdx++}">${inlineMd(t.replace(/^[-*•]\s+/,""))}</li>`;
     }else if(/^---+$/.test(t)){
-      closeList(); html+=`<hr style="border:none;border-top:1px dashed var(--bd);margin:14px 0">`;
+      closeList(); zzExpectTrans=false;
+      html+=`<hr style="border:none;border-top:1px dashed var(--bd);margin:14px 0">`;
     }else{
       closeList();
-      html+=`<p class="rd-p" data-pidx="${pIdx++}">${inlineMd(t)}</p>`;
+      let clsExtra="";
+      if(useCard&&curBookId==="zizhitongjian"){
+        if(isZzYearLine(t)&&!zzExpectTrans){
+          html+=`<div class="zz-year rd-p" data-pidx="${pIdx++}">📅 ${inlineMd(t)}</div>`;
+          continue;
+        }
+        if(zzExpectTrans||looksModernZh(t)){ clsExtra=" zz-trans"; zzExpectTrans=false; }
+        else { clsExtra=" zz-orig"; zzExpectTrans=true; }
+      }else if(useCard&&curBookId==="daodejing"){
+        if(/^译[：:]|^译文[：:]/.test(t)) clsExtra=" zz-trans";
+        else if(/^原文[：:]/.test(t)) clsExtra=" zz-orig";
+      }
+      html+=`<p class="rd-p${clsExtra}" data-pidx="${pIdx++}">${inlineMd(t)}</p>`;
     }
   }
   closeList();
@@ -421,7 +545,7 @@ async function loadChapter(idx,restorePct){
     let text="", cached=false;
     if(c.content!==undefined){text=c.content;cached=true;}
     else{
-      const r=await fetchTextSmart(BOOKS[curBookId],c.path,`chap_${curBookId}_${c.path}`);
+      const r=await fetchTextSmart(BOOKS[curBookId],c.path,`chap_v2_${curBookId}_${c.path}`);
       text=r.text; cached=r.cached;
     }
     curChapText=text;
@@ -438,6 +562,31 @@ async function loadChapter(idx,restorePct){
   }
 }
 function stepChap(d){const n=curChapIdx+d;if(n>=0&&n<curChapters.length)loadChapter(n,0);}
+
+/* ============ [可选扩展：原版交互站点切换弹窗] ============ */
+let origCurIdx=0;
+function openOrigSite(){
+  const sites=BOOK_SITES[curBookId]||[];
+  if(!sites.length)return toast("当前书籍暂无预设外部站");
+  origCurIdx=0;
+  renderOrigTabs();
+  selectOrigSite(0);
+  $("origSiteModal").classList.remove("hidden");
+}
+function renderOrigTabs(){
+  const sites=BOOK_SITES[curBookId]||[];
+  const cur=sites[origCurIdx]||sites[0];
+  $("origSiteTabs").innerHTML=sites.map((s,i)=>`<button class="btn ${i===origCurIdx?"am":""}" onclick="selectOrigSite(${i})">${esc(s.name)}</button>`).join("")
+    +`<span style="font-size:11.5px;color:#92400e;margin-left:auto">${esc(cur?cur.tip:"")}（若遇白屏请点右上「↗ 新窗口打开」）</span>`;
+}
+function selectOrigSite(i){
+  const sites=BOOK_SITES[curBookId]||[], s=sites[i]; if(!s)return;
+  origCurIdx=i;
+  $("origSiteTitle").textContent="🗺️ "+BOOKS[curBookId].short+" · "+s.name;
+  $("origExtLink").href=s.url;
+  $("origFrame").src=s.url;
+  renderOrigTabs();
+}
 
 /* ============ 进度记忆 & 书签 ============ */
 function saveProgressNow(){
@@ -490,7 +639,7 @@ function getSelectedText(){
   if(selCustomText)return selCustomText;
   const arr=[...selParaIdxs].sort((a,b)=>a-b).map(idx=>{
     const el=$("articleBody").querySelector(`.rd-p[data-pidx="${idx}"]`);
-    return el?el.textContent.trim():"";
+    return el?el.textContent.replace(/^(原文|白话)\s*/,"").trim():"";
   }).filter(Boolean);
   return arr.join("\n");
 }
@@ -521,7 +670,7 @@ document.addEventListener("mouseup",()=>{
   if(winSel.length>=4){selCustomText=winSel;updateSelBar();}
 });
 
-/* ============ 独立 AI 精读助手（共用 Key/代理，上下文完全隔离） ============ */
+/* ============ 独立 AI 精读助手 ============ */
 function getAiCfg(){
   try{
     const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
@@ -679,16 +828,14 @@ function sendAiFollowup(){
   executeAi(q,buildPrompt("follow",q),activeQuoteText);
 }
 
-/* ============ 写入台账「阅读记忆」独立模块 ============ */
+/* ============ 写入台账「阅读记忆」 ============ */
 function writeReadingMemory(title,cat,content,quote){
   let list=[];
   try{list=JSON.parse(localStorage.getItem(MEM_KEY)||"[]");}catch(e){}
   const d=new Date(), dt=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   list.unshift({
     id:"rmem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),
-    scope:"reading",
-    book:BOOKS[curBookId].short,
-    chapter:curChapters[curChapIdx]?.title||"",
+    scope:"reading", book:BOOKS[curBookId].short, chapter:curChapters[curChapIdx]?.title||"",
     title, cat, date:dt, pin:false, quote:quote||"", content, updatedAt:Date.now()
   });
   localStorage.setItem(MEM_KEY,JSON.stringify(list));
@@ -706,11 +853,23 @@ function saveAiToReadingMem(idx,withQuote){
   writeReadingMemory(`${book}·${chap.slice(0,18)}`,book,body,m.quote||"");
 }
 
-/* ============ 主题 / 字号 / 设置 / 本地书导入 ============ */
+/* ============ 主题 / 排版样式 / 字号 / 设置 ============ */
+function setReadStyle(st){
+  cfg.readStyle=st; saveCfg(); applyPrefs();
+  if(curChapText) $("articleBody").innerHTML=renderMarkdown(curChapText);
+}
 function applyPrefs(){
   document.documentElement.style.setProperty("--fs",cfg.fs+"px");
-  document.body.className=cfg.theme==="night"?"th-night":(cfg.theme==="day"?"th-day":"");
+  const clsArr=[];
+  if(cfg.theme==="night")clsArr.push("th-night");
+  else if(cfg.theme==="day")clsArr.push("th-day");
+  if(cfg.readStyle==="orig")clsArr.push("zz-only-orig");
+  else if(cfg.readStyle==="trans")clsArr.push("zz-only-trans");
+  document.body.className=clsArr.join(" ");
   $("thBtn").textContent=cfg.theme==="night"?"🌙 夜间":(cfg.theme==="day"?"☀️ 日间":"📜 护眼");
+  ["card","orig","trans","plain"].forEach(k=>{
+    const b=$("st_"+k); if(b)b.className="btn "+(cfg.readStyle===k?"p":"");
+  });
 }
 function chgFs(d){cfg.fs=Math.max(14,Math.min(24,(cfg.fs||17)+d));saveCfg();applyPrefs();}
 function cycleTheme(){const arr=["warm","day","night"];cfg.theme=arr[(arr.indexOf(cfg.theme)+1)%arr.length];saveCfg();applyPrefs();}
