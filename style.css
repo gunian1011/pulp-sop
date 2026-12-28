@@ -144,7 +144,7 @@ th{background:var(--bgl);color:var(--p);font-weight:700;text-align:center}.pmt t
 .mem-kv{display:flex;gap:6px;flex-wrap:wrap;padding:4px 0;border-bottom:1px dashed #e2e8f0}.mem-kv strong{color:var(--p);min-width:74px}
 .mem-tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:#f1f5f9;color:#475569;margin-right:4px}
 
-@media(max-width:900px){
+@media screen and (max-width:900px){
   /* 手机非聊天页面采用原生整页滚动，让浏览器底部/顶部工具栏随滑动自动隐藏 */
   html:not(.in-chat), body:not(.in-chat){height:auto;min-height:100dvh;overflow-y:auto;overflow-x:hidden}
   body:not(.in-chat) .ma, body:not(.in-chat) .ws{height:auto;overflow:visible}
@@ -175,7 +175,7 @@ th{background:var(--bgl);color:var(--p);font-weight:700;text-align:center}.pmt t
   .fgr textarea{font-size:14px;min-height:96px}
   .kb-reader{padding:12px 11px}
 }
-@media(max-width:600px){
+@media screen and (max-width:600px){
   .tw table{min-width:460px}
   .tw.wide table{min-width:680px}
 }
@@ -198,7 +198,7 @@ th{background:var(--bgl);color:var(--p);font-weight:700;text-align:center}.pmt t
 .dfp{font-size:11.5px;padding:3px 9px;border-radius:12px;border:1px solid var(--bd);background:#fff;cursor:pointer;font-weight:600;white-space:nowrap}.dfp.on{background:var(--pu);color:#fff;border-color:var(--pu)}
 .hidden{display:none!important}
 @page{size:A4 portrait;margin:10mm}
-@media print{html,body{height:auto;overflow:visible}body{background:#fff;display:block}.sb,.sb-mask,.tb,.vt,.jc,.shb,.mbk,.toast,.no-print{display:none!important}.ma,.ws{display:block;height:auto;overflow:visible;padding:0}.page{width:210mm;min-height:auto;margin:0;padding:0;box-shadow:none;page-break-after:always}.page:last-child{page-break-after:auto}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
+@media print{html,body{height:auto;overflow:visible}body{background:#fff;display:block}.sb,.sb-mask,.tb,.vt,.jc,.shb,.mbk,.toast,.no-print{display:none!important}.ma,.ws{display:block;height:auto;overflow:visible;padding:0}.page{width:auto;max-width:100%;min-height:auto;margin:0;padding:0;box-shadow:none;page-break-after:always}.page:last-child{page-break-after:auto}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
 
 #gText{width:100%;min-height:118px;resize:vertical;font-family:inherit;line-height:1.62;font-size:13.5px}
 .fgr textarea#gText{background:#fffdf7}
@@ -251,7 +251,7 @@ html.sop-scroll-lock .sb{overscroll-behavior:contain!important}
 /* 遮罩本身不吃滚动手势（.md 弹窗本体不受影响，仍可内部滚动） */
 .sb-mask{touch-action:none;overscroll-behavior:contain}
 .mbk{overscroll-behavior:contain}
-@media(max-width:900px){
+@media screen and (max-width:900px){
   /* 整页滚动模式下，弹窗高度改用视口差量，地址栏伸缩时不跳动 */
   .md{max-height:calc(100dvh - 20px)}
   .mbk{padding:10px}
@@ -270,7 +270,7 @@ html.sop-scroll-lock .sb{overscroll-behavior:contain!important}
 .ac ol.acl>li::marker{color:#0369a1;font-weight:700}
 
 /* ===== [V15.7] 宽表在手机端转为逐行卡片（层/浆线），消除横向溢出与截断 ===== */
-@media(max-width:900px){
+@media screen and (max-width:900px){
   .tw.wide table.lyr{min-width:0;display:block;border:0;background:transparent}
   .tw.wide table.lyr thead{display:none}
   .tw.wide table.lyr tbody{display:block}
@@ -284,10 +284,29 @@ html.sop-scroll-lock .sb{overscroll-behavior:contain!important}
 }
 
 /* ===== [V16.7] 手机端表格按屏宽自适应：取消强制最小宽度，固定布局均分列宽，彻底不横向溢出 ===== */
-@media(max-width:900px){
-  .tw{overflow-x:visible}
-  .tw table{min-width:0!important;width:100%!important;table-layout:fixed}
-  .tw table th,.tw table td{padding:3px 3px!important;font-size:calc(var(--fs)*0.86);line-height:1.3;word-break:break-word;overflow-wrap:anywhere;white-space:normal}
-  .tw table td:first-child,.tw table th:first-child{min-width:0!important}
-  .tw table td:empty,.tw table th:empty{padding:2px 3px!important}
+/* ===== [V16.11] 手机端：单元格放宽、表格按内容自适应，宽度不够时左右滑动查看；打印样式独立不受影响 ===== */
+@media screen and (max-width:900px){
+  .tw{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+  .tw table{width:auto!important;min-width:100%!important;table-layout:auto!important}
+  .tw table th,.tw table td{padding:5px 8px!important;font-size:calc(var(--fs)*0.94);line-height:1.45;white-space:normal;word-break:break-word;overflow-wrap:anywhere}
+  .tw table th{white-space:nowrap}
+  .tw.wide table{min-width:780px!important}
+  .tw.wide table th,.tw.wide table td{min-width:62px!important}
+  .tw table td:empty,.tw table th:empty{padding:4px 8px!important}
+}
+
+/* ===== [V16.10] 打印专用：页面宽度收进可打印区，宽表按纸宽均分，列不再被裁掉 ===== */
+@media print{
+  .page{width:auto!important;max-width:100%!important;padding:0!important;min-height:auto!important}
+  .tw{overflow:visible!important;width:100%!important}
+  .tw table{min-width:0!important;width:100%!important;table-layout:fixed!important}
+  .tw.wide table{min-width:0!important}
+  .tw table th,.tw table td{padding:2px 3px!important;word-break:break-word!important;overflow-wrap:anywhere!important;white-space:normal!important;line-height:1.32!important;font-size:calc(var(--fs)*0.72)!important}
+  .tw table th{font-size:calc(var(--fs)*0.68)!important}
+  .tw table .mn,.tw table .cc{white-space:normal!important}
+  tr,td,th{break-inside:avoid;page-break-inside:avoid}
+  .st,.dh,.mb{break-after:avoid;page-break-after:avoid}
+  .kg{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .kb{padding:3px 5px!important}
+  .ac,.nb{break-inside:auto}
 }
