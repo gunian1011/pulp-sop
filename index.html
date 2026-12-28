@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="theme-color" content="#1e3a5f" />
 <link rel="manifest" href="manifest.json" />
-<title>造纸工艺智能云台账 V16.7</title>
+<title>造纸工艺智能云台账 V16.9</title>
 <link rel="stylesheet" href="style.css?v=16.7" />
 </head>
 <body>
@@ -16,7 +16,7 @@
 
 <aside class="sb" id="sb">
   <div class="sbh">
-    <div><h2>造纸工艺台账 <button class="ver-btn" onclick="openVer()">V16.7 ▾</button></h2><p>AI识图 · 记忆本 · 文章学习 · 双云备份</p></div>
+    <div><h2>造纸工艺台账 <button class="ver-btn" onclick="openVer()">V16.9 ▾</button></h2><p>AI识图 · 记忆本 · 文章学习 · 双云备份</p></div>
     <button class="sbc" onclick="togSb(0)">✕</button>
   </div>
   <div class="sbctrl"><button class="bnew" onclick="openEd(null)">+ 手动新建工艺单</button><input class="si" id="qSearch" placeholder="搜索品名、客户、定量、化工..." oninput="rSb()" /></div>
@@ -62,7 +62,7 @@
   <div class="ws" id="ws"></div>
 </main>
 
-<div class="mbk hidden" id="verM"><div class="md" style="max-width:700px"><div class="mdh"><h3>📜 版本升级历史与功能说明（当前 V16.7）</h3><button class="mdc" onclick="cls('verM')">✕</button></div><div class="mdb" id="verBody"></div></div></div>
+<div class="mbk hidden" id="verM"><div class="md" style="max-width:700px"><div class="mdh"><h3>📜 版本升级历史与功能说明（当前 V16.9）</h3><button class="mdc" onclick="cls('verM')">✕</button></div><div class="mdb" id="verBody"></div></div></div>
 
 <div class="mbk hidden" id="gaiM"><div class="md" style="max-width:860px">
   <div class="mdh" style="background:linear-gradient(90deg,#1e3a5f,#0284c7)"><h3>🤖 AI 配置与全能识图中心</h3><button class="mdc" onclick="cls('gaiM')">✕</button></div>
@@ -139,7 +139,7 @@
       <div id="gImgPrev" style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:7px"></div>
     </div>
     <div class="fg">
-      <div class="fgr"><label>识别模式</label><select id="gMode" onchange="$('gProdTBox').classList.toggle('hidden',this.value!=='prod')"><option value="sop">📋 识别新工艺单（自动归类+预览确认→新增）</option><option value="prod">🏭 识别手写生产记录（多图逐张+预览确认→匹配入库）</option><option value="ask">🩺 拍照诊纸病 / 快速工艺分析（不改库）</option></select></div>
+      <div class="fgr"><label>识别模式</label><select id="gMode" onchange="$('gProdTBox').classList.toggle('hidden',this.value!=='prod')"><option value="sop">📋 识别新工艺单（自动归类+预览确认→新增）</option><option value="prod">🏭 识别手写生产记录（多图同批识别 · 同班次制浆+纸机自动合并 · 预览确认→匹配入库）</option><option value="ask">🩺 拍照诊纸病 / 快速工艺分析（不改库）</option></select></div>
       <div class="fgr hidden" id="gProdTBox"><label>生产记录归属工艺单</label><select id="gProdTarget"></select></div>
     </div>
     <div class="fg">

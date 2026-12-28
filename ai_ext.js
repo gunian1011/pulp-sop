@@ -1,4 +1,14 @@
 const VERSION_LOGS=[
+  {v:"V16.9",d:"2026-12-28",items:[
+    "生产记录识图取消张数上限：上传多少张就一次性全部提交模型识别，不再按每批 6 张分组，也不排队",
+    "仅在接口明确拒绝（如超出单次图片上限）时，才自动对半拆分重试并在日志注明，属失败兜底而非主动限制"
+  ]},
+  {v:"V16.8",d:"2026-12-28",items:[
+    "生产记录识图：同一日期班次的「制浆」「纸机」两份记录自动合并为一条，浆线与各层按名称互补填空，不再出现同学次两条",
+    "生产记录识图：多张图片一次性同批送模型识别（每批最多 6 张并发），不再一张一张排队等待",
+    "生产记录识图：识别结果严格按原有台账框架落位（一、纸机运行记录｜二、制浆记录｜三、物性实测与结论），不新增列、不改表格结构与尺寸",
+    "全部班次处理完成后自动做跨班次综合分析：各班次遇到的问题、后续可能发生的风险预测、不达工艺单标准需整改的指标，结论写入预测分析页"
+  ]},
   {v:"V16.7",d:"2026-12-28",items:[
     "手机端表格改固定布局均分列宽（table-layout:fixed+width:100%），取消最小宽度强制值，表格一律收进屏宽不再右侧截断，长串文字与表头自动换行，字号与单元格内边距同步收窄"
   ]},
@@ -662,6 +672,50 @@ function findDupRecord(rec){
   }
   return null;
 }
+/* ===== [V16.8] 同班次「制浆 + 纸机」两份记录合并为一条（只互补填空，不改字段结构） ===== */
+function prodPartKind(r){
+  const hasPM=!!((r.pmSummary&&Object.keys(r.pmSummary).some(k=>String(r.pmSummary[k]||"").trim()))||((r.pmLayers||[]).length));
+  const hasPulp=!!(r.pulpLog&&(((r.pulpLog.refining||[]).length)||((r.pulpLog.ratioTimeline||[]).length)));
+  return {hasPM,hasPulp};
+}
+function fillBlank(dst,src){
+  if(!dst) dst={};
+  Object.keys(src||{}).forEach(k=>{
+    const sv=String(src[k]==null?"":src[k]).trim();
+    if(!sv) return;
+    const dv=String(dst[k]==null?"":dst[k]).trim();
+    if(!dv) dst[k]=src[k];
+  });
+  return dst;
+}
+function mergeProdRec(base,add){
+  const b=base,a=add||{};
+  b.pmSummary=fillBlank(b.pmSummary||{},a.pmSummary||{});
+  const bl=b.pmLayers||[], al=(a.pmLayers||[]).slice();
+  if(al.length){
+    if(!bl.length) b.pmLayers=al;
+    else al.forEach(x=>{
+      const hit=bl.find(y=>String(y.layer||"").trim()===String(x.layer||"").trim());
+      if(hit) fillBlank(hit,x); else bl.push(x);
+    });
+  }
+  b.pulpLog=b.pulpLog||{ratioTimeline:[],refining:[]};
+  const br=b.pulpLog.refining||[], ar=((a.pulpLog&&a.pulpLog.refining)||[]).slice();
+  ar.forEach(x=>{
+    const hit=br.find(y=>String(y.line||"").trim()===String(x.line||"").trim());
+    if(hit) fillBlank(hit,x); else br.push(x);
+  });
+  b.pulpLog.refining=br;
+  const tl=(b.pulpLog.ratioTimeline||[]).slice();
+  ((a.pulpLog&&a.pulpLog.ratioTimeline)||[]).forEach(t=>{ if(t&&tl.indexOf(t)<0) tl.push(t); });
+  b.pulpLog.ratioTimeline=tl;
+  b.labResults=fillBlank(b.labResults||{},a.labResults||{});
+  const insBase=(b.insightItems||[]).slice();
+  (a.insightItems||[]).forEach(x=>{ if(x&&insBase.indexOf(x)<0) insBase.push(x); });
+  b.insightItems=insBase;
+  if(!String(b.grade||"").trim()&&String(a.grade||"").trim()) b.grade=a.grade;
+  return b;
+}
 function renderGaiPreview(){
   const pb=$("gPreviewBox"), p=window._gaiPending; if(!pb||!p) return;
   if(p.mode==="sop"){
@@ -692,13 +746,14 @@ function renderGaiPreview(){
       const mtag=it.match&&it.match.auto?(it.match.reason?`（AI匹配：${esc(it.match.reason)}）`:""):"（手动指定）";
       const dupTip=it.dup?`<div class="mb w" style="margin:0 0 7px">⚠️ 该班次已存在于《${esc(it.dup.title)}》${it.dup.date?"（"+esc(it.dup.date)+"）":""}，不会重复入库：同一条记录只保留在一个工艺单中</div>`:(it.dupSame?`<div class="mb w" style="margin:0 0 7px">⚠️ 本次识别出重复班次，已自动取消勾选</div>`:"");
       const insItems=(r.insightItems||[]).filter(x=>String(x||"").trim());
-      const ins=insItems.length?`<div class="st prt" style="margin:9px 0 4px"><span>五、班次分析结论</span></div><ol class="acl" style="font-size:12.5px;line-height:1.68;padding-left:20px;margin:0">${insItems.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:(String(l.shiftInsight||"").trim()?`<div style="font-size:12px;line-height:1.62;color:#0369a1;margin-top:6px"><strong>五、班次分析结论：</strong>${esc(l.shiftInsight)}</div>`:"");
+      const mgTip=(it.mergedCount>1)?`<div class="mb ok" style="margin:0 0 7px">🔗 同班次「制浆 + 纸机」共 ${it.mergedCount} 份已合并为 1 条（按原台账框架落位，结构不改）</div>`:"";
+      const ins=insItems.length?`<div class="st prt" style="margin:9px 0 4px"><span>本班分析结论</span></div><ol class="acl" style="font-size:12.5px;line-height:1.68;padding-left:20px;margin:0">${insItems.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:(String(l.shiftInsight||"").trim()?`<div style="font-size:12px;line-height:1.62;color:#0369a1;margin-top:6px"><strong>本班分析结论：</strong>${esc(l.shiftInsight)}</div>`:"");
       return `<div class="cbx" style="background:#fff;margin-bottom:9px;border-color:${it.dup?"#fca5a5":(tgt?"#93c5fd":"#f59e0b")}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">
           <label style="font-weight:700;color:var(--p);display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" ${it.checked?"checked":""} onchange="window._gaiPending.items[${idx}].checked=this.checked" /> 记录 #${idx+1}</label>
           <span class="${ck.ok?"bok":"bwn"}">${esc(ck.msg)}</span>
         </div>
-        ${dupTip}
+        ${dupTip}${mgTip}
         <div class="fg3" style="margin-bottom:6px">
           <div class="fgr"><label>日期${r.dateGuessed?' <span style="color:#dc2626">⚠️原图未读到，请改</span>':""}</label><input style="${r.dateGuessed?"border-color:#dc2626;background:#fef2f2":""}" value="${esc(r.date)}" oninput="window._gaiPending.items[${idx}].rec.date=this.value;window._gaiPending.items[${idx}].rec.dateGuessed=0" /></div>
           <div class="fgr"><label>班别</label><input value="${esc(r.shift)}" oninput="window._gaiPending.items[${idx}].rec.shift=this.value" /></div>
@@ -707,9 +762,9 @@ function renderGaiPreview(){
         </div>
         <div class="st prt" style="margin:8px 0 4px"><span>一、纸机运行记录</span></div>
         ${kvTable(pm,LBL)}
-        ${listTable(r.pmLayers,PLBL,`二、纸机各层（${(r.pmLayers||[]).length}）`)}
-        ${listTable(rf,RLBL,`三、制浆记录（${rf.length} 线）`)}
-        <div class="st prt" style="margin:9px 0 4px"><span>四、物性实测</span></div>
+        ${listTable(r.pmLayers,PLBL,`纸机各层（${(r.pmLayers||[]).length}）`)}
+        ${listTable(rf,RLBL,`二、制浆记录（${rf.length} 线）`)}
+        <div class="st prt" style="margin:9px 0 4px"><span>三、物性实测与结论</span></div>
         ${kvTable(l,LLBL)}
         ${ins}
       </div>`;
@@ -738,25 +793,82 @@ async function commitGaiPending(){
       if(noTg.length) return alert(`有 ${noTg.length} 条记录还没有归属工艺单，请在预览里逐条选择后再入库（不会自动挂到最新工艺单）。`);
       const gd=chosen.filter(x=>x.rec&&x.rec.dateGuessed);
       if(gd.length&&!confirm(`有 ${gd.length} 条记录的日期在原图中未读到、当前显示的是今天。确定按此日期入库吗？（建议先在预览里改成正确日期）`)) return;
-      let added=0, skipped=0, lastSheet=null;
+      let added=0, skipped=0, lastSheet=null; const touched=new Map();
       for(const it of chosen){
         const r=it.rec, tg=all.find(x=>x.id===it.targetId); if(!tg) continue;
         r.date=normDateStrict(r.date)||normDate(r.date); r.dateGuessed=0; r.shift=normShift(r.shift);
         r.label=`${r.date.slice(5)} ${r.shift}${r.grade?" ("+r.grade.slice(0,12)+")":""}`;
         const dupHit=findDupRecord(r);
         if(dupHit){ skipped++; continue; }   /* 同一日期+班次只入库一个工艺单，重复不再写入 */
-        const ins=[...(r.insightItems||[])], pure={...r}; delete pure.insightItems;
+        const pure={...r}; delete pure.insightItems;
+        /* [V16.8] 识别内容严格按原有台账框架落位：字段沿用原契约，不新增列、不改表格结构与尺寸 */
         tg.productionRecords=[{...pure,id:"rec-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),updatedAt:Date.now()},...(tg.productionRecords||[])];
         if(p.craft&&p.craft.length) applyAiCraft(tg,p.craft);
-        if(ins.length) tg.analysis=[{type:"prod-cmp",title:`🏭 ${r.date} ${r.shift} 班次分析结论`,createdAt:p.tm,items:ins},...(tg.analysis||[])];
         tg.updatedAt=Date.now(); await dbPut(tg); lastSheet=tg; added++;
+        const tk=touched.get(tg.id)||{sheetId:tg.id,recs:[]}; tk.recs.push(pure); touched.set(tg.id,tk);
       }
-      if(lastSheet){all=sortSheets(await dbAll());actId=lastSheet.id;rSb();swV("production",0);autoP();}
       window._gaiPending=null; $("gPreviewBox").classList.add("hidden");
-      if($("gText"))$("gText").value=""; cls("gaiM");
-      toast(`✅ 已入库 ${added} 条记录${skipped?`，跳过 ${skipped} 条重复班次`:""}`);
+      if(lastSheet){all=sortSheets(await dbAll());actId=lastSheet.id;rSb();swV("production",0);autoP();}
+      /* [V16.8] 全部班次入库后统一做跨班次综合分析（遇到的问题 / 后续预测 / 不达工艺单需整改指标），写入分析页 */
+      let nCards=0;
+      if(added&&touched.size) nCards=await prodAiBatchAnalysis([...touched.values()],p.tm);
+      if($("gText"))$("gText").value="";
+      if(nCards) swV("analysis");
+      cls("gaiM");
+      toast(`✅ 已入库 ${added} 条记录${skipped?`，跳过 ${skipped} 条重复班次`:""}${nCards?`，已追加 ${nCards} 条跨班次分析`:""}`);
     }
   }catch(e){alert("写入失败："+e.message);}
+}
+
+/* [V16.8] 全部班次处理完后：跨班次综合分析 → 追加到该工艺单的预测分析页 */
+async function prodAiBatchAnalysis(list,tm){
+  const st=$("gSt"); let nCards=0;
+  for(const t of (list||[])){
+    const sheet=all.find(x=>x.id===t.sheetId); if(!sheet||!t.recs||!t.recs.length) continue;
+    if(st) st.textContent="4/4 正在跨班次综合分析...";
+    setRunProg(88,`4/4 已入库 ${t.recs.length} 个班次，正在综合分析《${sheet.title}》...`);
+    let newCards=[];
+    try{
+      const {key}=getActiveAiCfg();
+      if(key){
+        const brief={
+          title:sheet.title,specs:sheet.specs,
+          lines:(sheet.lines||[]).map(l=>({浆线:l.name,原料:l.furnish,游离度:l.csf})),
+          ratios:(sheet.ratios||[]).map(r=>({层:r.layer,规格:r.spec,配比:r.formula})),
+          notices:sheet.notices||[],
+          pmStd:{网速:sheet.paperMachine&&sheet.paperMachine.speed,客户指标:sheet.paperMachine&&(sheet.paperMachine.customerSpecs||[]).map(c=>({客户:c.customer,指标:c.indicators,红线:c.keyPoint}))},
+          shifts:t.recs.map(r=>({日期:r.date,班次:r.shift,纸种:r.grade,纸机:r.pmSummary,各层:r.pmLayers,制浆:r.pulpLog&&r.pulpLog.refining,物性:r.labResults}))
+        };
+        const p=`这是造纸厂生产台账的跨班次综合复盘任务。你是资深造纸工艺总工。请通读本次录入的全部班次记录，并对照工艺单标准，输出三类结论：①各班次实际遇到的问题（现象+直接原因）；②按当前趋势接下来大概率会发生的问题（含判断依据）；③实测指标中不满足工艺单标准、必须整改的项（写明指标现状、标准值、整改动作）。
+【硬性规则】
+1. 只依据给定数据分析，看不清或没有的数据不要编造。
+2. 每条一句话，按"现象→原因→措施"写清，条间用换行分隔。
+3. 纯文本禁止 markdown、星号、井号与列表符号。
+4. 只输出纯 JSON 对象：{"cards":[{"type":"risk","title":"⚠️ 本次各班次遇到的问题","items":[]},{"type":"linkage","title":"🔮 后续可能发生的问题预测","items":[]},{"type":"control","title":"📏 不达工艺单标准需整改的指标","items":[]}]}
+数据：${JSON.stringify(brief)}`;
+        const txt=await callGai(p,[],{expectJson:true,think:"MEDIUM"});
+        const j=parseJson(txt), arr=Array.isArray(j)?j:(Array.isArray(j.cards)?j.cards:[]);
+        const types=["risk","linkage","control","engine","field"];
+        newCards=arr.map(c=>({type:types.indexOf(c&&c.type)>=0?c.type:"risk",title:cleanTxt(c&&c.title),items:cleanList(c&&c.items),createdAt:tm})).filter(c=>c.items.length);
+      }else{
+        const da=deepAudit(sheet);
+        newCards=[
+          {type:"risk",title:"⚠️ 本次各班次遇到的问题（本地引擎）",items:da.predict.slice(0,5),createdAt:tm},
+          {type:"control",title:"📏 不达工艺单标准需整改的指标（本地引擎）",items:da.chem.slice(0,3),createdAt:tm}
+        ].filter(c=>c.items.length);
+      }
+    }catch(e){
+      try{
+        const da=deepAudit(sheet);
+        newCards=[{type:"risk",title:"⚠️ 本次各班次遇到的问题（本地引擎兜底）",items:da.predict.slice(0,5),createdAt:tm}].filter(c=>c.items.length);
+      }catch(e2){ newCards=[]; }
+    }
+    if(!newCards.length) continue;
+    sheet.analysis=[...newCards,...(sheet.analysis||[])];
+    sheet.updatedAt=Date.now(); await dbPut(sheet); nCards+=newCards.length;
+  }
+  if(nCards){ all=sortSheets(await dbAll()); rSb(); try{rWs();}catch(e){} autoP(); setRunProg(100,"✅ 识别入库与综合分析全部完成"); }
+  return nCards;
 }
 
 async function runGai(){
@@ -814,9 +926,10 @@ async function runGai(){
     if(md==="prod"){
       if(!all.length) throw new Error("请先导入或创建标准工艺单");
       const refCtx=buildRefSheetsCtx(), selTarget=$("gProdTarget").value;
-      const mkProdPrompt=(idxTxt)=>`这是造纸工业厂内车间生产记录归档任务。你是造纸统计审核员，请逐段完整读取图片(${idxTxt})中的手写纸机或制浆生产记录。
+      const mkProdPrompt=(idxTxt)=>`这是造纸工业厂内车间生产记录归档任务。你是造纸统计审核员，请逐张读完图片中的手写纸机或制浆生产记录（${idxTxt}）。
 【关键防错规则】
-1. 一页纸常上下包含2个独立表单：必须逐块单独输出，严禁合并或漏掉下半张。
+1. 一次给出多张图片时必须把每张都读完、逐张逐块输出，一张都不能漏；一页纸常上下包含2个独立表单，必须逐块单独输出，严禁合并或漏掉下半张。
+1.1 制浆表与纸机表是同一天同一班次的两份记录，请各自作为一条独立记录输出，不要自行合并（系统会按日期+班次自动并作一条）。
 2. 制浆表的浆线(化针/化阔/机针/机阔/损纸/面浆/底浆)必须放入 pulpLog.refining；纸机表的(面/衬/芯/底)放入 pmLayers，每层给出 layer(层名)、ratio(配比)、dry(绝干)、wtFlow(流量)、currFreq(电流)、ph、rosin(松香)、blade(刮刀) 等图中真实可见字段。
 3. 留意手写笔迹中部分记录员把数字"9"写成近似字母"P"(如P0→90、P4.0→94.0、2P→29)，请结合上下文合理辨识。
 4. 若厚度格写有 m/min 车速，填入 pmSummary.speed；"各层绝干"填入 pmSummary.plyConc；"T/U/F/B"写入 pulpLog.ratioTimeline；"成纸色相"正反两行写清。
@@ -827,22 +940,49 @@ async function runGai(){
 【本厂参考工艺单】：\n${refCtx}${extraLine}`;
 
       let rawList=[], craft=[];
-      for(let i=0;i<gImgs.length;i++){
-        setRunProg(15+Math.round((i/gImgs.length)*65),`2/4 逐张识别第 ${i+1}/${gImgs.length} 张...`);
-        addLog(lb,`开始识别第 ${i+1}/${gImgs.length} 张...`);
-        const txt=await callGai(mkProdPrompt(`第${i+1}张`),[gImgs[i]],{expectJson:true,think:"MEDIUM",onStatus:(pct,msg)=>setRunProg(pct<0?-1:15+Math.round(((i+(pct/100))/gImgs.length)*65),`[第${i+1}张] ${msg}`)});
-        const parsed=parseJson(txt);
-        const one=(Array.isArray(parsed)?parsed:(Array.isArray(parsed.records)?parsed.records:[parsed])).filter(r=>r&&(r.date||r.shift||r.label||r.grade||r.pmSummary||r.pulpLog||r.labResults));
-        addLog(lb,`第 ${i+1} 张识别出 ${one.length} 条记录`);
-        rawList=rawList.concat(one);
-        if(Array.isArray(parsed.craftFields)) craft=craft.concat(parsed.craftFields);
-      }
+      /* [V16.9] 不限制张数：上传多少张就一次性全部提交给模型识别，不再分批排队、不设上限 */
+      const batchOut=[];
+      const sendImgs=async(imgs,start,tagPfx)=>{
+        if(!imgs.length) return;
+        const tag=imgs.map((_,k)=>`第${start+k+1}张`).join("、");
+        try{
+          const txt=await callGai(mkProdPrompt(`本次共 ${imgs.length} 张（${tag}），请把全部图片中的表单逐块读完并全部输出`),imgs,{expectJson:true,think:"MEDIUM",onStatus:(pct,msg)=>setRunProg(pct<0?-1:18+Math.round(Math.min(1,(start+imgs.length)/gImgs.length)*62),`${tagPfx} ${msg}`)});
+          batchOut.push({txt,tag});
+        }catch(e){
+          if(imgs.length<=1) throw e;
+          addLog(lb,`${tagPfx} 单次提交被接口拒绝（${e.message}），自动拆分重试`);
+          const mid=Math.ceil(imgs.length/2);
+          await sendImgs(imgs.slice(0,mid),start,tagPfx+"·前段");
+          await sendImgs(imgs.slice(mid),start+mid,tagPfx+"·后段");
+        }
+      };
+      setRunProg(18,`2/4 正在同时识别 ${gImgs.length} 张图片（全部一次提交，不设张数上限）...`);
+      addLog(lb,`共 ${gImgs.length} 张图片，一次性全部提交识别（不设张数上限）`);
+      await sendImgs(gImgs,0,"识别中");
+      batchOut.forEach(rr=>{
+        try{
+          const parsed=parseJson(rr.txt);
+          const one=(Array.isArray(parsed)?parsed:(Array.isArray(parsed.records)?parsed.records:[parsed])).filter(r=>r&&(r.date||r.shift||r.label||r.grade||r.pmSummary||r.pulpLog||r.labResults));
+          addLog(lb,`${rr.tag} 识别出 ${one.length} 条记录`);
+          rawList=rawList.concat(one);
+          if(Array.isArray(parsed.craftFields)) craft=craft.concat(parsed.craftFields);
+        }catch(e){ addLog(lb,`${rr.tag} 结果解析失败：${e.message}`); }
+      });
       if(!rawList.length) throw new Error("未识别到有效班次记录");
-      const items=rawList.map(raw=>{
-        const rec=normRec(raw,tm,extra);
+      /* [V16.8] 同一日期+班次若识别出「制浆」「纸机」两份（分别拍照或上下半页），先合并成一条再进预览 */
+      const mergeMap=new Map(), mergeCnt=new Map(), mergedRecs=[];
+      rawList.map(raw=>normRec(raw,tm,extra)).forEach(rec=>{
+        const k=aiRecKey(rec);
+        if(!k||k.charAt(0)==="|"){ mergedRecs.push(rec); return; }
+        const hit=mergeMap.get(k);
+        if(!hit){ mergeMap.set(k,rec); mergeCnt.set(rec,1); mergedRecs.push(rec); return; }
+        mergeProdRec(hit,rec); mergeCnt.set(hit,(mergeCnt.get(hit)||1)+1);
+      });
+      if(mergeCnt.size) addLog(lb,`同班次两表已合并 ${[...mergeCnt.values()].filter(v=>v>1).length} 条（制浆+纸机并作一条）`);
+      const items=mergedRecs.map(rec=>{
         const mm=selTarget==="__auto__"?smartMatchSheet(rec):{sheet:all.find(x=>x.id===selTarget)||null,score:999,reason:"手动指定"};
         const tg=mm.sheet||null;
-        return {checked:true,rec,targetId:tg?tg.id:"",match:{score:mm.score||0,reason:mm.reason||"",auto:selTarget==="__auto__"}};
+        return {checked:true,rec,targetId:tg?tg.id:"",mergedCount:mergeCnt.get(rec)||1,match:{score:mm.score||0,reason:mm.reason||"",auto:selTarget==="__auto__"}};
       });
       /* 去重：同一条记录（日期+班次）只入库一个工艺单；本次重复识别出来的也自动取消勾选 */
       const seenKeys=new Set();
