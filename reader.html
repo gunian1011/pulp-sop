@@ -54,7 +54,6 @@ html,body{height:100%;font-family:"Microsoft YaHei","PingFang SC","Noto Serif SC
 .rd-p:hover{background:rgba(2,132,199,.07)}
 .rd-p.sel{background:var(--hl)!important;outline:1.5px solid #eab308}
 
-/* 文白对照 & 古籍样式 */
 .zz-year{margin:18px 0 8px;padding:6px 11px;border-radius:6px;background:rgba(30,58,95,.09);border-left:4px solid #1e3a5f;font-weight:700;color:var(--ac);font-size:calc(var(--fs)*.96)}
 .zz-orig{border-left:3.5px solid #b45309;background:rgba(180,83,9,.06);padding:9px 12px;margin:10px 0 4px;border-radius:0 7px 7px 0;font-weight:600}
 .zz-orig::before{content:"原文";display:inline-block;font-size:11px;padding:0 5px;border-radius:4px;background:#b45309;color:#fff;margin-right:7px;vertical-align:1px}
@@ -67,17 +66,36 @@ body.zz-only-trans .zz-orig{display:none}
 .sel-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 10px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.35);display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:95vw;z-index:80}
 .sel-bar.hidden{display:none}
 .sel-bar .btn{border-color:#334155;font-size:12px;padding:5px 9px}
-.ai-drawer{width:410px;max-width:100vw;background:var(--card);border-left:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;z-index:60}
+
+/* AI 精读助手（结构化分块卡片） */
+.ai-drawer{width:430px;max-width:100vw;background:var(--card);border-left:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;z-index:60}
 .ai-drawer.hidden{display:none}
-.ai-hd{padding:10px 12px;background:linear-gradient(90deg,#1e3a5f,#0f766e);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:6px}
-.ai-modes{padding:8px 10px;border-bottom:1px solid var(--bd);display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:rgba(0,0,0,.02)}
-.ai-quote{margin:8px 10px 0;padding:8px 10px;border-left:3px solid #0284c7;background:rgba(2,132,199,.07);border-radius:5px;font-size:12px;max-height:84px;overflow-y:auto;line-height:1.5}
-.ai-msgs{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
-.amsg{border:1px solid var(--bd);border-radius:8px;padding:10px 12px;background:var(--bg);font-size:13.5px;line-height:1.72;word-break:break-word}
-.amsg.user{background:#1e3a5f;color:#fff;border-color:#1e3a5f;align-self:flex-end;max-width:90%}
-.amsg-act{margin-top:8px;padding-top:6px;border-top:1px dashed var(--bd);display:flex;gap:6px;flex-wrap:wrap}
-.ai-in{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);display:flex;gap:6px;align-items:flex-end}
-.ai-in textarea{flex:1;min-height:42px;max-height:100px;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-family:inherit;font-size:13.5px;resize:none;outline:none}
+.ai-hd{padding:10px 12px;background:linear-gradient(90deg,#1e3a5f,#0f766e);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-shrink:0}
+.ai-modes{padding:7px 10px;border-bottom:1px solid var(--bd);display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:rgba(0,0,0,.02);flex-shrink:0}
+.ai-quote-bar{margin:7px 10px 0;border:1px solid #bae6fd;border-left:3.5px solid #0284c7;background:rgba(2,132,199,.07);border-radius:6px;padding:6px 9px;font-size:12px;flex-shrink:0;cursor:pointer}
+.ai-quote-bar.hidden{display:none}
+.ai-quote-txt{margin-top:5px;max-height:110px;overflow-y:auto;line-height:1.55;color:var(--tx)}
+.ai-msgs{flex:1;min-height:0;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.amsg{border:1px solid var(--bd);border-radius:10px;padding:10px 11px;background:var(--bg);font-size:13.5px;line-height:1.68;word-break:break-word}
+.amsg.user{background:linear-gradient(135deg,#1e3a5f,#0284c7);color:#fff;border:none;align-self:flex-end;max-width:88%;padding:8px 12px}
+.ai-concl{background:#eff6ff;border-left:3.5px solid #0369a1;padding:7px 10px;border-radius:6px;font-weight:700;color:#0c4a6e;margin-bottom:8px;line-height:1.58}
+body.th-night .ai-concl{background:rgba(2,132,199,.18);color:#bae6fd}
+.ai-sec{margin-top:8px;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:var(--card)}
+.ai-sec-t{padding:5px 9px;font-weight:700;font-size:12.5px;background:#f1f5f9;color:#1e293b;border-bottom:1px solid var(--bd)}
+.ai-sec.orig .ai-sec-t{background:#e0f2fe;color:#075985}
+.ai-sec.life .ai-sec-t{background:#dcfce7;color:#166534}
+.ai-sec.paper .ai-sec-t{background:#f0fdfa;color:#0f766e}
+.ai-sec.act .ai-sec-t{background:#ede9fe;color:#5b21b6}
+.ai-sec.warn .ai-sec-t{background:#fee2e2;color:#991b1b}
+body.th-night .ai-sec-t{background:rgba(255,255,255,.08);color:#e2e8f0}
+.ai-ul{margin:0;padding:7px 11px 8px 25px}
+.ai-ul li{margin:4px 0;line-height:1.65;font-size:13px}
+.amsg-act{margin-top:8px;padding-top:7px;border-top:1px dashed var(--bd);display:flex;gap:5px;flex-wrap:wrap}
+.ai-chips{padding:5px 10px 0;display:flex;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;flex-shrink:0}
+.qchip{font-size:11px;padding:3px 9px;border-radius:12px;border:1px solid #bae6fd;background:var(--card);color:#0369a1;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.ai-in{padding:7px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);display:flex;gap:6px;align-items:flex-end;flex-shrink:0}
+.ai-in textarea{flex:1;min-height:42px;max-height:96px;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-family:inherit;font-size:13.5px;resize:none;outline:none}
+
 .mbk{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:10px}
 .mbk.hidden{display:none}
 .md{background:var(--card);color:var(--tx);width:min(680px,100%);max-height:90dvh;border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.3)}
@@ -136,7 +154,7 @@ body.zz-only-trans .zz-orig{display:none}
         <button class="btn am" onclick="openOrigSite()" title="打开三本书对应的开源交互站/方法论/图谱">🗺️ 原版交互</button>
         <button class="btn" onclick="addBookmarkHere()">🔖 书签</button>
         <button class="btn te" onclick="openAiWithChapter()">✨ 本章精讲</button>
-        <button class="btn p" onclick="togAiDrawer()">🤖 AI书童</button>
+        <button class="btn p" onclick="togAiDrawer(true)">🤖 AI书童</button>
       </div>
     </header>
 
@@ -158,7 +176,7 @@ body.zz-only-trans .zz-orig{display:none}
         </div>
         <div class="article" id="articleBody">
           <p class="rd-p">💡 提示：支持 <strong>《资治通鉴》《道德经》《毛泽东选集》</strong> 按章懒加载与本机离线缓存，自动记住阅读进度和书签。</p>
-          <p class="rd-p">💡 点顶部 <strong>「🗺️ 原版交互」</strong> 可直接切换体验三本书的开源特色项目（如通鉴人物时间轴、老子引文对话与多版本图谱、毛选51张方法论+102职场生活案例等）；不喜欢随时关闭或删掉该块即可。</p>
+          <p class="rd-p">💡 轻点任意段落或划词后，点击「AI 精讲」会按分块卡片清晰呈现；手机端按返回键会先关闭当前打开的窗口/目录，不会直接跳回造纸台账。</p>
         </div>
         <div class="chap-nav">
           <button class="btn" id="prevChapBtn" onclick="stepChap(-1)">← 上一章</button>
@@ -195,8 +213,20 @@ body.zz-only-trans .zz-orig{display:none}
       <button class="btn a" onclick="runAiMode('paper')">🏭 造纸映射</button>
       <button class="btn pu" onclick="runAiMode('growth')">🚀 能力提升</button>
     </div>
-    <div class="ai-quote hidden" id="aiQuoteBox"></div>
+    <div class="ai-quote-bar hidden" id="aiQuoteBox" onclick="togQuoteExpand()">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;color:#0369a1">
+        <span id="aiQuoteHead">📌 已选精读片段</span>
+        <span id="aiQuoteArrow" style="font-size:11px">展开原文 ▾</span>
+      </div>
+      <div class="ai-quote-txt hidden" id="aiQuoteTxt"></div>
+    </div>
     <div class="ai-msgs" id="aiMsgs"></div>
+    <div class="ai-chips">
+      <button class="qchip" onclick="quickFollow('用造纸厂车间管理或工艺控制的例子再讲一遍')">🏭 举个车间例</button>
+      <button class="qchip" onclick="quickFollow('在实际工作中反过来怎么防止踩坑？')">⚠️ 怎么防踩坑</button>
+      <button class="qchip" onclick="quickFollow('提炼成1句最顺口好记的话')">💡 一句话记住</button>
+      <button class="qchip" onclick="quickFollow('给我3条明天上班就能立刻执行的动作')">📋 明日行动</button>
+    </div>
     <div class="ai-in">
       <textarea id="aiInput" placeholder="针对当前选中段落或本章内容继续追问..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendAiFollowup();}"></textarea>
       <div style="display:flex;flex-direction:column;gap:4px">
@@ -214,7 +244,7 @@ body.zz-only-trans .zz-orig{display:none}
       <h3 id="origSiteTitle">🗺️ 开源特色交互站预览</h3>
       <div style="display:flex;gap:6px;align-items:center">
         <a class="btn a" id="origExtLink" href="#" target="_blank" style="text-decoration:none">↗ 新窗口打开</a>
-        <button class="btn" onclick="cls('origSiteModal');$('origFrame').src='about:blank'">✕ 关闭</button>
+        <button class="btn" onclick="closeOrigModal()">✕ 关闭</button>
       </div>
     </div>
     <div class="orig-tabs" id="origSiteTabs"></div>
@@ -255,7 +285,7 @@ body.zz-only-trans .zz-orig{display:none}
 const $=id=>document.getElementById(id);
 const esc=s=>s==null?"":String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 function toast(m){const t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add("hidden"),2600);}
-function cls(id){$(id).classList.add("hidden");}
+function cls(id){$(id).classList.add("hidden");syncBackGuard();}
 
 const LS_CFG="sop_reader_cfg_v1", LS_PROG="sop_reader_progress_v1", LS_BM="sop_reader_bookmarks_v1", LS_AI="sop_reader_ai_v1", MEM_KEY="sop_memories";
 const BOOKS={
@@ -264,7 +294,6 @@ const BOOKS={
   maoxuan:{id:"maoxuan",title:"毛泽东选集（1-5卷）",short:"毛泽东选集",repo:"MaoZeDongAnthology",upOwner:"weiyinfu",branch:"master",upBranch:"master",type:"maoxuan",dir:"src",localBase:"./books/maoxuan/"}
 };
 
-/* 三本书对应的开源交互站 / 方法论 / 图谱站点（可按需删改） */
 const BOOK_SITES={
   zizhitongjian:[
     {name:"🗺️ 人物与时间轴探索",url:"https://jy0284.github.io/zizhitongjian/explore/",tip:"前五卷 React+D3 人物关系图、时间轴与历史地图"},
@@ -284,7 +313,7 @@ const BOOK_SITES={
 };
 
 let cfg=loadCfg(), curBookId=cfg.lastBook||"zizhitongjian", curChapters=[], curChapIdx=0, curChapText="";
-let selParaIdxs=new Set(), selCustomText="", activeQuoteText="", aiAbortCtl=null, scrollTimer=null;
+let selParaIdxs=new Set(), selCustomText="", activeQuoteText="", aiAbortCtl=null, scrollTimer=null, quoteExpanded=false;
 
 function loadCfg(){
   try{return Object.assign({owner:"gunian1011",mode:"github",fs:17,theme:"warm",readStyle:"card",lastBook:"zizhitongjian"},JSON.parse(localStorage.getItem(LS_CFG)||"{}"));}catch(e){return {owner:"gunian1011",mode:"github",fs:17,theme:"warm",readStyle:"card",lastBook:"zizhitongjian"};}
@@ -294,6 +323,31 @@ function getProg(){try{return JSON.parse(localStorage.getItem(LS_PROG)||"{}");}c
 function setProg(p){try{localStorage.setItem(LS_PROG,JSON.stringify(p));}catch(e){}}
 function getBms(){try{return JSON.parse(localStorage.getItem(LS_BM)||"[]");}catch(e){return [];}}
 function setBms(l){try{localStorage.setItem(LS_BM,JSON.stringify(l));}catch(e){}}
+
+/* ============ [手机返回键守卫] 优先关闭当前打开的弹窗/AI抽屉/目录，不直接退回台账 ============ */
+let _ignPop=0;
+function hasOpenLayer(){
+  return !$("origSiteModal").classList.contains("hidden")
+    || !$("bmModal").classList.contains("hidden")
+    || !$("setModal").classList.contains("hidden")
+    || !$("aiDrawer").classList.contains("hidden")
+    || $("tocDrawer").classList.contains("open");
+}
+function syncBackGuard(){
+  try{
+    const open=hasOpenLayer(), hasGuard=!!(history.state&&history.state.rdGuard);
+    if(open&&!hasGuard){ history.pushState({rdGuard:1},""); }
+    else if(!open&&hasGuard){ _ignPop++; setTimeout(()=>{if(_ignPop>0)_ignPop--;},600); history.back(); }
+  }catch(e){}
+}
+window.addEventListener("popstate",()=>{
+  if(_ignPop>0){_ignPop--;return;}
+  if(!$("origSiteModal").classList.contains("hidden")){ closeOrigModal(); return; }
+  if(!$("bmModal").classList.contains("hidden")){ cls("bmModal"); return; }
+  if(!$("setModal").classList.contains("hidden")){ cls("setModal"); return; }
+  if(!$("aiDrawer").classList.contains("hidden")){ togAiDrawer(false); return; }
+  if($("tocDrawer").classList.contains("open")){ togToc(false); return; }
+});
 
 /* ============ IndexedDB 离线章节缓存 ============ */
 let rdb=null;
@@ -476,7 +530,7 @@ function renderToc(){
   $("tocList").innerHTML=list.length?list.map(({c,i})=>`<div class="cit ${i===curChapIdx?"on":""}" onclick="loadChapter(${i},0);if(window.innerWidth<=960)togToc(false)"><span>${esc(c.title)}</span>${c.sub?`<small>${esc(c.sub.slice(0,6))}</small>`:""}</div>`).join(""):`<div style="padding:14px;font-size:12px;color:var(--mu)">无匹配章节</div>`;
 }
 
-/* ============ 排版渲染（含通鉴文白对照 & 道德经译注样式） ============ */
+/* ============ 排版渲染 ============ */
 function inlineMd(s){
   return esc(s).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/\*([^*]+)\*/g,"<em>$1</em>").replace(/`([^`]+)`/g,"<code>$1</code>");
 }
@@ -569,13 +623,17 @@ function openOrigSite(){
   const sites=BOOK_SITES[curBookId]||[];
   if(!sites.length)return toast("当前书籍暂无预设外部站");
   origCurIdx=0;
-  renderOrigTabs();
   selectOrigSite(0);
   $("origSiteModal").classList.remove("hidden");
+  syncBackGuard();
+}
+function closeOrigModal(){
+  $("origSiteModal").classList.add("hidden");
+  $("origFrame").src="about:blank";
+  syncBackGuard();
 }
 function renderOrigTabs(){
-  const sites=BOOK_SITES[curBookId]||[];
-  const cur=sites[origCurIdx]||sites[0];
+  const sites=BOOK_SITES[curBookId]||[], cur=sites[origCurIdx]||sites[0];
   $("origSiteTabs").innerHTML=sites.map((s,i)=>`<button class="btn ${i===origCurIdx?"am":""}" onclick="selectOrigSite(${i})">${esc(s.name)}</button>`).join("")
     +`<span style="font-size:11.5px;color:#92400e;margin-left:auto">${esc(cur?cur.tip:"")}（若遇白屏请点右上「↗ 新窗口打开」）</span>`;
 }
@@ -631,6 +689,7 @@ function openBookmarks(){
     <button class="btn w" onclick="delBm(${i})">删</button>
   </div>`).join(""):`<div style="color:var(--mu);font-size:13px">暂无书签，阅读时点击顶部「🔖 书签」即可添加</div>`;
   $("bmModal").classList.remove("hidden");
+  syncBackGuard();
 }
 function delBm(i){const l=getBms();l.splice(i,1);setBms(l);openBookmarks();}
 
@@ -670,7 +729,7 @@ document.addEventListener("mouseup",()=>{
   if(winSel.length>=4){selCustomText=winSel;updateSelBar();}
 });
 
-/* ============ 独立 AI 精读助手 ============ */
+/* ============ 独立 AI 精读助手（结构化分块卡片 + 容错排版） ============ */
 function getAiCfg(){
   try{
     const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
@@ -698,6 +757,80 @@ function applyProxy(ep,px,prov){
   return b+"/?url="+encodeURIComponent(ep);
 }
 
+function inferSecType(title){
+  const t=String(title||"");
+  if(/原文|背景|直译|释义|核心/.test(t))return "orig";
+  if(/造纸|车间|工艺|现场|工厂|班组/.test(t))return "paper";
+  if(/生活|例子|职场|案例|对照|故事/.test(t))return "life";
+  if(/怎么|行动|建议|步骤|落地|执行|提升/.test(t))return "act";
+  if(/误区|风险|坑|注意|警惕|防/.test(t))return "warn";
+  return "orig";
+}
+function cleanItemLine(s){
+  return String(s||"").replace(/\r/g,"").replace(/^[\s•·*+\-]+/,"").replace(/^\d{1,2}[.、)）]\s*/,"").replace(/#{1,6}\s*/g,"").trim();
+}
+function formatInlineBold(s){
+  return esc(s).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/`([^`]+)`/g,"<code>$1</code>");
+}
+function parseReaderStruct(rawTxt){
+  const raw=String(rawTxt||"").replace(/\r/g,"").replace(/^```(?:json|markdown)?\s*/i,"").replace(/```$/i,"").trim();
+  const tryJson=s=>{
+    try{return JSON.parse(s);}catch(e){}
+    const fi=s.search(/\{/), li=s.lastIndexOf("}");
+    if(fi>=0&&li>fi){try{return JSON.parse(s.slice(fi,li+1).replace(/,\s*([}\]])/g,"$1"));}catch(e){}}
+    return null;
+  };
+  const obj=tryJson(raw);
+  if(obj&&(obj.conclusion||Array.isArray(obj.sections))){
+    const validTypes=["orig","life","paper","act","warn"];
+    return {
+      title:cleanItemLine(obj.title||""),
+      conclusion:cleanItemLine(obj.conclusion||obj.summary||""),
+      sections:(Array.isArray(obj.sections)?obj.sections:[]).map(sec=>{
+        const st=cleanItemLine(sec&&sec.title)||"要点";
+        const tp=validTypes.includes(sec&&sec.type)?sec.type:inferSecType(st);
+        const items=(Array.isArray(sec&&sec.items)?sec.items:[]).map(cleanItemLine).filter(Boolean);
+        return {type:tp,title:st,items};
+      }).filter(s=>s.items.length)
+    };
+  }
+  /* 容错解析 Markdown / 普通分段文本成结构化卡片（彻底去掉 ### 和零散 *） */
+  const lines=raw.split("\n").map(x=>x.trim()).filter(Boolean);
+  let conclusion="", sections=[], curSec=null;
+  const pushSec=(title)=>{
+    const t=cleanItemLine(title).replace(/\*\*/g,"");
+    curSec={type:inferSecType(t),title:t||"精读解析",items:[]};
+    sections.push(curSec);
+  };
+  for(const ln of lines){
+    if(/^#{1,6}\s+/.test(ln)||/^(?:[一二三四五六七八九十]+[、.]|\d+[.、])\s*\*\*[^*]+\*\*[:：]?$/.test(ln)){
+      pushSec(ln);
+      continue;
+    }
+    const clean=cleanItemLine(ln);
+    if(!clean)continue;
+    if(!curSec&&!conclusion&&lines.length>2){conclusion=clean.replace(/\*\*/g,"");continue;}
+    if(!curSec)pushSec("精读要点");
+    curSec.items.push(clean);
+  }
+  return {title:"",conclusion,sections:sections.filter(s=>s.items.length)};
+}
+function renderAiStructHtml(st){
+  if(!st)return "";
+  const cHtml=st.conclusion?`<div class="ai-concl">💡 ${formatInlineBold(st.conclusion)}</div>`:"";
+  const sHtml=(st.sections||[]).map(s=>`<div class="ai-sec ${esc(s.type||"orig")}"><div class="ai-sec-t">${esc(s.title)}</div><ul class="ai-ul">${s.items.map(it=>`<li>${formatInlineBold(it)}</li>`).join("")}</ul></div>`).join("");
+  return cHtml+sHtml;
+}
+function structToPlainText(st,fallback){
+  if(!st||(!st.conclusion&&!(st.sections||[]).length))return String(fallback||"").replace(/\*\*/g,"");
+  const out=[];
+  if(st.conclusion)out.push("【核心结论】\n"+st.conclusion.replace(/\*\*/g,""));
+  (st.sections||[]).forEach(s=>{
+    out.push(`【${s.title}】\n`+s.items.map((x,i)=>`${i+1}. ${x.replace(/\*\*/g,"")}`).join("\n"));
+  });
+  return out.join("\n\n");
+}
+
 function getAiHistKey(){const c=curChapters[curChapIdx];return `${curBookId}|${c?c.id:"0"}`;}
 function loadAiMsgs(){try{const all=JSON.parse(localStorage.getItem(LS_AI)||"{}");return all[getAiHistKey()]||[];}catch(e){return [];}}
 function saveAiMsgs(list){try{const all=JSON.parse(localStorage.getItem(LS_AI)||"{}");all[getAiHistKey()]=list.slice(-24);localStorage.setItem(LS_AI,JSON.stringify(all));}catch(e){}}
@@ -708,14 +841,21 @@ function renderAiMsgs(){
   $("aiModelLbl").textContent=`模型：${ac.mod} ${ac.key?"(已就绪)":"(未填Key，请先回台账配置)"}`;
   const list=loadAiMsgs(), box=$("aiMsgs");
   if(!list.length){
-    box.innerHTML=`<div class="amsg" style="color:var(--mu)">点击上方 3 个模式按钮，即可针对当前选段或整章进行解析。<br><br>本窗口<strong>完全独立</strong>，不会混入造纸工艺单数据；只有点「🏭 造纸映射」或「🚀 能力提升」时才会结合现场与管理实战。</div>`;
+    box.innerHTML=`<div class="amsg" style="color:var(--mu)">点击上方 3 个模式按钮，即可按<strong>分块卡片</strong>清晰解析当前选段或整章。<br><br>本窗口<strong>完全独立</strong>，不会混入造纸工艺单数据；只有点「🏭 造纸映射」或「🚀 能力提升」时才会结合现场与管理实战。</div>`;
     return;
   }
   box.innerHTML=list.map((m,i)=>{
     if(m.role==="user")return `<div class="amsg user">${esc(m.text)}</div>`;
-    return `<div class="amsg"><div style="white-space:pre-wrap">${esc(m.text)}</div><div class="amsg-act"><button class="btn p" style="padding:3px 8px" onclick="saveAiToReadingMem(${i},1)">💾 原文+解析存记忆</button><button class="btn te" style="padding:3px 8px" onclick="saveAiToReadingMem(${i},0)">💾 仅存解析</button></div></div>`;
+    const st=m.struct||parseReaderStruct(m.text);
+    const body=(st&&(st.conclusion||(st.sections&&st.sections.length)))?renderAiStructHtml(st):`<div style="white-space:pre-wrap">${esc(String(m.text||"").replace(/\*\*/g,""))}</div>`;
+    return `<div class="amsg">${body}<div class="amsg-act"><button class="btn" style="padding:3px 7px" onclick="copyAiMsg(${i})">📋 复制</button><button class="btn p" style="padding:3px 8px" onclick="saveAiToReadingMem(${i},1)">💾 原文+解析存记忆</button><button class="btn te" style="padding:3px 8px" onclick="saveAiToReadingMem(${i},0)">💾 仅存解析</button></div></div>`;
   }).join("");
   box.scrollTop=box.scrollHeight;
+}
+function copyAiMsg(idx){
+  const m=loadAiMsgs()[idx]; if(!m)return;
+  const txt=structToPlainText(m.struct||parseReaderStruct(m.text),m.text);
+  navigator.clipboard?.writeText(txt).then(()=>toast("📋 已复制")).catch(()=>alert(txt));
 }
 
 function togAiDrawer(force){
@@ -723,12 +863,24 @@ function togAiDrawer(force){
   const show=typeof force==="boolean"?force:d.classList.contains("hidden");
   d.classList.toggle("hidden",!show);
   if(show)renderAiMsgs();
+  syncBackGuard();
 }
 function setQuote(txt){
   activeQuoteText=String(txt||"").trim();
-  const qb=$("aiQuoteBox");
-  if(activeQuoteText){qb.textContent="📌 当前精读片段："+activeQuoteText.slice(0,220)+(activeQuoteText.length>220?"...":"");qb.classList.remove("hidden");}
-  else qb.classList.add("hidden");
+  const qb=$("aiQuoteBox"), qt=$("aiQuoteTxt");
+  if(activeQuoteText){
+    quoteExpanded=false;
+    $("aiQuoteHead").textContent=`📌 已选精读片段（${activeQuoteText.length} 字）`;
+    $("aiQuoteArrow").textContent="展开原文 ▾";
+    qt.textContent=activeQuoteText.slice(0,900)+(activeQuoteText.length>900?"...":"");
+    qt.classList.add("hidden");
+    qb.classList.remove("hidden");
+  }else qb.classList.add("hidden");
+}
+function togQuoteExpand(){
+  quoteExpanded=!quoteExpanded;
+  $("aiQuoteTxt").classList.toggle("hidden",!quoteExpanded);
+  $("aiQuoteArrow").textContent=quoteExpanded?"收起 ▲":"展开原文 ▾";
 }
 function openAiWithChapter(){setQuote(curChapText.slice(0,4500));togAiDrawer(true);runAiMode("growth");}
 function askAiSelection(mode){const txt=getSelectedText();if(!txt)return toast("请先选择一段文字");setQuote(txt);togAiDrawer(true);runAiMode(mode);}
@@ -736,16 +888,22 @@ function askAiSelection(mode){const txt=getSelectedText();if(!txt)return toast("
 function buildPrompt(mode,userFollow){
   const book=BOOKS[curBookId].short, chap=curChapters[curChapIdx]?.title||"";
   const srcText=activeQuoteText||curChapText.slice(0,4500);
+  const jsonRule=`\n【输出格式铁律】只输出纯 JSON 对象，不要任何 markdown 井号(#)或代码块外壳：
+{"title":"主题(<=16字)","conclusion":"一句话点破最核心的道理","sections":[{"type":"类型","title":"分块标题","items":["条1","条2"]}]}
+其中 type 只能选：orig(原文释义)、life(生活/职场例子)、paper(造纸实战映射)、act(今后行动步骤)、warn(误区与防坑)。`;
   if(userFollow){
-    return `你正在陪读《${book}》的「${chap}」。读者刚才精读的片段是：\n"""\n${srcText.slice(0,2500)}\n"""\n读者的追问：${userFollow}\n请直接、通俗、有深度地回答（纯文本分段，不要乱用星号）。`;
+    return `你正在陪读《${book}》的「${chap}」。读者刚才精读的片段是：\n"""\n${srcText.slice(0,2200)}\n"""\n读者的追问：${userFollow}${jsonRule}`;
   }
   if(mode==="life"){
-    return `你是一位博学且擅长用大白话讲透经典的老师。请只针对下面《${book} · ${chap}》的内容进行精讲（纯讲书本与生活处世智慧，不要扯任何造纸行业术语）：\n1. 白话直译与背景（这段在说什么）；\n2. 一句话点破核心道理；\n3. 生活中的通俗例子（举1-2个贴近日常工作生活、人情世故的具体例子）；\n4. 读这段容易踩的误区。\n原文：\n"""\n${srcText}\n"""`;
+    return `你是一位擅长用大白话讲透经典的老师。请只针对下面《${book} · ${chap}》精讲（纯讲书本与生活处世智慧，绝不提造纸行业）：
+分块要求：1. orig：白话直译与背景；2. life：1-2个日常工作/生活/人情世故的具体例子；3. warn：读这段最容易理解偏的误区。${jsonRule}\n原文：\n"""\n${srcText}\n"""`;
   }
   if(mode==="paper"){
-    return `你既精通经典，又是一位有20年经验的造纸厂工艺总工兼车间管理者。请把下面《${book} · ${chap}》的道理，毫无违和感地映射到造纸实战（如湿部化工稳态控制、盘磨与配比取舍、纸病排查优先级、跨品种转产红线、交接班与带班组管理）：\n1. 原文要点一句话；\n2. 造纸厂里的真实对应场景（遇到什么问题最像这段话）；\n3. 实战怎么用（给出可落地的现场判断或管理动作）。\n原文：\n"""\n${srcText}\n"""`;
+    return `你既精通经典，又是有20年经验的造纸厂工艺总工兼车间管理者。请把下面《${book} · ${chap}》的道理映射到造纸实战（湿部稳态、盘磨配比取舍、纸病排查、转产红线、交接班与带班组）：
+分块要求：1. orig：原文精义一句；2. paper：造纸厂最贴切的真实场景；3. act：在车间遇到类似情况时的具体做法；4. warn：管理/调机忌讳。${jsonRule}\n原文：\n"""\n${srcText}\n"""`;
   }
-  return `请帮读者把下面《${book} · ${chap}》这段内容真正学成自己的能力：\n1. 核心底层逻辑（提炼成一句好记的话）；\n2. 两个接地气例子（1个日常生活例子 + 1个造纸厂/职场管理例子）；\n3. 今后我该怎么做（给出3条具体、明天上班和生活中就能立刻用上的行动建议）。\n原文：\n"""\n${srcText}\n"""`;
+  return `请帮读者把下面《${book} · ${chap}》的内容真正学成自己的能力：
+分块要求：1. orig：原文在说什么与底层逻辑；2. life：一个接地气的生活常见例子；3. paper：一个造纸厂/职场工作例子；4. act：今后该怎么做（给3条具体、明天上班和生活中就能立刻执行的动作）；5. warn：防范的误区。${jsonRule}\n原文：\n"""\n${srcText}\n"""`;
 }
 
 async function streamAiCall(prompt,onDelta){
@@ -756,12 +914,12 @@ async function streamAiCall(prompt,onDelta){
   const hdr={"Content-Type":"application/json"};
   if(ac.prov==="gemini"){
     ep=applyProxy(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ac.mod)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(ac.key)}`,ac.aiProxy,ac.prov);
-    body={contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.5,maxOutputTokens:4096}};
+    body={contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.4,maxOutputTokens:4096}};
   }else{
     const base=ac.prov==="chatgpt"?"https://api.openai.com/v1":ac.url;
     ep=applyProxy(`${base}/chat/completions`,ac.aiProxy,ac.prov);
     hdr["Authorization"]="Bearer "+ac.key;
-    body={model:ac.mod,stream:true,temperature:0.5,messages:[{role:"user",content:prompt}]};
+    body={model:ac.mod,stream:true,temperature:0.4,messages:[{role:"user",content:prompt}]};
   }
   const r=await fetch(ep,{method:"POST",headers:hdr,body:JSON.stringify(body),signal:aiAbortCtl.signal});
   if(!r.ok)throw new Error(`HTTP ${r.status}`);
@@ -804,9 +962,18 @@ async function executeAi(label,prompt,quoteSnap){
   box.appendChild(live); box.scrollTop=box.scrollHeight;
   $("aiSendBtn").disabled=true; $("aiStopBtn").classList.remove("hidden");
   try{
-    const ans=await streamAiCall(prompt,txt=>{live.style.whiteSpace="pre-wrap";live.textContent=txt;box.scrollTop=box.scrollHeight;});
+    const ans=await streamAiCall(prompt,txt=>{
+      const st=parseReaderStruct(txt);
+      if(st&&(st.conclusion||(st.sections&&st.sections.length))){
+        live.innerHTML=renderAiStructHtml(st);
+      }else{
+        live.innerHTML=`<div style="color:var(--mu);font-size:12.5px">⏳ 正在组织结构化卡片...（已收 ${txt.length} 字）</div>`;
+      }
+      box.scrollTop=box.scrollHeight;
+    });
+    const st=parseReaderStruct(ans);
     const next=loadAiMsgs();
-    next.push({role:"ai",text:ans||"（未返回内容）",quote:quoteSnap||""});
+    next.push({role:"ai",text:structToPlainText(st,ans),struct:st,quote:quoteSnap||""});
     saveAiMsgs(next); renderAiMsgs();
   }catch(e){
     live.style.color="#b91c1c";
@@ -825,6 +992,11 @@ function runAiMode(mode){
 function sendAiFollowup(){
   const q=$("aiInput").value.trim(); if(!q)return;
   $("aiInput").value="";
+  executeAi(q,buildPrompt("follow",q),activeQuoteText);
+}
+function quickFollow(q){
+  if(!activeQuoteText&&!curChapText)return toast("请先打开一章");
+  if(!activeQuoteText)setQuote(curChapText.slice(0,4500));
   executeAi(q,buildPrompt("follow",q),activeQuoteText);
 }
 
@@ -849,7 +1021,8 @@ function saveSelectionQuote(){
 function saveAiToReadingMem(idx,withQuote){
   const m=loadAiMsgs()[idx]; if(!m)return;
   const book=BOOKS[curBookId].short, chap=curChapters[curChapIdx]?.title||"";
-  const body=(withQuote&&m.quote)?`【经典原文】\n${m.quote.slice(0,800)}\n\n【AI 精读与感悟】\n${m.text}`:m.text;
+  const cleanAns=structToPlainText(m.struct,m.text);
+  const body=(withQuote&&m.quote)?`【经典原文】\n${m.quote.slice(0,800)}\n\n${cleanAns}`:cleanAns;
   writeReadingMemory(`${book}·${chap.slice(0,18)}`,book,body,m.quote||"");
 }
 
@@ -873,8 +1046,8 @@ function applyPrefs(){
 }
 function chgFs(d){cfg.fs=Math.max(14,Math.min(24,(cfg.fs||17)+d));saveCfg();applyPrefs();}
 function cycleTheme(){const arr=["warm","day","night"];cfg.theme=arr[(arr.indexOf(cfg.theme)+1)%arr.length];saveCfg();applyPrefs();}
-function togToc(f){const el=$("tocDrawer"),mk=$("mask"),on=typeof f==="boolean"?f:!el.classList.contains("open");el.classList.toggle("open",on);mk.classList.toggle("on",on);}
-function openSettings(){$("cfgOwner").value=cfg.owner||"gunian1011";$("cfgMode").value=cfg.mode||"github";$("setModal").classList.remove("hidden");}
+function togToc(f){const el=$("tocDrawer"),mk=$("mask"),on=typeof f==="boolean"?f:!el.classList.contains("open");el.classList.toggle("open",on);mk.classList.toggle("on",on);syncBackGuard();}
+function openSettings(){$("cfgOwner").value=cfg.owner||"gunian1011";$("cfgMode").value=cfg.mode||"github";$("setModal").classList.remove("hidden");syncBackGuard();}
 function saveSettings(){cfg.owner=$("cfgOwner").value.trim()||"gunian1011";cfg.mode=$("cfgMode").value;saveCfg();cls("setModal");switchBook(curBookId);}
 function importLocalBook(e){
   const f=e.target.files[0]; if(!f)return;
