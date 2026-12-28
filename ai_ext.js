@@ -1,4 +1,10 @@
 const VERSION_LOGS=[
+  {v:"V16.15",d:"2026-12-28",items:[
+    "新增经典精读独立阅读器(reader.html)：支持《资治通鉴》《道德经》《毛泽东选集》按章懒加载与离线缓存、断点续读、书签、选段/整章 AI 三模式精讲（通俗生活例 / 造纸实战映射 / 能力提升行动）",
+    "记忆本拆分为「🏭 造纸记忆」与「📖 阅读记忆」两个独立模块，互不混淆，阅读进度/书签/阅读记忆同步接入云备份",
+    "跨天/跨次「制浆 + 纸机」智能合并：今天只传制浆、明天传纸机（或相反）自动识别并互补合并，占位符「—」可被真实数据补全，不再当重复记录跳过；「实际生产」页新增手动「🔗 合并制浆+纸机」",
+    "修复「AI 识别工艺与生产要素（逐项入栏）」撑爆模板与长单元格留白：短参数四列并排，长分析转为独立卡片，对齐 A4 纸宽与手机端"
+  ]},
   {v:"V16.14",d:"2026-12-28",items:[
     "分析卡删除按钮只显示「🗑 删除」，去掉“本卡”字样，仍只删本条分析卡、不动生产台账班次",
     "AI 识图弹窗底部日志输出栏加高：固定 210px 且不再被弹窗压缩，多行识别进度滚动查看更清楚",
@@ -278,11 +284,11 @@ function normPmLayers(layers){
   const fi=idxOf("面"), ci=idxOf("衬");
   if(fi<0||ci<0||fi===ci) return arr;
   const face=arr[fi], liner=arr[ci];
-  const filled=arr.filter(hasData).length;              /* 有实质数据的层数 */
-  const isTriple=(filled<=3)||!hasData(face)||!hasData(liner);   /* 只有三网才可能面=衬 */
-  if(!isTriple) return arr;                             /* 四网：面、衬各自都有数据 → 分开不合并 */
+  const filled=arr.filter(hasData).length;
+  const isTriple=(filled<=3)||!hasData(face)||!hasData(liner);
+  if(!isTriple) return arr;
   const merged={...face,...liner,layer:"衬"};
-  LK.forEach(k=>{ merged[k]=String(liner[k]||"").trim()?liner[k]:(face[k]||""); });  /* 衬优先，衬空则用面补 */
+  LK.forEach(k=>{ merged[k]=String(liner[k]||"").trim()?liner[k]:(face[k]||""); });
   const res=arr.slice();
   res.splice(fi,1,merged);
   res.splice(ci,1);
@@ -292,7 +298,6 @@ function normPmLayers(layers){
 function normRec(raw,tm,extra){
   const r=raw||{},cs=v=>cleanTxt(v);
   const rawDate=cs(r.dateRaw), pd=normDateStrict(rawDate)||normDateStrict(r.date), tdNow=todayStr(), date=pd||tdNow;
-  /* 原图无日期原文、且结果恰好等于今天 → 视为"未读到，需人工确认"，绝不静默当成当天 */
   const dateGuessed=(pd&&(rawDate||pd!==tdNow))?"":1;
   const shift=normShift(r.shift||(String(r.label||"").match(/(早|中|夜|白|晚)班?/)||[])[0]);
   const p=r.pmSummary||{}, g=r.pulpLog||{}, l=r.labResults||{};
@@ -368,7 +373,7 @@ function getActiveAiCfg(){
 }
 function applyAiProxy(targetEp,proxyStr,prov){
   const px=String(proxyStr||"").trim();
-  if(!px||(prov==="openai")) return targetEp; // 国内接口直连更快，海外 Gemini/ChatGPT 走代理
+  if(!px||(prov==="openai")) return targetEp;
   if(px.includes("{url}")) return px.replace("{url}",encodeURIComponent(targetEp));
   if(/url=$/i.test(px)) return px+encodeURIComponent(targetEp);
   const base=px.replace(/\/+$/,"");
@@ -525,7 +530,7 @@ function openGai(){
   refreshAiBadges();
   const tg=$("gProdTarget");
   tg.innerHTML=`<option value="__auto__">🤖 AI逐条智能匹配对应工艺单（推荐）</option>`+all.map(s=>`<option value="${esc(s.id)}">[${esc(s.date||"")}] ${esc(s.title)} (${esc(s.specs||"")})</option>`).join("");
-  tg.value="__auto__"; /* V15.7：默认走逐条智能匹配，绝不默认挂到当前/最新工艺单 */
+  tg.value="__auto__";
   $("gProdTBox").classList.toggle("hidden",$("gMode").value!=="prod");
   $("gLogBox").innerHTML=""; $("gLogBox").classList.add("hidden");
   $("gRunProg").classList.add("hidden"); hideGaiErr();
@@ -565,7 +570,7 @@ function postJsonXhr(url,headers,bodyObj,prov,mod,onUp,onWait){
     const startWait=()=>{stop();if(typeof onWait==="function")timer=setInterval(()=>onWait(((Date.now()-t0)/1000).toFixed(1),recv),500);};
     xhr.open("POST",url,true);
     Object.entries(headers||{}).forEach(([k,v])=>xhr.setRequestHeader(k,v));
-    xhr.timeout=240000; // 延长至 240 秒防长图片/深思考超时
+    xhr.timeout=240000;
     xhr.upload.onprogress=ev=>{if(ev.lengthComputable&&typeof onUp==="function")onUp(ev.loaded,ev.total);};
     xhr.upload.onloadend=()=>{if(!upDone){upDone=true;startWait();}};
     xhr.onprogress=ev=>{recv=ev.loaded;};
@@ -677,7 +682,6 @@ async function callGai(prompt,imgs,opts={}){
 function smartMatchSheet(rec){
   if(!all.length) return {sheet:null,score:-1,reason:"库里还没有工艺单"};
   const KW=[["手工烟",20],["红烟",20],["黄金叶",18],["本白",18],["防伪",16],["白芯",12],["烟包",12],["烟标",12],["康美",12],["利乐",12],["液包",12],["液体包",12],["本色",10],["纸杯",12],["咖啡杯",12],["重包",12],["白卡",12],["食品卡",12],["防爆",14],["框架",10],["紫江",14],["紫丹",12],["吉宏",10],["庞度",10],["普乐",10],["淋膜",10],["转移",10],["凹印",10],["胶印",8],["高松",10],["万国",10],["金上海",12],["金鱼",10],["颜店",8],["天成",8]];
-  /* [V16.13] 品类家族：名称相近、有简写时按最靠前的一张处理，但绝不允许跨族硬套（白芯的塞进牛底、液包塞进烟包之类） */
   const FAM=[["白芯","白面","白卡","食品卡","涂布白","白底"],["牛底","牛卡","牛皮","本色","未漂","全木浆"],["液包","液体包","康美","利乐","无菌包"],["纸杯","咖啡杯","淋膜杯"],["烟包","烟标","接装纸","成型纸"],["重包","重袋"],["防爆","防爆浆"]];
   const famOf=t=>{const st=new Set();FAM.forEach((g,gi)=>{if(g.some(k=>t.includes(k)))st.add(gi);});return st;};
   const gtTxt=(((rec.grade||"")+" "+(rec.categoryHint||"")+" "+(rec.label||""))).toLowerCase();
@@ -690,7 +694,7 @@ function smartMatchSheet(rec){
     const csTxt=(sh.paperMachine?.customerSpecs||[]).map(c=>`${c.customer||""} ${c.craft||""}`).join(" ");
     const st=(((sh.category||"")+" "+(sh.title||"")+" "+(sh.subtitle||"")+" "+(sh.specs||"")+" "+csTxt+" "+((sh.lines||[]).map(l=>l.furnish||"").join(" ")))).toLowerCase();
     const stFam=famOf(st);
-    if(gtFam.size&&stFam.size&&![...gtFam].some(x=>stFam.has(x))) return;   /* 品类不同族：直接排除，不参与打分 */
+    if(gtFam.size&&stFam.size&&![...gtFam].some(x=>stFam.has(x))) return;
     let kwHit=0;
     KW.forEach(([k,w])=>{ if(gtTxt.includes(k)&&st.includes(k)){ sc+=w; kwHit++; why.push(k); } });
     if(!gtTxt.includes("手工烟")&&!gtTxt.includes("红烟")&&st.includes("手工烟")) sc-=8;
@@ -704,7 +708,6 @@ function smartMatchSheet(rec){
   });
   if(!cands.length) return {sheet:null,score:0,reason:"库里有工艺单但品类不符（如白芯 vs 牛底），请手动选择"};
   const top=Math.max(...cands.map(c=>c.sc));
-  /* 分数相差 3 分以内视为"名称相近/简写"，取库里最靠前（列表最新在前）的那张；不偏到别的纸种去 */
   const near=cands.filter(c=>c.sc>=top-3).sort((a,b)=>a.si-b.si);
   const pick=near[0];
   if(!pick||pick.sc<10) return {sheet:null,score:pick?pick.sc:0,reason:(pick&&pick.sc>0)?"纸种/克重匹配度过低，需人工确认":"未匹配到纸种或克重"};
@@ -720,7 +723,6 @@ function aiRecKey(r){
   return d+"|"+normShift(r&&r.shift);
 }
 function findDupRecord(rec){
-  /* 同一条生产记录（日期+班次）只允许存在于一个工艺单里 */
   const k=aiRecKey(rec); if(!k||k.charAt(0)==="|") return null;
   for(const s of all){
     const hit=(s.productionRecords||[]).find(x=>aiRecKey(x)===k);
@@ -728,21 +730,51 @@ function findDupRecord(rec){
   }
   return null;
 }
-/* ===== [V16.8] 同班次「制浆 + 纸机」两份记录合并为一条（只互补填空，不改字段结构） ===== */
+
+/* ===== [V16.15] 跨天/跨次「制浆 + 纸机」互补合并（含占位符判断、相邻夜班检测） ===== */
+const isEmptyProdVal=v=>{const s=String(v==null?"":v).trim();return !s||/^[—\-–/]+$/.test(s)||/^(无|未填|空白|未测|待补)$/.test(s);};
 function prodPartKind(r){
-  const hasPM=!!((r.pmSummary&&Object.keys(r.pmSummary).some(k=>String(r.pmSummary[k]||"").trim()))||((r.pmLayers||[]).length));
+  const hasPM=!!((r.pmSummary&&Object.keys(r.pmSummary).some(k=>!isEmptyProdVal(r.pmSummary[k])))||((r.pmLayers||[]).length));
   const hasPulp=!!(r.pulpLog&&(((r.pulpLog.refining||[]).length)||((r.pulpLog.ratioTimeline||[]).length)));
   return {hasPM,hasPulp};
 }
 function fillBlank(dst,src){
   if(!dst) dst={};
   Object.keys(src||{}).forEach(k=>{
-    const sv=String(src[k]==null?"":src[k]).trim();
-    if(!sv) return;
-    const dv=String(dst[k]==null?"":dst[k]).trim();
-    if(!dv) dst[k]=src[k];
+    if(isEmptyProdVal(src[k])) return;
+    if(k==="note"||k==="shiftInsight"){
+      if(isEmptyProdVal(dst[k])) dst[k]=src[k];
+      else if(String(dst[k]).indexOf(String(src[k]).trim())<0) dst[k]=String(dst[k]).trim()+"\n"+String(src[k]).trim();
+      return;
+    }
+    if(isEmptyProdVal(dst[k])) dst[k]=src[k];
   });
   return dst;
+}
+function prodGapInfo(ex,inc){
+  const e=prodPartKind(ex), i=prodPartKind(inc);
+  if(e.hasPulp&&!e.hasPM&&i.hasPM) return {canMerge:true,reason:"已有制浆，本次补全纸机"};
+  if(e.hasPM&&!e.hasPulp&&i.hasPulp) return {canMerge:true,reason:"已有纸机，本次补全制浆"};
+  const hasBlankFill=(objA,objB)=>Object.keys(objB||{}).some(k=>!isEmptyProdVal(objB[k])&&isEmptyProdVal((objA||{})[k]));
+  if(hasBlankFill(ex.pmSummary,inc.pmSummary)||hasBlankFill(ex.labResults,inc.labResults)||(!(ex.pmLayers||[]).length&&(inc.pmLayers||[]).length)||(!((ex.pulpLog&&ex.pulpLog.refining)||[]).length&&((inc.pulpLog&&inc.pulpLog.refining)||[]).length)){
+    return {canMerge:true,reason:"同班次互补空缺字段"};
+  }
+  return {canMerge:false,reason:""};
+}
+function findNearComplementary(rec,targetSheetId){
+  const sh=all.find(x=>x.id===targetSheetId); if(!sh) return null;
+  const rSh=normShift(rec.shift), iKind=prodPartKind(rec);
+  const d1=new Date(normDate(rec.date)+"T00:00:00").getTime();
+  for(const ex of (sh.productionRecords||[])){
+    if(normShift(ex.shift)!==rSh) continue;
+    const d2=new Date(normDate(ex.date)+"T00:00:00").getTime();
+    if(Math.abs(d1-d2)>86400000*1.5) continue;
+    const eKind=prodPartKind(ex);
+    if((eKind.hasPulp&&!eKind.hasPM&&iKind.hasPM&&!iKind.hasPulp)||(eKind.hasPM&&!eKind.hasPulp&&iKind.hasPulp&&!iKind.hasPM)){
+      return {sheet:sh,rec:ex,reason:`相邻日同班次补全(${ex.date} ${ex.shift})`};
+    }
+  }
+  return null;
 }
 function mergeProdRec(base,add){
   const b=base,a=add||{};
@@ -770,8 +802,10 @@ function mergeProdRec(base,add){
   (a.insightItems||[]).forEach(x=>{ if(x&&insBase.indexOf(x)<0) insBase.push(x); });
   b.insightItems=insBase;
   if(!String(b.grade||"").trim()&&String(a.grade||"").trim()) b.grade=a.grade;
+  b.updatedAt=Date.now();
   return b;
 }
+
 function renderGaiPreview(){
   const pb=$("gPreviewBox"), p=window._gaiPending; if(!pb||!p) return;
   if(p.mode==="sop"){
@@ -787,7 +821,7 @@ function renderGaiPreview(){
     const kvTable=(obj,map)=>{
       const keys=Object.keys(obj||{}).filter(kk=>map[kk]&&String(obj[kk]||"").trim());
       if(!keys.length) return `<div style="font-size:11.5px;color:#b45309;padding:2px 0">原图该项未读到</div>`;
-      return `<div class="tw"><table class="prt"><tbody>${keys.map(kk=>`<tr><td class="cc" style="width:38%"><strong>${esc(map[kk])}</strong></td><td>${esc(obj[kk])}</td></tr>`).join("")}</tbody></table></div>`;
+      return `<div class="tw"><table class="prt" style="width:100%;table-layout:fixed"><tbody>${keys.map(kk=>`<tr><td class="cc" style="width:36%"><strong>${esc(map[kk])}</strong></td><td style="white-space:normal;word-break:break-word">${esc(obj[kk])}</td></tr>`).join("")}</tbody></table></div>`;
     };
     const listTable=(rows,map,title)=>{
       const list=(rows||[]).filter(x=>x&&Object.keys(map).some(kk=>String(x[kk]||"").trim()));
@@ -801,15 +835,16 @@ function renderGaiPreview(){
       const ck=tgt?chkMatch(tgt,r.date,r.grade):{ok:false,msg:"⚠️ 未匹配到工艺单，请手动选择"};
       const mtag=it.match&&it.match.auto?(it.match.reason?`（AI匹配：${esc(it.match.reason)}）`:""):"（手动指定）";
       const dupTip=it.dup?`<div class="mb w" style="margin:0 0 7px">⚠️ 该班次已存在于《${esc(it.dup.title)}》${it.dup.date?"（"+esc(it.dup.date)+"）":""}，不会重复入库：同一条记录只保留在一个工艺单中</div>`:(it.dupSame?`<div class="mb w" style="margin:0 0 7px">⚠️ 本次识别出重复班次，已自动取消勾选</div>`:"");
+      const mtTip=it.mergeTarget?`<div class="mb ok" style="margin:0 0 7px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><span>🔗 跨次自动合并：将与《${esc(it.mergeTarget.title)}》已有「${esc(it.mergeTarget.date)} ${esc(it.mergeTarget.shift)}」合并（${esc(it.mergeTarget.reason)}）</span><label style="font-size:11.5px;cursor:pointer"><input type="checkbox" ${it.mergeTarget.useMerge!==false?"checked":""} onchange="window._gaiPending.items[${idx}].mergeTarget.useMerge=this.checked" /> 合并补全</label></div>`:"";
       const insItems=(r.insightItems||[]).filter(x=>String(x||"").trim());
       const mgTip=(it.mergedCount>1)?`<div class="mb ok" style="margin:0 0 7px">🔗 同班次「制浆 + 纸机」共 ${it.mergedCount} 份已合并为 1 条（按原台账框架落位，结构不改）</div>`:"";
       const ins=insItems.length?`<div class="st prt" style="margin:9px 0 4px"><span>本班分析结论</span></div><ol class="acl" style="font-size:12.5px;line-height:1.68;padding-left:20px;margin:0">${insItems.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:(String(l.shiftInsight||"").trim()?`<div style="font-size:12px;line-height:1.62;color:#0369a1;margin-top:6px"><strong>本班分析结论：</strong>${esc(l.shiftInsight)}</div>`:"");
-      return `<div class="cbx" style="background:#fff;margin-bottom:9px;border-color:${it.dup?"#fca5a5":(tgt?"#93c5fd":"#f59e0b")}">
+      return `<div class="cbx" style="background:#fff;margin-bottom:9px;border-color:${it.dup?"#fca5a5":(it.mergeTarget?"#10b981":(tgt?"#93c5fd":"#f59e0b"))}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">
           <label style="font-weight:700;color:var(--p);display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" ${it.checked?"checked":""} onchange="window._gaiPending.items[${idx}].checked=this.checked" /> 记录 #${idx+1}</label>
           <span class="${ck.ok?"bok":"bwn"}">${esc(ck.msg)}</span>
         </div>
-        ${dupTip}${mgTip}
+        ${dupTip}${mtTip}${mgTip}
         <div class="fg3" style="margin-bottom:6px">
           <div class="fgr"><label>日期${r.dateGuessed?' <span style="color:#dc2626">⚠️原图未读到，请改</span>':""}</label><input style="${r.dateGuessed?"border-color:#dc2626;background:#fef2f2":""}" value="${esc(r.date)}" oninput="window._gaiPending.items[${idx}].rec.date=this.value;window._gaiPending.items[${idx}].rec.dateGuessed=0" /></div>
           <div class="fgr"><label>班别</label><input value="${esc(r.shift)}" oninput="window._gaiPending.items[${idx}].rec.shift=this.value" /></div>
@@ -849,15 +884,41 @@ async function commitGaiPending(){
       if(noTg.length) return alert(`有 ${noTg.length} 条记录还没有归属工艺单，请在预览里逐条选择后再入库（不会自动挂到最新工艺单）。`);
       const gd=chosen.filter(x=>x.rec&&x.rec.dateGuessed);
       if(gd.length&&!confirm(`有 ${gd.length} 条记录的日期在原图中未读到、当前显示的是今天。确定按此日期入库吗？（建议先在预览里改成正确日期）`)) return;
-      let added=0, skipped=0, lastSheet=null; const touched=new Map();
+      let added=0, merged=0, skipped=0, lastSheet=null; const touched=new Map();
       for(const it of chosen){
         const r=it.rec, tg=all.find(x=>x.id===it.targetId); if(!tg) continue;
         r.date=normDateStrict(r.date)||normDate(r.date); r.dateGuessed=0; r.shift=normShift(r.shift);
         r.label=`${r.date.slice(5)} ${r.shift}${r.grade?" ("+r.grade.slice(0,12)+")":""}`;
+
+        let mergedThis=false;
+        if(it.mergeTarget&&it.mergeTarget.useMerge!==false){
+          const mSh=all.find(x=>x.id===it.mergeTarget.sheetId)||tg;
+          const mRec=(mSh.productionRecords||[]).find(x=>x.id===it.mergeTarget.recId)||(findDupRecord(r)?.rec);
+          if(mRec){
+            const pure={...r}; delete pure.insightItems;
+            mergeProdRec(mRec,pure);
+            if(p.craft&&p.craft.length) applyAiCraft(mSh,p.craft);
+            mSh.updatedAt=Date.now(); await dbPut(mSh); lastSheet=mSh; merged++; mergedThis=true;
+            const tk=touched.get(mSh.id)||{sheetId:mSh.id,recs:[]}; tk.recs.push(mRec); touched.set(mSh.id,tk);
+          }
+        }
+        if(mergedThis) continue;
+
         const dupHit=findDupRecord(r);
-        if(dupHit){ skipped++; continue; }   /* 同一日期+班次只入库一个工艺单，重复不再写入 */
+        if(dupHit){
+          const gap=prodGapInfo(dupHit.rec,r);
+          if(gap.canMerge){
+            const pure={...r}; delete pure.insightItems;
+            mergeProdRec(dupHit.rec,pure);
+            if(p.craft&&p.craft.length) applyAiCraft(dupHit.sheet,p.craft);
+            dupHit.sheet.updatedAt=Date.now(); await dbPut(dupHit.sheet); lastSheet=dupHit.sheet; merged++;
+            const tk=touched.get(dupHit.sheet.id)||{sheetId:dupHit.sheet.id,recs:[]}; tk.recs.push(dupHit.rec); touched.set(dupHit.sheet.id,tk);
+            continue;
+          }
+          skipped++; continue;
+        }
+
         const pure={...r}; delete pure.insightItems;
-        /* [V16.8] 识别内容严格按原有台账框架落位：字段沿用原契约，不新增列、不改表格结构与尺寸 */
         tg.productionRecords=[{...pure,id:"rec-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),updatedAt:Date.now()},...(tg.productionRecords||[])];
         if(p.craft&&p.craft.length) applyAiCraft(tg,p.craft);
         tg.updatedAt=Date.now(); await dbPut(tg); lastSheet=tg; added++;
@@ -865,13 +926,12 @@ async function commitGaiPending(){
       }
       window._gaiPending=null; $("gPreviewBox").classList.add("hidden");
       if(lastSheet){all=sortSheets(await dbAll());actId=lastSheet.id;rSb();swV("production",0);autoP();}
-      /* [V16.8] 全部班次入库后统一做跨班次综合分析（遇到的问题 / 后续预测 / 不达工艺单需整改指标），写入分析页 */
       let nCards=0;
-      if(added&&touched.size) nCards=await prodAiBatchAnalysis([...touched.values()],p.tm);
+      if((added||merged)&&touched.size) nCards=await prodAiBatchAnalysis([...touched.values()],p.tm);
       if($("gText"))$("gText").value="";
       if(nCards) swV("analysis");
       cls("gaiM");
-      toast(`✅ 已入库 ${added} 条记录${skipped?`，跳过 ${skipped} 条重复班次`:""}${nCards?`，已追加 ${nCards} 条跨班次分析`:""}`);
+      toast(`✅ 入库 ${added} 条${merged?`，合并补全 ${merged} 条`:""}${skipped?`，跳过 ${skipped} 条重复`:""}${nCards?`，已追加 ${nCards} 条综合分析`:""}`);
     }
   }catch(e){alert("写入失败："+e.message);}
 }
@@ -997,7 +1057,6 @@ async function runGai(){
 【本厂参考工艺单】：\n${refCtx}${extraLine}`;
 
       let rawList=[], craft=[];
-      /* [V16.9] 不限制张数：上传多少张就一次性全部提交给模型识别，不再分批排队、不设上限 */
       const batchOut=[];
       const sendImgs=async(imgs,start,tagPfx)=>{
         if(!imgs.length) return;
@@ -1026,7 +1085,6 @@ async function runGai(){
         }catch(e){ addLog(lb,`${rr.tag} 结果解析失败：${e.message}`); }
       });
       if(!rawList.length) throw new Error("未识别到有效班次记录");
-      /* [V16.8] 同一日期+班次若识别出「制浆」「纸机」两份（分别拍照或上下半页），先合并成一条再进预览 */
       const mergeMap=new Map(), mergeCnt=new Map(), mergedRecs=[];
       rawList.map(raw=>normRec(raw,tm,extra)).forEach(rec=>{
         const k=aiRecKey(rec);
@@ -1041,14 +1099,23 @@ async function runGai(){
         const tg=mm.sheet||null;
         return {checked:true,rec,targetId:tg?tg.id:"",mergedCount:mergeCnt.get(rec)||1,match:{score:mm.score||0,reason:mm.reason||"",auto:selTarget==="__auto__"}};
       });
-      /* 去重：同一条记录（日期+班次）只入库一个工艺单；本次重复识别出来的也自动取消勾选 */
       const seenKeys=new Set();
       items.forEach(it=>{
         const dup=findDupRecord(it.rec);
         if(dup){
-          it.checked=false;
-          it.dup={sheetId:dup.sheet.id,title:dup.sheet.title,date:dup.sheet.date||""};
-          if(!it.targetId) it.targetId=dup.sheet.id;
+          const gap=prodGapInfo(dup.rec,it.rec);
+          if(gap.canMerge){
+            it.checked=true;
+            it.mergeTarget={sheetId:dup.sheet.id,recId:dup.rec.id,title:dup.sheet.title,date:dup.rec.date,shift:dup.rec.shift,reason:gap.reason,useMerge:true};
+            it.targetId=dup.sheet.id;
+          }else{
+            it.checked=false;
+            it.dup={sheetId:dup.sheet.id,title:dup.sheet.title,date:dup.sheet.date||""};
+            if(!it.targetId) it.targetId=dup.sheet.id;
+          }
+        }else if(it.targetId){
+          const near=findNearComplementary(it.rec,it.targetId);
+          if(near) it.mergeTarget={sheetId:near.sheet.id,recId:near.rec.id,title:near.sheet.title,date:near.rec.date,shift:near.rec.shift,reason:near.reason,useMerge:true};
         }
         const kk=aiRecKey(it.rec);
         if(seenKeys.has(kk)){ it.checked=false; it.dupSame=1; } else seenKeys.add(kk);
@@ -1145,7 +1212,7 @@ function ensureChat(){
 }
 function newChatSess(){const cs=getChats(),id="ch-"+Date.now();cs.unshift({id,title:"对话 "+new Date().toTimeString().slice(0,5),updatedAt:Date.now(),msgs:[]});svChats(cs);curChatId=id;localStorage.setItem("sop_cur_chat",id);rWs();autoP();}
 function selChatSess(id){curChatId=id;localStorage.setItem("sop_cur_chat",id);rWs();}
-function delChatSess(id,e){if(e)e.stopPropagation();let cs=getChats();if(cs.length<=1)return toast("至少保留一个对话",1);cs=cs.filter(x=>x.id!==id);svChats(cs);curChatId=cs[0].id;localStorage.setItem("sop_cur_chat",curChatId);rWs();autoP();}
+function delChatSess(id,e){if(e)e.stopPropagation();let cs=getChats();if(cs.length<=1)return toast("至少保留一个对话",1);cs=cs.filter(x=>x.id!==id);svChats(cs);curChatId=cs[0].id;localStorage.setItem("sop_cur_chat",id);rWs();autoP();}
 function onChatSheetChange(val){chatSheetId=val;rWs();}
 function togChatCtx(v){chatKeepCtx=!!v;localStorage.setItem("sop_chat_ctx",v?"1":"0");}
 function togChatOpt(){chatOptOpen=!chatOptOpen;$("chatOptDrawer")?.classList.toggle("hidden",!chatOptOpen);}
@@ -1339,7 +1406,7 @@ window.addEventListener("paste",e=>{
 refreshAiCfgEncCache();
 boot();
 
-/* [V16.13] 删除按钮收敛：同一张分析卡片只保留系统自带的一个（删本条分析卡），自定义插件重复注入的删除按钮自动移除 */
+/* [V16.13] 删除按钮收敛 */
 (function(){
   const fix=()=>{
     const ws=document.getElementById("ws"); if(!ws) return;
