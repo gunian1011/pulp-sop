@@ -50,7 +50,7 @@ body{font-family:"Microsoft YaHei","PingFang SC","SimHei",sans-serif;background:
 .prog-bar{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#0284c7,#38bdf8);width:0%;transition:width .25s}
 .prog-bar.run{background:linear-gradient(90deg,#0f766e,#14b8a6)}
 .prog-wrap span{position:relative;z-index:2;font-size:11px;font-weight:700;color:#0f172a}
-.ai-log{background:#0f172a;color:#38bdf8;font-family:Consolas,monospace;font-size:11.5px;line-height:1.55;padding:9px 10px;border-radius:6px;height:112px;overflow-y:auto;border:1px solid #334155}
+.ai-log{background:#0f172a;color:#38bdf8;font-family:Consolas,monospace;font-size:11.5px;line-height:1.55;padding:9px 10px;border-radius:6px;height:210px;min-height:170px;flex:0 0 auto;overflow-y:auto;border:1px solid #334155}
 .drag-on{background:#dbeafe!important;border-color:#0284c7!important;box-shadow:inset 0 0 0 2px #38bdf8}
 
 /* 弹性纸张与班次按钮 */
