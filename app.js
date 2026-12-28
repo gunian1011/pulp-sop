@@ -315,7 +315,7 @@ function rSb(){
 
 async function delAnaCard(idx){
   const s=all.find(x=>x.id===actId); if(!s||!Array.isArray(s.analysis)) return;
-  if(!confirm("确定删除这条分析卡片吗？")) return;
+  if(!confirm("确定删除这条分析卡片吗？\n（只删这张卡片，不影响实际生产台账的班次记录）")) return;
   s.analysis.splice(idx,1); s.updatedAt=Date.now();
   await dbPut(s); rWs(); autoP(); toast("已删除该条分析");
 }
@@ -390,7 +390,7 @@ function rWs(){
     const tm=c.createdAt||s.date||"历史分析";
     /* V15.9：班次结论卡片标题已由左侧时间标签给出日期，标题里不再重复日期 */
     const cTitle=String(c.title||"").replace(/^🏭\s*\d{4}-\d{2}-\d{2}\s*/,"🏭 ");
-    const delBtn=c._origIdx>=0?`<button class="btn d no-print" style="padding:1px 7px;font-size:11px" onclick="delAnaCard(${c._origIdx})">🗑️ 删除</button>`:"";
+    const delBtn=c._origIdx>=0?`<button class="btn d no-print" style="padding:1px 7px;font-size:11px" onclick="delAnaCard(${c._origIdx})" title="只删除这一条分析卡片，不会删除生产台账里的班次记录">🗑️ 删除</button>`:"";
     return `<div class="ac ${esc(c.type||(i===0?"engine":(i===1?"linkage":(i===2?"control":"field"))))}"><h4><span><span class="time-tag">🕒 ${esc(tm)}</span>${esc(cTitle)}</span>${delBtn}</h4><ol class="acl">${(c.items||[]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`;
   }).join("");
   ws.innerHTML=`<div class="jc no-print"><span>🔍 动态引擎实时预测 + 历次分析（最新在最前）</span><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn ai" id="reanaBtn" onclick="reanalyzeSheet()">🔄 AI更新分析</button><button class="btn a" onclick="openQi()">📥 导入分析JSON</button><button class="btn" style="border-color:#0369a1;color:#0369a1" onclick="openRole()">👷 岗位分析</button><button class="btn pu" onclick="openDf()">🩺 纸病百科</button></div></div><div class="page"><header class="dh pmh"><div><h1>${esc(s.title)} · 动态分析与纸病预测</h1><div class="dhs">实时引擎趋势研判 + 按时间倒序的历史分析追踪</div></div><div class="dhm">分析卡片 <strong>${allCards.length} 项</strong></div></header><div class="ac risk"><h4><span class="time-tag">🕒 实时</span>🔮 动态纸病与趋势风险预测</h4><ul>${da.predict.map(t=>`<li>${t}</li>`).join("")}</ul></div><div class="ac control"><h4><span class="time-tag">🕒 实时</span>🧪 湿部化工与助剂评估</h4><ul>${da.chem.map(t=>`<li>${t}</li>`).join("")}</ul></div><div class="ac engine"><h4><span class="time-tag">🕒 实时</span>⚙️ 制浆配比与磨浆研判</h4><ul>${da.pulp.map(t=>`<li>${t}</li>`).join("")}</ul></div>${cds}</div>`;

@@ -1,4 +1,9 @@
 const VERSION_LOGS=[
+  {v:"V16.13",d:"2026-12-28",items:[
+    "面/衬层按网数归位：三网纸的「面」与「衬」是同一层，识别时只出一行并统一写到「衬」；四网纸面、衬各自有配比/绝干/流量数据时才分开保留两行（识别提示词与入库前规范化双层把关）",
+    "工艺单归属更稳：名称相近或简写时按列表最靠前（最新在前）的那张匹配，分数接近(3分内)不再随便跳到别的单子；品类不同直接排除，如白芯不会挂到牛底、液包不会挂到烟包",
+    "分析卡删除按钮收敛：同一张卡片只保留系统自带的一个，插件重复注入的删除按钮自动移除，按钮改名为「🗑 删除本卡」并注明只删分析卡、不动生产台账班次"
+  ]},
   {v:"V16.12",d:"2026-12-28",items:[
     "手机端表格内容能一行的不再折行：单元格取消自动换行，表格按内容撑宽，超出屏幕左右滑动查看",
     "跨列的长文本（压榨线压、烘缸温压、原料与切换等）仍保留折行，避免个别超长格把整表拉到过宽",
@@ -257,6 +262,27 @@ function prepImgForAi(dataUrl,maxEdge=2048,quality=0.88){
 }
 async function prepImgsForAi(list){const out=[];for(const u of (list||[]))out.push(await prepImgForAi(u));return out;}
 
+/* [V16.13] 三网纸：面层与衬层是同一样东西，统一并到「衬」一行；四网纸（面/衬/芯/底 各有实质数据）才分开保留 */
+function normPmLayers(layers){
+  const LK=["ratio","dry","wtFlow","jwHead","currFreq","ph","alum","pid","rosin","blade","defoam"];
+  const hasData=x=>LK.some(k=>String((x&&x[k])||"").trim());
+  const arr=(layers||[]).filter(x=>x&&String(x.layer||"").trim()).map(x=>({...x}));
+  if(arr.length<2) return arr;
+  const idxOf=nm=>arr.findIndex(x=>{const l=String(x.layer||"").replace(/\s/g,"");return l===nm||l===nm+"层";});
+  const fi=idxOf("面"), ci=idxOf("衬");
+  if(fi<0||ci<0||fi===ci) return arr;
+  const face=arr[fi], liner=arr[ci];
+  const filled=arr.filter(hasData).length;              /* 有实质数据的层数 */
+  const isTriple=(filled<=3)||!hasData(face)||!hasData(liner);   /* 只有三网才可能面=衬 */
+  if(!isTriple) return arr;                             /* 四网：面、衬各自都有数据 → 分开不合并 */
+  const merged={...face,...liner,layer:"衬"};
+  LK.forEach(k=>{ merged[k]=String(liner[k]||"").trim()?liner[k]:(face[k]||""); });  /* 衬优先，衬空则用面补 */
+  const res=arr.slice();
+  res.splice(fi,1,merged);
+  res.splice(ci,1);
+  return res;
+}
+
 function normRec(raw,tm,extra){
   const r=raw||{},cs=v=>cleanTxt(v);
   const rawDate=cs(r.dateRaw), pd=normDateStrict(rawDate)||normDateStrict(r.date), tdNow=todayStr(), date=pd||tdNow;
@@ -272,7 +298,7 @@ function normRec(raw,tm,extra){
   const labResults={pressure:cs(l.pressure),moisture:cs(l.moisture),foldCD:cs(l.foldCD),foldMD:cs(l.foldMD),bond:cs(l.bond),stiffCD:cs(l.stiffCD),stiffMD:cs(l.stiffMD),pickTop:cs(l.pickTop),pickBot:cs(l.pickBot),color:cs(l.color),shiftInsight:insight};
   const grade=cs(r.grade)||cs(r.categoryHint), label=cs(r.label)||`${date.slice(5)} ${shift}${grade?" ("+grade.slice(0,12)+")":""}`;
   const insightItems=insight?cleanList(insight.split(/\n|[；;]/)).filter(x=>x.length>1):[];
-  return {categoryHint:cs(r.categoryHint),label,date,dateRaw:rawDate,dateGuessed,shift,grade,pmSummary,pmLayers,pulpLog,labResults,insightItems,userInput:extra||"",createdAt:tm,updatedAt:Date.now()};
+  return {categoryHint:cs(r.categoryHint),label,date,dateRaw:rawDate,dateGuessed,shift,grade,pmSummary,pmLayers:normPmLayers(pmLayers),pulpLog,labResults,insightItems,userInput:extra||"",createdAt:tm,updatedAt:Date.now()};
 }
 
 function parseStruct(txt){
@@ -645,14 +671,20 @@ async function callGai(prompt,imgs,opts={}){
 function smartMatchSheet(rec){
   if(!all.length) return {sheet:null,score:-1,reason:"库里还没有工艺单"};
   const KW=[["手工烟",20],["红烟",20],["黄金叶",18],["本白",18],["防伪",16],["白芯",12],["烟包",12],["烟标",12],["康美",12],["利乐",12],["液包",12],["液体包",12],["本色",10],["纸杯",12],["咖啡杯",12],["重包",12],["白卡",12],["食品卡",12],["防爆",14],["框架",10],["紫江",14],["紫丹",12],["吉宏",10],["庞度",10],["普乐",10],["淋膜",10],["转移",10],["凹印",10],["胶印",8],["高松",10],["万国",10],["金上海",12],["金鱼",10],["颜店",8],["天成",8]];
+  /* [V16.13] 品类家族：名称相近、有简写时按最靠前的一张处理，但绝不允许跨族硬套（白芯的塞进牛底、液包塞进烟包之类） */
+  const FAM=[["白芯","白面","白卡","食品卡","涂布白","白底"],["牛底","牛卡","牛皮","本色","未漂","全木浆"],["液包","液体包","康美","利乐","无菌包"],["纸杯","咖啡杯","淋膜杯"],["烟包","烟标","接装纸","成型纸"],["重包","重袋"],["防爆","防爆浆"]];
+  const famOf=t=>{const st=new Set();FAM.forEach((g,gi)=>{if(g.some(k=>t.includes(k)))st.add(gi);});return st;};
   const gtTxt=(((rec.grade||"")+" "+(rec.categoryHint||"")+" "+(rec.label||""))).toLowerCase();
+  const gtFam=famOf(gtTxt);
   const numOf=t=>(String(t||"").replace(/\d{4}\s*[-/.年]\s*\d{1,2}\s*[-/.月]\s*\d{1,2}\s*日?/g," ").replace(/\d{1,2}[-/.]\d{1,2}/g," ").match(/\d{3}(?:\.\d)?/g)||[]).map(v=>parseFloat(v)).filter(v=>v>=80&&v<=600);
   const gw=numOf(gtTxt);
-  let best=null,bestScore=0,bestWhy="";
-  all.forEach(sh=>{
+  const cands=[];
+  all.forEach((sh,si)=>{
     let sc=0; const why=[];
     const csTxt=(sh.paperMachine?.customerSpecs||[]).map(c=>`${c.customer||""} ${c.craft||""}`).join(" ");
     const st=(((sh.category||"")+" "+(sh.title||"")+" "+(sh.subtitle||"")+" "+(sh.specs||"")+" "+csTxt+" "+((sh.lines||[]).map(l=>l.furnish||"").join(" ")))).toLowerCase();
+    const stFam=famOf(st);
+    if(gtFam.size&&stFam.size&&![...gtFam].some(x=>stFam.has(x))) return;   /* 品类不同族：直接排除，不参与打分 */
     let kwHit=0;
     KW.forEach(([k,w])=>{ if(gtTxt.includes(k)&&st.includes(k)){ sc+=w; kwHit++; why.push(k); } });
     if(!gtTxt.includes("手工烟")&&!gtTxt.includes("红烟")&&st.includes("手工烟")) sc-=8;
@@ -662,11 +694,15 @@ function smartMatchSheet(rec){
       else if(sw.some(x=>Math.abs(x-g)<=15)){ sc+=kwHit?4:2; why.push("≈"+g+"g"); }
     });
     if(sh.date&&rec.date&&rec.date>=sh.date) sc+=5;
-    const newer=!best?true:(String(sh.date||"")>String(best.date||"")||(String(sh.date||"")===String(best.date||"")&&(sh.updatedAt||0)>(best.updatedAt||0)));
-    if(sc>bestScore||(sc===bestScore&&sc>0&&newer)){ bestScore=sc; best=sh; bestWhy=why.slice(0,4).join(" + "); }
+    cands.push({sh,si,sc,why});
   });
-  if(!best||bestScore<10) return {sheet:null,score:bestScore,reason:bestScore>0?"纸种/克重匹配度过低，需人工确认":"未匹配到纸种或克重"};
-  return {sheet:best,score:bestScore,reason:bestWhy};
+  if(!cands.length) return {sheet:null,score:0,reason:"库里有工艺单但品类不符（如白芯 vs 牛底），请手动选择"};
+  const top=Math.max(...cands.map(c=>c.sc));
+  /* 分数相差 3 分以内视为"名称相近/简写"，取库里最靠前（列表最新在前）的那张；不偏到别的纸种去 */
+  const near=cands.filter(c=>c.sc>=top-3).sort((a,b)=>a.si-b.si);
+  const pick=near[0];
+  if(!pick||pick.sc<10) return {sheet:null,score:pick?pick.sc:0,reason:(pick&&pick.sc>0)?"纸种/克重匹配度过低，需人工确认":"未匹配到纸种或克重"};
+  return {sheet:pick.sh,score:pick.sc,reason:pick.why.slice(0,4).join(" + ")};
 }
 function buildRefSheetsCtx(){
   if(!all.length) return "";
@@ -945,6 +981,7 @@ async function runGai(){
 1. 一次给出多张图片时必须把每张都读完、逐张逐块输出，一张都不能漏；一页纸常上下包含2个独立表单，必须逐块单独输出，严禁合并或漏掉下半张。
 1.1 制浆表与纸机表是同一天同一班次的两份记录，请各自作为一条独立记录输出，不要自行合并（系统会按日期+班次自动并作一条）。
 2. 制浆表的浆线(化针/化阔/机针/机阔/损纸/面浆/底浆)必须放入 pulpLog.refining；纸机表的(面/衬/芯/底)放入 pmLayers，每层给出 layer(层名)、ratio(配比)、dry(绝干)、wtFlow(流量)、currFreq(电流)、ph、rosin(松香)、blade(刮刀) 等图中真实可见字段。
+2.1 【面/衬层数规则】先判断这张纸是三网还是四网：三网纸的「面」和「衬」是同一层，只输出一行 layer 写「衬」，把面上读到的东西合进这一行，不要再单列「面」；四网纸（面、衬两处各自都有配比/绝干/流量数据）才把「面」「衬」分开写两行。拿不准就看原图表格里到底有几个带数据的层行，按行数输出，不许多造行、不许合并真实存在的两层。
 3. 留意手写笔迹中部分记录员把数字"9"写成近似字母"P"(如P0→90、P4.0→94.0、2P→29)，请结合上下文合理辨识。
 4. 若厚度格写有 m/min 车速，填入 pmSummary.speed；"各层绝干"填入 pmSummary.plyConc；"T/U/F/B"写入 pulpLog.ratioTimeline；"成纸色相"正反两行写清。
 5. 【日期铁律】只转录图片中真实出现的年月日，逐块独立判断。图中只写月/日(如 12.25、12/25、12月25日、25/12)，必须保留该月日、年份按 ${td.slice(0,4)} 年补全后输出 "YYYY-MM-DD"，严禁替换成今天；同时把图中日期原样抄进 dateRaw。只有整块表单彻底没有日期时，才令 date 与 dateRaw 都为 ""，不得猜测。
@@ -1295,3 +1332,28 @@ window.addEventListener("paste",e=>{
 
 refreshAiCfgEncCache();
 boot();
+
+/* [V16.13] 删除按钮收敛：同一张分析卡片只保留系统自带的一个（删本条分析卡），自定义插件重复注入的删除按钮自动移除 */
+(function(){
+  const fix=()=>{
+    const ws=document.getElementById("ws"); if(!ws) return;
+    ws.querySelectorAll(".ac").forEach(card=>{
+      const bs=[...card.querySelectorAll("button")].filter(b=>/删除/.test(b.textContent||""));
+      if(!bs.length) return;
+      const keep=bs.find(b=>/delAnaCard\(/.test(b.getAttribute("onclick")||""))||bs[0];
+      bs.forEach(b=>{ if(b!==keep) b.remove(); });
+      if(/delAnaCard\(/.test(keep.getAttribute("onclick")||"")){
+        keep.textContent="🗑 删除本卡";
+        keep.title="只删除这一条分析卡片，不会删除生产台账里的班次记录";
+      }
+    });
+  };
+  let pend=null;
+  const schedule=()=>{ if(pend) return; pend=setTimeout(()=>{pend=null;fix();},80); };
+  const bootFix=()=>{
+    fix();
+    const t=document.getElementById("ws");
+    if(t&&window.MutationObserver) new MutationObserver(schedule).observe(t,{childList:true,subtree:true});
+  };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",bootFix); else bootFix();
+})();
