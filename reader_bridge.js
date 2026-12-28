@@ -1,15 +1,14 @@
-/* reader_bridge.js - 记忆本双模块隔离(造纸记忆 vs 阅读记忆) + 阅读进度云同步桥 */
+/* reader_bridge.js - 记忆本双模块隔离(造纸 vs 阅读) + 云同步桥 + 网页状态自动记忆恢复 */
 (function(){
   const MEM_KEY = "sop_memories";
+  const STATE_KEY = "sop_last_view_v1";
   const PAPER_CATS = ["全部","通用经验","制浆要点","抄纸参数","湿部化工","纸病笔记","AI顾问笔记","文章摘录","其他"];
   const READ_CATS  = ["全部","资治通鉴","道德经","毛泽东选集","造纸映射","生活感悟","能力提升","其他"];
-  let memScope = "paper"; // "paper" | "reading"
-  let memCat = "全部";
+  let memScope = "paper", memCat = "全部";
 
   function readMems(){ try{ return JSON.parse(localStorage.getItem(MEM_KEY)||"[]"); }catch(e){ return []; } }
   function saveMems(l){ localStorage.setItem(MEM_KEY, JSON.stringify(l)); try{ if(typeof autoP==="function") autoP(); }catch(e){} }
   function isReadMem(m){ return m && m.scope === "reading"; }
-
   function renderRich(txt){
     if(typeof window.fmtRichHtml === "function") return window.fmtRichHtml(txt, true);
     return `<div style="white-space:pre-wrap;line-height:1.72">${esc(txt||"")}</div>`;
@@ -18,9 +17,7 @@
   function ensureMemModal(){
     let m = $("memSplitM");
     if(!m){
-      m = document.createElement("div");
-      m.id = "memSplitM";
-      m.className = "mbk hidden";
+      m = document.createElement("div"); m.id = "memSplitM"; m.className = "mbk hidden";
       m.innerHTML = `<div class="md" style="max-width:860px">
         <div class="mdh" style="background:linear-gradient(90deg,#4c1d95,#6d28d9)">
           <h3>🧠 记忆本（造纸经验 · 经典阅读双库隔离）</h3>
@@ -55,12 +52,7 @@
     return m;
   }
 
-  window.swMemScope = function(sc){
-    memScope = sc === "reading" ? "reading" : "paper";
-    memCat = "全部";
-    rSplitMem();
-  };
-
+  window.swMemScope = function(sc){ memScope = sc === "reading" ? "reading" : "paper"; memCat = "全部"; rSplitMem(); };
   window.rSplitMem = function(){
     const listAll = readMems();
     const paperList = listAll.filter(x => !isReadMem(x));
@@ -85,99 +77,116 @@
 
     $("msList").innerHTML = curPool.length ? curPool.map(m=>{
       const cat = m.cat || m.category || "其他";
-      const subBadge = isReadMem(m) && (m.book || m.chapter)
-        ? `<span class="mem-tag" style="background:#e0f2fe;color:#0369a1">📖 ${esc(m.book||"")} ${esc(m.chapter||"")}</span>` : "";
-      const copyToPaperBtn = isReadMem(m)
-        ? `<button class="btn" style="padding:2px 7px;font-size:11px" onclick="copyReadToPaper('${esc(m.id)}')">🏭 转存造纸经验</button>` : "";
+      const subBadge = isReadMem(m) && (m.book || m.chapter) ? `<span class="mem-tag" style="background:#e0f2fe;color:#0369a1">📖 ${esc(m.book||"")} ${esc(m.chapter||"")}</span>` : "";
+      const copyBtn = isReadMem(m) ? `<button class="btn" style="padding:2px 7px;font-size:11px" onclick="copyReadToPaper('${esc(m.id)}')">🏭 转存造纸经验</button>` : "";
       return `<div class="mem-card ${m.pin?"pin":""}">
         <div class="mem-hd">
-          <div>
-            <strong>${m.pin?"📌 ":""}${esc(m.title||"未命名")}</strong>
-            <div style="margin-top:4px"><span class="mem-tag">${esc(cat)}</span>${subBadge}<span class="mem-tag">${esc(m.date||"")}</span></div>
-          </div>
-          <div style="display:flex;gap:5px;flex-wrap:wrap">
-            ${copyToPaperBtn}
-            <button class="btn" style="padding:2px 7px;font-size:11px" onclick="togSplitPin('${esc(m.id)}')">${m.pin?"取消置顶":"📌 置顶"}</button>
-            <button class="btn d" style="padding:2px 7px;font-size:11px" onclick="delSplitMem('${esc(m.id)}')">🗑 删</button>
-          </div>
+          <div><strong>${m.pin?"📌 ":""}${esc(m.title||"未命名")}</strong><div style="margin-top:4px"><span class="mem-tag">${esc(cat)}</span>${subBadge}<span class="mem-tag">${esc(m.date||"")}</span></div></div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">${copyBtn}<button class="btn" style="padding:2px 7px;font-size:11px" onclick="togSplitPin('${esc(m.id)}')">${m.pin?"取消置顶":"📌 置顶"}</button><button class="btn d" style="padding:2px 7px;font-size:11px" onclick="delSplitMem('${esc(m.id)}')">🗑 删</button></div>
         </div>
         <div class="mem-body">${renderRich(m.content||m.body||m.note||"")}</div>
       </div>`;
-    }).join("") : `<div style="padding:24px;text-align:center;color:#64748b;font-size:13px">${memScope==="reading"?"暂无阅读记忆，点击右上「📖 去读书」随时把经典金句和 AI 解析存进来！":"暂无造纸记忆记录"}</div>`;
+    }).join("") : `<div style="padding:24px;text-align:center;color:#64748b;font-size:13px">${memScope==="reading"?"暂无阅读记忆，点击右上「📖 去读书」随时存进来！":"暂无造纸记忆记录"}</div>`;
   };
-
   window._setSplitMemCat = function(c){ memCat = c; rSplitMem(); };
   window.svSplitMem = function(){
     const t = $("msNewTit").value.trim(), b = $("msNewBody").value.trim(), c = $("msNewCat").value;
     if(!t || !b) return alert("请填写标题和内容");
     const l = readMems();
-    l.unshift({
-      id:"mem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),
-      scope: memScope, title:t, cat:c, date: typeof todayStr==="function"?todayStr():new Date().toISOString().slice(0,10),
-      pin:false, content:b, updatedAt:Date.now()
-    });
-    saveMems(l);
-    $("msNewTit").value = ""; $("msNewBody").value = ""; $("msAddBox").classList.add("hidden");
-    rSplitMem(); toast("✅ 已保存到" + (memScope==="reading"?"阅读记忆":"造纸记忆"));
+    l.unshift({id:"mem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),scope:memScope,title:t,cat:c,date:typeof todayStr==="function"?todayStr():new Date().toISOString().slice(0,10),pin:false,content:b,updatedAt:Date.now()});
+    saveMems(l); $("msNewTit").value = ""; $("msNewBody").value = ""; $("msAddBox").classList.add("hidden");
+    rSplitMem(); toast("✅ 已保存到"+(memScope==="reading"?"阅读记忆":"造纸记忆"));
   };
-  window.togSplitPin = function(id){
-    const l = readMems().map(m=>m.id===id?{...m,pin:!m.pin}:m);
-    saveMems(l); rSplitMem();
-  };
-  window.delSplitMem = function(id){
-    if(!confirm("确定删除这条记忆吗？")) return;
-    saveMems(readMems().filter(m=>m.id!==id));
-    rSplitMem();
-  };
+  window.togSplitPin = function(id){ saveMems(readMems().map(m=>m.id===id?{...m,pin:!m.pin}:m)); rSplitMem(); };
+  window.delSplitMem = function(id){ if(!confirm("确定删除这条记忆吗？")) return; saveMems(readMems().filter(m=>m.id!==id)); rSplitMem(); };
   window.copyReadToPaper = function(id){
     const hit = readMems().find(m=>m.id===id); if(!hit) return;
     const l = readMems();
-    l.unshift({
-      id:"mem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),
-      scope:"paper", title:"【借镜】"+hit.title, cat:"通用经验",
-      date: typeof todayStr==="function"?todayStr():new Date().toISOString().slice(0,10),
-      pin:false, content:hit.content, updatedAt:Date.now()
-    });
+    l.unshift({id:"mem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),scope:"paper",title:"【借镜】"+hit.title,cat:"通用经验",date:typeof todayStr==="function"?todayStr():new Date().toISOString().slice(0,10),pin:false,content:hit.content,updatedAt:Date.now()});
     saveMems(l); toast("✅ 已复制一份到「🏭 造纸记忆」");
   };
 
-  /* 覆盖记忆本打开与快存接口 */
-  window.openMem = function(){
-    ensureMemModal();
-    rSplitMem();
-    $("memSplitM").classList.remove("hidden");
-  };
+  window.openMem = function(){ ensureMemModal(); rSplitMem(); $("memSplitM").classList.remove("hidden"); };
   window.quickSaveMem = function(title, cat, content){
     const l = readMems();
-    l.unshift({
-      id:"mem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),
-      scope:"paper", title:title||"快速笔记", cat:cat||"通用经验",
-      date: typeof todayStr==="function"?todayStr():new Date().toISOString().slice(0,10),
-      pin:false, content:content||"", updatedAt:Date.now()
-    });
-    saveMems(l);
-    toast("✅ 已存入「🏭 造纸记忆」");
+    l.unshift({id:"mem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),scope:"paper",title:title||"快速笔记",cat:cat||"通用经验",date:typeof todayStr==="function"?todayStr():new Date().toISOString().slice(0,10),pin:false,content:content||"",updatedAt:Date.now()});
+    saveMems(l); toast("✅ 已存入「🏭 造纸记忆」");
   };
   window.importMemList = function(arr){
-    const l = readMems();
-    let cnt = 0;
+    const l = readMems(); let cnt = 0;
     (arr||[]).forEach(x=>{
       if(!x) return;
-      l.unshift({
-        id:x.id||("mem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5)),
-        scope: x.scope==="reading"?"reading":"paper",
-        book:x.book||"", chapter:x.chapter||"",
-        title:x.title||x.name||"导入记忆", cat:x.cat||x.category||"其他",
-        date:x.date||new Date().toISOString().slice(0,10),
-        pin:!!x.pin, content:x.content||x.body||x.note||"", updatedAt:Date.now()
-      });
+      l.unshift({id:x.id||("mem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5)),scope:x.scope==="reading"?"reading":"paper",book:x.book||"",chapter:x.chapter||"",title:x.title||x.name||"导入记忆",cat:x.cat||x.category||"其他",date:x.date||new Date().toISOString().slice(0,10),pin:!!x.pin,content:x.content||x.body||x.note||"",updatedAt:Date.now()});
       cnt++;
     });
-    saveMems(l);
-    return cnt;
+    saveMems(l); return cnt;
   };
 
-  /* 同步阅读进度、书签与阅读设置到 Supabase / Gist */
+  /* ============ 网页退出状态自动记忆与恢复（工艺单/视图/班次/滚动位置） ============ */
+  let stateRestored = false;
+  function saveViewState(){
+    if(!stateRestored) return;
+    try{
+      const ws = $("ws");
+      const st = {
+        actId: typeof actId!=="undefined"?actId:"",
+        cView: typeof cView!=="undefined"?cView:"process",
+        shIdx: typeof shIdx!=="undefined"?shIdx:0,
+        sCat: typeof sCat!=="undefined"?sCat:"全部",
+        chatSheetId: typeof chatSheetId!=="undefined"?chatSheetId:"",
+        scrollY: window.pageYOffset || document.documentElement.scrollTop || 0,
+        wsTop: ws ? ws.scrollTop : 0,
+        ts: Date.now()
+      };
+      localStorage.setItem(STATE_KEY, JSON.stringify(st));
+    }catch(e){}
+  }
+  function tryRestoreViewState(){
+    let st = null;
+    try{ st = JSON.parse(localStorage.getItem(STATE_KEY)||"null"); }catch(e){}
+    if(!st || !st.actId || typeof all==="undefined" || !all.length){ stateRestored = true; return; }
+    try{
+      if(st.sCat) sCat = st.sCat;
+      if(st.chatSheetId) chatSheetId = st.chatSheetId;
+      if(all.some(x=>x.id===st.actId)) actId = st.actId;
+      if(typeof st.shIdx==="number") shIdx = st.shIdx;
+      if(st.cView && ["process","production","analysis","chat"].includes(st.cView)) cView = st.cView;
+      if(typeof rSb==="function") rSb();
+      if(typeof rWs==="function") rWs();
+      setTimeout(()=>{
+        try{
+          if(st.wsTop && $("ws")) $("ws").scrollTop = st.wsTop;
+          if(st.scrollY && cView!=="chat") window.scrollTo(0, st.scrollY);
+        }catch(e){}
+        stateRestored = true;
+      }, 120);
+      if(typeof toast==="function"){
+        const cur = all.find(x=>x.id===actId);
+        if(cur) toast(`📌 已恢复上次位置：${cur.title.slice(0,14)}`);
+      }
+    }catch(e){ stateRestored = true; }
+  }
+  let waitCnt = 0;
+  const waitBoot = setInterval(()=>{
+    waitCnt++;
+    if((typeof all!=="undefined" && all.length>0) || waitCnt>35){
+      clearInterval(waitBoot);
+      tryRestoreViewState();
+    }
+  }, 100);
+
+  if(typeof window.rWs === "function"){
+    const origRws2 = window.rWs;
+    window.rWs = function(){ const res = origRws2.apply(this, arguments); saveViewState(); return res; };
+  }
+  let scT = null;
+  const onSc = ()=>{ clearTimeout(scT); scT = setTimeout(saveViewState, 300); };
+  window.addEventListener("scroll", onSc, {passive:true});
+  if($("ws")) $("ws").addEventListener("scroll", onSc, {passive:true});
+  window.addEventListener("pagehide", saveViewState);
+  document.addEventListener("visibilitychange", ()=>{ if(document.hidden) saveViewState(); });
+
+  /* 云同步桥 */
   const origMk = window.mkBundle, origAp = window.applyBundle;
   if(typeof origMk === "function"){
     window.mkBundle = function(sheets, src){
