@@ -282,3 +282,12 @@ html.sop-scroll-lock .sb{overscroll-behavior:contain!important}
   .tw.wide table.lyr tbody>tr>td:first-child::before{display:none}
   .tw.wide table.lyr tbody>tr>td:first-child strong{color:var(--p);font-size:calc(var(--fs)*1.02)}
 }
+
+/* ===== [V16.7] 手机端表格按屏宽自适应：取消强制最小宽度，固定布局均分列宽，彻底不横向溢出 ===== */
+@media(max-width:900px){
+  .tw{overflow-x:visible}
+  .tw table{min-width:0!important;width:100%!important;table-layout:fixed}
+  .tw table th,.tw table td{padding:3px 3px!important;font-size:calc(var(--fs)*0.86);line-height:1.3;word-break:break-word;overflow-wrap:anywhere;white-space:normal}
+  .tw table td:first-child,.tw table th:first-child{min-width:0!important}
+  .tw table td:empty,.tw table th:empty{padding:2px 3px!important}
+}
