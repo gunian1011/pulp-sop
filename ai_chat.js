@@ -1,24 +1,19 @@
-/* ai_chat.js - AI 造纸顾问聊天室、版本历史、全局钩子与启动入口 */
+/* ai_chat.js - AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
 
 const VERSION_LOGS=[
+  {v:"V16.16",d:"2026-12-29",items:[
+    "AI 顾问 PC/手机自适应重构：电脑端释放 1320px 宽屏视野并支持会话栏收起，手机端顶部栏自动分双组排布不挤压，结构化表格自动适应屏宽",
+    "AI 配置与识图新增 Meta Muse (muse.ai / api.meta.ai/v1 / muse2api 网关)：支持 muse-spark-1.3、muse-wonder-1.0、muse-ember-1.1 与海外代理转发",
+    "云同步新增「防旧盖新」版本守卫：上传前自动比对云端修订号，另一台设备改过时自动拦截并支持「智能合并两边修改后上传」"
+  ]},
   {v:"V16.15",d:"2026-12-28",items:[
-    "新增经典精读独立阅读器(reader.html)：支持《资治通鉴》《道德经》《毛泽东选集》按章懒加载与离线缓存、断点续读、书签、选段/整章 AI 三模式精讲（通俗生活例 / 造纸实战映射 / 能力提升行动）",
-    "记忆本拆分为「🏭 造纸记忆」与「📖 阅读记忆」两个独立模块，互不混淆，阅读进度/书签/阅读记忆同步接入云备份",
-    "跨天/跨次「制浆 + 纸机」智能合并：今天只传制浆、明天传纸机（或相反）自动识别并互补合并，占位符「—」可被真实数据补全；「实际生产」页新增手动「🔗 合并制浆+纸机」",
-    "修复「AI 识别工艺与生产要素（逐项入栏）」撑爆模板与长单元格留白：短参数四列并排，长分析转为独立卡片，对齐 A4 纸宽与手机端",
-    "代码模块化拆分：将原 ai_ext.js 拆分为 ai_core.js / ai_scan.js / ai_chat.js 三个精简模块，运行速度零影响、后续维护更清晰"
+    "新增经典精读独立阅读器(reader.html)与双记忆本模块隔离(造纸记忆 vs 阅读记忆)；跨天制浆+纸机自动互补合并；逐项入栏排版美化；网页退出状态记忆"
   ]},
-  {v:"V16.14",d:"2026-12-28",items:[
-    "分析卡删除按钮只显示「🗑 删除」，日志输出栏加高至 210px，侧栏搜索框上移，导入导出集中到顶栏「📥 导入」弹窗"
+  {v:"V16.13~V16.14",d:"2026-12-28",items:[
+    "三网/四网面衬归位、工艺单按品类家族排除错挂、分析卡删卡收敛、日志框加高"
   ]},
-  {v:"V16.13",d:"2026-12-28",items:[
-    "三网纸「面/衬」统一并到「衬」，四网纸分开保留；工艺单归属同分取最新且按品类家族排除错挂；分析卡保留单个删除按钮"
-  ]},
-  {v:"V16.8~V16.12",d:"2026-12-28",items:[
-    "手机端表格按内容单行横向滑动、打印独立按 A4 纸宽完整排版；生产记录识图取消张数上限，同班次制浆+纸机自动合并并追加跨班次综合分析"
-  ]},
-  {v:"V15.0~V16.7",d:"2026-12-24~27",items:[
-    "统一全局 AI 中心与代理转发、AES 加密云同步、造纸学习与记忆本、Supabase/Gist 双云备份与回退、返回键防误退与滚动锁"
+  {v:"V15.0~V16.12",d:"2026-12-24~28",items:[
+    "全局AI中心与代理转发、AES加密同步、造纸学习与记忆本、Supabase/Gist双云备份、手机横滑与A4打印排版"
   ]}
 ];
 
@@ -27,10 +22,10 @@ function openVer(){
   $("verM").classList.remove("hidden");
 }
 
-/* ============ 💬 手机端大空间 AI 顾问 ============ */
+/* ============ 💬 自适应 AI 造纸顾问 ============ */
 function getChats(){try{return JSON.parse(localStorage.getItem("sop_chat_sessions")||"[]");}catch(e){return [];}}
 function svChats(l){localStorage.setItem("sop_chat_sessions",JSON.stringify(l));}
-let curChatId=localStorage.getItem("sop_cur_chat")||"", chatKeepCtx=localStorage.getItem("sop_chat_ctx")==="1", chatOptOpen=false;
+let curChatId=localStorage.getItem("sop_cur_chat")||"", chatKeepCtx=localStorage.getItem("sop_chat_ctx")==="1", chatOptOpen=false, chatHistCollapsed=localStorage.getItem("sop_chat_hcol")==="1";
 
 function ensureChat(){
   let cs=getChats();
@@ -44,6 +39,7 @@ function delChatSess(id,e){if(e)e.stopPropagation();let cs=getChats();if(cs.leng
 function onChatSheetChange(val){chatSheetId=val;rWs();}
 function togChatCtx(v){chatKeepCtx=!!v;localStorage.setItem("sop_chat_ctx",v?"1":"0");}
 function togChatOpt(){chatOptOpen=!chatOptOpen;$("chatOptDrawer")?.classList.toggle("hidden",!chatOptOpen);}
+function togChatHist(){chatHistCollapsed=!chatHistCollapsed;localStorage.setItem("sop_chat_hcol",chatHistCollapsed?"1":"0");$("chatHistBox")?.classList.toggle("collapsed",chatHistCollapsed);}
 function rdChatImgs(e){readImgsProg(e.target.files,chatImgs,"chatUpProg","chatUpBar","chatUpTxt",()=>setTimeout(rWs,150));e.target.value="";}
 function quickAsk(txt){const inp=$("chatInput");if(inp){inp.value=txt;sendChat();}}
 function copyChatMsg(idx){
@@ -121,7 +117,7 @@ function renderChatView(){
     if(m.role==="user") return `<div class="cmsg-row user"><div class="cmsg-meta">👨‍🔧 我${m.sheetTitle?` · 📎${esc(m.sheetTitle)}`:""}${m.imgCount?` · 📷${m.imgCount}`:""}</div><div class="cmsg user"><div>${esc(m.text)}</div>${(m.imgs&&m.imgs.length)?`<div class="cmsg-imgs">${m.imgs.map(u=>`<img src="${u}" />`).join("")}</div>`:""}</div></div>`;
     const body=m.struct?`${aiStructHtml(m.struct)}<span class="ai-tag">· 已结构化${m.ms?` · ${(m.ms/1000).toFixed(1)}s`:""}</span>`:`<div style="white-space:pre-wrap">${esc(m.text)}</div>`;
     return `<div class="cmsg-row ai"><div class="cmsg-meta">🤖 AI 总工</div><div class="cmsg ai">${body}<div class="cmsg-act"><button class="btn" style="padding:3px 7px" onclick="copyChatMsg(${i})">📋 复制</button><button class="btn pu" style="padding:3px 7px" onclick="saveChatToMem(${i})">🧠 存记忆</button>${m.adopted?`<span class="bok">✅ 已写入《${esc(m.adoptedTo)}》</span>`:(m.dismissed?"":`${adoptTarget?`<button class="btn pm" style="padding:3px 7px" onclick="adoptChat(${i})">✅ 写入《${esc(adoptTarget.title)}》</button>`:""}<button class="btn" style="padding:3px 7px" onclick="dismissChat(${i})">🙈</button>`)}</div></div></div>`;
-  }).join(""):`<div style="text-align:center;padding:24px 12px;color:#64748b"><h3 style="color:var(--p);margin-bottom:6px">💬 AI 造纸工艺顾问</h3><p style="font-size:12px;line-height:1.7">顶部可选工艺单，点右上 <strong>⚙️ 选项</strong> 可切换全局模型/Key、开启3轮上下文或快捷提问。</p></div>`;
+  }).join(""):`<div style="text-align:center;padding:28px 14px;color:#64748b"><h3 style="color:var(--p);margin-bottom:6px">💬 AI 造纸工艺顾问</h3><p style="font-size:12.5px;line-height:1.7">可选中上方工艺单提问，点 <strong>⚙️ 选项</strong> 切换全局模型（支持 Gemini / ChatGPT / Meta Muse / 国内接口）或开启上下文。</p></div>`;
 
   if(chatBusy) msgHtml+=`<div class="cmsg-row ai"><div class="cmsg-meta">🤖 AI 总工</div><div class="cmsg ai" style="background:#f0f9ff;border-color:#7dd3fc;color:#0369a1">⏳ 正在使用全局模型 <strong>${esc(ac.mod)}</strong> 分析中...</div></div>`;
 
@@ -129,22 +125,27 @@ function renderChatView(){
   const showDrawer=chatOptOpen||(window.innerWidth>900&&!cur.msgs.length);
 
   $("ws").innerHTML=`<div class="chat-shell" id="chatDropZone">
-    <div class="chat-hist">
+    <div class="chat-hist ${chatHistCollapsed?"collapsed":""}" id="chatHistBox">
       <div class="chat-hist-top"><button class="btn a" style="width:100%" onclick="newChatSess()">+ 新建对话</button></div>
       <div class="chat-hist-list">${histHtml}</div>
     </div>
     <div class="chat-main">
       <div class="chat-top">
-        <select class="chat-sess-sel" onchange="selChatSess(this.value)">${sessOpts}</select>
-        <select class="chat-sheet-sel" onchange="onChatSheetChange(this.value)">${sheetOpts}</select>
-        <button class="btn a" style="padding:4px 8px" onclick="newChatSess()" title="新建对话">+新</button>
-        <button class="btn" style="padding:4px 8px" onclick="togChatOpt()">⚙️ 选项</button>
+        <div class="chat-top-grp">
+          <button class="btn chat-hist-tog" style="padding:4px 8px" onclick="togChatHist()" title="收起/展开左侧会话">◧</button>
+          <select class="chat-sess-sel" onchange="selChatSess(this.value)">${sessOpts}</select>
+          <button class="btn a" style="padding:4px 8px" onclick="newChatSess()" title="新建对话">+新</button>
+          <button class="btn" style="padding:4px 8px" onclick="togChatOpt()">⚙️ 选项</button>
+          <button class="btn p" id="chatAiModBtn" style="padding:4px 8px;font-size:11.5px" onclick="openAiCfg()">🤖 ${esc(ac.mod)}${ac.key?"":" (未填Key)"}</button>
+        </div>
+        <div class="chat-top-grp grow">
+          <select class="chat-sheet-sel" onchange="onChatSheetChange(this.value)">${sheetOpts}</select>
+        </div>
       </div>
       <div class="chat-opt-drawer ${showDrawer?"":"hidden"}" id="chatOptDrawer">
         <div class="chat-opt-row">
           <label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" ${chatKeepCtx?"checked":""} onchange="togChatCtx(this.checked)" />带上下文(3轮)</label>
-          <button class="btn p" id="chatAiModBtn" style="padding:3px 8px" onclick="openAiCfg()">🤖 ${esc(ac.mod)}${ac.key?"":" (未填Key)"}</button>
-          <button class="btn d" style="padding:3px 7px" onclick="delChatSess('${esc(cur.id)}')">🗑️ 删会话</button>
+          <button class="btn d" style="padding:3px 7px" onclick="delChatSess('${esc(cur.id)}')">🗑️ 删除当前会话</button>
         </div>
         <div class="chat-quick-bar">${quickChips}</div>
       </div>
@@ -153,7 +154,7 @@ function renderChatView(){
         <div class="prog-wrap hidden" id="chatUpProg" style="margin-top:0"><div class="prog-bar" id="chatUpBar"></div><span id="chatUpTxt">0%</span></div>
         ${chatImgs.length?`<div class="chat-imgs">${chatImgs.map((u,i)=>`<img src="${u}" style="height:42px;border:1px solid var(--bd);border-radius:6px;flex-shrink:0" onclick="chatImgs.splice(${i},1);rWs()" title="点击删除" />`).join("")}</div>`:""}
         <div class="chat-composer">
-          <textarea id="chatInput" rows="1" placeholder="输入造纸问题，或上传现场图片..." oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,84)+'px'" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+          <textarea id="chatInput" rows="1" placeholder="输入造纸问题，或上传/粘贴现场图片..." oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
           <div style="display:flex;gap:4px;align-items:center;flex-shrink:0">
             <input type="file" id="chatImgIn" accept="image/*" multiple class="hidden" onchange="rdChatImgs(event)" />
             <button class="btn" style="padding:6px 8px" onclick="$('chatImgIn').click()" title="传图">📷${chatImgs.length?"("+chatImgs.length+")":""}</button>

@@ -1,4 +1,4 @@
-/* ai_core.js - 全局 AI 模型配置、AES同步、插件兼容、图片/数据清洗与底层请求引擎 */
+/* ai_core.js - 全局 AI 模型配置(含Meta Muse)、AES同步、插件兼容、图片/数据清洗与底层请求引擎 */
 
 /* ============ 全站唯一模型源 ============ */
 const AI_MODEL_GROUPS=[
@@ -18,6 +18,12 @@ const AI_MODEL_GROUPS=[
     {id:"gemini-2.5-flash",name:"gemini-2.5-flash (稳定经典版)"},
     {id:"gemini-3-flash-preview",name:"gemini-3-flash-preview (备用)"},
     {id:"gemini-3.5-flash-lite",name:"gemini-3.5-flash-lite (轻量备用)"}
+  ]},
+  {label:"--- 🌀 Meta Muse (api.meta.ai / muse.ai 网关) ---",prov:"openai",url:"https://api.meta.ai/v1",items:[
+    {id:"muse-spark-1.3",name:"muse-spark-1.3 (Muse主力·识图+1M长文)"},
+    {id:"muse-wonder-1.0",name:"muse-wonder-1.0 (Muse旗舰·深度推理+识图)"},
+    {id:"muse-ember-1.1",name:"muse-ember-1.1 (Muse轻量高速)"},
+    {id:"muse-spark",name:"muse-spark (muse2api/中转兼容名)"}
   ]},
   {label:"--- 🇨🇳 DeepSeek 官方 (V4) ---",prov:"openai",url:"https://api.deepseek.com/v1",items:[
     {id:"deepseek-flash",name:"deepseek-flash (V4.1 Flash·支持识图+对话)"},
@@ -182,7 +188,6 @@ function prepImgForAi(dataUrl,maxEdge=2048,quality=0.88){
 }
 async function prepImgsForAi(list){const out=[];for(const u of (list||[]))out.push(await prepImgForAi(u));return out;}
 
-/* [V16.13] 三网纸：面层与衬层统一并到「衬」一行；四网纸分开保留 */
 function normPmLayers(layers){
   const LK=["ratio","dry","wtFlow","jwHead","currFreq","ph","alum","pid","rosin","blade","defoam"];
   const hasData=x=>LK.some(k=>String((x&&x[k])||"").trim());
@@ -236,7 +241,7 @@ function parseStruct(txt){
 function aiStructHtml(st){
   if(!st)return "";
   const secs=(st.sections||[]).map(s=>`<div class="ai-sec ${esc(s.type||"field")}"><div class="ai-sec-t">${esc(s.title)}</div>${s.items&&s.items.length?`<ul class="ai-ul">${s.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:""}</div>`).join("");
-  const tbl=(rows,cls,tip)=>rows&&rows.length?`<div class="ai-sec-t" style="margin-top:8px;border-radius:6px 6px 0 0;border:1px solid #e2e8f0;border-bottom:none">${tip}</div><table class="ai-fld ${cls}"><thead><tr><th>项目</th><th>内容</th><th>说明</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="k">${esc(r.item||"—")}</td><td class="v">${esc(r.value||"—")}</td><td class="n">${esc(r.note||"—")}</td></tr>`).join("")}</tbody></table>`:"";
+  const tbl=(rows,cls,tip)=>rows&&rows.length?`<div class="ai-sec-t" style="margin-top:8px;border-radius:6px 6px 0 0;border:1px solid #e2e8f0;border-bottom:none">${tip}</div><div class="tw" style="margin:0"><table class="ai-fld ${cls}"><thead><tr><th>项目</th><th>内容</th><th>说明</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="k">${esc(r.item||"—")}</td><td class="v">${esc(r.value||"—")}</td><td class="n">${esc(r.note||"—")}</td></tr>`).join("")}</tbody></table></div>`:"";
   return `${st.conclusion?`<div class="ai-concl">${esc(st.conclusion)}</div>`:""}${secs}${tbl(st.craft,"craft","⚙️ 工艺参数")}${tbl(st.production,"prod","🏭 生产数据")}`;
 }
 
@@ -245,10 +250,12 @@ function setRunProg(pct,txt){const w=$("gRunProg"),b=$("gRunBar"),t=$("gRunTxt")
 
 /* ============ 全站唯一 AI 模型、Key 与云端代理配置中心 ============ */
 const isOpenAiReasoning=m=>/^(gpt-5|gpt-6|o1|o3|o4)/i.test(String(m||"").trim());
+const isDomesticApiHost=u=>/deepseek\.com|bigmodel\.cn|aliyuncs\.com|moonshot\.cn|siliconflow\.cn/i.test(String(u||""));
 function inferProviderUrl(mod){
   const m=String(mod||"").trim();
   if(/^(gpt-|o[134]-)/i.test(m)) return {prov:"chatgpt",url:""};
   if(/^gemini-/i.test(m)) return {prov:"gemini",url:""};
+  if(/^muse-/i.test(m)) return {prov:"openai",url:"https://api.meta.ai/v1"};
   if(/^deepseek-(?!ai\/)/i.test(m)) return {prov:"openai",url:"https://api.deepseek.com/v1"};
   if(/^glm-/i.test(m)) return {prov:"openai",url:"https://open.bigmodel.cn/api/paas/v4"};
   if(/^qwen/i.test(m)&&!/^Qwen\//.test(m)) return {prov:"openai",url:"https://dashscope.aliyuncs.com/compatible-mode/v1"};
@@ -277,7 +284,7 @@ function getActiveAiCfg(){
 }
 function applyAiProxy(targetEp,proxyStr,prov){
   const px=String(proxyStr||"").trim();
-  if(!px||(prov==="openai")) return targetEp;
+  if(!px||(prov==="openai"&&isDomesticApiHost(targetEp))) return targetEp; // 国内官方直连不绕代理；海外 Gemini/ChatGPT/Meta Muse 支持走云端代理
   if(px.includes("{url}")) return px.replace("{url}",encodeURIComponent(targetEp));
   if(/url=$/i.test(px)) return px+encodeURIComponent(targetEp);
   const base=px.replace(/\/+$/,"");
@@ -287,7 +294,7 @@ function applyAiProxy(targetEp,proxyStr,prov){
 }
 function refreshAiBadges(){
   const ac=getActiveAiCfg(), hasK=!!ac.key;
-  const pxTag=ac.aiProxy&&(ac.prov!=="openai")?" · 🌐代理":"";
+  const pxTag=ac.aiProxy&&(ac.prov!=="openai"||!isDomesticApiHost(ac.url))?" · 🌐代理":"";
   const gs=$("gaiCurModTxt"); if(gs) gs.innerHTML=`<strong>${esc(ac.mod)}</strong>${pxTag} <span class="${hasK?"bok":"bwn"}">${hasK?"Key已就绪":"未填Key"}</span>`;
   const rb=$("roleCurModTxt"); if(rb) rb.innerHTML=`当前全局AI：<strong>${esc(ac.mod)}</strong>${pxTag} <span class="${hasK?"bok":"bwn"}">${hasK?"就绪":"未填Key"}</span>`;
   const cb=$("chatAiModBtn"); if(cb) cb.textContent=`🤖 ${ac.mod}${ac.key?"":" (未填Key)"}`;
@@ -300,15 +307,16 @@ function openAiCfg(){
     m.innerHTML=`<div class="md" style="max-width:780px">
       <div class="mdh" style="background:linear-gradient(90deg,#1e3a5f,#0284c7)"><h3>🔑 全局 AI 模型与接口中心（全站共用 · 测试延迟 · 云端代理）</h3><button class="mdc" onclick="cls('aiCfgM')">✕</button></div>
       <div class="mdb">
-        <div class="mb ok" style="margin-bottom:2px">选好模型与 Key 保存后，<strong>全站所有 AI 功能</strong>共用此配置，并随云同步自动备份到其他设备！</div>
+        <div class="mb ok" style="margin-bottom:2px">选好模型与 Key 保存后，<strong>全站所有 AI 功能</strong>（含阅读器）共用此配置，并随云同步自动备份！</div>
         <div class="cbx">
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
             <button class="btn p" onclick="acSetProvQuick('gemini')">✨ Google Gemini</button>
-            <button class="btn pm" onclick="acSetProvQuick('chatgpt')">🤖 ChatGPT / OpenAI 官方</button>
-            <button class="btn a" onclick="acSetProvQuick('openai')">🇨🇳 国内主流接口 (DeepSeek/GLM/千问/Kimi)</button>
+            <button class="btn pm" onclick="acSetProvQuick('chatgpt')">🤖 ChatGPT / OpenAI</button>
+            <button class="btn pu" onclick="acUrlPreset('https://api.meta.ai/v1','muse-spark-1.3')">🌀 Meta Muse (muse.ai)</button>
+            <button class="btn a" onclick="acSetProvQuick('openai')">🇨🇳 国内接口 (DeepSeek/GLM/千问)</button>
           </div>
           <div class="fg">
-            <div class="fgr"><label>当前平台</label><select id="acProv" onchange="acTogProv(true)"><option value="gemini">Google Gemini 官方</option><option value="chatgpt">ChatGPT / OpenAI 官方 (api.openai.com)</option><option value="openai">国内接口 / 兼容中转</option></select></div>
+            <div class="fgr"><label>当前平台</label><select id="acProv" onchange="acTogProv(true)"><option value="gemini">Google Gemini 官方</option><option value="chatgpt">ChatGPT / OpenAI 官方 (api.openai.com)</option><option value="openai">国内接口 / Meta Muse / 兼容中转</option></select></div>
             <div class="fgr"><label>模型选择（选模型自动填平台与官方地址）</label><select id="acModSel" onchange="acOnModSel(this.value)"></select></div>
             <div class="fgr"><label>当前使用模型 ID</label><input id="acMod" /></div>
             <div class="fgr">
@@ -320,8 +328,9 @@ function openAiCfg(){
             </div>
             <div class="fgr full hidden" id="acUrlB">
               <label style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px">
-                <span>国内/兼容接口 Base URL（点击快捷填入）</span>
+                <span>接口 Base URL（国内直连 / Meta Muse / muse2api 网关）</span>
                 <span style="display:flex;gap:4px;flex-wrap:wrap">
+                  <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="acUrlPreset('https://api.meta.ai/v1','muse-spark-1.3')">Meta Muse</button>
                   <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="acUrlPreset('https://api.deepseek.com/v1','deepseek-flash')">DeepSeek</button>
                   <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="acUrlPreset('https://open.bigmodel.cn/api/paas/v4','glm-5.4')">智谱GLM</button>
                   <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="acUrlPreset('https://dashscope.aliyuncs.com/compatible-mode/v1','qwen4-max')">阿里百炼</button>
@@ -329,12 +338,15 @@ function openAiCfg(){
                   <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="acUrlPreset('https://api.siliconflow.cn/v1','Qwen/Qwen2.5-VL-72B-Instruct')">硅基流动</button>
                 </span>
               </label>
-              <input id="acUrl" placeholder="https://api.deepseek.com/v1" />
+              <input id="acUrl" placeholder="https://api.deepseek.com/v1 或 https://api.meta.ai/v1 或你的 muse2api 网关/v1" />
             </div>
             <div class="fgr full" id="acProxyB">
-              <label>🌐 海外 AI 云端代理转发地址（可选，填自建 Cloudflare / Deno 代理如 https://你的域名/?url= ，手机免开梯子直连 Gemini/ChatGPT）</label>
-              <input id="acProxy" placeholder="留空表示直连（若填 Cloudflare 建议绑定自有域名，国内直连 DeepSeek/GLM 不受此限制）" />
+              <label>🌐 海外 AI 云端代理转发地址（可选，填自建 Cloudflare / Deno 代理如 https://你的域名/?url= ，手机免梯子直连 Gemini/ChatGPT/Meta Muse）</label>
+              <input id="acProxy" placeholder="留空表示直连（国内接口 DeepSeek/GLM/百炼 自动直连不绕代理）" />
             </div>
+          </div>
+          <div style="font-size:11.5px;color:#64748b;margin-top:6px;line-height:1.55">
+            💡 <strong>使用 muse.ai 说明：</strong>官方开发者 Key（dev.meta.ai）选 <code>Meta Muse</code>（<code>https://api.meta.ai/v1</code>）；若使用开源 <code>muse2api</code> 网页反代或第三方中转站，在 Base URL 填入你的网关地址并选 <code>muse-spark</code> 即可。
           </div>
           <div id="acTestRes" class="hidden" style="margin-top:8px"></div>
         </div>
@@ -362,11 +374,12 @@ function acOnModSel(val){if(!val)return;$("acMod").value=val;const inf=inferProv
 function acTogProv(resetMod){
   const p=$("acProv").value;
   $("acUrlB").classList.toggle("hidden",p!=="openai");
-  $("acProxyB")?.classList.toggle("hidden",p==="openai");
   if(resetMod){
     const def=p==="chatgpt"?"gpt-4o":(p==="gemini"?"gemini-3.8-flash":"deepseek-flash");
     $("acMod").value=def; const inf=inferProviderUrl(def); if(inf.url)$("acUrl").value=inf.url;
   }
+  const curUrl=$("acUrl").value.trim();
+  $("acProxyB")?.classList.toggle("hidden",p==="openai"&&isDomesticApiHost(curUrl));
   const cur=$("acMod").value.trim(), sel=$("acModSel");
   sel.value=[...sel.options].some(o=>o.value===cur)?cur:"";
   acSyncKey();
@@ -390,7 +403,7 @@ async function testAiCfg(){
   if(!key) return alert("请先填入 API Key 再测试");
   if(!mod) return alert("请先填写模型 ID");
   btn.disabled=1; btn.textContent="⏳ 测速中...";
-  resBox.className="mb ok"; resBox.textContent=`⏳ 正在测试连接 ${mod}${aiProxy&&prov!=="openai"?" (经由云端代理)":""}...`;
+  resBox.className="mb ok"; resBox.textContent=`⏳ 正在测试连接 ${mod}${aiProxy&&(prov!=="openai"||!isDomesticApiHost(url))?" (经由云端代理)":""}...`;
   resBox.classList.remove("hidden");
   const t0=Date.now();
   try{
@@ -454,7 +467,7 @@ function postJsonXhr(url,headers,bodyObj,prov,mod,onUp,onWait){
     xhr.upload.onprogress=ev=>{if(ev.lengthComputable&&typeof onUp==="function")onUp(ev.loaded,ev.total);};
     xhr.upload.onloadend=()=>{if(!upDone){upDone=true;startWait();}};
     xhr.onprogress=ev=>{recv=ev.loaded;};
-    xhr.onerror=()=>{stop();const e=new Error("网络请求失败（连接中断或未配代理）");e.status=0;e.hint=prov==="gemini"||prov==="chatgpt"?"海外官方接口需在【🔑 全局AI设置】填写云端代理（或手机挂代理），也可直接切 DeepSeek/智谱/百炼":"请检查网络或 Base URL";rej(e);};
+    xhr.onerror=()=>{stop();const e=new Error("网络请求失败（连接中断或未配代理）");e.status=0;e.hint=(prov==="gemini"||prov==="chatgpt"||!isDomesticApiHost(url))?"海外官方接口需在【🔑 全局AI设置】填写云端代理（或开启系统代理），也可切 DeepSeek/智谱/百炼":"请检查网络或 Base URL";rej(e);};
     xhr.ontimeout=()=>{stop();const e=new Error("请求超时（240秒未返回）");e.hint="可减少图片张数或换更快模型(如 gpt-4o-mini / gemini-3.8-flash)";rej(e);};
     xhr.onload=()=>{stop();const t=xhr.responseText||"";if(xhr.status>=200&&xhr.status<300)res(t);else rej(buildHttpErr(xhr.status,t,prov,mod));};
     try{xhr.send(body);setTimeout(()=>{if(!upDone){upDone=true;startWait();}},1500);}catch(err){stop();rej(new Error("发送请求失败："+(err&&err.message||err)));}
@@ -478,7 +491,7 @@ async function callGai(prompt,imgs,opts={}){
   const rawImgs=imgs||[], prepImgs=rawImgs.length?(await prepImgsForAi(rawImgs)):[];
   if(prepImgs.length&&/^(deepseek-v4-pro|deepseek-chat|deepseek-reasoner|glm-4-plus|qwen3\.7-max|qwen-plus|qwen-max|moonshot-v1)/i.test(mod)){
     const e=new Error(`模型 ${mod} 为纯文本模型，不支持识别图片`);
-    e.hint="识图请点【🔑 切换模型】换用 gpt-4o / deepseek-flash / glm-5.4 / qwen4-max / gemini-3.8-flash";
+    e.hint="识图请点【🔑 切换模型】换用 gpt-4o / muse-spark-1.3 / deepseek-flash / glm-5.4 / qwen4-max / gemini-3.8-flash";
     throw e;
   }
 
@@ -518,7 +531,7 @@ async function callGai(prompt,imgs,opts={}){
     if(!cand){
       if(d.promptFeedback?.blockReason){
         const e2=new Error("安全策略误拦截("+d.promptFeedback.blockReason+")");
-        e2.hint="可切 gpt-4o / deepseek-flash / glm-5.4 / qwen4-max，或裁剪只留表格";
+        e2.hint="可切 gpt-4o / muse-spark-1.3 / deepseek-flash / glm-5.4 / qwen4-max，或裁剪只留表格";
         e2.raw=respText; throw e2;
       }
       const e2=new Error("Gemini 未返回有效候选结果");e2.raw=respText;throw e2;
