@@ -24,7 +24,7 @@ const DF=[
 
 const DBN="PaperMillPulpSOP_DB", ST="sheets", BK="backups";
 const FS=new RegExp("^\\x60{3}(?:json)?\\s*","i"), FE=new RegExp("\\x60{3}$","i");
-let db=null, all=[], actId=null, sCat="全部", qF="all", cView="process", shIdx=0, edId=null, edPIdx=null, tPI="", tQI="", clT=null, gImgs=[], chatImgs=[], chatBusy=false, chatSheetId="";
+let db=null, all=[], actId=null, sCat="全部", qF="all", cView="process", shIdx=0, edId=null, edPIdx=null, tPI="", tQI="", clT=null, gImgs=[], chatImgs=[], chatBusy=false, chatSheetId="", _cloudPendingConflict=null;
 
 const strip=s=>String(s||"").trim().replace(FS,"").replace(FE,"").trim();
 const esc=s=>s==null?"":String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -358,7 +358,7 @@ function rWs(){
 
   if(cView==="chat"){ renderChatView(); return; }
   if(!s){
-    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺云台账 V16.15</h2><p style="color:#64748b;margin-bottom:14px">支持拖入/导入数据包、☁️ 云端同步(Supabase/Gist)、🤖 AI识图建单、📚 知识库、🧠 双记忆本、📖 经典精读，或切换到【💬 AI顾问】。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ai" onclick="openGai()">🤖 AI识图</button><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 云同步拉取</button><button class="btn pu" onclick="openMem()">🧠 打开记忆本</button><button class="btn te" onclick="location.href='reader.html'">📖 经典精读</button></div></div>`;
+    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺云台账 V16.15</h2><p style="color:#64748b;margin-bottom:14px">支持拖入/导入数据包、☁️ 云端同步(Supabase/Gist · 防旧盖新)、🤖 AI识图建单、📚 知识库、🧠 双记忆本、📖 经典精读。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ai" onclick="openGai()">🤖 AI识图</button><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 云同步拉取</button><button class="btn pu" onclick="openMem()">🧠 打开记忆本</button><button class="btn te" onclick="location.href='reader.html'">📖 经典精读</button></div></div>`;
     return;
   }
 
@@ -465,7 +465,7 @@ function togPlg(id){svPlgs(getPlgs().map(p=>p.id===id?{...p,on:p.on===false}:p))
 function delPlg(id){const p=getPlgs().find(x=>x.id===id||x.name===id);if(!confirm("卸载"+(p?"《"+p.name+"》":"该插件")+"？"))return;svPlgs(getPlgs().filter(x=>x.id!==id&&x.name!==id));rPlgL();runAllPlgs();plgSync();toast("已卸载"+(p?"《"+p.name+"》":""));}
 function rPlgL(){const ls=getPlgs();$("plgList").innerHTML=ls.length?ls.map(p=>`<div class="cbx" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div><strong>${esc(p.name)}</strong><div style="font-size:11px;color:#64748b">${esc(p.desc||"")}</div></div><div><button class="btn" onclick="togPlg('${esc(p.id)}')">${p.on===false?"启用":"停用"}</button> <button class="btn d" onclick="delPlg('${esc(p.id)}')">卸载</button></div></div>`).join(""):"<p style='color:#64748b;font-size:12px'>暂未安装插件</p>";}
 
-/* ============ 统一云同步 (Supabase + Gist/REST) + 备份与回退 ============ */
+/* ============ 统一云同步 (Supabase + Gist/REST) + 版本防覆盖守卫 & 智能合并 ============ */
 function getCl(){return{mode:localStorage.getItem("cl_m")||"gist",token:localStorage.getItem("cl_t")||"",gistId:localStorage.getItem("cl_g")||"",url:localStorage.getItem("cl_u")||"",key:localStorage.getItem("cl_k")||"",auto:localStorage.getItem("cl_a")==="1"};}
 function hasCl(){const c=getCl();return c.mode==="gist"?!!(c.token&&c.gistId):!!c.url;}
 function getSb(){try{const c=JSON.parse(localStorage.getItem("sbx_cfg_v1")||"{}");return{url:String(c.url||"").trim(),key:String(c.key||"").trim(),table:String(c.table||"kv").trim()||"kv",docId:String(c.docId||"default").trim()||"default",auto:!!c.auto,syncPlg:!!c.syncPlg};}catch(e){return{url:"",key:"",table:"kv",docId:"default",auto:false,syncPlg:false};}}
@@ -473,12 +473,201 @@ function hasSb(){const c=getSb();return !!(c.url&&c.key);}
 function sbRestBase(u){return String(u||"").trim().replace(/\/rest\/v1\/?$/i,"").replace(/\/+$/,"");}
 function sbHeaders(k,extra){return {"apikey":k,"Authorization":"Bearer "+k,"Content-Type":"application/json",...(extra||{})};}
 
+function getDeviceId(){
+  let id=localStorage.getItem("sop_device_id");
+  if(!id){id="dev_"+Math.random().toString(36).slice(2,7);localStorage.setItem("sop_device_id",id);}
+  return id;
+}
+function getDeviceLabel(){
+  const ua=navigator.userAgent||"";
+  const kind=/Mobile|Android|iPhone|iPad/i.test(ua)?(/iPhone|iPad/i.test(ua)?"iOS设备":"手机端"):"电脑端";
+  return `${kind}(${getDeviceId().slice(-4)})`;
+}
+function getCloudBase(prov){
+  try{return JSON.parse(localStorage.getItem("sop_cloud_base_"+prov)||"null");}catch(e){return null;}
+}
+function setCloudBase(prov,bd){
+  if(!bd||typeof bd!=="object") return;
+  const rev=bd.rev||(bd.ts?String(bd.ts):"");
+  localStorage.setItem("sop_cloud_base_"+prov,JSON.stringify({rev,ts:bd.ts||Date.now(),time:bd.timeStr||nowStr(),device:bd.device||""}));
+}
+function isCloudConflict(prov,cloudData){
+  if(!cloudData||typeof cloudData!=="object") return false;
+  const cSheets=Array.isArray(cloudData)?cloudData:(cloudData.sheets||[]);
+  if(!cSheets.length&&!cloudData.ts&&!cloudData.rev) return false;
+  const base=getCloudBase(prov);
+  if(!base) return true; // 本机从未同步过该云端但云端已有数据：提醒确认防误覆盖
+  const cRev=cloudData.rev||(cloudData.ts?String(cloudData.ts):"");
+  if(cRev&&base.rev&&cRev===base.rev) return false;
+  if(cloudData.ts&&base.ts&&cloudData.ts<=base.ts) return false;
+  return true;
+}
+
+function smartMergeBundles(loc,cld){
+  const merged={...cld,...loc,__bundle:1,ts:Date.now(),timeStr:nowStr(),device:getDeviceLabel(),rev:Date.now().toString(36)+"_"+getDeviceId()};
+  const arrOf=d=>Array.isArray(d)?d:(Array.isArray(d?.sheets)?d.sheets:[]);
+  const lMap=new Map(arrOf(loc).filter(x=>x&&x.id).map(x=>[x.id,x]));
+  const cMap=new Map(arrOf(cld).filter(x=>x&&x.id).map(x=>[x.id,x]));
+  const allIds=new Set([...lMap.keys(),...cMap.keys()]);
+  const outSheets=[];
+  allIds.forEach(id=>{
+    const a=lMap.get(id), b=cMap.get(id);
+    if(!a){outSheets.push(b);return;}
+    if(!b){outSheets.push(a);return;}
+    const newer=((a.updatedAt||0)>=(b.updatedAt||0))?{...a}:{...b};
+    const older=((a.updatedAt||0)>=(b.updatedAt||0))?b:a;
+    /* 合并两边各自录入的生产班次（按 id 或 日期|班次 去重，互补字段合并） */
+    const recMap=new Map();
+    const putRec=r=>{
+      if(!r) return;
+      const k=(typeof aiRecKey==="function"&&r.date&&r.shift)?aiRecKey(r):(r.id||Math.random().toString(36));
+      const ex=recMap.get(k);
+      if(!ex){recMap.set(k,{...r});return;}
+      if(typeof mergeProdRec==="function"&&typeof prodGapInfo==="function"&&prodGapInfo(ex,r).canMerge){
+        const base=(ex.updatedAt||0)>=(r.updatedAt||0)?ex:{...r};
+        const inc=(ex.updatedAt||0)>=(r.updatedAt||0)?r:ex;
+        mergeProdRec(base,inc); recMap.set(k,base);
+      }else if((r.updatedAt||0)>(ex.updatedAt||0)){
+        recMap.set(k,{...r});
+      }
+    };
+    (newer.productionRecords||[]).forEach(putRec);
+    (older.productionRecords||[]).forEach(putRec);
+    newer.productionRecords=[...recMap.values()];
+    /* 合并两边分析卡片 */
+    const anaMap=new Map();
+    [...(newer.analysis||[]),...(older.analysis||[])].forEach(c=>{
+      if(!c) return;
+      const k=(c.title||"")+"|"+(c.createdAt||"");
+      if(!anaMap.has(k)) anaMap.set(k,c);
+    });
+    newer.analysis=[...anaMap.values()];
+    /* 合并 aiCraft */
+    const acMap=new Map();
+    [...(older.aiCraft||[]),...(newer.aiCraft||[])].forEach(r=>{if(r&&r.item)acMap.set(r.item,r);});
+    if(acMap.size) newer.aiCraft=[...acMap.values()];
+    newer.updatedAt=Math.max(a.updatedAt||0,b.updatedAt||0,Date.now());
+    outSheets.push(sortSheetData(newer));
+  });
+  merged.sheets=sortSheets(outSheets);
+
+  const unionBy=(arr1,arr2,keyFn)=>{
+    const m=new Map();
+    [...(arr2||[]),...(arr1||[])].forEach(x=>{
+      if(!x) return;
+      const k=keyFn(x); if(!k) return;
+      const ex=m.get(k);
+      if(!ex||(x.updatedAt||0)>=(ex.updatedAt||0)) m.set(k,x);
+    });
+    return [...m.values()];
+  };
+  merged.memories=unionBy(loc.memories,cld.memories,x=>x.id||x.title);
+  merged.wetChem=unionBy(loc.wetChem,cld.wetChem,x=>x.id||x.name);
+  merged.defects=unionBy(loc.defects,cld.defects,x=>x.n||x.id);
+  merged.plugins=unionBy(loc.plugins,cld.plugins,x=>x.id||x.name);
+  merged.chatSessions=unionBy(loc.chatSessions,cld.chatSessions,x=>x.id);
+  if(loc.kbArticles||cld.kbArticles) merged.kbArticles=unionBy(loc.kbArticles,cld.kbArticles,x=>x.id||x.title);
+  if(loc.pulpWiki||cld.pulpWiki) merged.pulpWiki=unionBy(loc.pulpWiki,cld.pulpWiki,x=>x.id||x.name);
+  if(loc.readerBookmarks||cld.readerBookmarks) merged.readerBookmarks=unionBy(loc.readerBookmarks,cld.readerBookmarks,x=>x.id);
+  if(loc.readerProgress||cld.readerProgress){
+    const rp={...(cld.readerProgress||{})};
+    Object.keys(loc.readerProgress||{}).forEach(k=>{
+      if(!rp[k]||(loc.readerProgress[k].updatedAt||0)>(rp[k].updatedAt||0)) rp[k]=loc.readerProgress[k];
+    });
+    merged.readerProgress=rp;
+  }
+  return merged;
+}
+
+function openCloudConflictModal(prov,cloudData,localData){
+  _cloudPendingConflict={prov,cloudData,localData};
+  let m=$("clConfM");
+  if(!m){
+    m=document.createElement("div"); m.id="clConfM"; m.className="mbk hidden"; m.style.zIndex="1200";
+    m.innerHTML=`<div class="md" style="max-width:660px">
+      <div class="mdh" style="background:#b91c1c"><h3>⚠️ 检测到云端有其他设备的新版本（防旧盖新）</h3><button class="mdc" onclick="cls('clConfM')">✕</button></div>
+      <div class="mdb" id="clConfBody"></div>
+    </div>`;
+    document.body.appendChild(m);
+  }
+  const cSheets=Array.isArray(cloudData)?cloudData:(cloudData?.sheets||[]);
+  const lSheets=localData?.sheets||[];
+  const base=getCloudBase(prov);
+  const cTime=cloudData?.timeStr||(cloudData?.ts?new Date(cloudData.ts).toLocaleString():"未知时间");
+  const cDev=cloudData?.device||"另一台设备";
+  $("clConfBody").innerHTML=`
+    <div class="mb w">为防止旧设备误覆盖最新内容，系统已拦截本次直接上传。请核对两边状态后选择处理方式：</div>
+    <div class="fg">
+      <div class="cbx" style="border-color:#0284c7;background:#f0f9ff">
+        <strong style="color:#0369a1">☁️ 云端当前版本</strong>
+        <div style="font-size:12.5px;margin-top:5px;line-height:1.7">
+          来源：<strong>${esc(cDev)}</strong><br>
+          时间：<strong>${esc(cTime)}</strong><br>
+          工艺单：<strong>${cSheets.length} 份</strong> ｜ 记忆：<strong>${(cloudData?.memories||[]).length} 条</strong>
+        </div>
+      </div>
+      <div class="cbx" style="border-color:#d97706;background:#fffbeb">
+        <strong style="color:#92400e">📱 本机当前版本</strong>
+        <div style="font-size:12.5px;margin-top:5px;line-height:1.7">
+          上次基准：<strong>${esc(base?base.time:"本机尚未拉取过")}</strong><br>
+          当前设备：<strong>${esc(getDeviceLabel())}</strong><br>
+          工艺单：<strong>${lSheets.length} 份</strong> ｜ 记忆：<strong>${(localData?.memories||[]).length} 条</strong>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+      <button class="btn pm" style="padding:10px;font-size:13px" onclick="resolveCloudConflict('merge')">🤝 智能合并两边新增与修改，再上传（推荐 · 两台设备都不丢）</button>
+      <button class="btn a" style="padding:9px" onclick="resolveCloudConflict('pull')">⬇️ 放弃本机本次改动，拉取云端最新覆盖本机（本机先存备份）</button>
+      <button class="btn d" style="padding:8px" onclick="resolveCloudConflict('force')">⬆️ 确定以本机为准，强制覆盖云端（云端仍保留上一版备份）</button>
+    </div>`;
+  m.classList.remove("hidden");
+}
+
+async function resolveCloudConflict(action){
+  const ctx=_cloudPendingConflict; if(!ctx) return;
+  const {prov,cloudData,localData}=ctx;
+  cls("clConfM");
+  if(action==="pull"){
+    await saveSyncBackup(prov,"拉取云端新版前本机保护备份",true);
+    await dbClearAll();
+    const cnt=await applyBundle(cloudData,prov==="supabase"?getSb().syncPlg:true);
+    setCloudBase(prov,cloudData);
+    _cloudPendingConflict=null;
+    localStorage.setItem("cl_ls",(prov==="supabase"?"SB":"Gist")+"拉取 "+new Date().toLocaleTimeString());
+    setClB("☁️ 已同步","pm");
+    if(!$("clM").classList.contains("hidden")) openCl();
+    toast(`✅ 已拉取云端最新 (${cnt}份)`);
+    return;
+  }
+  if(action==="merge"){
+    await saveSyncBackup(prov,"智能合并前本机备份",true);
+    const merged=smartMergeBundles(localData,cloudData);
+    await dbClearAll();
+    await applyBundle(merged,true);
+    _cloudPendingConflict=null;
+    if(prov==="supabase") await sbPush(0,{force:true,overrideBundle:merged});
+    else await pushCl(0,{force:true,overrideBundle:merged});
+    if(!$("clM").classList.contains("hidden")) openCl();
+    toast("✅ 已智能合并两台设备数据并上传云端");
+    return;
+  }
+  if(action==="force"){
+    _cloudPendingConflict=null;
+    if(prov==="supabase") await sbPush(0,{force:true});
+    else await pushCl(0,{force:true});
+    if(!$("clM").classList.contains("hidden")) openCl();
+  }
+}
+
 function setClB(t,cls){const b=$("bCl");if(b){b.textContent=t;if(cls)b.className="btn "+cls;}}
-function updClBtn(){if(hasSb()||hasCl()){const ls=localStorage.getItem("cl_ls");setClB(ls?"☁️ 已同步":"☁️ 云同步",ls?"pm":"p");}else setClB("☁️ 云同步","p");}
+function updClBtn(){
+  if(_cloudPendingConflict){setClB("☁️ 云端有新版","d");return;}
+  if(hasSb()||hasCl()){const ls=localStorage.getItem("cl_ls");setClB(ls?"☁️ 已同步":"☁️ 云同步",ls?"pm":"p");}else setClB("☁️ 云同步","p");
+}
 function togCl(){const m=$("clMd").value;$("clGB").classList.toggle("hidden",m!=="gist");$("clCB").classList.toggle("hidden",m==="gist");$("bCG").classList.toggle("hidden",m!=="gist");}
 
 function mkBundle(sheets,src){
-  return{__bundle:1,__src:src||"app",ts:Date.now(),sheets,plugins:getPlgs(),wetChem:JSON.parse(localStorage.getItem("sop_wet_chem_data")||"[]"),defects:JSON.parse(localStorage.getItem("sop_dfs")||"[]"),chatSessions:JSON.parse(localStorage.getItem("sop_chat_sessions")||"[]"),memories:JSON.parse(localStorage.getItem("sop_memories")||"[]")};
+  return{__bundle:1,__src:src||"app",ts:Date.now(),timeStr:nowStr(),device:getDeviceLabel(),rev:Date.now().toString(36)+"_"+getDeviceId(),sheets,plugins:getPlgs(),wetChem:JSON.parse(localStorage.getItem("sop_wet_chem_data")||"[]"),defects:JSON.parse(localStorage.getItem("sop_dfs")||"[]"),chatSessions:JSON.parse(localStorage.getItem("sop_chat_sessions")||"[]"),memories:JSON.parse(localStorage.getItem("sop_memories")||"[]")};
 }
 async function applyBundle(data,syncPlugins=true){
   const ls=Array.isArray(data)?data:(data&&data.sheets?data.sheets:[]);
@@ -539,8 +728,13 @@ function openCl(){
   $("clMd").value=c.mode;$("clTk").value=c.token;$("clId").value=c.gistId;$("clUr").value=c.url;$("clKy").value=c.key;$("clAu").checked=c.auto;togCl();
   $("clGistBadge").textContent=hasCl()?"已配置":"备用";
   const st=$("clSt"), okAny=hasSb()||hasCl();
-  st.textContent=okAny?`已配置：${hasSb()?"Supabase ":""}${hasCl()?"Gist/REST ":""}｜ 最近同步：${localStorage.getItem("cl_ls")||"尚未同步"}`:"请配置 Supabase 或 GitHub Gist 后保存";
-  st.className="mb "+(okAny?"ok":"w");
+  if(_cloudPendingConflict){
+    st.innerHTML=`⚠️ 检测到云端有其他设备的新版本，已暂停自动覆盖！ <button class="btn d" style="padding:2px 8px;margin-left:6px" onclick="openCloudConflictModal(_cloudPendingConflict.prov,_cloudPendingConflict.cloudData,_cloudPendingConflict.localData)">立即处理冲突</button>`;
+    st.className="mb w";
+  }else{
+    st.textContent=okAny?`已配置：${hasSb()?"Supabase ":""}${hasCl()?"Gist/REST ":""}｜ 最近同步：${localStorage.getItem("cl_ls")||"尚未同步"}（已开启防旧盖新检测）`:"请配置 Supabase 或 GitHub Gist 后保存";
+    st.className="mb "+(okAny?"ok":"w");
+  }
   rBakList();
   $("clM").classList.remove("hidden");
 }
@@ -561,25 +755,42 @@ async function sbTest(){
     updClBtn(); toast("✅ Supabase 连接成功！");
   }catch(e){setClB("☁️ 失败","d");alert("Supabase 测试失败："+e.message);}
 }
-async function sbPush(si){
-  if(!si&&$("sbUrl")) svSb();
+async function sbPush(si,opt={}){
+  if(!si&&$("sbUrl")&&!opt.force) svSb();
   const c=getSb(); if(!c.url||!c.key) return !si&&alert("请先配置 Supabase！");
   const ep=`${sbRestBase(c.url)}/rest/v1/${encodeURIComponent(c.table)}`;
   try{
-    setClB("☁️ 上传中","a");
-    if(!si) await saveSyncBackup("supabase","上传前本机备份");
+    setClB("☁️ 核对版本","a");
+    const bd=opt.overrideBundle||mkBundle(await dbAll(),"supabase");
+    let cloudPayload=null;
     try{
       const gr=await fetch(`${ep}?id=eq.${encodeURIComponent(c.docId)}&select=payload`,{headers:sbHeaders(c.key)});
       if(gr.ok){
         const rows=await gr.json();
-        if(rows&&rows[0]&&rows[0].payload){
-          await fetch(`${ep}?on_conflict=id`,{method:"POST",headers:sbHeaders(c.key,{"Prefer":"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify({id:c.docId+"__prev",payload:rows[0].payload,updated_at:new Date().toISOString()})});
-        }
+        if(rows&&rows[0]&&rows[0].payload) cloudPayload=rows[0].payload;
       }
     }catch(_){}
-    const bd=mkBundle(await dbAll(),"supabase");
+    if(!opt.force&&cloudPayload&&isCloudConflict("supabase",cloudPayload)){
+      _cloudPendingConflict={prov:"supabase",cloudData:cloudPayload,localData:bd};
+      setClB("☁️ 云端有新版","d");
+      if(si){
+        toast("⚠️ 云端已有其他设备的新修改，已暂停自动上传防覆盖！",1);
+      }else{
+        openCloudConflictModal("supabase",cloudPayload,bd);
+      }
+      return;
+    }
+    setClB("☁️ 上传中","a");
+    if(!si) await saveSyncBackup("supabase","上传前本机备份");
+    if(cloudPayload){
+      try{
+        await fetch(`${ep}?on_conflict=id`,{method:"POST",headers:sbHeaders(c.key,{"Prefer":"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify({id:c.docId+"__prev",payload:cloudPayload,updated_at:new Date().toISOString()})});
+      }catch(_){}
+    }
     const r=await fetch(`${ep}?on_conflict=id`,{method:"POST",headers:sbHeaders(c.key,{"Prefer":"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify({id:c.docId,payload:bd,updated_at:new Date().toISOString()})});
     if(!r.ok) throw new Error(`HTTP ${r.status}: ${await r.text()}`);
+    _cloudPendingConflict=null;
+    setCloudBase("supabase",bd);
     localStorage.setItem("cl_ls","SB上传 "+new Date().toLocaleTimeString());
     setClB("☁️ 已同步","pm"); toast(`☁️ Supabase 上传成功 (${bd.sheets.length}份)`);
   }catch(e){setClB("☁️ 失败","d");if(!si)alert("Supabase 上传失败："+e.message);else toast("Supabase 自动上传失败",1);}
@@ -595,6 +806,8 @@ async function sbPull(si){
     const rows=await r.json();
     if(!rows||!rows.length||!rows[0].payload){if(!si)alert("Supabase 云端暂无该文档 ID 的数据");updClBtn();return;}
     const cnt=await applyBundle(rows[0].payload,c.syncPlg);
+    _cloudPendingConflict=null;
+    setCloudBase("supabase",rows[0].payload);
     localStorage.setItem("cl_ls","SB拉取 "+new Date().toLocaleTimeString());
     setClB("☁️ 已同步","pm"); toast(`☁️ Supabase 拉取成功 (${cnt}份)`);
   }catch(e){setClB("☁️ 失败","d");if(!si)alert("Supabase 拉取失败："+e.message);else toast("Supabase 自动拉取失败",1);}
@@ -611,30 +824,57 @@ async function sbRestorePrev(){
     await saveSyncBackup("supabase","云端回退前本机保护备份");
     await dbClearAll();
     const cnt=await applyBundle(rows[0].payload,c.syncPlg);
+    _cloudPendingConflict=null;
+    setCloudBase("supabase",rows[0].payload);
     toast(`✅ 已从云端上一版本恢复 (${cnt}份)`);
   }catch(e){alert("恢复失败："+e.message);}
 }
 
-async function mkGist(){const tk=$("clTk").value.trim();if(!tk)return alert("请填 GitHub Token！");try{setClB("☁️ 建库中","a");const bd=mkBundle(await dbAll(),"gist"),r=await fetch("https://api.github.com/gists",{method:"POST",headers:{"Authorization":"Bearer "+tk,"Content-Type":"application/json"},body:JSON.stringify({description:"造纸工艺云台账库",public:false,files:{"paper_mill_sop_db.json":{content:JSON.stringify(bd)}}})});if(!r.ok)throw new Error("HTTP "+r.status);const res=await r.json();$("clId").value=res.id;$("clAu").checked=true;svCl();localStorage.setItem("cl_ls","建库 "+new Date().toLocaleTimeString());setClB("☁️ 已同步","pm");alert("建库成功！Gist ID：\n"+res.id+"\n\n把同一串 Token 和 Gist ID 填到另一台设备即可同步！");}catch(e){setClB("☁️ 失败","d");alert("失败："+e.message);}}
-async function pushCl(si){
+async function mkGist(){const tk=$("clTk").value.trim();if(!tk)return alert("请填 GitHub Token！");try{setClB("☁️ 建库中","a");const bd=mkBundle(await dbAll(),"gist"),r=await fetch("https://api.github.com/gists",{method:"POST",headers:{"Authorization":"Bearer "+tk,"Content-Type":"application/json"},body:JSON.stringify({description:"造纸工艺云台账库",public:false,files:{"paper_mill_sop_db.json":{content:JSON.stringify(bd)}}})});if(!r.ok)throw new Error("HTTP "+r.status);const res=await r.json();$("clId").value=res.id;$("clAu").checked=true;svCl();setCloudBase("gist",bd);localStorage.setItem("cl_ls","建库 "+new Date().toLocaleTimeString());setClB("☁️ 已同步","pm");alert("建库成功！Gist ID：\n"+res.id+"\n\n把同一串 Token 和 Gist ID 填到另一台设备即可同步！");}catch(e){setClB("☁️ 失败","d");alert("失败："+e.message);}}
+async function pushCl(si,opt={}){
   const c=getCl();if(!hasCl())return !si&&alert("请先配置 Gist/REST！");
   try{
-    setClB("☁️ 上传中","a");
-    if(!si) await saveSyncBackup(c.mode,"上传前本机备份");
-    const bd=mkBundle(await dbAll(),c.mode);
+    setClB("☁️ 核对版本","a");
+    const bd=opt.overrideBundle||mkBundle(await dbAll(),c.mode);
     if(c.mode==="gist"){
-      const files={"paper_mill_sop_db.json":{content:JSON.stringify(bd)}};
+      let oldContent=null, oldData=null;
       try{
         const gr=await fetch("https://api.github.com/gists/"+c.gistId+"?t="+Date.now(),{headers:{"Authorization":"Bearer "+c.token}});
-        if(gr.ok){const gg=await gr.json(),oldF=gg.files["paper_mill_sop_db.json"];if(oldF&&oldF.content&&!oldF.truncated) files["paper_mill_sop_db_bak.json"]={content:oldF.content};}
+        if(gr.ok){
+          const gg=await gr.json(), oldF=gg.files["paper_mill_sop_db.json"]||Object.values(gg.files)[0];
+          if(oldF){
+            oldContent=oldF.content;
+            if(oldF.truncated&&oldF.raw_url){const rr=await fetch(oldF.raw_url);oldContent=await rr.text();}
+            if(oldContent) oldData=JSON.parse(oldContent);
+          }
+        }
       }catch(_){}
+      if(!opt.force&&oldData&&isCloudConflict("gist",oldData)){
+        _cloudPendingConflict={prov:"gist",cloudData:oldData,localData:bd};
+        setClB("☁️ 云端有新版","d");
+        if(si){
+          toast("⚠️ Gist 云端已有其他设备的新修改，已暂停自动上传！",1);
+        }else{
+          openCloudConflictModal("gist",oldData,bd);
+        }
+        return;
+      }
+      setClB("☁️ 上传中","a");
+      if(!si) await saveSyncBackup(c.mode,"上传前本机备份");
+      const files={"paper_mill_sop_db.json":{content:JSON.stringify(bd)}};
+      if(oldContent&&oldContent.length<500000) files["paper_mill_sop_db_bak.json"]={content:oldContent};
       const r=await fetch("https://api.github.com/gists/"+c.gistId,{method:"PATCH",headers:{"Authorization":"Bearer "+c.token,"Content-Type":"application/json"},body:JSON.stringify({files})});
       if(!r.ok)throw new Error("HTTP "+r.status);
+      setCloudBase("gist",bd);
     }else{
+      setClB("☁️ 上传中","a");
+      if(!si) await saveSyncBackup(c.mode,"上传前本机备份");
       const hd={"Content-Type":"application/json"};if(c.key)hd["Authorization"]="Bearer "+c.key;
       const r=await fetch(c.url,{method:"PUT",headers:hd,body:JSON.stringify(bd)});
       if(!r.ok)throw new Error("HTTP "+r.status);
+      setCloudBase("gist",bd);
     }
+    _cloudPendingConflict=null;
     localStorage.setItem("cl_ls","Gist上传 "+new Date().toLocaleTimeString());
     setClB("☁️ 已同步","pm"); toast("☁️ Gist 已同步上传("+bd.sheets.length+"份)");
   }catch(e){setClB("☁️ 失败","d");if(!si)alert("上传失败："+e.message);else toast("云端上传失败",1);}
@@ -655,6 +895,8 @@ async function pullCl(si){
       const r=await fetch(c.url,{headers:hd});if(!r.ok)throw new Error("HTTP "+r.status);data=await r.json();
     }
     const cnt=await applyBundle(data,true);
+    _cloudPendingConflict=null;
+    setCloudBase("gist",data);
     localStorage.setItem("cl_ls","Gist拉取 "+new Date().toLocaleTimeString());
     setClB("☁️ 已同步","pm"); toast("☁️ Gist 已同步云端("+cnt+"份)");
   }catch(e){setClB("☁️ 失败","d");if(!si)alert("拉取失败："+e.message);else toast("云端拉取失败",1);}
@@ -662,6 +904,7 @@ async function pullCl(si){
 function autoP(){
   const doSb=hasSb()&&getSb().auto, doCl=hasCl()&&getCl().auto;
   if(!doSb&&!doCl) return;
+  if(_cloudPendingConflict){setClB("☁️ 云端有新版","d");return;}
   clearTimeout(clT);
   clT=setTimeout(async()=>{
     if(doSb) await sbPush(1);
@@ -744,7 +987,6 @@ async function svPr(){const s=all.find(x=>x.id===actId);if(!s)return;const d=$("
 async function delProd(i){const s=all.find(x=>x.id===actId);if(!s)return;const r=s.productionRecords[i];if(!r||!confirm(`删除 ${r.date} ${r.shift}？`))return;s.productionRecords.splice(i,1);s.updatedAt=Date.now();await dbPut(s);shIdx=0;rSb();rWs();autoP();}
 async function delCur(){const s=all.find(x=>x.id===actId);if(!s||!confirm(`删除《${s.title}》？`))return;await dbDel(s.id);all=sortSheets(await dbAll());actId=all[0]?.id||null;rSb();rWs();autoP();}
 
-/* 手动合并同工艺单下两条「制浆 / 纸机」班次记录 */
 function openMergeProd(){
   const s=all.find(x=>x.id===actId); if(!s||(s.productionRecords||[]).length<2) return toast("至少需要2条生产记录才能合并",1);
   let m=$("mergeProdM");
@@ -784,96 +1026,61 @@ async function expAll(){dlJ(await dbAll(),`造纸工艺全库_${todayStr()}.json
 function expOne(){const s=all.find(x=>x.id===actId);if(!s){toast("⚠️ 请先选中一张工艺单再导出");return;}dlJ(s,`${(s.title||"工艺").replace(/[\\/:*?"<>|]/g,"_")}_${s.date||""}.json`);}
 function impBakFn(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async v=>{try{const p=JSON.parse(strip(v.target.result)),ls=Array.isArray(p)?p:(Array.isArray(p?.sheets)?p.sheets:[p]);for(const it of ls)if(it&&it.title)await dbPut({...it,id:it.id||("sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)),updatedAt:Date.now()});all=sortSheets(await dbAll());actId=all[0]?.id||null;rSb();rWs();autoP();toast(`✅ 导入 ${ls.length} 份单据并自动排序`);}catch(err){alert("失败:"+err.message);}};r.readAsText(f,"UTF-8");e.target.value="";}
 
-/* ===================================================================
-   [滚动锁补丁 v1.0] 弹窗 / 目录抽屉 / 更多菜单打开时锁定整页滚动
-   =================================================================== */
+/* [滚动锁补丁 v1.0] */
 (function sopScrollLock(){
   if(window.__sopScrollLock) return;
   var html=document.documentElement, body=document.body;
   var locked=false, lockY=0;
   function isPhone(){ return window.innerWidth<=900; }
   function modalOpen(){ return !!document.querySelector('.mbk:not(.hidden)'); }
-  function drawerOpen(){
-    var mk=document.getElementById('sbMask');
-    return isPhone() && !!mk && mk.classList.contains('on');
-  }
-  function moreOpen(){
-    var m=document.getElementById('moreMenu');
-    return !!m && !m.classList.contains('hidden');
-  }
+  function drawerOpen(){ var mk=document.getElementById('sbMask'); return isPhone() && !!mk && mk.classList.contains('on'); }
+  function moreOpen(){ var m=document.getElementById('moreMenu'); return !!m && !m.classList.contains('hidden'); }
   function need(){ return modalOpen()||drawerOpen()||moreOpen(); }
-
   function lock(){
     if(locked || !isPhone()) return;
     lockY = window.pageYOffset || html.scrollTop || 0;
     html.style.setProperty('--sop-lock-y', lockY+'px');
-    html.classList.add('sop-scroll-lock');
-    body.classList.add('sop-scroll-lock');
-    locked=true;
+    html.classList.add('sop-scroll-lock'); body.classList.add('sop-scroll-lock'); locked=true;
   }
   function unlock(){
     if(!locked) return;
-    html.classList.remove('sop-scroll-lock');
-    body.classList.remove('sop-scroll-lock');
-    html.style.removeProperty('--sop-lock-y');
-    locked=false;
-    window.scrollTo(0, lockY);
+    html.classList.remove('sop-scroll-lock'); body.classList.remove('sop-scroll-lock');
+    html.style.removeProperty('--sop-lock-y'); locked=false; window.scrollTo(0, lockY);
   }
   function sync(){ if(need()) lock(); else unlock(); }
-
   var moAttr=new MutationObserver(function(){ sync(); });
-  function watch(el){
-    if(!el || el.__sopW) return;
-    el.__sopW=1;
-    moAttr.observe(el,{attributes:true,attributeFilter:['class','style']});
-  }
-  function watchAll(){
-    var ls=document.querySelectorAll('.mbk,.more-menu,#sbMask');
-    for(var i=0;i<ls.length;i++) watch(ls[i]);
-  }
+  function watch(el){ if(!el || el.__sopW) return; el.__sopW=1; moAttr.observe(el,{attributes:true,attributeFilter:['class','style']}); }
+  function watchAll(){ var ls=document.querySelectorAll('.mbk,.more-menu,#sbMask'); for(var i=0;i<ls.length;i++) watch(ls[i]); }
   watchAll();
   new MutationObserver(function(muts){
     var added=false;
     for(var i=0;i<muts.length;i++){
       var ns=muts[i].addedNodes||[];
       for(var j=0;j<ns.length;j++){
-        var n=ns[j];
-        if(n.nodeType!==1) continue;
+        var n=ns[j]; if(n.nodeType!==1) continue;
         if(n.id==='sbMask'||n.id==='moreMenu'||(n.classList&&(n.classList.contains('mbk')||n.classList.contains('more-menu')))){ watch(n); added=true; }
         else if(n.querySelectorAll){ var inner=n.querySelectorAll('.mbk,.more-menu'); if(inner.length){ for(var k=0;k<inner.length;k++) watch(inner[k]); added=true; } }
       }
     }
     if(added) sync();
   }).observe(body,{childList:true,subtree:true});
-
   document.addEventListener('click',function(){ setTimeout(sync,60); },true);
   window.addEventListener('resize',function(){ if(!isPhone()) unlock(); else sync(); });
   window.addEventListener('orientationchange',function(){ setTimeout(sync,350); });
   document.addEventListener('visibilitychange',function(){ if(document.hidden) unlock(); });
   sync();
-
   window.__sopScrollLock={lock:lock,unlock:unlock,sync:sync,isLocked:function(){return locked;},y:function(){return lockY;}};
 })();
 
-/* ===================================================================
-   [返回键关闭弹窗 v2.0] 手机物理返回键 / 手势返回 = 关闭最上层弹窗
-   =================================================================== */
+/* [返回键关闭弹窗 v2.0] */
 (function sopBackClose(){
   if(window.__sopBackClose) return;
   window.__sopBackClose=1;
-  var stack=[];
-  var state={};
-  var ign=0, ignAt=0;
+  var stack=[], state={}, ign=0, ignAt=0;
   var mo=new MutationObserver(function(){ scan(); });
-
   function isVis(el){ return !!el && !el.classList.contains('hidden'); }
   function hasEntry(id){ for(var i=0;i<stack.length;i++) if(stack[i].id===id) return true; return false; }
-
-  function guard(){
-    try{
-      if(!(history.state&&history.state.sopGuard)) history.pushState({sopGuard:1},'');
-    }catch(e){}
-  }
+  function guard(){ try{ if(!(history.state&&history.state.sopGuard)) history.pushState({sopGuard:1},''); }catch(e){} }
   function dropGuard(){
     try{
       if(history.state&&history.state.sopGuard){
@@ -883,32 +1090,18 @@ function impBakFn(e){const f=e.target.files[0];if(!f)return;const r=new FileRead
       }
     }catch(e){}
   }
-  function onOpen(id){
-    if(hasEntry(id)) return;
-    stack.push({id:id});
-    guard();
-  }
+  function onOpen(id){ if(hasEntry(id)) return; stack.push({id:id}); guard(); }
   function onClose(id){
-    var idx=-1;
-    for(var i=stack.length-1;i>=0;i--){ if(stack[i].id===id){ idx=i; break; } }
-    if(idx<0) return;
-    stack.splice(idx,1);
-    if(!stack.length) dropGuard();
+    var idx=-1; for(var i=stack.length-1;i>=0;i--){ if(stack[i].id===id){ idx=i; break; } }
+    if(idx<0) return; stack.splice(idx,1); if(!stack.length) dropGuard();
   }
-  function watch(el){
-    if(!el || el.__sopB) return;
-    el.__sopB=1;
-    mo.observe(el,{attributes:true,attributeFilter:['class','style']});
-  }
+  function watch(el){ if(!el || el.__sopB) return; el.__sopB=1; mo.observe(el,{attributes:true,attributeFilter:['class','style']}); }
   function scan(){
     var es=document.querySelectorAll('.mbk');
     for(var i=0;i<es.length;i++){
-      var el=es[i];
-      if(!el.id) continue;
-      var v=isVis(el);
+      var el=es[i]; if(!el.id) continue; var v=isVis(el);
       if(state[el.id]===undefined){ state[el.id]=v; watch(el); if(v) onOpen(el.id); continue; }
-      if(v===state[el.id]) continue;
-      state[el.id]=v;
+      if(v===state[el.id]) continue; state[el.id]=v;
       if(v) onOpen(el.id); else onClose(el.id);
     }
   }
@@ -918,32 +1111,24 @@ function impBakFn(e){const f=e.target.files[0];if(!f)return;const r=new FileRead
     for(var i=0;i<muts.length;i++){
       var ns=muts[i].addedNodes||[];
       for(var j=0;j<ns.length;j++){
-        var n=ns[j];
-        if(n.nodeType!==1) continue;
+        var n=ns[j]; if(n.nodeType!==1) continue;
         if(n.classList && n.classList.contains('mbk')){ watch(n); added=true; }
         else if(n.querySelectorAll){ var inn=n.querySelectorAll('.mbk'); if(inn.length){ for(var k=0;k<inn.length;k++) watch(inn[k]); added=true; } }
       }
     }
     if(added) scan();
   }).observe(document.body,{childList:true,subtree:true});
-
   window.addEventListener('popstate',function(){
     if(ign>0){ ign--; return; }
     if(!stack.length) return;
     for(var i=stack.length-1;i>=0;i--){
       var el=document.getElementById(stack[i].id);
-      if(el&&isVis(el)){
-        el.classList.add('hidden');
-        state[stack[i].id]=false;
-        stack.splice(i,1);
-        break;
-      }
+      if(el&&isVis(el)){ el.classList.add('hidden'); state[stack[i].id]=false; stack.splice(i,1); break; }
       stack.splice(i,1);
     }
     if(window.__sopScrollLock && window.__sopScrollLock.sync) setTimeout(window.__sopScrollLock.sync,0);
     if(stack.length) guard();
   });
-
   document.addEventListener('keydown',function(ev){
     if(ev.key!=='Escape') return;
     for(var i=stack.length-1;i>=0;i--){
@@ -951,7 +1136,6 @@ function impBakFn(e){const f=e.target.files[0];if(!f)return;const r=new FileRead
       if(isVis(el)){ el.classList.add('hidden'); return; }
     }
   });
-
   scan();
   window.__sopBackClose={version:"2.0",stack:function(){return stack.slice();},open:function(){return stack.length;}};
 })();
