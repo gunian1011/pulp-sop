@@ -1,10 +1,22 @@
-/* reader_bridge.js - 记忆本双模块隔离(造纸 vs 阅读) + 云同步桥 + 网页状态自动记忆恢复 */
+/* reader_bridge.js - 记忆本双模块隔离 + 云同步桥 + 全站退出页静默恢复(无提示) */
 (function(){
+  /* 若上次退出时停留在经典精读页，打开网站直接静默进入 reader.html，不弹提示 */
+  try{
+    const lp = JSON.parse(localStorage.getItem("sop_last_page_v1") || "null");
+    if(lp && lp.page === "reader" && !/reader\.html/i.test(location.pathname)){
+      location.replace("reader.html");
+      return;
+    }
+  }catch(e){}
+
   const MEM_KEY = "sop_memories";
   const STATE_KEY = "sop_last_view_v1";
   const PAPER_CATS = ["全部","通用经验","制浆要点","抄纸参数","湿部化工","纸病笔记","AI顾问笔记","文章摘录","其他"];
   const READ_CATS  = ["全部","资治通鉴","道德经","毛泽东选集","造纸映射","生活感悟","能力提升","其他"];
   let memScope = "paper", memCat = "全部";
+
+  function markIndexPage(){ try{ localStorage.setItem("sop_last_page_v1", JSON.stringify({page:"index", ts:Date.now()})); }catch(e){} }
+  markIndexPage();
 
   function readMems(){ try{ return JSON.parse(localStorage.getItem(MEM_KEY)||"[]"); }catch(e){ return []; } }
   function saveMems(l){ localStorage.setItem(MEM_KEY, JSON.stringify(l)); try{ if(typeof autoP==="function") autoP(); }catch(e){} }
@@ -122,10 +134,11 @@
     saveMems(l); return cnt;
   };
 
-  /* ============ 网页退出状态自动记忆与恢复（工艺单/视图/班次/滚动位置） ============ */
+  /* ============ 静默记忆与恢复上次退出页面状态（零弹窗提示） ============ */
   let stateRestored = false;
   function saveViewState(){
     if(!stateRestored) return;
+    markIndexPage();
     try{
       const ws = $("ws");
       const st = {
@@ -160,10 +173,6 @@
         }catch(e){}
         stateRestored = true;
       }, 120);
-      if(typeof toast==="function"){
-        const cur = all.find(x=>x.id===actId);
-        if(cur) toast(`📌 已恢复上次位置：${cur.title.slice(0,14)}`);
-      }
     }catch(e){ stateRestored = true; }
   }
   let waitCnt = 0;
