@@ -505,6 +505,13 @@ function isCloudConflict(prov,cloudData){
 
 function smartMergeBundles(loc,cld){
   const merged={...cld,...loc,__bundle:1,ts:Date.now(),timeStr:nowStr(),device:getDeviceLabel(),rev:Date.now().toString(36)+"_"+getDeviceId()};
+  /* 记忆本（含阅读记忆）与学以致用打卡：按条目 updatedAt 后写胜出合并，两边改的都不丢 */
+  ["memories","checkins"].forEach(k=>{
+    try{
+      if(window.SOP_SYNC&&typeof SOP_SYNC.mergeArr==="function") merged[k]=SOP_SYNC.mergeArr(loc[k]||[],cld[k]||[],["id"]).list;
+      else merged[k]=(loc[k]&&loc[k].length)?loc[k]:(cld[k]||merged[k]);
+    }catch(e){}
+  });
   const arrOf=d=>Array.isArray(d)?d:(Array.isArray(d?.sheets)?d.sheets:[]);
   const lMap=new Map(arrOf(loc).filter(x=>x&&x.id).map(x=>[x.id,x]));
   const cMap=new Map(arrOf(cld).filter(x=>x&&x.id).map(x=>[x.id,x]));
@@ -579,6 +586,28 @@ function smartMergeBundles(loc,cld){
   return merged;
 }
 
+/* 两边都有改动时的自动合并：按条目 updatedAt 后写胜出，合并结果直接上传，界面提示合并了几处 */
+async function autoMergeCloud(prov,cloudData){
+  const bd=mkBundle(await dbAll(),prov);
+  const merged=smartMergeBundles(bd,cloudData);
+  _cloudPendingConflict=null;   /* 已合并，清掉"待处理冲突"标记，避免同步中心一直挂着红条 */
+  let conflict=0;
+  try{
+    if(window.SOP_SYNC){
+      ["memories","checkins"].forEach(k=>{conflict+=SOP_SYNC.mergeArr(bd[k]||[],cloudData[k]||[],["id"]).conflict;});
+    }
+  }catch(e){}
+  await saveSyncBackup(prov,"自动合并前本机备份",true);
+  await dbClearAll();
+  await applyBundle(merged,true);
+  setCloudBase(prov,merged);
+  if(prov==="supabase") await sbPush(0,{force:true,overrideBundle:merged});
+  else await pushCl(0,{force:true,overrideBundle:merged});
+  setClB("☁️ 已同步","pm");
+  toast(`🤝 两边都有改动，已按条目更新时间合并${conflict?`（冲突 ${conflict} 处）`:""}并上传，两台设备都不丢` ,1);
+  if(!$("clM")||!$("clM").classList.contains("hidden")) try{openCl();}catch(e){}
+  return merged;
+}
 function openCloudConflictModal(prov,cloudData,localData){
   _cloudPendingConflict={prov,cloudData,localData};
   let m=$("clConfM");
@@ -667,7 +696,22 @@ function updClBtn(){
 function togCl(){const m=$("clMd").value;$("clGB").classList.toggle("hidden",m!=="gist");$("clCB").classList.toggle("hidden",m==="gist");$("bCG").classList.toggle("hidden",m!=="gist");}
 
 function mkBundle(sheets,src){
-  return{__bundle:1,__src:src||"app",ts:Date.now(),timeStr:nowStr(),device:getDeviceLabel(),rev:Date.now().toString(36)+"_"+getDeviceId(),sheets,plugins:getPlgs(),wetChem:JSON.parse(localStorage.getItem("sop_wet_chem_data")||"[]"),defects:JSON.parse(localStorage.getItem("sop_dfs")||"[]"),chatSessions:JSON.parse(localStorage.getItem("sop_chat_sessions")||"[]"),memories:JSON.parse(localStorage.getItem("sop_memories")||"[]")};
+  /* 统一数据包：台账 + 双记忆本 + 学以致用打卡 + AI 配置密文 + 阅读进度/书签/阅读设置
+     注意：AI 配置只带 sop_gai_cfg_enc（AES 密文），明文 Key 永远不上云 */
+  const bd={__bundle:1,__src:src||"app",ts:Date.now(),timeStr:nowStr(),device:getDeviceLabel(),rev:Date.now().toString(36)+"_"+getDeviceId(),sheets,
+    plugins:getPlgs(),
+    wetChem:JSON.parse(localStorage.getItem("sop_wet_chem_data")||"[]"),
+    defects:JSON.parse(localStorage.getItem("sop_dfs")||"[]"),
+    chatSessions:JSON.parse(localStorage.getItem("sop_chat_sessions")||"[]"),
+    memories:JSON.parse(localStorage.getItem("sop_memories")||"[]"),
+    checkins:JSON.parse(localStorage.getItem("sop_checkins_v1")||"[]"),
+    aiCfgEnc:localStorage.getItem("sop_gai_cfg_enc")||"",
+    readerProgress:JSON.parse(localStorage.getItem("sop_reader_progress_v1")||"{}"),
+    readerBookmarks:JSON.parse(localStorage.getItem("sop_reader_bookmarks_v1")||"[]"),
+    readerCfg:JSON.parse(localStorage.getItem("sop_reader_cfg_v1")||"{}"),
+    ver:(window.APP_VERSION||"")};
+  try{ bd.fp=(window.SOP_SYNC&&typeof window.SOP_SYNC.fp==="function")?window.SOP_SYNC.fp(bd):""; }catch(e){ bd.fp=""; }
+  return bd;
 }
 async function applyBundle(data,syncPlugins=true){
   const ls=Array.isArray(data)?data:(data&&data.sheets?data.sheets:[]);
@@ -677,7 +721,42 @@ async function applyBundle(data,syncPlugins=true){
     if(Array.isArray(data.wetChem)) localStorage.setItem("sop_wet_chem_data",JSON.stringify(data.wetChem));
     if(Array.isArray(data.defects)) localStorage.setItem("sop_dfs",JSON.stringify(data.defects));
     if(Array.isArray(data.chatSessions)) localStorage.setItem("sop_chat_sessions",JSON.stringify(data.chatSessions));
-    if(Array.isArray(data.memories)) localStorage.setItem("sop_memories",JSON.stringify(data.memories));
+    /* 记忆本（含阅读记忆）与打卡：按条目 updatedAt 后写胜出合并，两台设备都改过也不互相覆盖 */
+    if(Array.isArray(data.memories)) sopMergeLocalArr("sop_memories",data.memories,"id");
+    if(Array.isArray(data.checkins)) sopMergeLocalArr("sop_checkins_v1",data.checkins,"id");
+    /* AI 配置：只回填密文（AES），本机已有配置时以本机为准，避免把设备专属设置覆盖掉 */
+    if(typeof data.aiCfgEnc==="string"&&data.aiCfgEnc){
+      try{
+        if(!localStorage.getItem("sop_gai_cfg_enc")){
+          localStorage.setItem("sop_gai_cfg_enc",data.aiCfgEnc);
+          if(typeof refreshAiCfgEncCache==="function") refreshAiCfgEncCache();
+          /* 新设备上本机还没有明文配置时，用同一个 PIN 把云端密文解密还原 */
+          if(typeof restoreAiCfgFromEnc==="function"){try{restoreAiCfgFromEnc(false);}catch(e){}}
+        }
+      }catch(e){}
+    }
+    /* 精读进度 / 书签 / 阅读设置：换设备也能接着上次那一页看 */
+    try{
+      if(data.readerProgress&&typeof data.readerProgress==="object"){
+        const cur=JSON.parse(localStorage.getItem("sop_reader_progress_v1")||"{}");
+        Object.keys(data.readerProgress).forEach(k=>{
+          const a=cur[k], b=data.readerProgress[k];
+          if(!a || (b&&(b.updatedAt||0)>(a.updatedAt||0))) cur[k]=b;
+        });
+        localStorage.setItem("sop_reader_progress_v1",JSON.stringify(cur));
+      }
+      if(Array.isArray(data.readerBookmarks)&&data.readerBookmarks.length){
+        const cur=JSON.parse(localStorage.getItem("sop_reader_bookmarks_v1")||"[]");
+        const seen=new Set(cur.map(x=>x.id));
+        data.readerBookmarks.forEach(b=>{ if(b&&b.id&&!seen.has(b.id)){ cur.push(b); seen.add(b.id); } });
+        localStorage.setItem("sop_reader_bookmarks_v1",JSON.stringify(cur));
+      }
+      if(data.readerCfg&&typeof data.readerCfg==="object"&&!localStorage.getItem("sop_reader_cfg_v1")){
+        localStorage.setItem("sop_reader_cfg_v1",JSON.stringify(data.readerCfg));
+      }
+    }catch(e){}
+    /* 记录本次同步基准指纹，下次同步前用来判断「只有哪边改过」 */
+    if(data.fp){ try{ localStorage.setItem("sop_fp_base",data.fp); localStorage.setItem("sop_fp_local",data.fp); }catch(e){} }
   }
   all=sortSheets(await dbAll());
   if(!all.some(x=>x.id===actId)) actId=all[0]?.id||null;
@@ -733,6 +812,14 @@ function openCl(){
     st.className="mb w";
   }else{
     st.textContent=okAny?`已配置：${hasSb()?"Supabase ":""}${hasCl()?"Gist/REST ":""}｜ 最近同步：${localStorage.getItem("cl_ls")||"尚未同步"}（已开启防旧盖新检测）`:"请配置 Supabase 或 GitHub Gist 后保存";
+    /* 内容指纹状态：本机 / 上次同步基准，一眼看出要不要同步（一致就不会重复拉取） */
+    try{
+      if(window.SOP_SYNC&&okAny){
+        const lf=SOP_SYNC.localFp()||"—", bf=SOP_SYNC.baseFp()||"—";
+        const same=lf!=="—"&&lf===bf;
+        st.textContent+=` ｜ 指纹 本机 ${String(lf).slice(0,6)} / 基准 ${String(bf).slice(0,6)}${same?"（一致，已跳过）":""}`;
+      }
+    }catch(e){}
     st.className="mb "+(okAny?"ok":"w");
   }
   rBakList();
@@ -770,11 +857,24 @@ async function sbPush(si,opt={}){
         if(rows&&rows[0]&&rows[0].payload) cloudPayload=rows[0].payload;
       }
     }catch(_){}
+    /* 同步前先比对内容指纹：两边内容完全一致就直接跳过，不再白跑一次上传 */
+    try{
+      if(!opt.force&&cloudPayload&&window.SOP_SYNC){
+        const localFp=bd.fp||SOP_SYNC.fp(bd), cloudFp=cloudPayload.fp||SOP_SYNC.fp(cloudPayload);
+        if(localFp&&localFp===cloudFp){
+          SOP_SYNC.markLocal(localFp); SOP_SYNC.markBase(cloudFp);
+          setClB("☁️ 已同步","pm");
+          if(!si) toast("☁️ 两边内容一致，已跳过本次上传");
+          return;
+        }
+      }
+    }catch(e){}
     if(!opt.force&&cloudPayload&&isCloudConflict("supabase",cloudPayload)){
       _cloudPendingConflict={prov:"supabase",cloudData:cloudPayload,localData:bd};
       setClB("☁️ 云端有新版","d");
       if(si){
-        toast("⚠️ 云端已有其他设备的新修改，已暂停自动上传防覆盖！",1);
+        /* 自动同步场景：两边都改 → 按条目 updatedAt 后写胜出合并，再上传，并提示已发生的冲突合并 */
+        try{ await autoMergeCloud("supabase",cloudPayload); }catch(e){ toast("⚠️ 自动合并失败，已暂停上传防覆盖："+e.message,1); }
       }else{
         openCloudConflictModal("supabase",cloudPayload,bd);
       }
@@ -849,11 +949,24 @@ async function pushCl(si,opt={}){
           }
         }
       }catch(_){}
-      if(!opt.force&&oldData&&isCloudConflict("gist",oldData)){
+      /* 同步前先比对内容指纹：一致直接跳过上传 */
+    try{
+      if(!opt.force&&oldData&&window.SOP_SYNC&&bd){
+        const localFp=bd.fp||SOP_SYNC.fp(bd), cloudFp=oldData.fp||SOP_SYNC.fp(oldData);
+        if(localFp&&localFp===cloudFp){
+          SOP_SYNC.markLocal(localFp); SOP_SYNC.markBase(cloudFp);
+          setClB("☁️ 已同步","pm");
+          if(!si) toast("☁️ 两边内容一致，已跳过本次上传");
+          return;
+        }
+      }
+    }catch(e){}
+    if(!opt.force&&oldData&&isCloudConflict("gist",oldData)){
         _cloudPendingConflict={prov:"gist",cloudData:oldData,localData:bd};
         setClB("☁️ 云端有新版","d");
         if(si){
-          toast("⚠️ Gist 云端已有其他设备的新修改，已暂停自动上传！",1);
+          /* 自动同步场景：两边都改 → 按条目 updatedAt 后写胜出合并，再上传，并在界面提示 */
+          try{ await autoMergeCloud("gist",oldData); }catch(e){ toast("⚠️ 自动合并失败，已暂停上传防覆盖："+e.message,1); }
         }else{
           openCloudConflictModal("gist",oldData,bd);
         }
@@ -894,6 +1007,19 @@ async function pullCl(si){
       const hd={};if(c.key)hd["Authorization"]="Bearer "+c.key;
       const r=await fetch(c.url,{headers:hd});if(!r.ok)throw new Error("HTTP "+r.status);data=await r.json();
     }
+    /* 先比对指纹：本机与云端完全一致就跳过应用，避免反复刷界面 */
+    try{
+      if(window.SOP_SYNC){
+        const cloudFp=data.fp||SOP_SYNC.fp(data);
+        const localBd=mkBundle(await dbAll(),"gist");
+        if(cloudFp&&localBd.fp===cloudFp){
+          SOP_SYNC.markLocal(cloudFp); SOP_SYNC.markBase(cloudFp);
+          setClB("☁️ 已同步","pm");
+          if(!si) toast("☁️ 两边内容一致，已跳过拉取");
+          return;
+        }
+      }
+    }catch(e){}
     const cnt=await applyBundle(data,true);
     _cloudPendingConflict=null;
     setCloudBase("gist",data);
@@ -1022,9 +1148,57 @@ async function doMergeProd(){
 
 function cls(id){$(id).classList.add("hidden");}
 function dlJ(o,fn){const b=new Blob([JSON.stringify(o,null,2)],{type:"application/json;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(u),1000);}
-async function expAll(){dlJ(await dbAll(),`造纸工艺全库_${todayStr()}.json`);}
+/* 按条目 updatedAt 合并写入 localStorage（数组类数据通用：记忆本 / 打卡记录） */
+function sopMergeLocalArr(key,cloudArr,idKey){
+  try{
+    let loc=[]; try{ loc=JSON.parse(localStorage.getItem(key)||"[]"); }catch(e){ loc=[]; }
+    const map=new Map();
+    (loc||[]).forEach(x=>{ if(x) map.set(String(x[idKey||"id"]||""),x); });
+    let changed=0;
+    (cloudArr||[]).forEach(x=>{
+      if(!x) return;
+      const k=String(x[idKey||"id"]||"");
+      const old=map.get(k);
+      if(!old){ map.set(k,x); changed++; return; }
+      const a=old.updatedAt||old.ts||0, b=x.updatedAt||x.ts||0;
+      if(b>a){ map.set(k,x); changed++; }
+    });
+    localStorage.setItem(key,JSON.stringify(Array.from(map.values())));
+    return changed;
+  }catch(e){ return 0; }
+}
+
+/* 全量导出：台账工艺单 + 造纸/阅读记忆 + 学以致用打卡 + AI 配置（密文） + 书签与阅读进度 */
+async function expAll(){
+  const bd=mkBundle(await dbAll(),"export");
+  bd.__full=1; bd.exportAt=nowStr(); bd.version=(window.APP_VERSION||"");
+  dlJ(bd,`造纸台账全量备份_${todayStr()}_V${(window.APP_VERSION||"")}.json`);
+  toast("✅ 已导出全量备份（含记忆本 / 打卡 / AI 配置密文 / 书签进度）");
+}
 function expOne(){const s=all.find(x=>x.id===actId);if(!s){toast("⚠️ 请先选中一张工艺单再导出");return;}dlJ(s,`${(s.title||"工艺").replace(/[\\/:*?"<>|]/g,"_")}_${s.date||""}.json`);}
-function impBakFn(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async v=>{try{const p=JSON.parse(strip(v.target.result)),ls=Array.isArray(p)?p:(Array.isArray(p?.sheets)?p.sheets:[p]);for(const it of ls)if(it&&it.title)await dbPut({...it,id:it.id||("sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)),updatedAt:Date.now()});all=sortSheets(await dbAll());actId=all[0]?.id||null;rSb();rWs();autoP();toast(`✅ 导入 ${ls.length} 份单据并自动排序`);}catch(err){alert("失败:"+err.message);}};r.readAsText(f,"UTF-8");e.target.value="";}
+/* 全量导入：既支持老的单据数组/工艺单 JSON，也支持新的全量备份包（含记忆本 / 打卡 / AI 配置密文 / 书签进度） */
+function impBakFn(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=async v=>{
+    try{
+      const p=JSON.parse(strip(v.target.result));
+      const isFull=!!(p&&typeof p==="object"&&(p.__full||p.__bundle));
+      if(isFull){
+        const cnt=await applyBundle(p,true);
+        const memN=(p.memories||[]).length, ckN=(p.checkins||[]).length;
+        all=sortSheets(await dbAll()); actId=all[0]?.id||null; rSb(); rWs(); autoP();
+        toast(`✅ 全量导入完成：${cnt} 份工艺单 / ${memN} 条记忆 / ${ckN} 条打卡`);
+        return;
+      }
+      const ls=Array.isArray(p)?p:(Array.isArray(p?.sheets)?p.sheets:[p]);
+      for(const it of ls) if(it&&it.title) await dbPut({...it,id:it.id||("sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)),updatedAt:Date.now()});
+      all=sortSheets(await dbAll()); actId=all[0]?.id||null; rSb(); rWs(); autoP();
+      toast(`✅ 导入 ${ls.length} 份单据并自动排序`);
+    }catch(err){ alert("失败:"+err.message); }
+  };
+  r.readAsText(f,"UTF-8"); e.target.value="";
+}
 
 /* [滚动锁补丁 v1.0] */
 (function sopScrollLock(){
@@ -1138,4 +1312,24 @@ function impBakFn(e){const f=e.target.files[0];if(!f)return;const r=new FileRead
   });
   scan();
   window.__sopBackClose={version:"2.0",stack:function(){return stack.slice();},open:function(){return stack.length;}};
+})();
+
+/* ============ 空白欢迎页随机金句（每次打开台账/切到空态换一句） ============
+   来源：mao_quotes.js（内嵌知识库抽句 + 精选集）+ 记忆本里的原文摘录，纯本地随机，不调模型不耗 Token */
+(function sopWelcomeQuote(){
+  if(typeof window.rWs!=="function") return;
+  const orig=window.rWs;
+  window.rWs=function(){
+    const res=orig.apply(this,arguments);
+    try{
+      const ws=$("ws");
+      const s=(typeof all!=="undefined")?all.find(x=>x.id===actId):null;
+      if(ws&&!s&&typeof cView!=="undefined"&&cView!=="chat"){
+        let box=ws.querySelector("#welcomeQuote");
+        if(!box){ box=document.createElement("div"); box.id="welcomeQuote"; ws.appendChild(box); }
+        if(window.sopMountWelcomeQuote) sopMountWelcomeQuote(box,true);
+      }
+    }catch(e){}
+    return res;
+  };
 })();

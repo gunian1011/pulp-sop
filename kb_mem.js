@@ -400,7 +400,11 @@ function rKB(){
 
 /* ============ 🧠 记忆本（学习内容 & 易忘点 · 自动排版 + JSON导入导出） ============ */
 const getMems=()=>{try{return JSON.parse(localStorage.getItem("sop_memories")||"[]");}catch(e){return [];}};
-const svMems=d=>{d.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.updatedAt||0)-(a.updatedAt||0));localStorage.setItem("sop_memories",JSON.stringify(d));autoP();};
+const svMems=d=>{d.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.updatedAt||0)-(a.updatedAt||0));localStorage.setItem("sop_memories",JSON.stringify(d));
+  /* 记忆本改动立刻标记为「本机已改」，云同步时按指纹判断要不要上传 */
+  try{localStorage.setItem("sop_mem_dirty","1");}catch(e){}
+  if(window.SOP_SYNC)try{SOP_SYNC.markLocal(SOP_SYNC.fp({memories:d}));}catch(e){}
+  autoP();};
 let memCat="全部", memEdId=null;
 
 function openMem(){
@@ -444,6 +448,7 @@ function openMem(){
         </div>
         <div style="display:flex;gap:6px;margin-top:7px"><button class="btn pu" onclick="svMemEd()">💾 保存并排版</button><button class="btn" onclick="$('memEdB').classList.add('hidden')">取消</button></div>
       </div>
+      <div id="memCk" class="sop-ck" style="margin:8px 0"></div>
       <div id="memCats" style="display:flex;gap:5px;flex-wrap:wrap"></div>
       <div id="memList"></div>
     </div></div>`;
@@ -505,13 +510,23 @@ function rMem(){
     else if(memCat!=="全部"&&memCat!=="📌置顶"&&(x.category||"学习笔记")!==memCat) return false;
     return !q||JSON.stringify(x).toLowerCase().includes(q);
   });
-  $("memList").innerHTML=fl.length?fl.map(x=>`<div class="mem-card ${x.pinned?'pin':''}">
-    <div class="mem-hd">
-      <div>${x.pinned?'<span class="bpr">📌 置顶</span> ':""}<strong style="font-size:14px;color:var(--p)">${esc(x.title)}</strong> <span class="rt">${esc(x.category||"笔记")}</span> <span style="font-size:11px;color:#64748b;margin-left:4px">🕒 ${esc(x.createdAt||"")}</span>${(x.tags||[]).length?`<div style="margin-top:4px">${x.tags.map(t=>`<span class="mem-tag">#${esc(t)}</span>`).join("")}</div>`:""}</div>
-      <div style="display:flex;gap:4px;flex-wrap:wrap"><button class="btn" style="padding:2px 7px;font-size:11px" onclick="togPinMem('${esc(x.id)}')">${x.pinned?"取消置顶":"📌 置顶"}</button><button class="btn" style="padding:2px 7px;font-size:11px" onclick="openMemEd('${esc(x.id)}')">编辑</button><button class="btn d" style="padding:2px 7px;font-size:11px" onclick="delMem('${esc(x.id)}')">删</button></div>
-    </div>
-    <div class="mem-body">${fmtRichHtml(x.content)}</div>
-  </div>`).join(""):`<div style="text-align:center;padding:26px;color:#64748b;font-size:12.5px">记忆本暂无内容（纯框架，无预设数据）。<br>点 <strong>【+ 新建记忆】</strong>、<strong>【📥 导入JSON】</strong>，或在 AI 顾问/化工/纸病/造纸学习里点 <strong>🧠 存记忆</strong> 即可沉淀记录！</div>`;
+  /* 记忆卡片化：默认折叠，一条只露标题 / 分类 / 时间 / 字数 / 摘要，点标题或展开才看全文 */
+  $("memList").innerHTML=fl.length?fl.map(x=>{
+    const norm=Object.assign({},x,{pin:!!x.pinned,cat:x.category||"学习笔记",date:x.createdAt||""});
+    const extra=(x.tags||[]).map(t=>`<span class="mem-tag">#${esc(t)}</span>`).join("");
+    const ops=[
+      {cls:"", label:x.pinned?"取消置顶":"📌 置顶", onclick:`togPinMem('${esc(x.id)}')`},
+      {cls:"a", label:"✏️ 编辑", onclick:`openMemEd('${esc(x.id)}')`},
+      {cls:"d", label:"🗑 删除", onclick:`delMem('${esc(x.id)}')`}
+    ];
+    if(window.SOP_MEMCARD) return SOP_MEMCARD.html(norm,ops,extra);
+    /* 兜底：组件未就绪时保持旧版平铺样式，功能不中断 */
+    return `<div class="mem-card ${x.pinned?'pin':''}"><div class="mem-hd"><div><strong>${esc(x.title)}</strong> <span class="rt">${esc(x.category||"笔记")}</span></div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap"><button class="btn" style="padding:2px 7px;font-size:11px" onclick="openMemEd('${esc(x.id)}')">编辑</button><button class="btn d" style="padding:2px 7px;font-size:11px" onclick="delMem('${esc(x.id)}')">删</button></div></div>
+      <div class="mem-body">${fmtRichHtml(x.content)}</div></div>`;
+  }).join(""):`<div style="text-align:center;padding:26px;color:#64748b;font-size:12.5px">记忆本暂无内容（纯框架，无预设数据）。<br>点 <strong>【+ 新建记忆】</strong>、<strong>【📥 导入JSON】</strong>，或在 AI 顾问/化工/纸病/造纸学习里点 <strong>🧠 存记忆</strong> 即可沉淀记录！</div>`;
+  /* 学以致用打卡：与记忆本同一存储链，随云同步 */
+  try{ if(window.SOP_CHECKIN && $("memCk")) SOP_CHECKIN.render($("memCk"), rMem); }catch(e){}
 }
 
 /* ============ 同步与导入钩子 + 修复更多菜单定位 ============ */

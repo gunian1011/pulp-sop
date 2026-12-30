@@ -75,7 +75,8 @@ async function decAiCfg(encObj,pin){
 }
 async function refreshAiCfgEncCache(){
   const {enabled,pin}=getAiSyncOpt();
-  if(!enabled||!pin||!window.crypto?.subtle){localStorage.removeItem("sop_gai_cfg_enc");return;}
+  /* 没设 PIN 时不要删掉密文：换设备拉回来的云端密文要先留着，等用户输入同一个 PIN 再解密还原 */
+  if(!enabled||!pin||!window.crypto?.subtle) return;
   try{const cfg=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");localStorage.setItem("sop_gai_cfg_enc",JSON.stringify(await encAiCfg(cfg,pin)));}catch(e){}
 }
 function mergeAiCfg(rem){
@@ -397,6 +398,24 @@ async function svAiCfg(){
   toast(`✅ 全局 AI 已保存为 ${mod}`);
 }
 
+/* 换设备自动恢复：本机没有明文配置、但已从云端拉回密文时，用同一个 PIN 解密还原（AES 通道，不落明文到云端） */
+async function restoreAiCfgFromEnc(force){
+  try{
+    const {pin}=getAiSyncOpt();
+    const encRaw=localStorage.getItem("sop_gai_cfg_enc");
+    if(!encRaw||!pin||!window.crypto?.subtle) return false;
+    const cur=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
+    if(!force&&cur&&cur.mod&&cur.key) return false;   /* 本机已有明文配置就不覆盖 */
+    const plain=await decAiCfg(JSON.parse(encRaw),pin);
+    if(!plain||!plain.mod) return false;
+    mergeAiCfg(plain);
+    refreshAiBadges();
+    toast("☁️ 已用 AES 通道恢复云端 AI 配置");
+    return true;
+  }catch(e){ return false; }
+}
+window.restoreAiCfgFromEnc=restoreAiCfgFromEnc;
+
 async function testAiCfg(){
   const btn=$("acTestBtn"), resBox=$("acTestRes");
   const prov=$("acProv").value, mod=$("acMod").value.trim(), key=$("acKey").value.trim(), url=$("acUrl").value.trim().replace(/\/$/,""), aiProxy=($("acProxy")?.value||"").trim();
@@ -571,3 +590,6 @@ async function callGai(prompt,imgs,opts={}){
   const mc=d.choices?.[0]?.message?.content;
   return Array.isArray(mc)?mc.map(x=>x.text||"").join(""):String(mc||"");
 }
+
+/* 启动时尝试用云端密文恢复本机 AI 配置（本机已有配置则自动跳过） */
+setTimeout(function(){ try{ restoreAiCfgFromEnc(false); }catch(e){} }, 2000);

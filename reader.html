@@ -31,6 +31,16 @@ html,body{height:100%;font-family:"Microsoft YaHei","PingFang SC","Noto Serif SC
 .cit small{font-size:11px;color:var(--mu);flex-shrink:0}
 .cit .rd-chk{color:#15803d;font-weight:700;margin-right:4px}
 .toc-stat{padding:7px 10px;border-top:1px solid var(--bd);font-size:11.5px;color:var(--mu);background:rgba(0,0,0,.02)}
+/* 顶部操作区吸顶：目录再长，搜索框与按钮也不会被卷走 */
+.toc-hd{position:sticky;top:0;z-index:6}
+.books-tabs{position:sticky;top:0;z-index:5}
+.toc-ctrl{position:sticky;z-index:4;background:var(--card)}
+/* 条目改成卡片块，整块可点，点击区域更大 */
+.cit{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:9px 10px;gap:5px;flex-wrap:nowrap}
+.cit.on{border-color:#0284c7;box-shadow:0 0 0 1px rgba(2,132,199,.35) inset}
+.cit .cit-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cit .cit-m{font-size:11px;color:var(--mu);flex-shrink:0}
+.cit.hit{background:#fef9c3;border-color:#facc15}
 .main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
 .topbar{background:var(--card);border-bottom:1px solid var(--bd);padding:7px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;z-index:30;transition:transform .22s ease}
 .tbl,.tbr{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
@@ -112,13 +122,14 @@ body.th-night .ai-sec-t{background:rgba(255,255,255,.08);color:#e2e8f0}
 .dfp{font-size:11.5px;padding:3px 9px;border-radius:12px;border:1px solid var(--bd);background:var(--card);cursor:pointer;font-weight:600;white-space:nowrap}
 .dfp.on{background:#6d28d9;color:#fff;border-color:#6d28d9}
 
-.mbk{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:10px;overscroll-behavior:contain}
+/* 弹层统一抬到最高的常规层：高于顶栏(30)/工具栏(29)/侧栏(50)，齿轮设置点了不会再被盖住 */
+.mbk{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:3000;padding:10px;overscroll-behavior:contain}
 .md{background:var(--card);color:var(--tx);width:min(680px,100%);max-height:90dvh;border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.3)}
 .mdh{padding:10px 14px;background:#1e3a5f;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0}
 .mdb{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:13px;display:flex;flex-direction:column;gap:9px}
 .fg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fgr{display:flex;flex-direction:column;gap:4px}.fgr.full{grid-column:1/-1}.fgr label{font-size:12px;font-weight:700;color:var(--ac)}
 .orig-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:7px 12px;background:#fffbeb;border-bottom:1px solid #fde68a;align-items:center}
-.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 16px;border-radius:20px;font-size:12.5px;font-weight:700;z-index:200;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 16px;border-radius:20px;font-size:12.5px;font-weight:700;z-index:5000;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40;display:none;touch-action:none}
 .lpx-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:rgba(2,132,199,.05);font-size:12px}
 
@@ -140,8 +151,24 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
   .paper{padding:15px 12px;border-radius:8px}
   .ai-drawer{position:fixed;inset:0;width:100vw;height:100dvh;border-left:none}
   .fg{grid-template-columns:1fr}
+  /* 手机端侧栏放宽、字号与点击区域加大，点目录不再误触 */
+  .toc{width:min(88vw,380px);max-width:92vw;font-size:14px}
+  .cit{font-size:14px;padding:12px 11px;margin-bottom:6px;border-radius:9px}
+  .cit .cit-m{font-size:12px}
+  .tocgrph{padding:11px 11px;font-size:13.5px}
+  .toc-list{padding:8px 8px 40px}
+  .toc-stat{font-size:12.5px;padding:9px 11px}
+  .toc-ctrl .btn{padding:8px 10px;font-size:13px}
+  /* 手机端弹层：限高 + 内部滚动，底部留安全区，关闭按钮不被遮挡 */
+  .mbk{padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+  .md{max-height:calc(100dvh - 24px - env(safe-area-inset-bottom))}
+  .mdh{position:sticky;top:0;z-index:2}
+  .mdc{min-width:32px;min-height:32px}
+  .mdb{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 }
 </style>
+<!-- 版本唯一源：本页脚本的 ?v= 由 APP_VERSION 注入，改版本只改 version.js 一处 -->
+<script src="version.js"></script>
 </head>
 <body>
 <div class="toast hidden" id="toast"></div>
@@ -164,8 +191,10 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
         <button class="btn a" style="flex:1" onclick="resumeLast()">⏯ 续读</button>
         <button class="btn pu" onclick="openRdMem('reading')">🧠 记忆本</button>
         <button class="btn" onclick="openBookmarks()">🔖 书签</button>
-        <button class="btn" onclick="openSettings()">⚙ 源</button>
+        <button class="btn" onclick="openSettings()" title="书源 / 模型 / 云同步 / 版本">⚙ 设置</button>
       </div>
+      <!-- 侧栏细进度条：随已读比例走，滚动时不会被卷走（.toc-ctrl 已固定） -->
+      <div class="tocpgbar" style="margin-top:6px;height:5px"><i id="tocProgBar" style="width:0%"></i></div>
     </div>
     <div class="toc-list" id="tocList"><div style="padding:16px;font-size:12.5px;color:var(--mu)">正在加载目录...</div></div>
     <div class="toc-stat" id="tocStat">加载统计中...</div>
@@ -180,7 +209,7 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
       </div>
       <div class="tbr">
         <button class="btn pu" style="padding:5px 7px" onclick="openRdMem('reading')" title="记忆本">🧠</button>
-        <button class="btn" onclick="togToolsBar()" title="听书/搜词/字号/主题/书签/原版交互">⚙️</button>
+        <button class="btn" onclick="openSettings()" title="设置：书源 / 模型（支持云同步）/ 云同步 / 版本">⚙️</button><button class="btn" onclick="togToolsBar()" title="听书/搜词/字号/主题/书签/原版交互">🛠</button>
         <button class="btn te" onclick="openAiWithChapter()">✨ 精讲</button>
         <button class="btn p" onclick="togAiDrawer(true)">🤖 AI</button>
       </div>
@@ -301,6 +330,7 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
       </div>
       <input class="inp" id="rmSearch" placeholder="搜标题、书名、章节或正文..." oninput="rRdMem()" />
       <div id="rmCatPills" style="display:flex;flex-wrap:wrap;gap:5px"></div>
+      <div id="rmCheckin" class="sop-ck" style="margin-bottom:9px"></div>
       <div id="rmList"></div>
     </div>
   </div>
@@ -340,7 +370,7 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
         <div class="fgr"><label>平台</label><select id="rdProv" onchange="rdTogProv(true)"><option value="gemini">Google Gemini 官方</option><option value="chatgpt">ChatGPT / OpenAI 官方</option><option value="openai">国内接口 / Meta Muse / 兼容中转</option></select></div>
         <div class="fgr"><label>选择模型</label><select id="rdModSel" onchange="rdOnModSel(this.value)"></select></div>
         <div class="fgr"><label>当前模型 ID</label><input class="inp" id="rdMod" /></div>
-        <div class="fgr"><label>API Key（按平台独立记住）</label><input class="inp" type="password" id="rdKey" placeholder="AIza... 或 sk-..." /></div>
+        <div class="fgr"><label>API Key（按平台独立记住）</label><input class="inp" type="password" id="rdKey" name="rd_api_key" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="AIza... 或 sk-..." /></div>
         <div class="fgr full hidden" id="rdUrlBox">
           <label style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px">
             <span>接口 Base URL（快捷填入）</span>
@@ -394,7 +424,7 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
     <div class="mdb">
       <div style="font-size:12.5px;line-height:1.65;color:var(--mu)">默认优先从你填写的 GitHub 账号读取（未 Fork 时自动秒切原开源仓库），读过的章节自动离线缓存到本机。</div>
       <label style="font-size:12px;font-weight:700">GitHub 用户名（若已 Fork 到自己名下填自己用户名）</label>
-      <input class="inp" id="cfgOwner" placeholder="gunian1011" />
+      <input class="inp" id="cfgOwner" name="rd_cfg_owner" autocomplete="off" placeholder="gunian1011" />
       <label style="font-size:12px;font-weight:700">书源方式</label>
       <select class="inp" id="cfgMode">
         <option value="github">GitHub 在线直连（jsDelivr CDN 优先 + Raw / API 兜底）</option>
@@ -410,6 +440,15 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
   </div>
 </div>
 
-<script src="reader.js?v=16.17"></script>
+<!-- 脚本加载：?v= 统一取 APP_VERSION，顺序同步执行 -->
+<script>
+(function () {
+  var V = (window.APP_VERSION || "0");
+  var files = ["mao_quotes.js", "sop_boot.js", "reader.js"];
+  for (var i = 0; i < files.length; i++) {
+    document.write('<script src="' + files[i] + '?v=' + V + '"><\/script>');
+  }
+})();
+</script>
 </body>
 </html>

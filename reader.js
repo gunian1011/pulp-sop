@@ -75,8 +75,11 @@ function togToolsBar(){toolsOpen=!toolsOpen;$("toolsBar").classList.toggle("hidd
 
 /* ============ 滚动锁 & 手机返回键守卫 ============ */
 let _rdLocked=false, _rdLockY=0, _ignPop=0;
+/* 元素在不在 / 开没开（统一设置面板是动态创建的，用这两个小工具兜住判断） */
+function _has(id){return !!document.getElementById(id);}
+function _lay(id){const e=document.getElementById(id);return !!e&&!e.classList.contains("hidden");}
 function hasOpenLayer(){
-  return !$("rdMemModal").classList.contains("hidden")||!$("fnModal").classList.contains("hidden")||!$("rdAiCfgM").classList.contains("hidden")||!$("origSiteModal").classList.contains("hidden")||!$("bmModal").classList.contains("hidden")||!$("setModal").classList.contains("hidden")||!$("aiDrawer").classList.contains("hidden")||$("tocDrawer").classList.contains("open");
+  return !$("rdMemModal").classList.contains("hidden")||!$("fnModal").classList.contains("hidden")||!$("rdAiCfgM").classList.contains("hidden")||!$("origSiteModal").classList.contains("hidden")||!$("bmModal").classList.contains("hidden")||!$("setModal").classList.contains("hidden")||!$("aiDrawer").classList.contains("hidden")||$("tocDrawer").classList.contains("open")||_lay("rdSetPanel");
 }
 function syncScrollLock(){
   const need=hasOpenLayer(), html=document.documentElement;
@@ -103,6 +106,7 @@ window.addEventListener("popstate",()=>{
   if(!$("origSiteModal").classList.contains("hidden")){ closeOrigModal(); return; }
   if(!$("bmModal").classList.contains("hidden")){ cls("bmModal"); return; }
   if(!$("setModal").classList.contains("hidden")){ cls("setModal"); return; }
+  if(_lay("rdSetPanel")){ closeSettings(); return; }
   if(!$("aiDrawer").classList.contains("hidden")){ togAiDrawer(false); return; }
   if($("tocDrawer").classList.contains("open")){ togToc(false); return; }
 });
@@ -149,12 +153,20 @@ function rRdMem(){
   const q=($("rmSearch").value||"").trim().toLowerCase();
   const pool=(rdMemScope==="reading"?readList:paperList).filter(m=>(rdMemCat==="全部"||(m.cat||m.category||"其他")===rdMemCat)&&(!q||JSON.stringify(m).toLowerCase().includes(q)));
   pool.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.updatedAt||0)-(a.updatedAt||0));
+  /* 记忆卡片化：默认折叠，只显示标题/分类/日期/字数/来源/一行摘要，点标题或「展开阅读」展开全文 */
   $("rmList").innerHTML=pool.length?pool.map(m=>{
     const cat=m.cat||m.category||"其他";
-    const sub=(m.scope==="reading"&&(m.book||m.chapter))?`<span class="mem-tag" style="background:rgba(2,132,199,.14);color:#0369a1">📖 ${esc(m.book||"")} ${esc(m.chapter||"")}</span>`:"";
-    const cp=m.scope==="reading"?`<button class="btn" style="padding:2px 7px;font-size:11px" onclick="copyRdMemToPaper('${esc(m.id)}')">🏭 转存造纸</button>`:"";
-    return `<div class="mem-card ${m.pin?"pin":""}"><div class="mem-hd"><div><strong>${m.pin?"📌 ":""}${esc(m.title||"未命名")}</strong><div style="margin-top:4px"><span class="mem-tag">${esc(cat)}</span>${sub}<span class="mem-tag">${esc(m.date||"")}</span></div></div><div style="display:flex;gap:4px;flex-wrap:wrap">${cp}<button class="btn" style="padding:2px 7px;font-size:11px" onclick="togRdMemPin('${esc(m.id)}')">${m.pin?"取消置顶":"📌 置顶"}</button><button class="btn w" style="padding:2px 7px;font-size:11px" onclick="delRdMem('${esc(m.id)}')">🗑</button></div></div><div class="mem-body">${fmtMemBody(m.content||m.body||m.note||"")}</div></div>`;
+    const ops=[];
+    if(m.scope==="reading") ops.push({cls:"", label:"🏭 存记忆到造纸", onclick:`copyRdMemToPaper('${esc(m.id)}')`});
+    ops.push({cls:"", label:m.pin?"取消置顶":"📌 置顶", onclick:`togRdMemPin('${esc(m.id)}')`});
+    ops.push({cls:"a", label:"✏️ 编辑", onclick:`SOP_MEMCARD.edit('${esc(m.id)}','${MEM_KEY}',rRdMem)`});
+    ops.push({cls:"d", label:"🗑 删除", onclick:`delRdMem('${esc(m.id)}')`});
+    const extra=(m.scope==="reading"&&(m.book||m.chapter))?`<span class="mem-tag" style="background:rgba(2,132,199,.14);color:#0369a1">📖 ${esc(m.book||"")}${m.chapter?" · "+esc(m.chapter):""}</span>`:"";
+    if(window.SOP_MEMCARD) return SOP_MEMCARD.html(m, ops, extra);
+    return `<div class="mem-card"><div class="mem-hd"><div><strong>${esc(m.title||"未命名")}</strong></div></div><div class="mem-body">${fmtMemBody(m.content||"")}</div></div>`;
   }).join(""):`<div style="padding:24px;text-align:center;color:var(--mu);font-size:13px">暂无记忆记录</div>`;
+  /* 学以致用打卡：与阅读记忆同库，随云同步一起走 */
+  try{ if(window.SOP_CHECKIN && $("rmCheckin")) SOP_CHECKIN.render($("rmCheckin"), rRdMem); }catch(e){}
 }
 function svRdMem(){
   const t=$("rmNewTit").value.trim(), b=$("rmNewBody").value.trim(), c=$("rmNewCat").value; if(!t||!b)return alert("请填写标题和内容");
@@ -261,13 +273,73 @@ async function switchBook(bookId,targetChapIdx,targetScrollPct){
   }
 }
 
+/* ============ 章节目录：卡片化 + 卷次分组折叠 + 已读勾选 + 字数/时长 ============ */
+const LS_CHARS="sop_chapter_chars_v1";   /* 读过的章节字数缓存：bookId|chapId -> 字数 */
+let TOC_GRP_OPEN={};                      /* 分组展开状态（渲染期复用，避免每次重算把折叠状态弹回去） */
+function loadChars(){try{return JSON.parse(localStorage.getItem(LS_CHARS)||"{}");}catch(e){return {};}}
+function saveChapChars(bookId,chapId,n){
+  if(!bookId||!chapId||!n)return;
+  try{const m=loadChars();m[bookId+"|"+chapId]=n;localStorage.setItem(LS_CHARS,JSON.stringify(m));}catch(e){}
+}
+/* 按章节标题推断所属卷次：《资治通鉴》「第X卷 …」、《毛选》「第X卷/第X章」、道德经按 20 章一卷兜底 */
+function tocGroupOf(c,i){
+  const t=(c&&c.title||"").trim();
+  const m=t.match(/^(第[一二三四五六七八九十百零〇0-9]+卷)/);
+  if(m)return m[1]+(t.length>m[1].length?" …":"");
+  if(curBookId==="maoxuan"){const m2=t.match(/^(第[一二三四五六七八九十]+(?:卷|编|部分|章))/);if(m2)return m2[1];}
+  if(curBookId==="daodejing")return "第 "+(Math.floor(i/20)+1)+" 卷（第"+(i+1)+"-"+Math.min(curChapters.length,(Math.floor(i/20)+1)*20)+"章）";
+  return "全部章节";
+}
+function togTocGrp(k){
+  const el=document.getElementById("tg_"+k); if(!el)return;
+  el.classList.toggle("closed");
+  TOC_GRP_OPEN[k]=!el.classList.contains("closed");
+}
+/* 移动端点章节点完顺手收侧栏，用 try 兜住，避免任何一步抛错把翻页也带崩 */
+function gapLoad(i){try{loadChapter(i,0);}catch(e){}try{if(isMobile())togToc(false);}catch(e){}}
 function renderToc(){
-  const q=($("tocSearch").value||"").trim().toLowerCase(), vis=getVisited();
+  const q=($("tocSearch").value||"").trim().toLowerCase(), vis=getVisited(), chars=loadChars();
   let readCnt=0;
   curChapters.forEach(c=>{if(vis[curBookId+"|"+c.id])readCnt++;});
-  $("tocStat").textContent=`📖 本书进度：已读 ${readCnt} / ${curChapters.length} 节（${curChapters.length?Math.round(readCnt*100/curChapters.length):0}%）`;
-  const list=curChapters.map((c,i)=>({c,i})).filter(({c})=>!q||c.title.toLowerCase().includes(q)||(c.sub||"").toLowerCase().includes(q));
-  $("tocList").innerHTML=list.length?list.map(({c,i})=>`<div class="cit ${i===curChapIdx?"on":""}" onclick="loadChapter(${i},0);if(isMobile())togToc(false)"><span>${vis[curBookId+"|"+c.id]?'<span class="rd-chk">✓</span>':""}${esc(c.title)}</span>${c.sub?`<small>${esc(c.sub.slice(0,6))}</small>`:""}</div>`).join(""):`<div style="padding:14px;font-size:12px;color:var(--mu)">无匹配章节</div>`;
+  const pct=curChapters.length?Math.round(readCnt*100/curChapters.length):0;
+  $("tocStat").textContent=`📖 本书进度：已读 ${readCnt} / ${curChapters.length} 节（${pct}%）`;
+  const bar=$("tocProgBar"); if(bar)bar.style.width=pct+"%";
+  /* 先按卷次分组，保持原顺序 */
+  const groups=[];const gIdx={};
+  curChapters.forEach((c,i)=>{
+    const g=tocGroupOf(c,i);
+    if(gIdx[g]===undefined){gIdx[g]=groups.length;groups.push({name:g,items:[]});}
+    groups[gIdx[g]].items.push({c,i});
+  });
+  /* 默认只展开「当前章所在分组」，其余折叠；用户手动开过的分组保持其状态 */
+  let curGrp=""; const cc=curChapters[curChapIdx]; if(cc)curGrp=tocGroupOf(cc,curChapIdx);
+  let html="", shown=0;
+  groups.forEach((g,gi)=>{
+    const key=curBookId+"#"+gi;
+    const hitItems=g.items.filter(({c})=>!q||(c.title||"").toLowerCase().includes(q)||(c.sub||"").toLowerCase().includes(q));
+    if(q&&!hitItems.length)return;                         /* 搜索时只留有命中的分组 */
+    let open = TOC_GRP_OPEN[key]!==undefined ? TOC_GRP_OPEN[key] : (q?true:(g.name===curGrp||(!curGrp&&gi===0)));
+    if(q)open=true;                                        /* 搜索自动展开所属分组 */
+    const gRead=g.items.filter(({c})=>vis[curBookId+"|"+c.id]).length;
+    const items=(q?hitItems:g.items).map(({c,i})=>{
+      const isCur=i===curChapIdx, isRead=!!vis[curBookId+"|"+c.id];
+      const n=chars[curBookId+"|"+c.id];
+      const meta=n?`≈${(n/1000).toFixed(1)}k字`:"";
+      const sub=c.sub&&!n?esc(c.sub.slice(0,6)):"";
+      shown++;
+      return `<div class="cit ${isCur?"on":""}${q?" hit":""}" onclick="gapLoad(${i})">`
+        +`<span style="flex-shrink:0;width:14px">${isRead?'<span class="rd-chk">✓</span>':""}</span>`
+        +`<span class="cit-t">${esc(c.title)}</span>`
+        +(meta?`<span class="cit-m">${meta}</span>`:sub?`<span class="cit-m">${sub}</span>`:"")
+        +(isCur?'<span class="cit-m" style="color:#0284c7;font-weight:700">在读</span>':"")
+        +`</div>`;
+    }).join("");
+    html+=`<div class="tocgrp ${open?"":"closed"}" id="tg_${gi}">`
+      +`<div class="tocgrph" onclick="togTocGrp(${gi})"><span>${esc(g.name)}</span>`
+      +`<span class="tg-n">${gRead}/${g.items.length}</span><span class="tg-arrow">▾</span></div>`
+      +`<div class="tocgrpb">${items}</div></div>`;
+  });
+  $("tocList").innerHTML=shown?html:(q?`<div style="padding:14px;font-size:12px;color:var(--mu)">无匹配章节</div>`:`<div style="padding:14px;font-size:12.5px;color:var(--mu)">目录为空，可点右上「🔁 重试」</div>`);
 }
 
 /* ============ 注释提取 + 纯正文提取（大幅省Token） ============ */
@@ -352,6 +424,8 @@ function renderMarkdown(md){
 }
 
 async function loadChapter(idx,restorePct){
+  /* 读到正文后把字数记进本地缓存，目录里就能显示每章字数与预计时长 */
+  const _recChars=(i,txt)=>{try{const c=curChapters[i];if(c&&txt)saveChapChars(curBookId,c.id,String(txt).replace(/\s/g,"").length);}catch(e){}};
   stopTTS(); const c=curChapters[idx]; if(!c)return;
   curChapIdx=idx; findCursor=-1; clearSelection();
   markVisited(curBookId,c.id); renderToc();
@@ -365,7 +439,10 @@ async function loadChapter(idx,restorePct){
     else{const r=await fetchTextSmart(BOOKS[curBookId],c.path,`chap_v2_${curBookId}_${c.path}`);text=r.text;cached=r.cached;}
     curChapText=text;
     const pureBody=getCleanBodyText(0), words=pureBody.replace(/\s/g,"").length, mins=Math.max(1,Math.round(words/380));
+    _recChars(idx,text);   /* 字数落缓存，目录卡片才能显示“≈x 字 / 约 y 分钟” */
     $("chapSub").textContent=`${BOOKS[curBookId].short}${c.sub?" · "+c.sub:""} · 第 ${idx+1}/${curChapters.length} 节 · 正文 ${words} 字 · 约 ${mins} 分钟`;
+    try{saveChapChars(curBookId,c.id,words);}catch(e){}
+    if($("tocProgBar")){const vis=getVisited();const rd=curChapters.filter(x=>vis[curBookId+"|"+x.id]).length;$("tocProgBar").style.width=(curChapters.length?Math.round(rd*100/curChapters.length):0)+"%";}
     $("cacheBadge").textContent=cached?"📦 本机已缓存":"🌐 在线加载(已缓存)";
     $("articleBody").innerHTML=renderMarkdown(text);
     setTimeout(()=>{setScrollTop(restorePct>0?Math.round(getScrollMax()*restorePct):0);lastY=getScrollTop();showBar();saveProgressNow();},50);
@@ -436,7 +513,8 @@ async function openOrigSite(){
   $("origSiteModal").classList.remove("hidden"); syncScrollLock(); syncBackGuard();
   for(let i=0;i<origResolved.length;i++){
     const s=origResolved[i];
-    if(s.localFile&&await probeUrlOk(s.localFile)){s.resolvedUrl=new URL(s.localFile,location.href).href;s.isOwn=true;}
+    /* 本地已有页面（如 mao_method.html）直接加载，不再发请求探测 GitHub 仓库，省一次往返也不会被墙卡住 */
+    if(s.localFile){s.resolvedUrl=new URL(s.localFile,location.href).href;s.isOwn=true;s.localDirect=true;}
     else if(s.ownPath&&owner){const u=`https://${owner}.github.io/${s.ownPath}`;if(await probeUrlOk(u)){s.resolvedUrl=u;s.isOwn=true;}}
   }
   if(origResolved[origCurIdx]&&origResolved[origCurIdx].isOwn)selectOrigSite(origCurIdx); else renderOrigTabs();
@@ -491,7 +569,13 @@ function rdQuickProv(p){$("rdProv").value=p;rdTogProv(true);}
 function rdPresetUrl(u,m){$("rdProv").value="openai";$("rdUrl").value=u;if(m)$("rdMod").value=m;rdTogProv(false);rdSyncKey();}
 function rdOnModSel(v){if(!v)return;$("rdMod").value=v;const inf=rdInferProv(v);$("rdProv").value=inf.prov;if(inf.url)$("rdUrl").value=inf.url;rdTogProv(false);rdSyncKey();}
 function rdTogProv(reset){const p=$("rdProv").value;$("rdUrlBox").classList.toggle("hidden",p!=="openai");if(reset){const def=p==="chatgpt"?"gpt-4o":(p==="gemini"?"gemini-3.8-flash":"deepseek-flash");$("rdMod").value=def;const inf=rdInferProv(def);if(inf.url)$("rdUrl").value=inf.url;}$("rdProxyBox").classList.toggle("hidden",p==="openai"&&isDomesticHost($("rdUrl").value));const cur=$("rdMod").value.trim(),sel=$("rdModSel");sel.value=[...sel.options].some(o=>o.value===cur)?cur:"";rdSyncKey();}
-function rdSaveAi(){let c={};try{c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");}catch(e){}const prov=$("rdProv").value,mod=$("rdMod").value.trim(),url=$("rdUrl").value.trim().replace(/\/$/,""),key=$("rdKey").value.trim(),aiProxy=$("rdProxy").value.trim();if(!mod)return toast("请填写模型 ID");const keys=c.keys||{};keys[rdBucket(prov,url)]=key;localStorage.setItem("sop_gai_cfg",JSON.stringify({prov,mod,url,key,aiProxy,keys}));cls("rdAiCfgM");renderAiMsgs();toast(`✅ 已切换为 ${mod}`);}
+function rdSaveAi(){let c={};try{c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");}catch(e){}const prov=$("rdProv").value,mod=$("rdMod").value.trim(),url=$("rdUrl").value.trim().replace(/\/$/,""),key=$("rdKey").value.trim(),aiProxy=$("rdProxy").value.trim();if(!mod)return toast("请填写模型 ID");const keys=c.keys||{};keys[rdBucket(prov,url)]=key;localStorage.setItem("sop_gai_cfg",JSON.stringify({prov,mod,url,key,aiProxy,keys:keys,savedAt:Date.now()}));
+  /* 密钥只在 AES 通道里加密成 sop_gai_cfg_enc 上传，明文不出本机 */
+  try{localStorage.setItem("sop_mem_dirty","1");}catch(e){}
+  if(typeof refreshAiCfgEncCache==="function"){try{refreshAiCfgEncCache();}catch(e){}}
+  cls("rdAiCfgM");renderAiMsgs();
+  toast(`✅ 已切换为 ${mod}`);
+  if(window.SOP_SYNC)setTimeout(()=>rdCloudSync(false),1200);}
 async function rdTestAi(){const m=$("rdTestMsg"),b=$("rdTestBtn"),prov=$("rdProv").value,mod=$("rdMod").value.trim(),url=$("rdUrl").value.trim().replace(/\/$/,""),key=$("rdKey").value.trim(),aiProxy=$("rdProxy").value.trim();if(!key)return alert("请先填入 API Key");b.disabled=true;m.className="";m.style.cssText="display:block;background:#e0f2fe;color:#0369a1;padding:7px 10px;border-radius:6px";m.textContent="⏳ 测试连接中（12s超时）...";const t0=Date.now(),ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);try{await callPlainOnce("回复 OK",{prov,mod,url,key,aiProxy},ctl.signal);clearTimeout(tm);m.style.cssText="display:block;background:#dcfce7;color:#166534;padding:7px 10px;border-radius:6px";m.textContent=`✅ 连接成功！耗时 ${Date.now()-t0}ms`;}catch(e){clearTimeout(tm);m.style.cssText="display:block;background:#fee2e2;color:#991b1b;padding:7px 10px;border-radius:6px";m.textContent=`❌ 失败：${e.name==="AbortError"?"超时，请检查VPN或切「☁️ 云端接口」":e.message}`;}finally{b.disabled=false;}}
 
 /* ============ AI 精读（智能省流 + 结构化卡片 + 深度认知） ============ */
@@ -645,7 +729,13 @@ function writeReadingMemory(title,cat,content,quote){
   let list=[];try{list=JSON.parse(localStorage.getItem(MEM_KEY)||"[]");}catch(e){}
   const d=new Date(),dt=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   list.unshift({id:"rmem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),scope:"reading",book:BOOKS[curBookId].short,chapter:curChapters[curChapIdx]?.title||"",title,cat,date:dt,pin:false,quote:quote||"",content,updatedAt:Date.now()});
-  localStorage.setItem(MEM_KEY,JSON.stringify(list));toast("✅ 已存入「记忆本 → 📖 阅读记忆」");
+  localStorage.setItem(MEM_KEY,JSON.stringify(list));
+  /* 阅读记忆原来只落本机，现统一标记为“本机已改”，由 SOP_SYNC 随台账同一通道上传 */
+  try{localStorage.setItem("sop_mem_dirty","1");}catch(e){}
+  if(window.SOP_SYNC) window.SOP_SYNC.markLocal(window.SOP_SYNC.fp(rdSyncPatch()));
+  toast("✅ 已存入「记忆本 → 📖 阅读记忆」");
+  if(window.__rdAutoSyncTimer)clearTimeout(window.__rdAutoSyncTimer);
+  window.__rdAutoSyncTimer=setTimeout(()=>rdCloudSync(false),1800);
 }
 function saveSelectionQuote(){const txt=getSelectedText();if(!txt)return toast("请先选中段落");const book=BOOKS[curBookId].short,chap=curChapters[curChapIdx]?.title||"";writeReadingMemory(`${book}·${chap.slice(0,18)}`,book,`【原文摘录】\n${txt}`,txt);}
 function saveAiToReadingMem(idx,withQuote){const m=loadAiMsgs()[idx];if(!m)return;const book=BOOKS[curBookId].short,chap=curChapters[curChapIdx]?.title||"",st=(!m.struct||hasBrokenJsonInStruct(m.struct))?parseReaderStruct(m.raw||m.text):m.struct,cleanAns=structToPlainText(st,m.text);writeReadingMemory(`${book}·${chap.slice(0,18)}`,book,(withQuote&&m.quote)?`【经典原文】\n${m.quote.slice(0,800)}\n\n${cleanAns}`:cleanAns,m.quote||"");}
@@ -665,7 +755,221 @@ function applyPrefs(){
 function chgFs(d){cfg.fs=Math.max(14,Math.min(24,(cfg.fs||17)+d));saveCfg();applyPrefs();}
 function cycleTheme(){const arr=["warm","day","night"];cfg.theme=arr[(arr.indexOf(cfg.theme)+1)%arr.length];saveCfg();applyPrefs();}
 function togToc(f){const el=$("tocDrawer"),mk=$("mask"),on=typeof f==="boolean"?f:!el.classList.contains("open");el.classList.toggle("open",on);mk.classList.toggle("on",on);syncScrollLock();syncBackGuard();}
-function openSettings(){$("cfgOwner").value=cfg.owner||"gunian1011";$("cfgMode").value=cfg.mode||"github";$("setModal").classList.remove("hidden");syncScrollLock();syncBackGuard();}
+/* ============ 统一设置面板：书源 / 模型 / 云同步 / 数据 / 版本 ============ */
+/* 旧版齿轮按钮直接开 #setModal，层级被阅读区盖住、位置也偏，这里改成独立全屏遮罩 + 内部滚动 */
+function rdVersionText(){return (window.APP_VERSION?"V"+window.APP_VERSION:"V16.18");}
+function rdBuildSettings(){
+  let p=document.getElementById("rdSetPanel");
+  if(p)return p;
+  p=document.createElement("div");
+  p.id="rdSetPanel";p.className="rdset-mbk hidden";
+  p.innerHTML=`
+  <div class="rdset-md">
+    <div class="rdset-hd"><h3>⚙️ 设置 · 书源 / 模型 / 云同步</h3><button onclick="closeSettings()" aria-label="关闭">✕</button></div>
+    <div class="rdset-bd">
+      <div class="rdset-sec">
+        <b>📚 书源仓库</b>
+        <div class="rdset-row">
+          <input class="inp" id="rdSetOwner" name="rd_cfg_owner" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github 用户名" style="flex:1;min-width:130px" />
+          <select class="inp" id="rdSetMode" style="max-width:130px">
+            <option value="github">GitHub 源</option><option value="local">仅本地</option>
+          </select>
+        </div>
+        <div class="rdset-row" style="margin-top:7px">
+          <button class="btn p" onclick="rdSetSave()">保存并重新加载</button>
+          <button class="btn" onclick="document.getElementById('rdSetBook').click()">📂 导入本地书</button>
+          <input type="file" id="rdSetBook" accept=".md,.txt" style="display:none" onchange="importLocalBook(event)" />
+        </div>
+        <div class="hint" style="margin-top:6px">《道德经》《资治通鉴》《毛选》默认走公开仓库；方法论页已改为加载本地 mao_method.html，不再请求仓库。</div>
+      </div>
+      <div class="rdset-sec">
+        <b>🤖 模型（AI 配置，密钥加密后云同步）</b>
+        <div class="hint" id="rdSetModelNow">当前未配置模型</div>
+        <div class="rdset-row" style="margin-top:7px">
+          <button class="btn pm" onclick="closeSettings();openRdAiCfg()">🔑 打开模型配置</button>
+          <button class="btn" onclick="rdCloudSync(true)">☁️ 立即同步</button>
+        </div>
+        <div class="hint" style="margin-top:6px" id="rdSetSyncState">同步状态：未检测</div>
+      </div>
+      <div class="rdset-sec">
+        <b>💾 全量数据（台账+造纸记忆+阅读记忆+打卡+AI配置+书签进度）</b>
+        <div class="rdset-row" style="margin-top:6px">
+          <button class="btn p" onclick="rdExportAll()">📦 全量导出</button>
+          <button class="btn a" onclick="document.getElementById('rdSetImp').click()">📥 全量导入</button>
+          <input type="file" id="rdSetImp" accept=".json" style="display:none" onchange="rdImportAll(event)" />
+        </div>
+        <div class="hint" style="margin-top:6px" id="rdSetDataNum">—</div>
+      </div>
+      <div class="rdset-sec">
+        <b>🏷 版本</b>
+        <div class="hint">当前版本：<span id="rdSetVer">—</span>（版本号由 version.js 的 APP_VERSION 统一下发）</div>
+        <div class="rdset-row" style="margin-top:7px">
+          <button class="btn a" onclick="rdForceReload()">🔄 强制刷新缓存</button>
+          <button class="btn d" onclick="rdClearChapterCache()">🧹 清空章节缓存</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  document.body.appendChild(p);
+  return p;
+}
+function openSettings(){
+  const p=rdBuildSettings();
+  $("rdSetOwner").value=cfg.owner||"gunian1011";
+  $("rdSetMode").value=cfg.mode||"github";
+  $("rdSetVer").textContent=rdVersionText();
+  try{
+    const c=getAiCfg();
+    $("rdSetModelNow").textContent=c.mod?`当前模型：${c.mod}${c.url?" @ "+c.url:""}${localStorage.getItem("sop_gai_cfg_enc")?"（已加密上云）":""}`:"当前未配置模型";
+    const rd=readAllMems().filter(x=>x&&x.scope==="reading").length, pp=readAllMems().length-rd, ck=(JSON.parse(localStorage.getItem("sop_checkins_v1")||"[]")||[]).length;
+    $("rdSetDataNum").textContent=`阅读记忆 ${rd} 条 · 造纸记忆 ${pp} 条 · 打卡 ${ck} 条 · 书签 ${getBms().length} 条`;
+  }catch(e){}
+  p.classList.remove("hidden");
+  syncScrollLock();syncBackGuard();
+}
+function closeSettings(){const p=document.getElementById("rdSetPanel");if(p)p.classList.add("hidden");syncScrollLock();syncBackGuard();}
+function rdSetSave(){
+  cfg.owner=($("rdSetOwner").value||"").trim()||"gunian1011";
+  cfg.mode=$("rdSetMode").value||"github";
+  saveCfg();
+  if(typeof saveSettings==="function"){try{saveSettings();}catch(e){}}
+  closeSettings();
+  toast("✅ 书源已保存，正在重新加载");
+  switchBook(curBookId);
+}
+function rdForceReload(){
+  if(typeof window.sopForceReload==="function")return window.sopForceReload();
+  location.reload();
+}
+async function rdClearChapterCache(){
+  if(!confirm("清空本地章节缓存？下次打开重新从仓库拉取。"))return;
+  try{const db=await initRDB();if(db)db.close();indexedDB.deleteDatabase("PaperMillReader_DB");}catch(e){}
+  toast("🧹 已清空章节缓存，正在重载");
+  setTimeout(()=>location.reload(),500);
+}
+
+/* ============ 云同步：阅读数据 + 打卡 + AI 配置（同一通道、先比对后动作） ============ */
+function rdSyncPatch(){
+  const enc=(()=>{try{return localStorage.getItem("sop_gai_cfg_enc")||"";}catch(e){return "";}})();
+  let ck=[];try{ck=JSON.parse(localStorage.getItem("sop_checkins_v1")||"[]");}catch(e){}
+  return {
+    memories: readAllMems(),
+    checkins: ck,
+    aiCfgEnc: enc,
+    readerProgress: getProg(),
+    readerBookmarks: getBms(),
+    readerCfg: cfg,
+    ver: window.APP_VERSION||""
+  };
+}
+/* 拉回来的云端数据写回本机（合并已完成，直接覆盖为最终态） */
+function rdApplyCloud(d){
+  if(!d||typeof d!=="object")return;
+  if(Array.isArray(d.memories)){
+    try{localStorage.setItem(MEM_KEY,JSON.stringify(d.memories));}catch(e){}
+  }
+  if(Array.isArray(d.checkins)){
+    try{localStorage.setItem("sop_checkins_v1",JSON.stringify(d.checkins));}catch(e){}
+  }
+  if(d.aiCfgEnc){
+    try{localStorage.setItem("sop_gai_cfg_enc",d.aiCfgEnc);}catch(e){}
+    if(typeof refreshAiCfgEncCache==="function"){try{refreshAiCfgEncCache();}catch(e){}}
+    if(typeof window.restoreAiCfgFromEnc==="function"){try{window.restoreAiCfgFromEnc(false);}catch(e){}}
+  }
+  if(d.readerProgress&&typeof d.readerProgress==="object"){try{setProg(d.readerProgress);}catch(e){}}
+  if(Array.isArray(d.readerBookmarks)){try{setBms(d.readerBookmarks);}catch(e){}}
+  if(d.readerCfg&&typeof d.readerCfg==="object"){try{localStorage.setItem(LS_CFG,JSON.stringify(d.readerCfg));}catch(e){}}
+}
+async function rdCloudSync(manual){
+  const st=document.getElementById("rdSetSyncState");
+  if(!window.SOP_SYNC){ if(st)st.textContent="同步状态：同步内核未加载"; if(manual)toast("同步内核未加载"); return null; }
+  if(!SOP_SYNC.hasSb()&&!SOP_SYNC.hasGist()){ if(st)st.textContent="同步状态：未配置云端（在台账「云同步」里填 Supabase / Gist）"; if(manual)toast("请先在台账页配置云同步地址"); return null; }
+  if(st)st.textContent="同步状态：比对中…";
+  try{
+    const r=await SOP_SYNC.syncPatch(rdSyncPatch());
+    if(r.action==="same"){
+      if(st)st.textContent="同步状态：内容一致，已跳过（不再重复拉取）";
+      if(manual)toast("☁️ 两边一致，无需同步");
+      return r;
+    }
+    if(r.action==="pull"||r.action==="merge"){
+      rdApplyCloud(r.data||{});
+      renderToc(); rRdMem(); if(typeof renderAiMsgs==="function")renderAiMsgs();
+    }
+    const msgMap={
+      upload:"仅本机有改动，已上传云端",
+      pull:"仅云端有改动，已拉取到本机",
+      merge:r.conflicts?`两边都有改动，按条目更新时间合并（冲突 ${r.conflicts} 处）`:"两边都有改动，已合并并上传",
+      none:r.reason||"未同步"
+    };
+    const msg=msgMap[r.action]||"已同步";
+    if(st)st.textContent="同步状态："+msg+" · "+new Date().toLocaleTimeString();
+    if(manual||r.action==="merge")toast("☁️ "+msg);
+    return r;
+  }catch(e){
+    if(st)st.textContent="同步状态：失败 "+(e.message||"");
+    if(manual)toast("同步失败："+(e.message||"网络异常"));
+    return null;
+  }
+}
+
+/* ============ 全量导出 / 导入（含台账、记忆、打卡、AI 配置、书签与进度） ============ */
+async function rdExportAll(){
+  let bundle={};
+  try{
+    if(window.mkBundle&&window.dbAll) bundle=await window.mkBundle(await window.dbAll(),"export");
+    else bundle={};
+  }catch(e){bundle={};}
+  Object.assign(bundle,{
+    __full:1,
+    memories:readAllMems(),
+    checkins:(()=>{try{return JSON.parse(localStorage.getItem("sop_checkins_v1")||"[]");}catch(e){return [];}})(),
+    aiCfg:(()=>{try{return JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");}catch(e){return {};}})(),
+    aiCfgEnc:localStorage.getItem("sop_gai_cfg_enc")||"",
+    readerProgress:getProg(), readerBookmarks:getBms(), readerCfg:cfg,
+    author:"经典精读", exportAt:new Date().toISOString(), version:window.APP_VERSION||"16.18"
+  });
+  const d=new Date(),fn=`经典精读全量备份_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}_V${window.APP_VERSION||"16.18"}.json`;
+  const blob=new Blob([JSON.stringify(bundle,null,1)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast("📦 全量备份已导出："+fn);
+}
+function rdImportAll(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=async v=>{
+    let p={};try{p=JSON.parse(String(v.target.result||"{}"));}catch(e){toast("❌ 文件不是合法 JSON");return;}
+    const isFull=p.__full||p.__bundle||Array.isArray(p.memories)||Array.isArray(p.checkins);
+    if(!isFull){toast("❌ 不是全量备份文件");return;}
+    if(!confirm("导入会与本机数据合并（同一条按更新时间较新者胜出），继续？"))return;
+    if(Array.isArray(p.memories)&&window.SOP_SYNC){
+      const mg=SOP_SYNC.mergeArr(readAllMems(),p.memories,["id"]);
+      localStorage.setItem(MEM_KEY,JSON.stringify(mg.list));
+    }else if(Array.isArray(p.memories)){
+      localStorage.setItem(MEM_KEY,JSON.stringify(p.memories));
+    }
+    if(Array.isArray(p.checkins)){
+      let local=[];try{local=JSON.parse(localStorage.getItem("sop_checkins_v1")||"[]");}catch(e){}
+      const mg=window.SOP_SYNC?SOP_SYNC.mergeArr(local,p.checkins,["id"]):{list:p.checkins.concat(local)};
+      localStorage.setItem("sop_checkins_v1",JSON.stringify(mg.list));
+    }
+    if(p.aiCfgEnc){try{localStorage.setItem("sop_gai_cfg_enc",p.aiCfgEnc);}catch(e){}}
+    if(p.aiCfg&&typeof p.aiCfg==="object"){try{localStorage.setItem("sop_gai_cfg",JSON.stringify(p.aiCfg));}catch(e){}}
+    if(p.readerProgress){try{setProg(p.readerProgress);}catch(e){}}
+    if(Array.isArray(p.readerBookmarks)){try{setBms(p.readerBookmarks);}catch(e){}}
+    if(p.readerCfg){try{localStorage.setItem(LS_CFG,JSON.stringify(p.readerCfg));}catch(e){}}
+    /* 台账数据（单据等）交给台账页的 applyBundle 统一落库 */
+    if((p.docs||p.sheets||p.__bundle)&&typeof window.applyBundle==="function"){
+      try{await window.applyBundle(p,true);}catch(e){}
+    }
+    try{localStorage.setItem("sop_mem_dirty","1");}catch(e){}
+    closeSettings();
+    toast("📥 全量数据已导入，正在刷新");
+    setTimeout(()=>location.reload(),600);
+  };
+  r.readAsText(f,"UTF-8");ev.target.value="";
+}
 function saveSettings(){cfg.owner=$("cfgOwner").value.trim()||"gunian1011";cfg.mode=$("cfgMode").value;saveCfg();cls("setModal");switchBook(curBookId);}
 function importLocalBook(e){
   const f=e.target.files[0];if(!f)return;const r=new FileReader();
@@ -674,4 +978,22 @@ function importLocalBook(e){
 }
 
 applyPrefs();
+
+/* 空白欢迎页随机金句：本地知识库 + 精选短句双来源，纯本地随机，不调模型不耗 Token */
+function rdWelcomeQuote(){
+  try{
+    if(!window.sopMountWelcomeQuote)return;
+    const box=$("articleBody"); if(!box)return;
+    if(String(box.innerHTML||"").trim())return;   /* 已经有内容就不打扰 */
+    box.innerHTML=`<div id="rdWelcome"></div>
+      <div style="margin-top:14px;color:var(--mu);font-size:12.5px;line-height:1.9">
+        左侧选一章开始精读；也可以在右侧让 AI 用生活/造纸场景讲透一段。
+      </div>`;
+    sopMountWelcomeQuote(document.getElementById("rdWelcome"),true);
+  }catch(e){}
+}
 switchBook(curBookId);
+setTimeout(rdWelcomeQuote,60);
+
+/* 打开精读页时按「先比对后动作」自动同步一次，换设备能自动把云端记忆/AI 配置拉回来 */
+setTimeout(()=>{ if(window.SOP_SYNC&&(SOP_SYNC.hasSb()||SOP_SYNC.hasGist())) rdCloudSync(false); },2500);

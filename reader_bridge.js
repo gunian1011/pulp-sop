@@ -44,6 +44,7 @@
           </div>
           <input class="si" id="msSearch" placeholder="搜标题、书名、章节或正文..." oninput="rSplitMem()" />
           <div id="msCatPills" style="display:flex;flex-wrap:wrap;gap:5px"></div>
+          <div id="msCheckin" class="sop-ck" style="margin-bottom:9px"></div>
           <div id="msList"></div>
         </div>
       </div>`;
@@ -75,18 +76,22 @@
     });
     curPool.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0) || (b.updatedAt||0)-(a.updatedAt||0));
 
+    /* 记忆卡片化：默认只露标题/分类/时间/字数/一行摘要，点标题或「展开阅读」再展开全文 */
     $("msList").innerHTML = curPool.length ? curPool.map(m=>{
       const cat = m.cat || m.category || "其他";
-      const subBadge = isReadMem(m) && (m.book || m.chapter) ? `<span class="mem-tag" style="background:#e0f2fe;color:#0369a1">📖 ${esc(m.book||"")} ${esc(m.chapter||"")}</span>` : "";
-      const copyBtn = isReadMem(m) ? `<button class="btn" style="padding:2px 7px;font-size:11px" onclick="copyReadToPaper('${esc(m.id)}')">🏭 转存造纸经验</button>` : "";
-      return `<div class="mem-card ${m.pin?"pin":""}">
-        <div class="mem-hd">
-          <div><strong>${m.pin?"📌 ":""}${esc(m.title||"未命名")}</strong><div style="margin-top:4px"><span class="mem-tag">${esc(cat)}</span>${subBadge}<span class="mem-tag">${esc(m.date||"")}</span></div></div>
-          <div style="display:flex;gap:5px;flex-wrap:wrap">${copyBtn}<button class="btn" style="padding:2px 7px;font-size:11px" onclick="togSplitPin('${esc(m.id)}')">${m.pin?"取消置顶":"📌 置顶"}</button><button class="btn d" style="padding:2px 7px;font-size:11px" onclick="delSplitMem('${esc(m.id)}')">🗑 删</button></div>
-        </div>
-        <div class="mem-body">${renderRich(m.content||m.body||m.note||"")}</div>
-      </div>`;
+      const ops = [];
+      if(isReadMem(m)) ops.push({cls:"", label:"🏭 存记忆", onclick:`copyReadToPaper('${m.id}')`});
+      ops.push({cls:"", label:m.pin?"取消置顶":"📌 置顶", onclick:`togSplitPin('${m.id}')`});
+      ops.push({cls:"a", label:"✏️ 编辑", onclick:`SOP_MEMCARD.edit('${m.id}','${MEM_KEY}',rSplitMem)`});
+      ops.push({cls:"d", label:"🗑 删除", onclick:`delSplitMem('${m.id}')`});
+      const extra = (isReadMem(m) && (m.book || m.chapter))
+        ? `<span class="mem-tag" style="background:#e0f2fe;color:#0369a1">📖 ${esc(m.book||"")}${m.chapter?" · "+esc(m.chapter):""}</span>` : "";
+      if(window.SOP_MEMCARD) return SOP_MEMCARD.html(m, ops, extra);
+      /* 兜底：SOP_MEMCARD 未就绪时保持旧版平铺，功能不中断 */
+      return `<div class="mem-card ${m.pin?"pin":""}"><div class="mem-hd"><div><strong>${esc(m.title||"未命名")}</strong></div></div><div class="mem-body">${renderRich(m.content||"")}</div></div>`;
     }).join("") : `<div style="padding:24px;text-align:center;color:#64748b;font-size:13px">${memScope==="reading"?"暂无阅读记忆，点击右上「📖 去读书」随时存进来！":"暂无造纸记忆记录"}</div>`;
+    /* 学以致用打卡区块（与阅读记忆同一存储链，随云同步） */
+    try{ if(window.SOP_CHECKIN && $("msCheckin")) SOP_CHECKIN.render($("msCheckin")); }catch(e){}
   };
   window._setSplitMemCat = function(c){ memCat = c; rSplitMem(); };
   window.svSplitMem = function(){
