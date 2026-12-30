@@ -101,6 +101,16 @@ body.th-night .ai-sec-t{background:rgba(255,255,255,.08);color:#e2e8f0}
 .ai-in{padding:7px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);display:flex;gap:6px;align-items:flex-end;flex-shrink:0}
 .ai-in textarea{flex:1;min-height:42px;max-height:96px;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-family:inherit;font-size:13.5px;resize:none;outline:none}
 
+/* 记忆本弹窗卡片 */
+.mem-card{border:1px solid var(--bd);border-radius:8px;background:var(--bg);padding:11px 13px;margin-bottom:9px}
+.mem-card.pin{border-color:#f59e0b;background:rgba(245,158,11,.06)}
+.mem-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--bd);padding-bottom:6px;margin-bottom:7px}
+.mem-body{font-size:13.5px;line-height:1.75;word-break:break-word}
+.mem-tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;background:rgba(100,116,139,.14);color:var(--mu);margin-right:4px}
+.mem-h{font-weight:700;color:var(--ac);background:rgba(2,132,199,.1);border-left:3px solid #0284c7;padding:3px 8px;border-radius:4px;margin:8px 0 5px}
+.dfp{font-size:11.5px;padding:3px 9px;border-radius:12px;border:1px solid var(--bd);background:var(--card);cursor:pointer;font-weight:600;white-space:nowrap}
+.dfp.on{background:#6d28d9;color:#fff;border-color:#6d28d9}
+
 .mbk{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:10px;overscroll-behavior:contain}
 .md{background:var(--card);color:var(--tx);width:min(680px,100%);max-height:90dvh;border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.3)}
 .mdh{padding:10px 14px;background:#1e3a5f;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0}
@@ -111,7 +121,6 @@ body.th-night .ai-sec-t{background:rgba(255,255,255,.08);color:#e2e8f0}
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40;display:none;touch-action:none}
 .lpx-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:rgba(2,132,199,.05);font-size:12px}
 
-/* 弹窗/抽屉打开时锁死底层页面滚动，滑动注释绝不动后面正文 */
 html.rd-lock, html.rd-lock body{overflow:hidden!important;height:100%!important;min-height:0!important;max-height:100%!important;overscroll-behavior:none!important}
 html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1 * var(--rd-lock-y,0px))}
 
@@ -122,7 +131,7 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
   .toc{position:fixed;left:0;top:0;bottom:0;height:100dvh;transform:translateX(-100%)}
   .toc.open{transform:translateX(0)}
   .mask.on{display:block}
-  .topbar{position:fixed;top:0;left:0;right:0;padding:6px 9px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .topbar{position:fixed;top:0;left:0;right:0;padding:6px 8px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
   .tools-bar{position:fixed;top:43px;left:0;right:0;box-shadow:0 3px 10px rgba(0,0,0,.1)}
   body.bar-hide .topbar{transform:translateY(-110%)}
   body.bar-hide .tools-bar{display:none!important}
@@ -151,9 +160,10 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
     <div class="toc-ctrl">
       <input class="inp" id="tocSearch" placeholder="搜卷名 / 篇名 / 章节号..." oninput="renderToc()" />
       <div style="display:flex;gap:5px;flex-wrap:wrap">
-        <button class="btn a" style="flex:1" onclick="resumeLast()">⏯ 续读上次</button>
+        <button class="btn a" style="flex:1" onclick="resumeLast()">⏯ 续读</button>
+        <button class="btn pu" onclick="openRdMem('reading')">🧠 记忆本</button>
         <button class="btn" onclick="openBookmarks()">🔖 书签</button>
-        <button class="btn" onclick="openSettings()">⚙ 源/设置</button>
+        <button class="btn" onclick="openSettings()">⚙ 源</button>
       </div>
     </div>
     <div class="toc-list" id="tocList"><div style="padding:16px;font-size:12.5px;color:var(--mu)">正在加载目录...</div></div>
@@ -162,13 +172,15 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
   <main class="main">
     <header class="topbar" id="topbar">
       <div class="tbl" style="flex:1;min-width:0">
+        <button class="btn" style="padding:5px 7px" onclick="goBackToMain()" title="返回造纸台账">←</button>
         <button class="btn" onclick="togToc()">☰ 目录</button>
         <strong id="curBookTitle" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">加载中...</strong>
       </div>
       <div class="tbr">
-        <button class="btn" onclick="togToolsBar()" title="字号/主题/书签/原版交互">⚙️ 工具</button>
+        <button class="btn pu" style="padding:5px 7px" onclick="openRdMem('reading')" title="记忆本">🧠</button>
+        <button class="btn" onclick="togToolsBar()" title="字号/主题/书签/原版交互">⚙️</button>
         <button class="btn te" onclick="openAiWithChapter()">✨ 精讲</button>
-        <button class="btn p" onclick="togAiDrawer(true)">🤖 AI书童</button>
+        <button class="btn p" onclick="togAiDrawer(true)">🤖 AI</button>
       </div>
     </header>
 
@@ -176,6 +188,7 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
       <button class="btn" onclick="chgFs(-1)">A-</button>
       <button class="btn" onclick="chgFs(1)">A+</button>
       <button class="btn" onclick="cycleTheme()" id="thBtn">📜 护眼</button>
+      <button class="btn pu" onclick="openRdMem('reading')">🧠 记忆本</button>
       <button class="btn" onclick="addBookmarkHere()">🔖 加书签</button>
       <button class="btn" onclick="openBookmarks()">📚 书签库</button>
       <button class="btn am" onclick="openOrigSite()">🗺️ 原版交互</button>
@@ -254,6 +267,36 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
   </aside>
 </div>
 
+<!-- 读书页记忆本弹窗（与造纸台账 sop_memories 实时互通） -->
+<div class="mbk hidden" id="rdMemModal">
+  <div class="md" style="max-width:860px">
+    <div class="mdh" style="background:linear-gradient(90deg,#4c1d95,#6d28d9)">
+      <h3>🧠 记忆本（与造纸台账数据实时互通）</h3>
+      <button class="btn" onclick="cls('rdMemModal')">✕</button>
+    </div>
+    <div class="mdb">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;background:rgba(109,40,217,.08);padding:8px 10px;border-radius:8px;border:1px solid #ddd6fe">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn pu" id="rmTabRead" onclick="swRdMemScope('reading')">📖 阅读记忆</button>
+          <button class="btn" id="rmTabPaper" onclick="swRdMemScope('paper')">🏭 造纸记忆</button>
+        </div>
+        <button class="btn pu" onclick="$('rmAddBox').classList.toggle('hidden')">+ 新增记忆</button>
+      </div>
+      <div id="rmAddBox" class="hidden" style="border:1px solid var(--bd);border-radius:8px;padding:10px;background:var(--bg)">
+        <div class="fg">
+          <div class="fgr"><label>标题</label><input class="inp" id="rmNewTit" placeholder="简明标题..." /></div>
+          <div class="fgr"><label>分类</label><select class="inp" id="rmNewCat"></select></div>
+          <div class="fgr full"><label>内容</label><textarea class="inp" id="rmNewBody" rows="4" placeholder="记下要点、经典金句或实战感悟..."></textarea></div>
+        </div>
+        <button class="btn pu" style="margin-top:7px" onclick="svRdMem()">💾 保存到当前记忆模块</button>
+      </div>
+      <input class="inp" id="rmSearch" placeholder="搜标题、书名、章节或正文..." oninput="rRdMem()" />
+      <div id="rmCatPills" style="display:flex;flex-wrap:wrap;gap:5px"></div>
+      <div id="rmList"></div>
+    </div>
+  </div>
+</div>
+
 <!-- 文内注释快速弹窗 -->
 <div class="mbk hidden" id="fnModal" onclick="if(event.target===this)cls('fnModal')">
   <div class="md" style="max-width:540px">
@@ -271,7 +314,7 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
   </div>
 </div>
 
-<!-- 读书页内置全局 AI 模型与接口设置（与造纸台账、代理插件完全同步） -->
+<!-- 读书页内置全局 AI 模型与接口设置 -->
 <div class="mbk hidden" id="rdAiCfgM">
   <div class="md" style="max-width:680px">
     <div class="mdh" style="background:linear-gradient(90deg,#1e3a5f,#0284c7)">
@@ -433,21 +476,14 @@ function setProg(p){try{localStorage.setItem(LS_PROG,JSON.stringify(p));}catch(e
 function getBms(){try{return JSON.parse(localStorage.getItem(LS_BM)||"[]");}catch(e){return [];}}
 function setBms(l){try{localStorage.setItem(LS_BM,JSON.stringify(l));}catch(e){}}
 
-function markReaderPage(){ try{localStorage.setItem("sop_last_page_v1",JSON.stringify({page:"reader",ts:Date.now()}));}catch(e){} }
-markReaderPage();
-window.addEventListener("pagehide",markReaderPage);
-document.addEventListener("visibilitychange",()=>{if(document.hidden)markReaderPage();});
-function goBackToMain(){
-  try{localStorage.setItem("sop_last_page_v1",JSON.stringify({page:"index",ts:Date.now()}));}catch(e){}
-  location.href="index.html";
-}
-
+function goBackToMain(){ location.href="index.html"; }
 function togToolsBar(){toolsOpen=!toolsOpen;$("toolsBar").classList.toggle("hidden",!toolsOpen);}
 
-/* ============ 弹窗打开时锁死底层页面滚动（滑注释绝不带走背面文章） ============ */
+/* ============ 弹窗打开时锁死底层页面滚动 ============ */
 let _rdLocked=false, _rdLockY=0;
 function hasOpenLayer(){
-  return !$("fnModal").classList.contains("hidden")
+  return !$("rdMemModal").classList.contains("hidden")
+    || !$("fnModal").classList.contains("hidden")
     || !$("rdAiCfgM").classList.contains("hidden")
     || !$("origSiteModal").classList.contains("hidden")
     || !$("bmModal").classList.contains("hidden")
@@ -470,7 +506,7 @@ function syncScrollLock(){
   }
 }
 
-/* ============ 手机端整页滚动：下划收起，停顿 0.9s 或上划立刻显示 ============ */
+/* ============ 手机端整页滚动 ============ */
 function isMobile(){ return window.innerWidth<=960; }
 function getScrollTop(){ return isMobile() ? (window.pageYOffset||document.documentElement.scrollTop||0) : ($("readerScroll").scrollTop||0); }
 function getScrollMax(){
@@ -508,6 +544,7 @@ function syncBackGuard(){
 }
 window.addEventListener("popstate",()=>{
   if(_ignPop>0){_ignPop--;return;}
+  if(!$("rdMemModal").classList.contains("hidden")){ cls("rdMemModal"); return; }
   if(!$("fnModal").classList.contains("hidden")){ cls("fnModal"); return; }
   if(!$("rdAiCfgM").classList.contains("hidden")){ cls("rdAiCfgM"); return; }
   if(!$("origSiteModal").classList.contains("hidden")){ closeOrigModal(); return; }
@@ -516,6 +553,78 @@ window.addEventListener("popstate",()=>{
   if(!$("aiDrawer").classList.contains("hidden")){ togAiDrawer(false); return; }
   if($("tocDrawer").classList.contains("open")){ togToc(false); return; }
 });
+
+/* ============ 读书页记忆本（与造纸台账 sop_memories 实时互通） ============ */
+const RD_MEM_READ_CATS=["全部","资治通鉴","道德经","毛泽东选集","造纸映射","生活感悟","能力提升","其他"];
+const RD_MEM_PAPER_CATS=["全部","通用经验","制浆要点","抄纸参数","湿部化工","纸病笔记","AI顾问笔记","文章摘录","其他"];
+let rdMemScope="reading", rdMemCat="全部";
+
+function readAllMems(){ try{return JSON.parse(localStorage.getItem(MEM_KEY)||"[]");}catch(e){return [];} }
+function saveAllMems(l){ localStorage.setItem(MEM_KEY,JSON.stringify(l)); }
+function fmtMemBody(txt){
+  const lines=String(txt||"").replace(/\r/g,"").split("\n");
+  return lines.map(l=>{
+    const t=l.trim(); if(!t)return "";
+    if(/^【.+】/.test(t)) return `<div class="mem-h">${esc(t)}</div>`;
+    return `<div style="margin:2px 0">${esc(t)}</div>`;
+  }).join("");
+}
+function openRdMem(scope){
+  rdMemScope=scope==="paper"?"paper":"reading"; rdMemCat="全部";
+  rRdMem();
+  $("rdMemModal").classList.remove("hidden"); syncScrollLock(); syncBackGuard();
+}
+function swRdMemScope(sc){ rdMemScope=sc==="paper"?"paper":"reading"; rdMemCat="全部"; rRdMem(); }
+function setRdMemCat(c){ rdMemCat=c; rRdMem(); }
+function rRdMem(){
+  const allM=readAllMems();
+  const readList=allM.filter(x=>x&&x.scope==="reading"), paperList=allM.filter(x=>!x||x.scope!=="reading");
+  $("rmTabRead").className="btn "+(rdMemScope==="reading"?"pu":"");
+  $("rmTabRead").textContent=`📖 阅读记忆 (${readList.length})`;
+  $("rmTabPaper").className="btn "+(rdMemScope==="paper"?"p":"");
+  $("rmTabPaper").textContent=`🏭 造纸记忆 (${paperList.length})`;
+  const cats=rdMemScope==="reading"?RD_MEM_READ_CATS:RD_MEM_PAPER_CATS;
+  if(!cats.includes(rdMemCat)) rdMemCat="全部";
+  $("rmNewCat").innerHTML=cats.filter(c=>c!=="全部").map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  $("rmCatPills").innerHTML=cats.map(c=>`<span class="dfp ${c===rdMemCat?"on":""}" onclick="setRdMemCat('${esc(c)}')">${esc(c)}</span>`).join("");
+  const q=($("rmSearch").value||"").trim().toLowerCase();
+  const pool=(rdMemScope==="reading"?readList:paperList).filter(m=>{
+    const c=m.cat||m.category||"其他";
+    if(rdMemCat!=="全部"&&c!==rdMemCat) return false;
+    return !q||JSON.stringify(m).toLowerCase().includes(q);
+  });
+  pool.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.updatedAt||0)-(a.updatedAt||0));
+  $("rmList").innerHTML=pool.length?pool.map(m=>{
+    const cat=m.cat||m.category||"其他";
+    const sub=(m.scope==="reading"&&(m.book||m.chapter))?`<span class="mem-tag" style="background:rgba(2,132,199,.14);color:#0369a1">📖 ${esc(m.book||"")} ${esc(m.chapter||"")}</span>`:"";
+    const cp=m.scope==="reading"?`<button class="btn" style="padding:2px 7px;font-size:11px" onclick="copyRdMemToPaper('${esc(m.id)}')">🏭 转存造纸</button>`:"";
+    return `<div class="mem-card ${m.pin?"pin":""}">
+      <div class="mem-hd">
+        <div><strong>${m.pin?"📌 ":""}${esc(m.title||"未命名")}</strong><div style="margin-top:4px"><span class="mem-tag">${esc(cat)}</span>${sub}<span class="mem-tag">${esc(m.date||"")}</span></div></div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap">${cp}<button class="btn" style="padding:2px 7px;font-size:11px" onclick="togRdMemPin('${esc(m.id)}')">${m.pin?"取消置顶":"📌 置顶"}</button><button class="btn w" style="padding:2px 7px;font-size:11px" onclick="delRdMem('${esc(m.id)}')">🗑</button></div>
+      </div>
+      <div class="mem-body">${fmtMemBody(m.content||m.body||m.note||"")}</div>
+    </div>`;
+  }).join(""):`<div style="padding:24px;text-align:center;color:var(--mu);font-size:13px">${rdMemScope==="reading"?"暂无阅读记忆，选段或点 AI 解析即可一键存入":"暂无造纸记忆"}</div>`;
+}
+function svRdMem(){
+  const t=$("rmNewTit").value.trim(), b=$("rmNewBody").value.trim(), c=$("rmNewCat").value;
+  if(!t||!b)return alert("请填写标题和内容");
+  const d=new Date(), dt=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const l=readAllMems();
+  l.unshift({id:"mem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),scope:rdMemScope,book:rdMemScope==="reading"?BOOKS[curBookId].short:"",chapter:rdMemScope==="reading"?(curChapters[curChapIdx]?.title||""):"",title:t,cat:c,date:dt,pin:false,content:b,updatedAt:Date.now()});
+  saveAllMems(l); $("rmNewTit").value=""; $("rmNewBody").value=""; $("rmAddBox").classList.add("hidden");
+  rRdMem(); toast("✅ 已保存（与台账实时同步）");
+}
+function togRdMemPin(id){ saveAllMems(readAllMems().map(m=>m.id===id?{...m,pin:!m.pin}:m)); rRdMem(); }
+function delRdMem(id){ if(!confirm("确定删除这条记忆吗？"))return; saveAllMems(readAllMems().filter(m=>m.id!==id)); rRdMem(); }
+function copyRdMemToPaper(id){
+  const hit=readAllMems().find(m=>m.id===id); if(!hit)return;
+  const d=new Date(), dt=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const l=readAllMems();
+  l.unshift({id:"mem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),scope:"paper",title:"【借镜】"+hit.title,cat:"通用经验",date:dt,pin:false,content:hit.content,updatedAt:Date.now()});
+  saveAllMems(l); toast("✅ 已复制一份到「🏭 造纸记忆」");
+}
 
 /* ============ IndexedDB 离线章节缓存 ============ */
 let rdb=null;
@@ -685,7 +794,7 @@ function renderToc(){
   $("tocList").innerHTML=list.length?list.map(({c,i})=>`<div class="cit ${i===curChapIdx?"on":""}" onclick="loadChapter(${i},0);if(isMobile())togToc(false)"><span>${esc(c.title)}</span>${c.sub?`<small>${esc(c.sub.slice(0,6))}</small>`:""}</div>`).join(""):`<div style="padding:14px;font-size:12px;color:var(--mu)">无匹配章节</div>`;
 }
 
-/* ============ 精准提取文末注释（兼容 注释〔1〕粘在一起 + 只给正文加点击标） ============ */
+/* ============ 精准提取文末注释 ============ */
 const CIRCLED_NUMS="⑴⑵⑶⑷⑸⑹⑺⑻⑼⑽⑾⑿⒀⒁⒂⒃⒄⒅⒆⒇";
 function normCircledDigit(ch){ const idx=CIRCLED_NUMS.indexOf(ch); return idx>=0?String(idx+1):""; }
 
@@ -728,17 +837,14 @@ function extractFootnotes(lines){
     }
     const c1=normCircledDigit(t.charAt(0));
     if(c1){
-      curNo=c1;
-      const body=t.slice(1).trim();
+      curNo=c1; const body=t.slice(1).trim();
       if(!map[curNo]){map[curNo]=body;keys.push(curNo);}
       else if(body) map[curNo]+="\n"+body;
       continue;
     }
     m=t.match(fnBareRe);
     if(m&&Number(m[1])===keys.length+1){
-      curNo=m[1];
-      map[curNo]=m[2].trim(); keys.push(curNo);
-      continue;
+      curNo=m[1]; map[curNo]=m[2].trim(); keys.push(curNo); continue;
     }
     if(curNo) map[curNo]+="\n"+t;
   }
@@ -939,7 +1045,7 @@ function openBookmarks(){
       <div style="font-size:12px;color:var(--mu);margin-top:3px">${esc(b.excerpt)} · ${Math.round((b.scrollPct||0)*100)}% · ${esc(b.createdAt||"")}</div>
     </div>
     <button class="btn w" onclick="delBm(${i})">删</button>
-  </div>`).join(""):`<div style="color:var(--mu);font-size:13px">暂无书签，点顶部「⚙️ 工具 → 加书签」即可添加</div>`;
+  </div>`).join(""):`<div style="color:var(--mu);font-size:13px">暂无书签，点顶部「⚙️ → 加书签」即可添加</div>`;
   $("bmModal").classList.remove("hidden"); syncScrollLock(); syncBackGuard();
 }
 function delBm(i){const l=getBms();l.splice(i,1);setBms(l);openBookmarks();}
@@ -1397,7 +1503,7 @@ function writeReadingMemory(title,cat,content,quote){
   let list=[];try{list=JSON.parse(localStorage.getItem(MEM_KEY)||"[]");}catch(e){}
   const d=new Date(), dt=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   list.unshift({id:"rmem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),scope:"reading",book:BOOKS[curBookId].short,chapter:curChapters[curChapIdx]?.title||"",title,cat,date:dt,pin:false,quote:quote||"",content,updatedAt:Date.now()});
-  localStorage.setItem(MEM_KEY,JSON.stringify(list)); toast("✅ 已存入台账「记忆本 → 📖 阅读记忆」");
+  localStorage.setItem(MEM_KEY,JSON.stringify(list)); toast("✅ 已存入「记忆本 → 📖 阅读记忆」");
 }
 function saveSelectionQuote(){const txt=getSelectedText();if(!txt)return toast("请先选中段落");const book=BOOKS[curBookId].short,chap=curChapters[curChapIdx]?.title||"";writeReadingMemory(`${book}·${chap.slice(0,18)}`,book,`【原文摘录】\n${txt}`,txt);}
 function saveAiToReadingMem(idx,withQuote){
