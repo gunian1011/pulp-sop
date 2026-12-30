@@ -71,7 +71,7 @@ function getVisited(){try{return JSON.parse(localStorage.getItem(LS_VISITED)||"{
 function markVisited(bookId,chapId){try{const v=getVisited();v[bookId+"|"+chapId]=1;localStorage.setItem(LS_VISITED,JSON.stringify(v));}catch(e){}}
 
 function goBackToMain(){ stopTTS(); location.href="index.html"; }
-function togToolsBar(){toolsOpen=!toolsOpen;$("toolsBar").classList.toggle("hidden",!toolsOpen);}
+function togToolsBar(){toolsOpen=!toolsOpen;$("toolsBar").classList.toggle("hidden",!toolsOpen);syncTopMetrics();/* 工具条显隐改变顶部总高度，立刻同步正文让位 */}
 
 /* ============ 滚动锁 & 手机返回键守卫 ============ */
 let _rdLocked=false, _rdLockY=0, _ignPop=0;
@@ -116,8 +116,49 @@ function isMobile(){return window.innerWidth<=960;}
 function getScrollTop(){return isMobile()?(window.pageYOffset||document.documentElement.scrollTop||0):($("readerScroll").scrollTop||0);}
 function getScrollMax(){if(isMobile())return Math.max(1,document.documentElement.scrollHeight-window.innerHeight);const sc=$("readerScroll");return Math.max(1,sc.scrollHeight-sc.clientHeight);}
 function setScrollTop(y){if(isMobile())window.scrollTo(0,y);else $("readerScroll").scrollTop=y;}
+/* ============ 顶部实测尺寸：头部真实高度写进 CSS 变量，工具条定位与正文让位共用一处真值 ============ */
+/* 真机上头部高度会随「宽度 + 系统字体放大 + 标题换行」变化，所以不用写死的 43/44px，一律实测 */
+function syncTopMetrics(){
+  try{
+    const root=document.documentElement, tb=document.getElementById("topbar"), tls=document.getElementById("toolsBar");
+    if(!isMobile()){root.style.removeProperty("--topbar-h");root.style.removeProperty("--rd-top-pad");return;}
+    const h=Math.round(tb?tb.getBoundingClientRect().height:0)||44;
+    /* 只看工具条有没有被隐藏（.hidden）；下划收起时头部只是位移动画，高度与让位都不变，避免滚动中正文跳动 */
+    const toolsOn=!!tls&&!tls.classList.contains("hidden");
+    const pad=h+(toolsOn?Math.round(tls.getBoundingClientRect().height):0);
+    const prev=parseFloat(root.style.getPropertyValue("--rd-top-pad"))||0;
+    root.style.setProperty("--topbar-h",h+"px");
+    root.style.setProperty("--rd-top-pad",pad+"px");
+    /* 已经滚下去时才改让位高度会把正文整体推移，这里补偿滚动位置，视觉上不跳 */
+    if(prev&&Math.abs(pad-prev)>1){
+      const y=window.pageYOffset||root.scrollTop||0;
+      if(y>10)window.scrollTo(0,Math.max(0,y+(pad-prev)));
+    }
+  }catch(e){}
+}
+(function(){
+  const bind=()=>{
+    syncTopMetrics();
+    /* 进页面先清一次可能残留的滚动锁 / 遮罩：上一轮异常退出留下的锁会把整页顶成空白 */
+    try{rdClearResidue();}catch(e){}
+    /* 字体放大 / 横竖屏 / 标题换行都会改头部高度，用 ResizeObserver 实时跟随 */
+    if(window.ResizeObserver){
+      try{
+        const ro=new ResizeObserver(()=>syncTopMetrics());
+        const tb=document.getElementById("topbar"), tls=document.getElementById("toolsBar");
+        if(tb)ro.observe(tb);
+        if(tls)ro.observe(tls);
+        window.__rdTopRO=ro;
+      }catch(e){}
+    }
+    setTimeout(syncTopMetrics,180);
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();
+  window.addEventListener("resize",()=>syncTopMetrics(),{passive:true});
+  window.addEventListener("orientationchange",()=>setTimeout(syncTopMetrics,200),{passive:true});
+})();
 let lastY=0, idleBarTimer=null;
-function showBar(){document.body.classList.remove("bar-hide");}
+function showBar(){document.body.classList.remove("bar-hide");syncTopMetrics();/* 头部回来后重新量一次，正文让位跟着工具条是否展开走 */}
 function onReadScroll(){
   clearTimeout(scrollTimer); scrollTimer=setTimeout(saveProgressNow,350);
   if(!isMobile()||_rdLocked||document.body.classList.contains("drawer-open")) return;
@@ -445,9 +486,26 @@ async function loadChapter(idx,restorePct){
     if($("tocProgBar")){const vis=getVisited();const rd=curChapters.filter(x=>vis[curBookId+"|"+x.id]).length;$("tocProgBar").style.width=(curChapters.length?Math.round(rd*100/curChapters.length):0)+"%";}
     $("cacheBadge").textContent=cached?"📦 本机已缓存":"🌐 在线加载(已缓存)";
     $("articleBody").innerHTML=renderMarkdown(text);
+    /* 真机兜底：内容取到了但渲染为空（空串 / 解码异常 / 章节本身无正文）时不能留白板，必须给提示与重试 */
+    const _plain=String(text||"").replace(/\s/g,""), _html=String($("articleBody").innerHTML||"").trim();
+    if(_plain.length<5||!_html){
+      $("articleBody").innerHTML=`<div class="rd-empty-note">⚠️ 本章正文为空，没取到内容（${esc(c.title||"当前章节")}）。${_plain.length<5?"可能是书源该章为空或缓存残缺。":""}
+        <div style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn p" onclick="loadChapter(${idx},0)">🔄 重新加载本章</button>
+          <button class="btn" onclick="rdForceReload()">🧹 强制刷新缓存</button>
+        </div></div>`;
+      $("chapSub").textContent=`${BOOKS[curBookId].short} · 第 ${idx+1}/${curChapters.length} 节 · 正文为空`;
+      $("cacheBadge").textContent="";
+    }
     setTimeout(()=>{setScrollTop(restorePct>0?Math.round(getScrollMax()*restorePct):0);lastY=getScrollTop();showBar();saveProgressNow();},50);
   }catch(e){
-    $("articleBody").innerHTML=`<div style="color:#b91c1c;padding:12px">❌ 加载失败：${esc(e.message)} <button class="btn p" onclick="loadChapter(${idx},0)">重试</button></div>`;
+    const _msg=(e&&e.message)?e.message:"未知错误";
+    $("articleBody").innerHTML=`<div class="rd-empty-note" style="border-color:#fca5a5;background:#fef2f2;color:#b91c1c">❌ 加载失败：${esc(_msg)}
+      <div style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn p" onclick="loadChapter(${idx},0)">🔄 重试</button>
+        <button class="btn" onclick="rdForceReload()">🧹 强制刷新缓存</button>
+      </div></div>`;
+    $("chapSub").textContent=`${BOOKS[curBookId].short} · 第 ${idx+1}/${curChapters.length} 节 · 加载失败`;
   }
 }
 function stepChap(d){const n=curChapIdx+d;if(n>=0&&n<curChapters.length)loadChapter(n,0);}
@@ -811,23 +869,65 @@ function rdBuildSettings(){
     </div>
   </div>`;
   document.body.appendChild(p);
+  /* 点遮罩空白处即可关闭（手机上没有 Esc 键），点面板本体不穿透也不关闭 */
+  p.addEventListener("click",(e)=>{if(e.target===p){try{closeSettings();}catch(_){}}});
   return p;
 }
-function openSettings(){
-  const p=rdBuildSettings();
-  $("rdSetOwner").value=cfg.owner||"gunian1011";
-  $("rdSetMode").value=cfg.mode||"github";
-  $("rdSetVer").textContent=rdVersionText();
+/* 样式兜底：内联写一遍移动端安全形态，样式表没命中（旧缓存 / 注入失败）也照样能看能点 */
+function rdApplySetPanelStyle(p){
+  if(!p)return;
+  p.style.cssText="position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(15,23,42,.58);overflow:hidden;touch-action:manipulation";
+  const md=p.querySelector(".rdset-md");
+  if(md){md.style.cssText="background:#fff;color:#0f172a;width:min(560px,100%);max-width:100%;max-height:min(80vh,80dvh);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 48px rgba(2,6,23,.35)";}
+  /* 标题栏与关闭按钮永远留在可视区顶部，内容再长也不会把 ✕ 顶出去 */
+  const hd=p.querySelector(".rdset-hd");
+  if(hd){hd.style.flexShrink="0";hd.style.position="sticky";hd.style.top="0";hd.style.zIndex="3";}
+  const cb=p.querySelector(".rdset-hd button");
+  if(cb){cb.style.flexShrink="0";cb.style.minWidth="34px";cb.style.minHeight="34px";cb.style.touchAction="manipulation";}
+  const bd=p.querySelector(".rdset-bd");
+  if(bd){bd.style.flex="1";bd.style.minHeight="0";bd.style.overflowY="auto";bd.style.overscrollBehavior="contain";bd.style.webkitOverflowScrolling="touch";}
+}
+/* 上一次异常退出可能留下滚动锁 / 遮罩残留：确实没有弹层打开时才清理，避免误伤正在打开的层 */
+function rdClearResidue(){
   try{
-    const c=getAiCfg();
-    $("rdSetModelNow").textContent=c.mod?`当前模型：${c.mod}${c.url?" @ "+c.url:""}${localStorage.getItem("sop_gai_cfg_enc")?"（已加密上云）":""}`:"当前未配置模型";
-    const rd=readAllMems().filter(x=>x&&x.scope==="reading").length, pp=readAllMems().length-rd, ck=(JSON.parse(localStorage.getItem("sop_checkins_v1")||"[]")||[]).length;
-    $("rdSetDataNum").textContent=`阅读记忆 ${rd} 条 · 造纸记忆 ${pp} 条 · 打卡 ${ck} 条 · 书签 ${getBms().length} 条`;
+    const tocOpen=$("tocDrawer")&&$("tocDrawer").classList.contains("open");
+    if(!tocOpen){const mk=$("mask");if(mk)mk.classList.remove("on");}
+    if(!hasOpenLayer()){
+      document.documentElement.classList.remove("rd-lock");
+      document.documentElement.style.removeProperty("--rd-lock-y");
+      _rdLocked=false;
+    }
+    document.body.classList.remove("bar-hide");
   }catch(e){}
-  p.classList.remove("hidden");
-  syncScrollLock();syncBackGuard();
+}
+function openSettings(){
+  /* 移动端加固：任何一步出错都只提示，绝不让整页失去响应；面板节点缺失时由 rdBuildSettings 现场重建 */
+  try{
+    rdClearResidue();
+    const p=rdBuildSettings();
+    if(!p)throw new Error("面板节点创建失败");
+    try{$("rdSetOwner").value=cfg.owner||"gunian1011";}catch(e){}
+    try{$("rdSetMode").value=cfg.mode||"github";}catch(e){}
+    try{$("rdSetVer").textContent=rdVersionText();}catch(e){}
+    try{
+      const c=getAiCfg();
+      $("rdSetModelNow").textContent=c.mod?`当前模型：${c.mod}${c.url?" @ "+c.url:""}${localStorage.getItem("sop_gai_cfg_enc")?"（已加密上云）":""}`:"当前未配置模型";
+      const rd=readAllMems().filter(x=>x&&x.scope==="reading").length, pp=readAllMems().length-rd, ck=(JSON.parse(localStorage.getItem("sop_checkins_v1")||"[]")||[]).length;
+      $("rdSetDataNum").textContent=`阅读记忆 ${rd} 条 · 造纸记忆 ${pp} 条 · 打卡 ${ck} 条 · 书签 ${getBms().length} 条`;
+    }catch(e){}
+    rdApplySetPanelStyle(p);          /* 先兜住样式：固定定位 + 最顶层 + 视口内宽度 + 限高内滚 */
+    p.classList.remove("hidden");
+    syncScrollLock();syncBackGuard(); /* 打开即锁背景滚动，并登记返回键守卫 */
+  }catch(e){
+    try{toast("设置面板打开失败，请点版本区的强制刷新缓存");}catch(_){}
+  }
 }
 function closeSettings(){const p=document.getElementById("rdSetPanel");if(p)p.classList.add("hidden");syncScrollLock();syncBackGuard();}
+/* Esc 关闭：桌面顺手，手机外接键盘也能用；物理返回键由上面的 popstate 守卫负责 */
+document.addEventListener("keydown",(e)=>{
+  if(e.key!=="Escape"&&e.keyCode!==27)return;
+  if(_lay("rdSetPanel")){try{closeSettings();}catch(_){}e.preventDefault();}
+},true);
 function rdSetSave(){
   cfg.owner=($("rdSetOwner").value||"").trim()||"gunian1011";
   cfg.mode=$("rdSetMode").value||"github";
@@ -884,12 +984,18 @@ async function rdCloudSync(manual){
   const st=document.getElementById("rdSetSyncState");
   if(!window.SOP_SYNC){ if(st)st.textContent="同步状态：同步内核未加载"; if(manual)toast("同步内核未加载"); return null; }
   if(!SOP_SYNC.hasSb()&&!SOP_SYNC.hasGist()){ if(st)st.textContent="同步状态：未配置云端（在台账「云同步」里填 Supabase / Gist）"; if(manual)toast("请先在台账页配置云同步地址"); return null; }
-  if(st)st.textContent="同步状态：比对中…";
+  if(st)st.textContent="同步状态：探测中…";
   try{
     const r=await SOP_SYNC.syncPatch(rdSyncPatch());
     if(r.action==="same"){
-      if(st)st.textContent="同步状态：内容一致，已跳过（不再重复拉取）";
-      if(manual)toast("☁️ 两边一致，无需同步");
+      if(r.probeHit){
+        /* 轻量探测命中：云端版本标识没变，一次全量数据都没下载 */
+        if(st)st.textContent="同步状态：探测命中·未拉取（云端无变动）";
+        if(manual)toast("☁️ 云端无变动，已跳过");
+      }else{
+        if(st)st.textContent="同步状态：内容一致，已跳过（不再重复拉取）";
+        if(manual)toast("☁️ 两边一致，无需同步");
+      }
       return r;
     }
     if(r.action==="pull"||r.action==="merge"){
@@ -903,7 +1009,9 @@ async function rdCloudSync(manual){
       none:r.reason||"未同步"
     };
     const msg=msgMap[r.action]||"已同步";
-    if(st)st.textContent="同步状态："+msg+" · "+new Date().toLocaleTimeString();
+    /* 状态区标明本次是「探测命中·未拉取」还是「已拉取」，只用文字提示，不弹 alert 打断 */
+    const tag=r.probeHit?"探测命中·未拉取":(r.fetched?"已拉取":"未拉取");
+    if(st)st.textContent="同步状态："+tag+" · "+msg+" · "+new Date().toLocaleTimeString();
     if(manual||r.action==="merge")toast("☁️ "+msg);
     return r;
   }catch(e){

@@ -358,7 +358,7 @@ function rWs(){
 
   if(cView==="chat"){ renderChatView(); return; }
   if(!s){
-    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺云台账 V16.15</h2><p style="color:#64748b;margin-bottom:14px">支持拖入/导入数据包、☁️ 云端同步(Supabase/Gist · 防旧盖新)、🤖 AI识图建单、📚 知识库、🧠 双记忆本、📖 经典精读。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ai" onclick="openGai()">🤖 AI识图</button><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 云同步拉取</button><button class="btn pu" onclick="openMem()">🧠 打开记忆本</button><button class="btn te" onclick="location.href='reader.html'">📖 经典精读</button></div></div>`;
+    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺云台账 V${window.APP_VERSION||"16.20"}</h2><p style="color:#64748b;margin-bottom:14px">支持拖入/导入数据包、☁️ 云端同步(Supabase/Gist · 防旧盖新)、🤖 AI识图建单、📚 知识库、🧠 双记忆本、📖 经典精读。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ai" onclick="openGai()">🤖 AI识图</button><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 云同步拉取</button><button class="btn pu" onclick="openMem()">🧠 打开记忆本</button><button class="btn te" onclick="location.href='reader.html'">📖 经典精读</button></div></div>`;
     return;
   }
 
@@ -472,6 +472,24 @@ function getSb(){try{const c=JSON.parse(localStorage.getItem("sbx_cfg_v1")||"{}"
 function hasSb(){const c=getSb();return !!(c.url&&c.key);}
 function sbRestBase(u){return String(u||"").trim().replace(/\/rest\/v1\/?$/i,"").replace(/\/+$/,"");}
 function sbHeaders(k,extra){return {"apikey":k,"Authorization":"Bearer "+k,"Content-Type":"application/json",...(extra||{})};}
+
+/* ==== 轻量版本探测闸门（V16.20）：先问云端「版本标识有没有变」，没变就不下载云端全量数据 ====
+   返回 {hit:true,prov,ver,data}：命中，云端与本地基线一致；
+   返回 null：探测不可比（无基线 / 云端有变动 / 探测失败），调用方继续走原来的全量 GET 比对，功能不中断；
+   data 只在 Gist 条件请求回 200 时才有（响应体本来就要下载，顺手复用，避免同一份内容请求两次）。 */
+async function cloudProbeGate(prov){
+  try{
+    const S=window.SOP_SYNC; if(!S||typeof S.probe!=="function") return null;
+    const pb=await S.probe();
+    if(!pb||!pb.ok||!pb.ver) return null;
+    const bv=S.baseVer(pb.prov);
+    if(!bv||bv!==pb.ver) return null;
+    return {hit:true,prov:pb.prov,ver:pb.ver,data:pb.data||null};
+  }catch(e){ return null; }
+}
+/* 记录 / 读取本次同步是「探测命中·未拉取」还是「已拉取」，供同步状态区展示，不弹 alert 打断 */
+function setProbeNote(t){try{localStorage.setItem("cl_probe_last",t||"");}catch(e){}}
+function getProbeNote(){try{return localStorage.getItem("cl_probe_last")||"";}catch(e){return "";}}
 
 function getDeviceId(){
   let id=localStorage.getItem("sop_device_id");
@@ -818,6 +836,11 @@ function openCl(){
         const lf=SOP_SYNC.localFp()||"—", bf=SOP_SYNC.baseFp()||"—";
         const same=lf!=="—"&&lf===bf;
         st.textContent+=` ｜ 指纹 本机 ${String(lf).slice(0,6)} / 基准 ${String(bf).slice(0,6)}${same?"（一致，已跳过）":""}`;
+        /* V16.20 轻量探测状态：本次是「探测命中·未拉取」还是「已拉取」，另有云端版本基线是否就绪 */
+        const pn=getProbeNote();
+        const vs=SOP_SYNC.verAll()||{}, provs=Object.keys(vs).filter(k=>vs[k]&&vs[k].ver);
+        if(pn) st.textContent+=` ｜ 本次：${pn}`;
+        st.textContent+=` ｜ 版本基线：${provs.length?provs.map(k=>k+"✓").join(" "):"未建立（下次同步时建立）"}`;
       }
     }catch(e){}
     st.className="mb "+(okAny?"ok":"w");
@@ -849,14 +872,33 @@ async function sbPush(si,opt={}){
   try{
     setClB("☁️ 核对版本","a");
     const bd=opt.overrideBundle||mkBundle(await dbAll(),"supabase");
+    const bdFp=bd.fp||(window.SOP_SYNC?SOP_SYNC.fp(bd):"");
     let cloudPayload=null;
-    try{
-      const gr=await fetch(`${ep}?id=eq.${encodeURIComponent(c.docId)}&select=payload`,{headers:sbHeaders(c.key)});
-      if(gr.ok){
-        const rows=await gr.json();
-        if(rows&&rows[0]&&rows[0].payload) cloudPayload=rows[0].payload;
+    /* ① 先做轻量版本探测：云端版本标识与本地基线一致 = 云端没变动，这次就不下载云端整包 */
+    const gate=opt.force?null:await cloudProbeGate("supabase");
+    if(gate&&gate.hit){
+      cloudPayload=gate.data||null;
+      const changed=window.SOP_SYNC?(SOP_SYNC.baseFp()?bdFp!==SOP_SYNC.baseFp():true):true;
+      setProbeNote("探测命中·未拉取");
+      if(!changed){
+        /* 本机也没改：两边一致，既不下拉也不上传 */
+        try{ SOP_SYNC.markLocal(bdFp); }catch(e){}
+        setClB("☁️ 已同步·未拉取","pm");
+        if(!si) toast("☁️ 云端无变动，已跳过（未拉取任何数据）");
+        updClBtn();
+        return;
       }
-    }catch(_){}
+      setClB("☁️ 探测命中·未拉取","pm");
+    }else{
+      setProbeNote("已拉取");
+      try{
+        const gr=await fetch(`${ep}?id=eq.${encodeURIComponent(c.docId)}&select=payload`,{headers:sbHeaders(c.key)});
+        if(gr.ok){
+          const rows=await gr.json();
+          if(rows&&rows[0]&&rows[0].payload) cloudPayload=rows[0].payload;
+        }
+      }catch(_){}
+    }
     /* 同步前先比对内容指纹：两边内容完全一致就直接跳过，不再白跑一次上传 */
     try{
       if(!opt.force&&cloudPayload&&window.SOP_SYNC){
@@ -892,7 +934,9 @@ async function sbPush(si,opt={}){
     _cloudPendingConflict=null;
     setCloudBase("supabase",bd);
     localStorage.setItem("cl_ls","SB上传 "+new Date().toLocaleTimeString());
-    setClB("☁️ 已同步","pm"); toast(`☁️ Supabase 上传成功 (${bd.sheets.length}份)`);
+    setClB(gate&&gate.hit?"☁️ 探测命中·未拉取":"☁️ 已同步","pm"); toast(`☁️ Supabase 上传成功 (${bd.sheets.length}份)`);
+    /* 上传完立刻把新的云端版本标识记成基线，下次同步就能纯靠探测判断 */
+    try{ SOP_SYNC.markLocal(bdFp); SOP_SYNC.settleVer("supabase"); }catch(e){}
   }catch(e){setClB("☁️ 失败","d");if(!si)alert("Supabase 上传失败："+e.message);else toast("Supabase 自动上传失败",1);}
 }
 async function sbPull(si){
@@ -901,6 +945,24 @@ async function sbPull(si){
   const ep=`${sbRestBase(c.url)}/rest/v1/${encodeURIComponent(c.table)}?id=eq.${encodeURIComponent(c.docId)}&select=payload,updated_at`;
   try{
     setClB("☁️ 拉取中","a");
+    /* ① 轻量探测：云端版本与基线一致就完全不下拉全量数据 */
+    const gate=await cloudProbeGate("supabase");
+    if(gate&&gate.hit&&!gate.data){
+      const bd=mkBundle(await dbAll(),"supabase");
+      const changed=window.SOP_SYNC?(SOP_SYNC.baseFp()?bd.fp!==SOP_SYNC.baseFp():false):false;
+      setProbeNote("探测命中·未拉取");
+      setClB("☁️ 探测命中·未拉取","pm");
+      if(changed){
+        if(!si) toast("☁️ 云端无变动，已跳过拉取；本机有未上传改动，请点「上传」");
+        else setClB("☁️ 本机待上传","a");
+      }else{
+        try{ SOP_SYNC.markLocal(bd.fp); }catch(e){}
+        if(!si) toast("☁️ 云端无变动，已跳过拉取");
+      }
+      updClBtn();
+      return;
+    }
+    setProbeNote("已拉取");
     const r=await fetch(ep,{headers:sbHeaders(c.key)});
     if(!r.ok) throw new Error(`HTTP ${r.status}: ${await r.text()}`);
     const rows=await r.json();
@@ -910,6 +972,8 @@ async function sbPull(si){
     setCloudBase("supabase",rows[0].payload);
     localStorage.setItem("cl_ls","SB拉取 "+new Date().toLocaleTimeString());
     setClB("☁️ 已同步","pm"); toast(`☁️ Supabase 拉取成功 (${cnt}份)`);
+    /* 拉取后把「云端版本标识」记成基线，下次靠探测就能判断云端有没有再变 */
+    try{ if(window.SOP_SYNC){ SOP_SYNC.markLocal(rows[0].payload.fp||SOP_SYNC.fp(rows[0].payload)); SOP_SYNC.markBase(rows[0].payload.fp||SOP_SYNC.fp(rows[0].payload)); SOP_SYNC.settleVer("supabase"); } }catch(e){}
   }catch(e){setClB("☁️ 失败","d");if(!si)alert("Supabase 拉取失败："+e.message);else toast("Supabase 自动拉取失败",1);}
 }
 async function sbRestorePrev(){
@@ -936,19 +1000,40 @@ async function pushCl(si,opt={}){
   try{
     setClB("☁️ 核对版本","a");
     const bd=opt.overrideBundle||mkBundle(await dbAll(),c.mode);
+    const bdFp=bd.fp||(window.SOP_SYNC?SOP_SYNC.fp(bd):"");
     if(c.mode==="gist"){
       let oldContent=null, oldData=null;
-      try{
-        const gr=await fetch("https://api.github.com/gists/"+c.gistId+"?t="+Date.now(),{headers:{"Authorization":"Bearer "+c.token}});
-        if(gr.ok){
-          const gg=await gr.json(), oldF=gg.files["paper_mill_sop_db.json"]||Object.values(gg.files)[0];
-          if(oldF){
-            oldContent=oldF.content;
-            if(oldF.truncated&&oldF.raw_url){const rr=await fetch(oldF.raw_url);oldContent=await rr.text();}
-            if(oldContent) oldData=JSON.parse(oldContent);
+      /* ① 轻量探测：云端版本标识与基线一致就不下载 Gist 全量内容（探测响应恰好带回整包时直接复用） */
+      const gate=opt.force?null:await cloudProbeGate("gist");
+      if(gate&&gate.hit){
+        setProbeNote("探测命中·未拉取");
+        oldData=gate.data||null;
+        if(!gate.data){
+          const changed=window.SOP_SYNC?(SOP_SYNC.baseFp()?bdFp!==SOP_SYNC.baseFp():true):true;
+          if(!changed){
+            /* 本机也没改：两边一致，既不下拉也不上传 */
+            try{ SOP_SYNC.markLocal(bdFp); }catch(e){}
+            setClB("☁️ 已同步·未拉取","pm");
+            if(!si) toast("☁️ 云端无变动，已跳过（未拉取任何数据）");
+            updClBtn();
+            return;
           }
+          setClB("☁️ 探测命中·未拉取","pm");
         }
-      }catch(_){}
+      }else{
+        setProbeNote("已拉取");
+        try{
+          const gr=await fetch("https://api.github.com/gists/"+c.gistId+"?t="+Date.now(),{headers:{"Authorization":"Bearer "+c.token}});
+          if(gr.ok){
+            const gg=await gr.json(), oldF=gg.files["paper_mill_sop_db.json"]||Object.values(gg.files)[0];
+            if(oldF){
+              oldContent=oldF.content;
+              if(oldF.truncated&&oldF.raw_url){const rr=await fetch(oldF.raw_url);oldContent=await rr.text();}
+              if(oldContent) oldData=JSON.parse(oldContent);
+            }
+          }
+        }catch(_){}
+      }
       /* 同步前先比对内容指纹：一致直接跳过上传 */
     try{
       if(!opt.force&&oldData&&window.SOP_SYNC&&bd){
@@ -990,12 +1075,31 @@ async function pushCl(si,opt={}){
     _cloudPendingConflict=null;
     localStorage.setItem("cl_ls","Gist上传 "+new Date().toLocaleTimeString());
     setClB("☁️ 已同步","pm"); toast("☁️ Gist 已同步上传("+bd.sheets.length+"份)");
+    /* 上传完把新的云端版本标识记成基线，下次同步纯靠探测即可判断云端有没有变 */
+    try{ SOP_SYNC.markLocal(bdFp); SOP_SYNC.settleVer(c.mode==="gist"?"gist":"rest"); }catch(e){}
   }catch(e){setClB("☁️ 失败","d");if(!si)alert("上传失败："+e.message);else toast("云端上传失败",1);}
 }
 async function pullCl(si){
   const c=getCl();if(!hasCl())return !si&&alert("请先配置 Gist/REST！");
   try{
     setClB("☁️ 拉取中","a");let data=null;
+    /* ① 轻量探测：云端版本与基线一致就完全不下拉全量数据 */
+    const gate=await cloudProbeGate(c.mode==="gist"?"gist":"rest");
+    if(gate&&gate.hit&&!gate.data){
+      const localBd=mkBundle(await dbAll(),"gist");
+      const changed=window.SOP_SYNC?(SOP_SYNC.baseFp()?localBd.fp!==SOP_SYNC.baseFp():false):false;
+      setProbeNote("探测命中·未拉取");
+      setClB("☁️ 探测命中·未拉取","pm");
+      if(changed){
+        if(!si) toast("☁️ 云端无变动，已跳过拉取；本机有未上传改动，请点「上传」");
+      }else{
+        try{ SOP_SYNC.markLocal(localBd.fp); }catch(e){}
+        if(!si) toast("☁️ 云端无变动，已跳过拉取");
+      }
+      updClBtn();
+      return;
+    }
+    setProbeNote("已拉取");
     if(c.mode==="gist"){
       const r=await fetch("https://api.github.com/gists/"+c.gistId+"?t="+Date.now(),{headers:{"Authorization":"Bearer "+c.token}});
       if(!r.ok)throw new Error("HTTP "+r.status);
@@ -1025,6 +1129,8 @@ async function pullCl(si){
     setCloudBase("gist",data);
     localStorage.setItem("cl_ls","Gist拉取 "+new Date().toLocaleTimeString());
     setClB("☁️ 已同步","pm"); toast("☁️ Gist 已同步云端("+cnt+"份)");
+    /* 拉取后把云端版本标识记成基线，下次靠探测即可判断云端有没有再变 */
+    try{ SOP_SYNC.markLocal(data.fp||SOP_SYNC.fp(data)); SOP_SYNC.markBase(data.fp||SOP_SYNC.fp(data)); SOP_SYNC.settleVer(c.mode==="gist"?"gist":"rest"); }catch(e){}
   }catch(e){setClB("☁️ 失败","d");if(!si)alert("拉取失败："+e.message);else toast("云端拉取失败",1);}
 }
 function autoP(){
