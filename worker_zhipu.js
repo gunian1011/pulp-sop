@@ -1,118 +1,168 @@
-/* worker_zhipu.js —— 智谱 GLM（open.bigmodel.cn）反向代理，Cloudflare Worker 版，可直接部署
-   ────────────────────────────────────────────────────────────────────────────────
-   为什么要它：智谱官方接口 https://open.bigmodel.cn/api/paas/v4 的响应里不带任何
-   Access-Control-Allow-* 头，OPTIONS 预检返回 200 也不带放行头，所以浏览器里直连
-   一定被跨域拦截（用无效 Key 能拿到 401，说明服务端可达，纯粹是浏览器不让用）。
-   结论：智谱必须经代理中转，这个 Worker 就是那个代理。
+/* ============================================================================
+   worker_zhipu.js —— V16.23 通用 AI 代理（Cloudflare Worker 反向代理，纯 JS，无需依赖）
+   ----------------------------------------------------------------------------
+   作用：把浏览器里「被跨域(CORS)拦住」的 AI 官方接口，改成经本 Worker 转发。
+        一个地址就覆盖全部供应商，应用里只要填这一个「通用 AI 代理前缀」：
+        智谱 GLM / Meta Muse / Google Gemini / OpenAI / DeepSeek(qnaigc) /
+        阿里百炼 / Kimi / 硅基流动 —— 都走它。
 
-   部署步骤（免费账号即可，约 3 分钟）：
-     1. 浏览器打开 https://dash.cloudflare.com 注册 / 登录；
-     2. 左侧 Workers & Pages → Create → Worker → 起个名字（如 glm-proxy）→ Deploy；
-     3. 点 Edit code，把本文件全文粘贴进去（清空模板代码再粘）；
-     4. 右上角 Deploy 部署，复制得到的地址，形如 https://glm-proxy.你的账号.workers.dev；
-     5. 把这个地址填进应用【AI 设置 → 智谱专用代理前缀】（写 https://xxx.workers.dev
-        或 https://xxx.workers.dev/?url={url} 都可以），保存 → 测试连接。
-   自检：浏览器直接打开 Worker 地址应看到 {"ok":true,"worker":"zhipu"}；
-        返回 404 或脚本报错说明代码没粘全，回第 3 步重来。
+   部署（5 步，约 2 分钟）：
+     1) 浏览器打开 https://dash.cloudflare.com 注册/登录（免费套餐够用）；
+     2) 左侧 Workers & Pages → Create → Worker → Deploy；
+     3) 点 Edit code，把本文件内容全选粘贴覆盖默认代码 → Deploy；
+     4) 复制分配的地址，形如 https://glm-proxy.你的账号.workers.dev ；
+     5) 自检：浏览器直接打开这个地址，应看到 {"ok":true,"worker":"universal",...}。
 
-   支持的两种请求形态（应用侧都兼容）：
-     A. https://<你的worker域名>/?url=<encodeURIComponent 后的智谱完整地址>
-     B. https://<你的worker域名>/api/paas/v4/chat/completions   ← 路径原样转发到智谱
-   其它：保留 Authorization 与 Content-Type 请求头；返回 CORS 放行头；
-        OPTIONS 预检直接 204；stream:true 的流式响应（SSE）原样透传，不缓冲。
-   ──────────────────────────────────────────────────────────────────────────────── */
+   入口形态（应用会自动挑，不用手改）：
+     A. /?url=<encodeURIComponent 后的上游完整地址>   ← 推荐，所有供应商统一走这个
+        （应用里把通用代理写成 https://你的域名/?url={url} 即可全部走 A 形态）
+     B. /gemini/v1beta/models/xxx:generateContent     ← 只填根域名时 Gemini 走这条
+     C. /openai/v1/chat/completions                   ← 只填根域名时 ChatGPT 走这条
+     D. /api/paas/v4/chat/completions                 ← 智谱（open.bigmodel.cn）
+     E. /muse/v1/chat/completions                     ← Meta Muse（api.meta.ai）
+     F. /qnaigc/v1/chat/completions                   ← DeepSeek 走 qnaigc 聚合网关
+     G. 其它 /v1/chat/completions 之类的裸路径会按 ?url= 缺失报错，需带 ?url=
 
-/* 上游固定为智谱开放平台，任何请求最终都只会打到这个域名 */
-const UPSTREAM = "https://open.bigmodel.cn";
+   安全：只允许转发到下面的白名单域名，避免被当成开放代理滥用。
+   ============================================================================ */
 
-/* 统一放行头：Access-Control-Allow-Headers 用小写，与浏览器预检请求的 header 名逐字对应 */
-const CORS_HEADERS = {
+/* 允许转发的上游域名（含子域） */
+const ALLOW = [
+  "bigmodel.cn",                       /* 智谱 GLM：open.bigmodel.cn */
+  "meta.ai",                           /* Meta Muse：api.meta.ai */
+  "generativelanguage.googleapis.com", /* Google Gemini */
+  "api.openai.com",                    /* ChatGPT / OpenAI */
+  "api.qnaigc.com",                    /* DeepSeek 聚合网关（OpenAI 兼容） */
+  "api.deepseek.com",                  /* DeepSeek 官方（留作兼容旧配置） */
+  "dashscope.aliyuncs.com",            /* 阿里百炼 / 通义千问 */
+  "api.moonshot.cn",                   /* Kimi */
+  "api.siliconflow.cn"                 /* 硅基流动 */
+];
+
+/* 路径前缀 → 上游根地址（顺序有意义：长前缀在前） */
+const PREFIX = [
+  ["/api/paas/v4", "https://open.bigmodel.cn/api/paas/v4"],
+  ["/gemini", "https://generativelanguage.googleapis.com"],
+  ["/openai", "https://api.openai.com"],
+  ["/muse", "https://api.meta.ai"],
+  ["/qnaigc", "https://api.qnaigc.com"],
+  ["/deepseek", "https://api.deepseek.com"],
+  ["/dashscope", "https://dashscope.aliyuncs.com"],
+  ["/moonshot", "https://api.moonshot.cn"],
+  ["/siliconflow", "https://api.siliconflow.cn"]
+];
+
+/* CORS 全放开：允许任意来源，带 Authorization 头，支持预检缓存 */
+const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization,content-type",
+  "Access-Control-Allow-Headers": "authorization,content-type,accept,x-requested-with",
   "Access-Control-Allow-Methods": "POST,GET,OPTIONS",
   "Access-Control-Max-Age": "86400"
 };
 
-/* 小工具：返回一段 JSON（用于自检、参数错误、上游不可达） */
+/* 统一构造 JSON 响应（自检、报错都用它） */
 function jsonResp(obj, status) {
-  const body = JSON.stringify(obj);
-  const headers = Object.assign({ "Content-Type": "application/json; charset=utf-8" }, CORS_HEADERS);
-  return new Response(body, { status: status || 200, headers: headers });
+  return new Response(JSON.stringify(obj), {
+    status: status || 200,
+    headers: Object.assign({ "Content-Type": "application/json; charset=utf-8" }, CORS)
+  });
+}
+
+/* 域名白名单校验：等于白名单项，或它的子域 */
+function hostAllowed(h) {
+  h = String(h || "").toLowerCase();
+  for (let i = 0; i < ALLOW.length; i++) {
+    const a = ALLOW[i];
+    if (h === a || h.slice(-(a.length + 1)) === "." + a) return true;
+  }
+  return false;
+}
+
+/* 把请求路径映射成上游完整地址；无法映射返回空串 */
+function mapTarget(u) {
+  /* A. ?url= 形态：最通用，直接用它 */
+  const q = u.searchParams.get("url");
+  if (q) return q;
+
+  /* B~F. 路径前缀形态 */
+  const p = u.pathname || "/";
+  for (let i = 0; i < PREFIX.length; i++) {
+    const pre = PREFIX[i][0], base = PREFIX[i][1];
+    if (p === pre || p.indexOf(pre + "/") === 0) {
+      const rest = p.slice(pre.length) || "/";
+      return base + rest + (u.search || "");
+    }
+  }
+  return "";
 }
 
 export default {
+  /* 老式（Service Worker 风格）入口，兼容 Workers 的 fetch 语法 */
   async fetch(request) {
-    const url = new URL(request.url);
+    const u = new URL(request.url);
 
-    /* 1) 预检：直接 204，不带上游请求，也不带正文 */
+    /* 1) 预检直接放行 */
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: CORS_HEADERS });
+      return new Response(null, { status: 204, headers: CORS });
     }
 
-    /* 2) 解析目标地址：优先 ?url= 参数，其次按 /api/paas/v4/* 路径拼到上游 */
-    let target = url.searchParams.get("url") || "";
-    let targetUrl;
-    if (target) {
-      try {
-        targetUrl = new URL(target);
-      } catch (e) {
-        return jsonResp({ ok: false, error: "url 参数不是合法地址", got: target }, 400);
-      }
-    } else if (url.pathname && url.pathname !== "/") {
-      /* 路径式：/api/paas/v4/chat/completions → https://open.bigmodel.cn/api/paas/v4/chat/completions */
-      targetUrl = new URL(UPSTREAM + url.pathname + url.search);
-    } else {
-      /* 根路径且没有 url 参数：当作自检页面，方便浏览器验证 Worker 是否部署成功 */
+    /* 2) 根路径/自检：返回可读的 JSON，方便浏览器直接打开确认识别到的是「新版本通用代理」 */
+    if (u.pathname === "/" && !u.searchParams.get("url")) {
+      return jsonResp({ ok: true, worker: "universal", version: "16.23", allow: ALLOW });
+    }
+
+    /* 3) 解析上游目标 */
+    let target = "";
+    try { target = mapTarget(u); } catch (e) { target = ""; }
+    if (!target) {
       return jsonResp({
-        ok: true,
-        worker: "zhipu",
-        upstream: UPSTREAM,
-        usage: "POST https://<你的worker域名>/?url=<编码后的智谱地址>，或 POST https://<你的worker域名>/api/paas/v4/chat/completions"
-      });
+        ok: false, error: "missing_target",
+        hint: "请用 /?url=<上游完整地址>，或 /gemini/... /openai/... /api/paas/v4/... 这类前缀路径"
+      }, 400);
     }
 
-    /* 3) 只允许转发到智谱域名，避免被人当成开放代理 */
-    if (!/(^|\.)bigmodel\.cn$/i.test(targetUrl.hostname)) {
-      return jsonResp({ ok: false, error: "只允许转发到 open.bigmodel.cn", host: targetUrl.hostname }, 403);
+    /* 4) 只允许 http(s) + 白名单域名 */
+    let t;
+    try { t = new URL(target); } catch (e) {
+      return jsonResp({ ok: false, error: "bad_target", target: String(target).slice(0, 200) }, 400);
+    }
+    if (t.protocol !== "https:" && t.protocol !== "http:") {
+      return jsonResp({ ok: false, error: "bad_scheme" }, 400);
+    }
+    if (!hostAllowed(t.hostname)) {
+      return jsonResp({ ok: false, error: "host_not_allowed", host: t.hostname, allow: ALLOW }, 403);
     }
 
-    /* 4) 组装转发请求：保留 Authorization（Key）与 Content-Type，其余头不传，避免污染上游 */
-    const headers = new Headers();
+    /* 5) 组装转发头：保留鉴权与内容类型，其余交给上游默认 */
+    const hd = new Headers();
     const auth = request.headers.get("authorization");
-    if (auth) headers.set("Authorization", auth);
-    headers.set("Content-Type", request.headers.get("content-type") || "application/json");
-    /* 浏览器要 stream:true 时会带 text/event-stream，透传过去上游才按 SSE 回包 */
-    headers.set("Accept", request.headers.get("accept") || "application/json");
+    if (auth) hd.set("Authorization", auth);
+    hd.set("Content-Type", request.headers.get("content-type") || "application/json");
+    hd.set("Accept", request.headers.get("accept") || "application/json");
+    const xk = request.headers.get("x-api-key");           /* 部分网关用 x-api-key */
+    if (xk) hd.set("x-api-key", xk);
 
-    const init = { method: request.method, headers: headers, redirect: "follow" };
+    /* 6) 取 body（GET/HEAD 不带） */
+    let body;
     if (request.method !== "GET" && request.method !== "HEAD") {
-      /* 用 arrayBuffer 取原始正文，JSON 与 multipart 都能原样转发 */
-      init.body = await request.arrayBuffer();
+      body = await request.arrayBuffer();
     }
 
-    /* 5) 转发并透传：resp.body 是 ReadableStream，直接交给浏览器即为流式透传，不做缓冲 */
-    let resp;
+    /* 7) 转发：流式响应原样透传（Gemini/智谱的 stream:true 也能逐段回来） */
+    let up;
     try {
-      resp = await fetch(targetUrl.toString(), init);
+      up = await fetch(t.toString(), { method: request.method, headers: hd, body: body, redirect: "follow" });
     } catch (e) {
-      return jsonResp({ ok: false, error: "上游连接失败：" + (e && e.message ? e.message : e) }, 502);
+      return jsonResp({ ok: false, error: "upstream_unreachable", host: t.hostname, detail: String((e && e.message) || e).slice(0, 200) }, 502);
     }
 
-    /* 6) 响应头：保留上游的 Content-Type 等，同时补上 CORS 放行头 */
-    const outHeaders = new Headers();
-    /* 只搬 content-type / cache-control：content-length 与 content-encoding 交给运行时按实际流重算，
-       否则压缩响应被解码后会因长度/编码不一致而报错 */
-    const keep = ["content-type", "cache-control"];
-    keep.forEach(function (k) {
-      const v = resp.headers.get(k);
-      if (v) outHeaders.set(k, v);
-    });
-    Object.keys(CORS_HEADERS).forEach(function (k) { outHeaders.set(k, CORS_HEADERS[k]); });
+    const out = new Headers();
+    const ct = up.headers.get("content-type");
+    if (ct) out.set("Content-Type", ct);
+    const cc = up.headers.get("cache-control");
+    if (cc) out.set("Cache-Control", cc);
+    Object.keys(CORS).forEach(function (k) { out.set(k, CORS[k]); });
 
-    return new Response(resp.body, {
-      status: resp.status,
-      statusText: resp.statusText,
-      headers: outHeaders
-    });
+    return new Response(up.body, { status: up.status, statusText: up.statusText, headers: out });
   }
 };

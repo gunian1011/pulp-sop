@@ -405,25 +405,29 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
           <label style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px">
             <span>接口 Base URL（快捷填入）</span>
             <span style="display:flex;gap:4px;flex-wrap:wrap">
-              <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="rdPresetUrl('https://api.deepseek.com/v1','deepseek-flash')">DeepSeek</button>
+              <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="rdPresetUrl('https://api.qnaigc.com/v1','deepseek-flash')">DeepSeek</button>
               <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="rdPresetUrl('https://open.bigmodel.cn/api/paas/v4','glm-5.4')">智谱GLM</button>
               <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="rdPresetUrl('https://dashscope.aliyuncs.com/compatible-mode/v1','qwen4-max')">百炼</button>
               <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="rdPresetUrl('https://api.moonshot.cn/v1','kimi-k3.1-pro')">Kimi</button>
             </span>
           </label>
-          <input class="inp" id="rdUrl" placeholder="https://api.deepseek.com/v1" />
+          <input class="inp" id="rdUrl" placeholder="https://api.qnaigc.com/v1" />
         </div>
         <div class="fgr full" id="rdProxyBox">
-          <label>🌐 云端代理转发（填了就走代理；支持 {url} 占位与 ...?url= 尾部拼接两种写法）</label>
-          <input class="inp" id="rdProxy" placeholder="https://你的代理域名/?url={url}  或  https://你的代理域名" />
+          <label style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px">
+            <span>🌐 通用 AI 代理前缀（Gemini / ChatGPT / Muse / 智谱 / DeepSeek 都走它；留空=直连）</span>
+            <button type="button" class="btn a" style="padding:1px 7px;font-size:11px" onclick="rdTestProxy()">🧪 测试通用代理</button>
+          </label>
+          <input class="inp" id="rdProxy" placeholder="https://你的代理域名   （只填根域名也行，会自动补 ?url=）" />
+          <div style="font-size:11.5px;color:var(--mu);margin-top:3px;line-height:1.5">支持 5 种写法：根域名 / <code>?url=</code> / <code>?url={url}</code> / <code>{url}</code> / 路径式。与台账共用同一个地址，旧地址已自动继承。</div>
         </div>
         <div class="fgr full" id="rdZhipuBox">
           <label style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px">
-            <span>🇨🇳 智谱 GLM 专用代理前缀（<b>必填</b>：智谱不支持浏览器直连）</span>
+            <span>🇨🇳 智谱 GLM 专用代理前缀（<b>可选覆盖</b>；留空就用上面的通用代理）</span>
             <button type="button" class="btn" style="padding:1px 7px;font-size:11px" onclick="rdZpGuide()">📖 部署指引</button>
           </label>
           <input class="inp" id="rdProxyZhipu" placeholder="https://glm-proxy.你的账号.workers.dev  或  https://glm-proxy.你的账号.workers.dev/?url={url}" />
-          <div style="font-size:11.5px;color:#9a3412;margin-top:3px;line-height:1.55">实测：<code>open.bigmodel.cn</code> 的响应与 OPTIONS 预检都不返回 <code>Access-Control-Allow-Origin</code>，浏览器直连必被跨域拦（<b>不是 Key 的问题</b>）。点「部署指引」按 5 步把项目根目录的 <code>worker_zhipu.js</code> 传到 Cloudflare Worker，再把地址填到上面即可。</div>
+          <div style="font-size:11.5px;color:#9a3412;margin-top:3px;line-height:1.55">智谱 <code>open.bigmodel.cn</code> 不带 CORS 放行头，浏览器直连必被拦（<b>不是 Key 的问题</b>）：通用代理可用时这里留空即可；若通用代理不转发智谱，再按「部署指引」部署 <code>worker_zhipu.js</code> 后填这里覆盖。</div>
         </div>
       </div>
       <div id="rdTestMsg" class="hidden" style="font-size:12.5px;padding:7px 10px;border-radius:6px"></div>
