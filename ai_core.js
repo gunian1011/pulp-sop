@@ -86,6 +86,8 @@ function mergeAiCfg(rem){
     prov:rem.prov||loc.prov||"gemini", mod:rem.mod||loc.mod||"gemini-3.8-flash",
     url:rem.url||loc.url||"", key:rem.key||loc.key||"",
     aiProxy:rem.aiProxy!==undefined?rem.aiProxy:(loc.aiProxy||""),
+    /* 智谱专用代理也随云端配置一起恢复，否则换设备后智谱又变回直连（必被跨域拦） */
+    aiProxyZhipu:rem.aiProxyZhipu!==undefined?rem.aiProxyZhipu:(loc.aiProxyZhipu||""),
     keys:{...(loc.keys||{}),...(rem.keys||{})}
   };
   localStorage.setItem("sop_gai_cfg",JSON.stringify(next));
@@ -252,6 +254,18 @@ function setRunProg(pct,txt){const w=$("gRunProg"),b=$("gRunBar"),t=$("gRunTxt")
 /* ============ 全站唯一 AI 模型、Key 与云端代理配置中心 ============ */
 const isOpenAiReasoning=m=>/^(gpt-5|gpt-6|o1|o3|o4)/i.test(String(m||"").trim());
 const isDomesticApiHost=u=>/deepseek\.com|bigmodel\.cn|aliyuncs\.com|moonshot\.cn|siliconflow\.cn/i.test(String(u||""));
+/* 智谱 open.bigmodel.cn 实测：POST 响应与 OPTIONS 预检都不带 Access-Control-Allow-* 头，
+   浏览器直连必然被跨域拦截（带无效 Key 能拿到 401，说明服务端可达、只是浏览器不放行）。
+   所以智谱单独给一个「专用代理前缀」字段，填了就一定走代理，不再被「国内域名默认直连」挡住 */
+const isZhipuHost=u=>/bigmodel\.cn/i.test(String(u||""));
+/* 选本次请求该用的代理：智谱专用优先，其次全局代理；非智谱域名只用全局代理 */
+function pickAiProxy(cfg,url){
+  const c=cfg||{}, u=String(url||c.url||"");
+  const zp=String(c.aiProxyZhipu||"").trim(), gp=String(c.aiProxy||"").trim();
+  if(isZhipuHost(u)&&zp) return {px:zp,src:"zhipu"};
+  if(gp) return {px:gp,src:"global"};
+  return {px:"",src:""};
+}
 function inferProviderUrl(mod){
   const m=String(mod||"").trim();
   if(/^(gpt-|o[134]-)/i.test(m)) return {prov:"chatgpt",url:""};
@@ -281,21 +295,49 @@ function getActiveAiCfg(){
   const url=(c.url||inferProviderUrl(mod).url||"https://api.deepseek.com/v1").trim().replace(/\/$/,"");
   const key=(loadBucketKey(prov,url)||c.key||"").trim();
   const aiProxy=String(c.aiProxy||"").trim();
-  return {prov,mod,url,key,aiProxy,bucket:keyBucket(prov,url)};
+  /* 智谱专用代理：智谱不支持浏览器跨域，填了就一定走它（优先于全局代理） */
+  const aiProxyZhipu=String(c.aiProxyZhipu||"").trim();
+  return {prov,mod,url,key,aiProxy,aiProxyZhipu,bucket:keyBucket(prov,url)};
 }
 function applyAiProxy(targetEp,proxyStr,prov){
   const px=String(proxyStr||"").trim();
-  if(!px||(prov==="openai"&&isDomesticApiHost(targetEp))) return targetEp; // 国内官方直连不绕代理；海外 Gemini/ChatGPT/Meta Muse 支持走云端代理
-  if(px.includes("{url}")) return px.replace("{url}",encodeURIComponent(targetEp));
-  if(/url=$/i.test(px)) return px+encodeURIComponent(targetEp);
+  /* 只要填了代理就一定走代理：智谱这类国内接口本身不支持浏览器跨域，再强制直连等于必然失败 */
+  if(!px) return targetEp;
+  /* 写法一：{url} 占位（可放在路径或参数里，如 https://w.dev/?url={url}、https://w.dev/{url}） */
+  if(px.includes("{url}")) return px.split("{url}").join(encodeURIComponent(targetEp));
+  let tpath="/";
+  const mm=String(targetEp).match(/^https?:\/\/[^/]+(\/.*)$/);
+  if(mm&&mm[1]) tpath=mm[1];
+  /* 写法二：{path} 占位，只换路径（配合 Worker 的 /api/paas/v4/* 转发） */
+  if(px.includes("{path}")) return px.replace("{path}",tpath.replace(/^\//,""));
+  /* 写法三：尾部拼接 ...?url= 或 ...&url= */
+  if(/[?&]url=$/i.test(px)) return px+encodeURIComponent(targetEp);
   const base=px.replace(/\/+$/,"");
+  /* 写法四：代理前缀本身已带 /api/paas/v4 或 /api/paas，按目标剩余路径拼接 */
+  if(/\/api\/paas(\/v\d+)?$/i.test(base)) return base+tpath.replace(/^\/api\/paas(\/v\d+)?/i,"");
+  if(/\/chat\/completions$/i.test(base)) return base;                       /* 已经写到具体接口，原样用 */
   if(prov==="gemini") return targetEp.replace("https://generativelanguage.googleapis.com",`${base}/gemini`);
   if(prov==="chatgpt") return targetEp.replace("https://api.openai.com",`${base}/openai`);
+  /* 写法五：只给 Worker 根地址，自动补成 ?url= 形态（与 worker_zhipu.js 约定一致） */
   return `${base}/?url=${encodeURIComponent(targetEp)}`;
 }
+/* 路由计划（最多两条，不重复）：
+   · 智谱 / Gemini / ChatGPT：这些直连必被跨域或网络拦住，配了代理就先走代理，代理不通再回落直连；
+   · 其它国内/中转接口：维持直连优先，直连一旦「完全没连上」（跨域/网络错），自动再走一次已配置的代理。 */
+function planAiRoutes(rawEp,cfg,prov){
+  const {px,src}=pickAiProxy(cfg,rawEp);
+  const proxied=px?applyAiProxy(rawEp,px,prov):"";
+  const hasProxy=!!(proxied&&proxied!==rawEp);
+  const out=[];
+  const proxyFirst=(prov==="gemini"||prov==="chatgpt"||isZhipuHost(rawEp)||src==="zhipu");
+  if(hasProxy&&proxyFirst) out.push({ep:proxied,via:"proxy",src});
+  if(rawEp&&rawEp!==proxied) out.push({ep:rawEp,via:"direct",src:""});
+  if(hasProxy&&!proxyFirst) out.push({ep:proxied,via:"proxy",src});
+  return out.length?out:[{ep:rawEp,via:"direct",src:""}];
+}
 function refreshAiBadges(){
-  const ac=getActiveAiCfg(), hasK=!!ac.key;
-  const pxTag=ac.aiProxy&&(ac.prov!=="openai"||!isDomesticApiHost(ac.url))?" · 🌐代理":"";
+  const ac=getActiveAiCfg(), hasK=!!ac.key, pk=pickAiProxy(ac,ac.url);
+  const pxTag=pk.px?` · 🌐${pk.src==="zhipu"?"智谱代理":"代理"}`:(isZhipuHost(ac.url)?" · ⚠未配代理":"");
   const gs=$("gaiCurModTxt"); if(gs) gs.innerHTML=`<strong>${esc(ac.mod)}</strong>${pxTag} <span class="${hasK?"bok":"bwn"}">${hasK?"Key已就绪":"未填Key"}</span>`;
   const rb=$("roleCurModTxt"); if(rb) rb.innerHTML=`当前全局AI：<strong>${esc(ac.mod)}</strong>${pxTag} <span class="${hasK?"bok":"bwn"}">${hasK?"就绪":"未填Key"}</span>`;
   const cb=$("chatAiModBtn"); if(cb) cb.textContent=`🤖 ${ac.mod}${ac.key?"":" (未填Key)"}`;
@@ -342,8 +384,18 @@ function openAiCfg(){
               <input id="acUrl" placeholder="https://api.deepseek.com/v1 或 https://api.meta.ai/v1 或你的 muse2api 网关/v1" />
             </div>
             <div class="fgr full" id="acProxyB">
-              <label>🌐 海外 AI 云端代理转发地址（可选，填自建 Cloudflare / Deno 代理如 https://你的域名/?url= ，手机免梯子直连 Gemini/ChatGPT/Meta Muse）</label>
-              <input id="acProxy" placeholder="留空表示直连（国内接口 DeepSeek/GLM/百炼 自动直连不绕代理）" />
+              <label>🌐 云端代理转发地址（可选；填了就走代理，不再被「国内域名默认直连」挡住。支持 {url} 占位与 ...?url= 尾部拼接两种写法）</label>
+              <input id="acProxy" placeholder="https://你的代理域名/?url={url}  或  https://你的代理域名" />
+            </div>
+            <div class="fgr full" id="acZpB">
+              <label style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px">
+                <span>🇨🇳 智谱 GLM 专用代理前缀（<b>必填</b>：智谱不支持浏览器直连）</span>
+                <span style="display:flex;gap:4px;flex-wrap:wrap">
+                  <button type="button" class="btn w" style="padding:1px 7px;font-size:11px" onclick="openZpGuide()">📖 部署指引 / 复制 Worker 代码</button>
+                </span>
+              </label>
+              <input id="acProxyZhipu" placeholder="https://glm-proxy.你的账号.workers.dev  或  https://glm-proxy.你的账号.workers.dev/?url={url}" />
+              <div style="font-size:11.5px;color:#9a3412;margin-top:3px;line-height:1.55">智谱官方接口 <code>open.bigmodel.cn</code> 的响应与 OPTIONS 预检都不返回 <code>Access-Control-Allow-Origin</code>，浏览器里直连必被跨域拦（<b>不是 Key 的问题</b>）。点上面的「部署指引」按 5 步把项目根目录的 <code>worker_zhipu.js</code> 传到 Cloudflare Worker，再把得到的地址填到左边这个框里即可。</div>
             </div>
           </div>
           <div style="font-size:11.5px;color:#64748b;margin-top:6px;line-height:1.55">
@@ -363,6 +415,7 @@ function openAiCfg(){
   const c=getActiveAiCfg();
   $("acModSel").innerHTML=buildModelOptionsHtml(c.mod);
   $("acProv").value=c.prov; $("acMod").value=c.mod; $("acUrl").value=c.url; $("acProxy").value=c.aiProxy;
+  if($("acProxyZhipu")) $("acProxyZhipu").value=c.aiProxyZhipu||"";
   $("acKey").type="password"; $("acKeyEye").textContent="👁️ 查看";
   $("acTestRes").classList.add("hidden"); $("acTestRes").innerHTML="";
   acTogProv(false); m.classList.remove("hidden");
@@ -380,17 +433,20 @@ function acTogProv(resetMod){
     $("acMod").value=def; const inf=inferProviderUrl(def); if(inf.url)$("acUrl").value=inf.url;
   }
   const curUrl=$("acUrl").value.trim();
-  $("acProxyB")?.classList.toggle("hidden",p==="openai"&&isDomesticApiHost(curUrl));
+  /* 代理框不再按「国内域名」强制隐藏：填了代理就一定走代理（智谱等接口直连必被跨域拦） */
+  $("acProxyB")?.classList.toggle("hidden",p!=="openai");
+  $("acZpB")?.classList.remove("hidden");
   const cur=$("acMod").value.trim(), sel=$("acModSel");
   sel.value=[...sel.options].some(o=>o.value===cur)?cur:"";
   acSyncKey();
 }
 async function svAiCfg(){
   const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
-  const prov=$("acProv").value, mod=$("acMod").value.trim(), key=$("acKey").value.trim(), url=$("acUrl").value.trim().replace(/\/$/,""), aiProxy=($("acProxy")?.value||"").trim();
+  const prov=$("acProv").value, mod=$("acMod").value.trim(), key=$("acKey").value.trim(), url=$("acUrl").value.trim().replace(/\/$/,""), aiProxy=($("acProxy")?.value||"").trim(), aiProxyZhipu=($("acProxyZhipu")?.value||"").trim();
   if(!mod) return alert("请填写模型 ID");
+  if(isZhipuHost(url)&&!aiProxyZhipu) toast("⚠ 智谱不支持浏览器直连，未填专用代理将无法调用");
   const keys=c.keys||{}; keys[keyBucket(prov,url)]=key;
-  localStorage.setItem("sop_gai_cfg",JSON.stringify({prov,mod,key,url,aiProxy,keys}));
+  localStorage.setItem("sop_gai_cfg",JSON.stringify({prov,mod,key,url,aiProxy,aiProxyZhipu,keys}));
   await refreshAiCfgEncCache();
   cls("aiCfgM"); refreshAiBadges();
   if(cView==="chat"&&typeof renderChatView==="function") renderChatView();
@@ -418,25 +474,31 @@ window.restoreAiCfgFromEnc=restoreAiCfgFromEnc;
 
 async function testAiCfg(){
   const btn=$("acTestBtn"), resBox=$("acTestRes");
-  const prov=$("acProv").value, mod=$("acMod").value.trim(), key=$("acKey").value.trim(), url=$("acUrl").value.trim().replace(/\/$/,""), aiProxy=($("acProxy")?.value||"").trim();
+  const prov=$("acProv").value, mod=$("acMod").value.trim(), key=$("acKey").value.trim(), url=$("acUrl").value.trim().replace(/\/$/,""), aiProxy=($("acProxy")?.value||"").trim(), aiProxyZhipu=($("acProxyZhipu")?.value||"").trim();
   if(!key) return alert("请先填入 API Key 再测试");
   if(!mod) return alert("请先填写模型 ID");
+  const pkTest=pickAiProxy({url,aiProxy,aiProxyZhipu},url);
+  const viaTxt=pkTest.px?`（经${pkTest.src==="zhipu"?"智谱专用代理":"云端代理"}）`:((isZhipuHost(url)?"（直连·智谱会被跨域拦）":"（直连）"));
   btn.disabled=1; btn.textContent="⏳ 测速中...";
-  resBox.className="mb ok"; resBox.textContent=`⏳ 正在测试连接 ${mod}${aiProxy&&(prov!=="openai"||!isDomesticApiHost(url))?" (经由云端代理)":""}...`;
+  resBox.className="mb ok"; resBox.textContent=`⏳ 正在测试连接 ${mod}${viaTxt}...`;
   resBox.classList.remove("hidden");
   const t0=Date.now();
   try{
     const ans=await callGai("请只回复两个字母：OK",[],{
       expectJson:false,think:"LOW",noRetry:true,
-      overrideCfg:{prov,mod,url,key,aiProxy,bucket:keyBucket(prov,url)}
+      overrideCfg:{prov,mod,url,key,aiProxy,aiProxyZhipu,bucket:keyBucket(prov,url)}
     });
     const ms=Date.now()-t0;
     resBox.className="mb ok";
-    resBox.innerHTML=`✅ 连接成功！实测延迟：<strong>${ms} ms</strong>（${(ms/1000).toFixed(2)} 秒） ｜ 模型回复：<strong>${esc(cleanTxt(ans).slice(0,40)||"OK")}</strong>`;
+    resBox.innerHTML=`✅ 连接成功！实测延迟：<strong>${ms} ms</strong>（${(ms/1000).toFixed(2)} 秒） ｜ ${viaTxt} ｜ 模型回复：<strong>${esc(cleanTxt(ans).slice(0,40)||"OK")}</strong>`;
   }catch(e){
-    const ms=Date.now()-t0;
+    const ms=Date.now()-t0, ko=e.ko||"";
+    const head={cors:"❌ 连接被跨域拦截（不是 Key 的问题）",key:"❌ API Key 无效或已过期",balance:"❌ 余额/额度不足",model:"❌ 模型 ID 不存在",region:"❌ 出口地区受限",rate:"❌ 触发频率限制(429)",server:"❌ 接口服务端异常"}[ko]||"❌ 连接失败";
+    const acts=[];
+    if(ko==="cors"||ko==="net") acts.push(`<button class="btn w" style="padding:2px 8px" onclick="openZpGuide()">🧩 智谱中转部署指引</button>`);
+    acts.push(`<button class="btn p" style="padding:2px 8px" onclick="openAiCfg()">🔑 回到配置</button>`);
     resBox.className="mb w";
-    resBox.innerHTML=`❌ 连接失败（耗时 ${ms} ms）：${esc(e.message)}${e.hint?`<br><span style="font-weight:400">💡 ${esc(e.hint)}</span>`:""}`;
+    resBox.innerHTML=`${head}（耗时 ${ms} ms）：${esc(e.message)}${e.hint?`<br><span style="font-weight:400">💡 ${esc(e.hint)}</span>`:""}<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${acts.join("")}</div>`;
   }finally{btn.disabled=0;btn.textContent="🔍 测试连接 & 测延迟";}
 }
 
@@ -450,13 +512,13 @@ function hideGaiErr(){const b=$("gErrBox");if(b){b.classList.add("hidden");b.inn
 function showGaiErr(e){
   const b=$("gErrBox");if(!b)return;
   const msg=(e&&e.message)||String(e)||"未知错误";
-  b.innerHTML=`<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:9px 11px;font-size:12px;color:#7f1d1d"><div style="font-weight:700">❌ 请求失败：${esc(msg)}</div>${e&&e.hint?`<div style="margin-top:4px;color:#9a3412">💡 排查建议：${esc(e.hint)}</div>`:""}${e&&e.raw?`<details style="margin-top:5px"><summary style="cursor:pointer">查看原始返回</summary><pre style="white-space:pre-wrap;word-break:break-all;background:#fff;border:1px solid #fecaca;border-radius:4px;padding:6px;max-height:130px;overflow:auto;font-size:11px;margin-top:4px">${esc(String(e.raw).slice(0,1500))}</pre></details>`:""}<div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn a" onclick="runGai()">🔁 重试</button><button class="btn p" onclick="openAiCfg()">🔑 换模型/测试/配代理</button><button class="btn" onclick="hideGaiErr()">关闭</button></div></div>`;
+  b.innerHTML=`<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:6px;padding:9px 11px;font-size:12px;color:#7f1d1d"><div style="font-weight:700">❌ 请求失败：${esc(msg)}</div>${e&&e.hint?`<div style="margin-top:4px;color:#9a3412">💡 排查建议：${esc(e.hint)}</div>`:""}${e&&e.raw?`<details style="margin-top:5px"><summary style="cursor:pointer">查看原始返回</summary><pre style="white-space:pre-wrap;word-break:break-all;background:#fff;border:1px solid #fecaca;border-radius:4px;padding:6px;max-height:130px;overflow:auto;font-size:11px;margin-top:4px">${esc(String(e.raw).slice(0,1500))}</pre></details>`:""}<div style="margin-top:7px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn a" onclick="runGai()">🔁 重试</button><button class="btn p" onclick="openAiCfg()">🔑 换模型/测试/配代理</button>${(e&&(e.ko==="cors"||e.ko==="net"))?`<button class="btn w" onclick="openZpGuide()">🧩 智谱中转部署指引</button>`:""}<button class="btn" onclick="hideGaiErr()">关闭</button></div></div>`;
   b.classList.remove("hidden");
 }
 
 function buildHttpErr(status,text,prov,mod){
   let msg="",code2="";
-  try{const j=JSON.parse(text);msg=(j&&j.error&&(j.error.message||j.error.status))||(j&&j.message)||"";if(j&&j.error&&j.error.status)code2=String(j.error.status);}catch(e){msg=String(text||"").slice(0,400);}
+  try{const j=JSON.parse(text);msg=(j&&j.error&&(j.error.message||j.error.status))||(j&&j.message)||"";if(j&&j.error&&(j.error.status||j.error.code))code2=String(j.error.status||j.error.code);}catch(e){msg=String(text||"").slice(0,400);}
   const e2=new Error(`HTTP ${status}${code2?" "+code2:""}${msg?"："+msg:""}`);
   e2.status=status; e2.raw=String(text||"").slice(0,3000);
   const hints={
@@ -474,6 +536,133 @@ function buildHttpErr(status,text,prov,mod){
   return e2;
 }
 
+/* ============ 统一错误诊断：把「连接不上」拆成能动手解决的几类 ============ */
+function diagAiErr(e,ctx){
+  const c=ctx||{}, mod=c.mod||"", cfgUrl=c.url||"";
+  const ep=(e&&e.failedEp)||cfgUrl;
+  const zhipu=isZhipuHost(cfgUrl)||isZhipuHost(ep);
+  const E=(e instanceof Error)?e:new Error(String(e||"未知错误"));
+  const status=Number(E.status||0);
+  const txt=String((E.message||"")+" "+(E.raw||"")).slice(0,4000);
+  const hasProxy=!!(String(c.aiProxy||"").trim()||String(c.aiProxyZhipu||"").trim());
+  const tried=Array.isArray(c.routes)?c.routes.map(r=>r.via==="proxy"?"代理":"直连").join("→"):"";
+  const set=(ko,hint,msg)=>{E.ko=ko;if(hint)E.hint=hint;if(msg)E.message=msg;return E;};
+
+  /* 0) 超时（XHR 240s 无返回）：与跨域区分开，避免误导成 Key 问题 */
+  if(/超时/.test(String(E.message||""))) return set("timeout","请求超时：多为图片太大/张数太多，或代理节点太慢。可减少图片张数、换更快的模型（glm-5.3-flash / glm-4v-plus / deepseek-flash），或换一个代理节点再试");
+  /* 1) status 0：浏览器根本没拿到响应（跨域被拦 / 断网 / 代理地址写错） */
+  if(!status){
+    if(zhipu){
+      return set("cors",
+        hasProxy
+          ?'代理地址可能不对，或 Worker 还没部署成功：用浏览器直接打开你填的 Worker 地址，应返回 {"ok":true,"worker":"zhipu"}；地址写成 https://xxx.workers.dev 或 https://xxx.workers.dev/?url={url} 都可以，改好再点测试'
+          :"智谱必须经代理：点下面「📖 智谱中转部署指引」，把项目根目录的 worker_zhipu.js 传到 Cloudflare Worker（免费），再把得到的 https://xxx.workers.dev 填进【智谱专用代理前缀】，保存后重试",
+        `${E.message} —— 智谱 open.bigmodel.cn 不带 CORS 放行头，浏览器直连必被跨域拦截（换 Key 没用）`);
+    }
+    return set("net",
+      hasProxy?"代理不可达：确认代理域名能打开、Worker 已部署、证书正常；也可先清空代理改直连试探":"请求没到服务端：检查网络、Base URL 是否写错（少了 /v1、多了空格或斜杠），或公司网络拦截",
+      `${E.message} —— 未收到任何响应${tried?"（已尝试："+tried+"）":""}`);
+  }
+  /* 2) 401：Key 过期 / 不对 / 与平台不匹配 */
+  if(status===401||/身份验证失败|令牌已过期|token.*(expired|invalid)|unauthor|invalid.*api.*key|authentication/i.test(txt)){
+    return set("key","去平台的 Key 控制台重新复制一份（智谱：bigmodel.cn → 密钥管理，形如 32位.随机串），粘到【API Key】保存后再测；同时确认 Key 与当前 Base URL 属于同一平台",
+      `${E.message} —— API Key 无效、已过期或与当前平台不匹配`);
+  }
+  /* 3) 余额 / 额度不足（智谱 1113、OpenAI insufficient_quota 等） */
+  if(/1113|1302|1303|余额|欠费|额度不足|insufficient|quota|balance|arrears|billing/i.test(txt)||status===402){
+    return set("balance","账户余额或免费额度已用尽：去 bigmodel.cn 充值，或先换 glm-4.7-flash（有免费额度）/ DeepSeek / Gemini 免费版再试",
+      `${E.message} —— 余额或额度不足`);
+  }
+  /* 4) 模型不存在 / 无权限（智谱 1211、1213） */
+  if(status===404||/1211|1213|模型不存在|invalid.*model|model.*not.*(exist|found)|no such model|无.*权限访问.*模型/i.test(txt)){
+    return set("model",`模型 ID「${mod}」不存在或该 Key 不能使用它：智谱识图请选 glm-5v-turbo / glm-5.4 / glm-4v-plus；并确认 Base URL 是 https://open.bigmodel.cn/api/paas/v4（不要再带 /chat/completions）`,
+      `${E.message} —— 模型 ID 不存在或无权限`);
+  }
+  /* 5) 地区受限（代理出口在境外被拦） */
+  if(status===403||/country|region|territory|地区|not available in your/i.test(txt)){
+    return set("region","出口节点地区受限：常见于代理落在香港/境外节点，换 Deno Deploy 或国内节点代理，或直接改用国内模型",
+      `${E.message} —— 出口地区受限或无此模型权限`);
+  }
+  if(status===429) return set("rate",`${mod} 触发频率限制(429)：等 10 秒再试或换模型，免费额度接口常限流`);
+  if(status>=500) return set("server",`接口或代理服务端异常(HTTP ${status})：稍后重试；反复出现说明代理转发失败或上游熔断`);
+  return E;
+}
+
+/* 带路由回退的 POST：按「代理→直连」或「直连→代理」顺序尝试，400 按降级档位重试，
+   只有「完全没连上」（status 0 / TypeError）才换下一条路由，业务错误（401/404/429…）直接抛给诊断层 */
+async function postRouted(routes,headers,mkBody,prov,mod,onUp,onWait,noRetry){
+  let lastErr=null;
+  for(let i=0;i<routes.length;i++){
+    const rt=routes[i];
+    try{
+      try{return await postWithRetry(rt.ep,headers,mkBody(0),prov,mod,onUp,onWait,noRetry);}
+      catch(e1){
+        if(e1&&e1.status===400){
+          try{return await postWithRetry(rt.ep,headers,mkBody(1),prov,mod,onUp,onWait,noRetry);}
+          catch(e2){if(e2&&e2.status===400)return await postWithRetry(rt.ep,headers,mkBody(2),prov,mod,onUp,onWait,noRetry);throw e2;}
+        }
+        throw e1;
+      }
+    }catch(e){
+      lastErr=e||new Error("请求失败");
+      lastErr.failedVia=rt.via; lastErr.failedEp=rt.ep;
+      const next=routes[i+1], netErr=!lastErr.status||lastErr.name==="TypeError";
+      if(!next||!netErr) throw lastErr;
+    }
+  }
+  throw lastErr||new Error("请求失败");
+}
+
+/* ============ 智谱中转一键入口：部署指引 + 复制 Worker 代码 ============ */
+function openZpGuide(){
+  let m=$("zpGuideM");
+  if(!m){
+    m=document.createElement("div"); m.id="zpGuideM"; m.className="mbk hidden"; m.style.zIndex="1300";
+    m.innerHTML=`<div class="md" style="max-width:780px">
+      <div class="mdh" style="background:linear-gradient(90deg,#7c2d12,#b45309)"><h3>🧩 智谱 GLM 中转部署指引（Cloudflare Worker · 免费 · 5 步）</h3><button class="mdc" onclick="cls('zpGuideM')">✕</button></div>
+      <div class="mdb">
+        <div class="mb w" style="margin-bottom:8px">实测结论：<code>open.bigmodel.cn</code> 的 POST 响应和 OPTIONS 预检都<strong>不带</strong> <code>Access-Control-Allow-Origin</code>，所以浏览器里直连一定被跨域拦截（带无效 Key 能拿到 401，说明服务端本身可达）。<strong>智谱只能经代理中转，这是唯一解法。</strong></div>
+        <ol style="font-size:12.5px;line-height:1.9;padding-left:18px;margin:0">
+          <li>浏览器打开 <code>https://dash.cloudflare.com</code> 注册/登录（免费账号就够）</li>
+          <li>左侧 <strong>Workers &amp; Pages</strong> → <strong>Create</strong> → <strong>Worker</strong> → 起名（如 <code>glm-proxy</code>）→ <strong>Deploy</strong></li>
+          <li>点 <strong>Edit code</strong>，把项目根目录 <code>worker_zhipu.js</code> 全文粘进去（下面点「📋 复制 Worker 代码」自动复制）</li>
+          <li>右上 <strong>Deploy</strong> 部署 → 复制得到的地址，形如 <code>https://glm-proxy.你的账号.workers.dev</code></li>
+          <li>回到【🔑 全局 AI 设置】，填进 <strong>智谱专用代理前缀</strong>（<code>https://xxx.workers.dev</code> 或 <code>https://xxx.workers.dev/?url={url}</code> 都行）→ 保存 → 测试连接</li>
+        </ol>
+        <div style="font-size:12px;color:#64748b;margin:8px 0;line-height:1.6">自检：浏览器直接打开 Worker 地址应返回 <code>{"ok":true,"worker":"zhipu"}</code>；返回 404 或脚本报错说明代码没粘全。免费额度约 10 万次/天，识图够用；Worker 会自动放行 CORS 并透传流式响应。</div>
+        <pre id="zpGuideCode" style="max-height:220px;overflow:auto;background:#0f172a;color:#e2e8f0;padding:8px;border-radius:6px;font-size:11px;white-space:pre-wrap;word-break:break-all">正在读取 worker_zhipu.js …</pre>
+      </div>
+      <div class="mdf">
+        <button class="btn p" onclick="zpCopyCode()">📋 复制 Worker 代码</button>
+        <button class="btn" onclick="window.open('https://dash.cloudflare.com/','_blank')">🌐 打开 Cloudflare</button>
+        <button class="btn" onclick="cls('zpGuideM')">关闭</button>
+      </div>
+    </div>`;
+    document.body.appendChild(m);
+  }
+  m.classList.remove("hidden");
+  zpLoadCode();
+}
+async function zpLoadCode(){
+  if(window._zhipuWorkerCode) return;
+  try{const r=await fetch("./worker_zhipu.js?t="+Date.now());window._zhipuWorkerCode=await r.text();}catch(e){window._zhipuWorkerCode="";}
+  const pre=$("zpGuideCode");
+  if(pre) pre.textContent=window._zhipuWorkerCode||"未能自动读取（用 file:// 双击打开时浏览器禁止读取本地脚本），请打开项目根目录的 worker_zhipu.js 手动复制全文。";
+}
+function zpCopyCode(){
+  const code=window._zhipuWorkerCode||"";
+  if(!code) return toast("请先打开项目根目录的 worker_zhipu.js 手动复制全文");
+  const done=()=>toast("✅ Worker 代码已复制，去 Cloudflare 粘贴部署即可");
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done).catch(()=>zpCopyFallback(code,done));
+  else zpCopyFallback(code,done);
+}
+function zpCopyFallback(code,done){
+  const ta=document.createElement("textarea"); ta.value=code; ta.style.cssText="position:fixed;left:-9999px;top:0";
+  document.body.appendChild(ta); ta.select();
+  try{document.execCommand("copy");done();}catch(e){toast("复制失败，请手动选择文本框内容复制");}
+  ta.remove();
+}
+
 function postJsonXhr(url,headers,bodyObj,prov,mod,onUp,onWait){
   return new Promise((res,rej)=>{
     const xhr=new XMLHttpRequest(), body=JSON.stringify(bodyObj), t0=Date.now();
@@ -486,7 +675,10 @@ function postJsonXhr(url,headers,bodyObj,prov,mod,onUp,onWait){
     xhr.upload.onprogress=ev=>{if(ev.lengthComputable&&typeof onUp==="function")onUp(ev.loaded,ev.total);};
     xhr.upload.onloadend=()=>{if(!upDone){upDone=true;startWait();}};
     xhr.onprogress=ev=>{recv=ev.loaded;};
-    xhr.onerror=()=>{stop();const e=new Error("网络请求失败（连接中断或未配代理）");e.status=0;e.hint=(prov==="gemini"||prov==="chatgpt"||!isDomesticApiHost(url))?"海外官方接口需在【🔑 全局AI设置】填写云端代理（或开启系统代理），也可切 DeepSeek/智谱/百炼":"请检查网络或 Base URL";rej(e);};
+    xhr.onerror=()=>{stop();const e=new Error("网络请求失败（连接中断、被跨域拦截或代理不可达）");e.status=0;e.ep=url;e.isZhipu=isZhipuHost(url);
+      e.hint=isZhipuHost(url)?"智谱接口不带 CORS 放行头，浏览器直连必被拦：请在【🔑 AI 设置 → 智谱专用代理前缀】填 Cloudflare Worker 地址（项目根目录 worker_zhipu.js 可直接部署，点「📖 部署指引」有 5 步说明）"
+        :((prov==="gemini"||prov==="chatgpt")?"海外官方接口需在【🔑 AI 设置】填写云端代理（或开启系统代理），也可切 DeepSeek/智谱/百炼":"请检查网络或 Base URL；若填了代理，先确认代理域名能在浏览器直接打开");
+      rej(e);};
     xhr.ontimeout=()=>{stop();const e=new Error("请求超时（240秒未返回）");e.hint="可减少图片张数或换更快模型(如 gpt-4o-mini / gemini-3.8-flash)";rej(e);};
     xhr.onload=()=>{stop();const t=xhr.responseText||"";if(xhr.status>=200&&xhr.status<300)res(t);else rej(buildHttpErr(xhr.status,t,prov,mod));};
     try{xhr.send(body);setTimeout(()=>{if(!upDone){upDone=true;startWait();}},1500);}catch(err){stop();rej(new Error("发送请求失败："+(err&&err.message||err)));}
@@ -503,7 +695,7 @@ async function postWithRetry(url,headers,bodyObj,prov,mod,onUp,onWait,noRetry){
 }
 
 async function callGai(prompt,imgs,opts={}){
-  const {prov,mod,url,key,aiProxy,bucket}=opts.overrideCfg||getActiveAiCfg();
+  const {prov,mod,url,key,aiProxy,aiProxyZhipu,bucket}=opts.overrideCfg||getActiveAiCfg();
   if(!key){openAiCfg();const e=new Error(`请先填入 ${bucket} 的 API Key`);e.hint="已在上方打开【全局 AI 模型与接口中心】，填入 Key 保存后重试";throw e;}
   if(!mod) throw new Error("模型 ID 不能为空");
 
@@ -521,7 +713,8 @@ async function callGai(prompt,imgs,opts={}){
     const parts=[{text:prompt}];
     prepImgs.forEach(u=>{const m=u.match(/^data:([^;]+);base64,(.+)$/);if(m)parts.push({inlineData:{mimeType:m[1],data:m[2]}});});
     const rawEp=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mod)}:generateContent?key=${encodeURIComponent(key)}`;
-    const ep=applyAiProxy(rawEp,aiProxy,prov);
+    /* 路由计划：配了代理先走代理，代理不通回落直连；没配代理先直连，跨域/网络失败自动再试一次代理 */
+    const routes=planAiRoutes(rawEp,{url,aiProxy,aiProxyZhipu},prov);
     const safetySettings=[
       {category:"HARM_CATEGORY_HARASSMENT",threshold:"BLOCK_NONE"},
       {category:"HARM_CATEGORY_HATE_SPEECH",threshold:"BLOCK_NONE"},
@@ -538,13 +731,8 @@ async function callGai(prompt,imgs,opts={}){
       return b;
     };
     let respText="";
-    try{respText=await postWithRetry(ep,{"Content-Type":"application/json"},mkBody(0),prov,mod,onUp,onWait,opts.noRetry);}
-    catch(e1){
-      if(e1&&e1.status===400){
-        try{respText=await postWithRetry(ep,{"Content-Type":"application/json"},mkBody(1),prov,mod,onUp,onWait,opts.noRetry);}
-        catch(e2){if(e2&&e2.status===400)respText=await postWithRetry(ep,{"Content-Type":"application/json"},mkBody(2),prov,mod,onUp,onWait,opts.noRetry);else throw e2;}
-      }else throw e1;
-    }
+    try{respText=await postRouted(routes,{"Content-Type":"application/json"},mkBody,prov,mod,onUp,onWait,opts.noRetry);}
+    catch(e0){throw diagAiErr(e0,{prov,mod,url,aiProxy,aiProxyZhipu,routes});}
     let d; try{d=JSON.parse(respText);}catch(e){const e2=new Error("Gemini 返回体不是合法 JSON");e2.raw=respText;throw e2;}
     const cand=d.candidates?.[0];
     if(!cand){
@@ -561,7 +749,7 @@ async function callGai(prompt,imgs,opts={}){
 
   if(prov==="openai"&&!url) throw new Error("请填写兼容接口 Base URL");
   const rawEp=prov==="chatgpt"?"https://api.openai.com/v1/chat/completions":`${url}/chat/completions`;
-  const ep=applyAiProxy(rawEp,aiProxy,prov);
+  const routes=planAiRoutes(rawEp,{url,aiProxy,aiProxyZhipu},prov);
   const ct=prepImgs.length?[{type:"text",text:prompt},...prepImgs.map(u=>({type:"image_url",image_url:{url:u,detail:"high"}}))]:prompt;
   const hdr={"Content-Type":"application/json","Authorization":"Bearer "+key};
   const isReasoner=/deepseek-reasoner/i.test(mod);
@@ -578,13 +766,8 @@ async function callGai(prompt,imgs,opts={}){
     return p;
   };
   let respText="";
-  try{respText=await postWithRetry(ep,hdr,mkOai(0),prov,mod,onUp,onWait,opts.noRetry);}
-  catch(e1){
-    if(e1&&e1.status===400){
-      try{respText=await postWithRetry(ep,hdr,mkOai(1),prov,mod,onUp,onWait,opts.noRetry);}
-      catch(e2){if(e2&&e2.status===400)respText=await postWithRetry(ep,hdr,mkOai(2),prov,mod,onUp,onWait,opts.noRetry);else throw e2;}
-    }else throw e1;
-  }
+  try{respText=await postRouted(routes,hdr,mkOai,prov,mod,onUp,onWait,opts.noRetry);}
+  catch(e0){throw diagAiErr(e0,{prov,mod,url,aiProxy,aiProxyZhipu,routes});}
   let d; try{d=JSON.parse(respText);}catch(e){const e2=new Error("接口返回不是合法 JSON");e2.raw=respText;throw e2;}
   if(d.error){const e2=new Error(d.error.message||"接口返回错误");e2.raw=respText;throw e2;}
   const mc=d.choices?.[0]?.message?.content;

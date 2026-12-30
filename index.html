@@ -24,7 +24,7 @@
 
 <aside class="sb" id="sb">
   <div class="sbh">
-    <div><h2>造纸工艺台账 <button class="ver-btn" id="verBtn" onclick="openVer()">V16.18 ▾</button></h2><p>AI识图 · 双记忆本 · 经典精读 · 双云备份</p></div>
+    <div><h2>造纸工艺台账 <button class="ver-btn" id="verBtn" onclick="openVer()">V16.22 ▾</button></h2><p>AI识图 · 双记忆本 · 经典精读 · 双云备份</p></div>
     <button class="sbc" onclick="togSb(0)">✕</button>
   </div>
   <div class="sbctrl"><input class="si" id="qSearch" placeholder="搜索品名、客户、定量、化工..." oninput="rSb()" /></div>
@@ -138,6 +138,13 @@
         </div>
       </div>
       <button class="btn p" style="margin-top:6px" onclick="svGai()">💾 保存 API 配置</button>
+      <div id="gZpNote" class="mb w" style="margin-top:8px;font-size:12px;line-height:1.6">
+        <strong>🇨🇳 智谱 GLM 必读：</strong>官方接口 <code>open.bigmodel.cn</code> 的响应与 OPTIONS 预检都<strong>不带</strong> CORS 放行头，浏览器直连一律被跨域拦截（<strong>不是 Key 的问题</strong>，换 Key 没用）。走代理是唯一解法：点下面「📖 智谱中转部署指引」按 5 步把项目根目录的 <code>worker_zhipu.js</code> 传到 Cloudflare Worker（免费），再把 Worker 地址填进【智谱专用代理前缀】；不想折腾可直接换 DeepSeek / 百炼 / Gemini。
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+          <button type="button" class="btn w" style="padding:3px 9px" onclick="openZpGuide()">📖 智谱中转部署指引</button>
+          <button type="button" class="btn p" style="padding:3px 9px" onclick="openAiCfg()">🔑 填代理 / 换模型</button>
+        </div>
+      </div>
     </div>
     <div class="uz" id="gDropZone" onclick="$('gImgIn').click()">
       <div><strong>点击选图、拖入图片到这里，或按 Ctrl+V 粘贴截图</strong>（支持多图，自动高清压缩防超时）</div>
@@ -329,6 +336,95 @@
   for (var i = 0; i < files.length; i++) {
     document.write('<script src="' + files[i] + '?v=' + V + '"><\/script>');
   }
+})();
+</script>
+<script>
+/* 侧栏头部（标题 + 版本按钮）滚动方向感知吸顶（V16.22）
+   —— 手机端：向下滚内容时收起，向上滚立即完整显示，滚到顶部始终显示
+   —— 桌面端侧栏结构与滚动容器不同，保持原样，不接管
+   —— 阈值 + requestAnimationFrame 节流：只在真正换方向时切换 class，避免像素级抖动 */
+(function () {
+  var sbh = document.querySelector("#sb .sbh");
+  var sb = document.getElementById("sb");
+  var list = document.getElementById("sList");
+  if (!sbh || !sb) return;
+
+  /* 版本标签跟随 version.js 的唯一版本源（原来这里写死 V16.18） */
+  var vb = document.getElementById("verBtn");
+  if (vb && window.SOP_VERSION_LABEL) vb.textContent = window.SOP_VERSION_LABEL + " ▾";
+
+  var MQ = window.matchMedia("(max-width:900px)");
+  var HIDE_AT = 12;     /* 向下滚超过 12px 才收起：阈值，挡住手指抖动 */
+  var SHOW_AT = 8;      /* 向上滚超过 8px 就立刻完整显示 */
+  var TOP_KEEP = 24;    /* 距顶部 24px 以内：一律完整显示 */
+  var anchor = 0;       /* 上一次切换状态时的滚动位置 */
+  var hidden = false;
+  var ticking = false;
+
+  function yOf(el) { return el ? (el.scrollTop || 0) : 0; }
+  /* 侧栏里可能有两个滚动容器（整体 .sb 与列表 .sl）加上页面本身，取最大值统一判断 */
+  function currentY() {
+    var y = yOf(sb), y2 = yOf(list);
+    if (y2 > y) y = y2;
+    var y3 = window.pageYOffset || document.documentElement.scrollTop || 0;
+    return y3 > y ? y3 : y;
+  }
+  function apply(v) {
+    if (v === hidden) return;
+    hidden = v;
+    sbh.classList.toggle("sbh-hide", v);
+  }
+  function update() {
+    ticking = false;
+    var y = currentY();
+    if (y <= TOP_KEEP) { apply(false); anchor = y; return; }      /* 回到顶部：始终显示 */
+    var d = y - anchor;
+    if (d >= HIDE_AT) { apply(true); anchor = y; }                /* 往下浏览：收起 */
+    else if (d <= -SHOW_AT) { apply(false); anchor = y; }         /* 往回看 / 准备操作：立即显示 */
+  }
+  function schedule() {
+    if (!MQ.matches) { apply(false); return; }                    /* 桌面端不接管 */
+    if (ticking) return;
+    ticking = true;
+    if (window.requestAnimationFrame) window.requestAnimationFrame(update);
+    else setTimeout(update, 60);
+  }
+
+  /* 兜底：手机上偶尔会出现「侧栏内容比屏幕高、列表被压扁得几乎看不见」的布局，
+     这时原来的列表内滚动没得滚，头部反而整套滚走。判断到这种情况就改由整个侧栏滚动
+     （.sbh 靠 sticky 继续钉在顶部），正常布局下不加任何样式，行为保持原样 */
+  function ensureScroll() {
+    if (!MQ.matches || sb.classList.contains("col")) { sb.classList.remove("sb-selfscroll"); return; }
+    var taller = sb.scrollHeight - sb.clientHeight > 4;
+    var squashed = !!(list && list.clientHeight < 80 && list.scrollHeight > 120);
+    sb.classList.toggle("sb-selfscroll", taller && squashed);
+  }
+
+  sb.addEventListener("scroll", schedule, { passive: true });
+  if (list) list.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("scroll", schedule, { passive: true });
+  if (MQ.addEventListener) MQ.addEventListener("change", function () { apply(false); ensureScroll(); anchor = currentY(); });
+  else if (MQ.addListener) MQ.addListener(function () { apply(false); ensureScroll(); anchor = currentY(); });
+  window.addEventListener("resize", function () { ensureScroll(); anchor = currentY(); });
+  window.addEventListener("orientationchange", function () { setTimeout(function () { ensureScroll(); anchor = currentY(); }, 260); });
+  /* 侧栏显示/隐藏（togSb 会切 .col）后重算一次，等浏览器把布局算完再判；
+     重新打开侧栏时头部一律恢复完整显示，避免上次收起的状态残留到下一次打开 */
+  var lastCol = sb.classList.contains("col");
+  if (window.MutationObserver) {
+    new MutationObserver(function () {
+      var nowCol = sb.classList.contains("col");
+      var reopened = (nowCol !== lastCol) && !nowCol;
+      lastCol = nowCol;
+      var run = function () {
+        ensureScroll();
+        if (reopened) { apply(false); anchor = currentY(); }
+      };
+      if (window.requestAnimationFrame) window.requestAnimationFrame(run);
+      else setTimeout(run, 60);
+    }).observe(sb, { attributes: true, attributeFilter: ["class"] });
+  }
+  ensureScroll();
+  anchor = currentY();
 })();
 </script>
 </body>

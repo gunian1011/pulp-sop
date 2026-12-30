@@ -22,6 +22,7 @@ var SHELL = [
   "./ai_chat.js",
   "./reader_bridge.js",
   "./reader.js",
+  "./worker_zhipu.js",
   "./manifest.json"
 ];
 

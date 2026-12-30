@@ -77,7 +77,7 @@ function saveChatToMem(idx){
       if(pin&&enc){try{bd.aiCfgEnc=JSON.parse(enc);}catch(_){}}
       else{
         const cfg=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
-        if(cfg.key||(cfg.keys&&Object.keys(cfg.keys).length)||cfg.aiProxy) bd.aiCfg=cfg;
+        if(cfg.key||(cfg.keys&&Object.keys(cfg.keys).length)||cfg.aiProxy||cfg.aiProxyZhipu) bd.aiCfg=cfg;
       }
     }
     return bd;

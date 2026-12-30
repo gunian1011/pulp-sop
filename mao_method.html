@@ -300,9 +300,14 @@ window.addEventListener("error", function (e) {
   var msg = String((e && e.message) || "未知错误").replace(/[<>&]/g, function (c) {
     return { "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c];
   });
+  /* 知识库还没到位时出的错：给知识库相关的原因与处理办法，不要只说「换浏览器」 */
+  var kbWait = a.dataset.kbwait === "1";
   a.innerHTML = "<div style='max-width:720px;margin:60px auto;padding:20px 24px;border:1px solid #e0d8c8;background:#fffdf8;font-size:14px;line-height:1.9'>" +
-    "<b>页面脚本没有跑起来。</b><br>原因：" + msg + "<br>" +
-    "请换 <b>Chrome</b> 或 <b>Edge</b> 打开这个文件；Safari 对本地文件（file://）的限制更多。</div>";
+    (kbWait
+      ? "<b>知识库加载期间出错。</b><br>原因：" + msg + "<br>" +
+        "请确认 <b>mao_kb.js</b> 和 mao_method.html 放在同一目录（https 部署时要一起上传），然后刷新页面。"
+      : "<b>页面脚本没有跑起来。</b><br>原因：" + msg + "<br>" +
+        "请换 <b>Chrome</b> 或 <b>Edge</b> 打开这个文件；Safari 对本地文件（file://）的限制更多。") + "</div>";
 });
 </script>
 <script>
@@ -316,7 +321,29 @@ window.__MAO_KB_URL = "./mao_kb.js";
    单文件可运行：数据在 window.KB，Key 用 WebCrypto 加密存本地 */
 (function () {
 "use strict";
-let KB = window.KB || null;   /* 知识库改为按需异步加载：mao_kb.js 到位后再赋值 */
+/* ===== 知识库就绪保护（V16.22 核心修复） =====
+   —— mao_kb.js 是异步挂载的：脚本还没到位时 KB 为 null，任何读它字段的代码都会抛
+      "Uncaught TypeError: Cannot read properties of null (reading 'methods')"
+   —— 所有读取入口统一走 kb()（未就绪时返回空壳对象，绝不返回 null）或先过 kbReady() 判断
+   —— mao_kb.js 到位后由 setKB() 把数据写进这个闭包变量，并用 ensureInit() 补跑初始化 */
+var KB_EMPTY = { meta: { title: "", articles: 0, chars: 0, methods: 0, cases: 0 }, methods: [], articles: [], cases: [] };
+let KB = window.KB || null;   /* 知识库改为按需异步加载：mao_kb.js 到位后再赋值；就绪前保持 null */
+var kbState = KB ? "ready" : "loading";   /* loading 加载中 | ready 就绪 | error 加载失败 */
+var kbErrText = "";                        /* 加载失败时的具体原因，直接显示给用户 */
+function kb() { return KB || KB_EMPTY; }   /* 唯一的安全读取入口 */
+function kbReady() {
+  var d = KB;
+  return !!d && Array.isArray(d.methods) && Array.isArray(d.articles) && Array.isArray(d.cases);
+}
+function setKB(d) {
+  if (!d || !Array.isArray(d.methods) || !Array.isArray(d.articles)) return false;
+  KB = d;                     /* 关键：写回闭包变量，后续所有功能才读得到真实数据 */
+  kbState = "ready";
+  kbErrText = "";
+  if (window.MK) window.MK.KB = KB;   /* 调试出口同步一份 */
+  buildQuotes();                      /* 知识库到位：补建「今日一句」词库 */
+  return true;
+}
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -452,10 +479,12 @@ function pick(q, arr, w, n) { return arr.map(x => ({ x, s: score(q, w(x)) })).so
 
 /* ================= Prompt ================= */
 function buildPrompt(situation) {
-  const idx = KB.methods.map(m => `${m.id}|${m.name}|${m.hook}|${(m.steps || []).join("→")}`).join("\n");
-  const topM = pick(situation, KB.methods, m => [m.name, m.hook, m.fit, m.risk, m.quote, m.cat].join(""), 12).map(r => r.x);
+  /* 就绪保护：知识库没到位时先给一句人话提示，不带 null 去 map */
+  if (!kbReady()) throw new Error("知识库还在加载中，请等一两秒再点「开始拆解」；若一直停在这里，点页面上的「重新加载知识库」。");
+  const idx = kb().methods.map(m => `${m.id}|${m.name}|${m.hook}|${(m.steps || []).join("→")}`).join("\n");
+  const topM = pick(situation, kb().methods, m => [m.name, m.hook, m.fit, m.risk, m.quote, m.cat].join(""), 12).map(r => r.x);
   const cards = topM.map(m => `【${m.name}】出处：${m.src}\n原话：${m.quote || "（无原文，后人概括）"}\n适配：${m.fit}\n风险：${m.risk}`).join("\n\n");
-  const topA = pick(situation, KB.articles.filter(a => a.gist), a => [a.title, a.gist, a.situation, (a.tags || []).join("")].join(""), 5).map(r => r.x);
+  const topA = pick(situation, kb().articles.filter(a => a.gist), a => [a.title, a.gist, a.situation, (a.tags || []).join("")].join(""), 5).map(r => r.x);
   const arts = topA.map(a => `《${a.title.replace(/（.*?）/g, "")}》主旨：${a.gist}；情境：${a.situation}`).join("\n");
   return `【方法论索引】（id|名称|解决什么问题|步骤）
 ${idx}
@@ -593,15 +622,17 @@ function parseJSON(text) {
   throw new Error("模型返回的不是完整 JSON，可以重试一次");
 }
 function validate(out) {
-  const mById = new Map(KB.methods.map(m => [m.id, m]));
+  /* 就绪保护：知识库未就绪时不做 id 过滤与兜底，避免把模型已经给出的结果清空 */
+  const mById = new Map(kb().methods.map(m => [m.id, m]));
   out.read = out.read || {};
   out.methods = (out.methods || []).filter(m => m && mById.has(m.id)).slice(0, 3).map(m => {
     const k = mById.get(m.id);
     return { ...m, name: k.name, quote: (m.quote && m.quote.trim()) || k.quote || "", source: m.source || k.src || "", verified: !!k.quote_verified };
   });
-  if (!out.methods.length) {
-    const top = pick(JSON.stringify(out.read), KB.methods, m => [m.name, m.hook, m.fit].join(""), 1)[0].x;
-    out.methods = [{ id: top.id, name: top.name, why: top.hook, quote: top.quote, source: top.src, verified: !!top.quote_verified }];
+  if (!out.methods.length && kb().methods.length) {
+    const cand = pick(JSON.stringify(out.read), kb().methods, m => [m.name, m.hook, m.fit].join(""), 1)[0];
+    const top = cand && cand.x;
+    if (top) out.methods = [{ id: top.id, name: top.name, why: top.hook, quote: top.quote, source: top.src, verified: !!top.quote_verified }];
   }
   out.plan = Array.isArray(out.plan) ? out.plan : [];
   out.counter = Array.isArray(out.counter) ? out.counter : [];
@@ -776,23 +807,29 @@ const QUOTE_IDS = [
   "m-yugong", "m-jianku", "m-yidangshi"
 ];
 const QUOTE_BLACK = /帝国主义|美帝|蒋|国民党|日本|朝鲜|侵略|地主|资本家|革命|阶级|反动|苏维埃|军阀/;
-const QUOTES = (() => {
-  const out = [], seen = new Set();
+/* 今日一句词库：改成惰性构建（原先是立即执行 IIFE，脚本一加载就去读知识库的方法数组，
+   KB 还没到位时直接抛 null 异常，整个页面脚本就此中断）
+   —— mao_kb.js 到位后由 setKB() 调 buildQuotes() 补建；没到位时 pickQuote() 用内置兜底金句 */
+const QUOTES = [];
+function buildQuotes() {
+  if (!kbReady()) return QUOTES;
+  const seen = new Set(QUOTES.map(q => q.t.replace(/\s+/g, "")));
   const add = (q, src, kind, id) => {
     if (!q) return;
     const t = q.replace(/\s+/g, "").trim();
     if (t.length < 14 || t.length > 96) return;
     if (/[「」“”]/.test(t) || QUOTE_BLACK.test(t) || seen.has(t)) return;
     seen.add(t);
-    out.push({ t: q.trim(), src, kind, id });
+    QUOTES.push({ t: q.trim(), src, kind, id });
   };
   QUOTE_IDS.forEach(id => {
-    const m = KB.methods.find(x => x.id === id);
+    const m = kb().methods.find(x => x.id === id);
     if (m) add(m.quote, `${m.name} · ${m.src || ""}`, "m", m.id);
   });
-  return out;
-})();
+  return QUOTES;
+}
 function pickQuote() {
+  if (!QUOTES.length) buildQuotes();   /* 知识库刚到位时按需补建一次 */
   const pool = QUOTES.length ? QUOTES : [{ t: "没有调查，没有发言权。", src: "《反对本本主义》1930", kind: "m", id: "k-diaocha" }];
   const last = localStorage.getItem(LS_LOCK);
   let q = pool[0];
@@ -875,10 +912,10 @@ function viewDiagnose() {
     <h1>把你的困难，<br>放进<em>毛泽东的方法</em>里</h1>
     <p>不是读语录，是拆方法：每一张卡片都有原文原话、当时的真实处境、抽象出来的做法，以及今天怎么用。</p>
     <div class="stats">
-      <div><b>${KB.meta.articles}</b>篇原文拆解</div>
-      <div><b>${KB.meta.methods}</b>条方法论</div>
-      <div><b>${KB.meta.cases}</b>个历史战例</div>
-      <div><b>${(KB.meta.chars / 10000).toFixed(0)}万</b>字原文</div>
+      <div><b>${kb().meta.articles}</b>篇原文拆解</div>
+      <div><b>${kb().meta.methods}</b>条方法论</div>
+      <div><b>${kb().meta.cases}</b>个历史战例</div>
+      <div><b>${(kb().meta.chars / 10000).toFixed(0)}万</b>字原文</div>
     </div>
   </section>
   ${quoteStripHTML()}
@@ -899,7 +936,7 @@ function viewDiagnose() {
       <ol>
         <li>先定性质：主要矛盾是什么，谁是你的敌友</li>
         <li>再看力量：你强在哪、弱在哪、时间站在谁那边</li>
-        <li>选方法：从 ${KB.meta.methods} 条里挑出真正对得上的一条</li>
+        <li>选方法：从 ${kb().meta.methods} 条里挑出真正对得上的一条</li>
         <li>给动作：24 小时内做什么、这周做什么、长期守什么</li>
         <li>给反制：对方最可能怎么破，你怎么接</li>
       </ol>
@@ -968,12 +1005,12 @@ async function runAnalyze() {
 
 /* --- 方法论 --- */
 function viewMethods() {
-  const cats = ["全部", ...Array.from(new Set(KB.methods.map(m => m.cat)))];
-  const list = KB.methods.filter(m => (state.cat === "全部" || m.cat === state.cat) &&
+  const cats = ["全部", ...Array.from(new Set(kb().methods.map(m => m.cat)))];
+  const list = kb().methods.filter(m => (state.cat === "全部" || m.cat === state.cat) &&
     (!state.q || (m.name + m.hook + m.quote + m.src).includes(state.q)));
   return `
   <section style="padding-top:42px">
-    <div class="sec-h"><span>方法论</span><h3>${KB.meta.methods} 张卡片</h3></div>
+    <div class="sec-h"><span>方法论</span><h3>${kb().meta.methods} 张卡片</h3></div>
     <div class="tools">
       <input class="search" id="mq" placeholder="搜方法、搜原话，例如：主动权 / 集中 / 调查" value="${esc(state.q)}">
       <div class="vol-tabs" id="cats">${cats.map(c => `<button class="${c === state.cat ? "on" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
@@ -998,13 +1035,13 @@ function bindMethods() {
 
 /* --- 战例 --- */
 function viewCases() {
-  const mById = Object.fromEntries(KB.methods.map(m => [m.id, m]));
+  const mById = Object.fromEntries(kb().methods.map(m => [m.id, m]));
   return `
   <section style="padding-top:42px">
-    <div class="sec-h"><span>战例库</span><h3>${KB.meta.cases} 个关键决策现场</h3></div>
+    <div class="sec-h"><span>战例库</span><h3>${kb().meta.cases} 个关键决策现场</h3></div>
     <p class="sec-sub">方法不是从口号里来的，是从这些真实的困境里逼出来的。每个战例都可以点回它用到的方法。</p>
     <div class="timeline" style="margin-top:30px">
-      ${KB.cases.map(c => `<div class="tcase">
+      ${kb().cases.map(c => `<div class="tcase">
         <div class="t">${esc(c.time)} · ${esc(c.place)}</div>
         <h4>${esc(c.name)}</h4>
         <p><strong style="color:var(--ink)">困境：</strong>${esc(c.situation)}</p>
@@ -1023,11 +1060,11 @@ function bindCases() { $$("[data-m]").forEach(b => b.onclick = () => openMethod(
 /* --- 文章 --- */
 function viewArticles() {
   const vols = ["全部", "第一卷", "第二卷", "第三卷", "第四卷", "第五卷"];
-  const list = KB.articles.filter(a => (state.vol === "全部" || a.volume === state.vol) &&
+  const list = kb().articles.filter(a => (state.vol === "全部" || a.volume === state.vol) &&
     (!state.q || (a.title + a.gist + (a.tags || []).join("")).includes(state.q)));
   return `
   <section style="padding-top:42px">
-    <div class="sec-h"><span>文章库</span><h3>${KB.meta.articles} 篇原文拆解</h3></div>
+    <div class="sec-h"><span>文章库</span><h3>${kb().meta.articles} 篇原文拆解</h3></div>
     <div class="tools"><input class="search" id="aq" placeholder="搜篇名、主旨、标签，例如：持久战 / 主要矛盾 / 统一战线" value="${esc(state.q)}"></div>
     <div class="vol-tabs" id="vols">${vols.map(v => `<button class="${v === state.vol ? "on" : ""}" data-v="${v}">${v}</button>`).join("")}</div>
     <div class="art-list">
@@ -1058,7 +1095,7 @@ function viewGuide() {
     </div>
     <div class="sec">
       <div class="sec-h" style="margin-bottom:8px"><span>一</span><h3 style="font-size:18px">三种读法</h3></div>
-      <p><strong>按方法读</strong>：先看「方法论」${KB.meta.methods} 张卡片，每张都标了原文原话和适用边界，缺哪一块就补哪一块。</p>
+      <p><strong>按方法读</strong>：先看「方法论」${kb().meta.methods} 张卡片，每张都标了原文原话和适用边界，缺哪一块就补哪一块。</p>
       <p><strong>按战例读</strong>：四渡赤水、延安撤退、辽沈、淮海、平津、重庆谈判——每个战例都是一次完整的决策，看他在压力下怎么取舍。</p>
       <p><strong>按时间读</strong>：从 1925 到 1957，能看到同一套方法在不同力量对比下怎么变形。</p>
     </div>
@@ -1074,7 +1111,7 @@ function viewGuide() {
     <div class="sec">
       <div class="sec-h" style="margin-bottom:8px"><span>三</span><h3 style="font-size:18px">本库的取舍</h3></div>
       <p>只做“方法”的拆解，不做政治评价。库内原话均从原文逐字抽取并用程序校验；少数流传很广但不见于《选集》原文的说法（如“存人失地，人地皆存”），单独标注为“流传概括”；另有少量引文出自《选集》以外，标注为“库外引文”，不与库内原文混用。</p>
-      <p style="color:#8c8477;font-size:13.5px">文本依据：中文马克思主义文库《毛泽东选集》1—5卷电子全文（gb18030 编码，2026-11-06 抓取），共 ${KB.meta.articles} 篇、${(KB.meta.chars / 10000).toFixed(0)} 万字（按去空白字符计）。</p>
+      <p style="color:#8c8477;font-size:13.5px">文本依据：中文马克思主义文库《毛泽东选集》1—5卷电子全文（gb18030 编码，2026-11-06 抓取），共 ${kb().meta.articles} 篇、${(kb().meta.chars / 10000).toFixed(0)} 万字（按去空白字符计）。</p>
     </div>
   </section>`;
 }
@@ -1268,11 +1305,13 @@ function closeSheet() {
   if (/^#(m|a)\//.test(location.hash)) setHash("#" + state.view);
 }
 function openMethod(id) {
-  const m = KB.methods.find(x => x.id === id);
+  /* 就绪保护：深链接 #m/xxx 或刚点开页面时，知识库可能还没到 */
+  if (!kbReady()) { toast("知识库还在加载中，稍等一下再点。"); return; }
+  const m = kb().methods.find(x => x.id === id);
   if (!m) return;
   setHash("#m/" + id);
-  const art = KB.articles.find(a => a.id === m.quote_src_id);
-  const cases = KB.cases.filter(c => (c.methods || []).includes(id));
+  const art = kb().articles.find(a => a.id === m.quote_src_id);
+  const cases = kb().cases.filter(c => (c.methods || []).includes(id));
   sheet(`
     <h2>${esc(m.name)}</h2>
     <div class="meta">${esc(m.cat)} · ${esc(m.src)}</div>
@@ -1292,7 +1331,9 @@ function openMethod(id) {
   $$("[data-case]").forEach(b => b.onclick = () => { closeSheet(); state.view = "cases"; render(); window.scrollTo(0, 0); });
 }
 function openArticle(id) {
-  const a = KB.articles.find(x => x.id === id);
+  /* 就绪保护：同 openMethod，未就绪先提示再看 */
+  if (!kbReady()) { toast("知识库还在加载中，稍等一下再点。"); return; }
+  const a = kb().articles.find(x => x.id === id);
   if (!a) return;
   setHash("#a/" + id);
   sheet(`
@@ -1305,7 +1346,7 @@ function openArticle(id) {
     ${(a.facts || []).length ? `<h5>对应的历史史实</h5><ul>${a.facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
     ${(a.methods || []).length ? `<h5>抽象出的方法</h5>
       <div class="mlinks">${a.methods.map(x => {
-        const hit = KB.methods.find(m => m.name === x.name || (x.name && m.name.includes(x.name.slice(0, 4))));
+        const hit = kb().methods.find(m => m.name === x.name || (x.name && m.name.includes(x.name.slice(0, 4))));
         return hit ? `<button data-m="${hit.id}">${esc(hit.name)}</button>` : `<span class="badge gray">${esc(x.name)}</span>`;
       }).join("")}</div>
       <ul style="margin-top:10px">${a.methods.map(x => `<li><strong>${esc(x.name)}</strong>：${esc(x.how)}${x.transfer ? `<span style="color:#8c8477">（今天：${esc(x.transfer)}）</span>` : ""}</li>`).join("")}</ul>` : ""}
@@ -1364,6 +1405,15 @@ function render() {
     gb.classList.toggle("live", !!memoryKey || CFG.proxy);
   }
   const app = $("#app");
+  /* 就绪保护：知识库没到位时，除「设置」外的视图统一显示加载中/失败面板，
+     绝不带着空 KB 去渲染（那才会打出 Cannot read properties of null） */
+  if (!kbReady() && state.view !== "settings") {
+    app.dataset.kbwait = "1";
+    app.innerHTML = kbStatusHTML();
+    bindKbStatus();
+    return;
+  }
+  app.dataset.kbwait = "";
   if (state.view === "diagnose") { app.innerHTML = viewDiagnose(); bindDiagnose(); }
   else if (state.view === "methods") { app.innerHTML = viewMethods(); bindMethods(); }
   else if (state.view === "cases") { app.innerHTML = viewCases(); bindCases(); }
@@ -1375,13 +1425,16 @@ function render() {
 }
 
 /* ================= 启动 ================= */
-function init() {
+function bindShell() {
+  /* 页面外壳（导航按钮 / 模型按钮）不依赖知识库：启动就绑好，KB 没到位也能切视图 */
   $$("nav button").forEach(b => b.onclick = () => { state.view = b.dataset.view; state.q = ""; setHash("#" + state.view); render(); window.scrollTo(0, 0); });
   const g = $("#gbtn");
   if (g) g.onclick = () => { if (memoryKey) toast("已解锁，可以拆解"); else goSettings(); };
+}
+function init() {
   state.view = parseHash().view;
   if (new URLSearchParams(location.search).has("demo")) {
-    const mById = Object.fromEntries(KB.methods.map(m => [m.id, m]));
+    const mById = Object.fromEntries(kb().methods.map(m => [m.id, m]));
     state.result = JSON.parse(JSON.stringify(DEMO));
     state.result.methods.forEach(x => {
       const k = mById[x.id]; if (k) { x.quote = k.quote; x.source = k.src; x.verified = !!k.quote_verified; }
@@ -1467,36 +1520,95 @@ function init() {
 })();
 
 // 暴露一点给调试/单测
-window.MK = { KB: KB, CFG, callLLM, buildPrompt, parseJSON, validate, QUOTES, sealKey, openSeal };
+window.MK = { KB: KB, CFG, callLLM, buildPrompt, parseJSON, validate, QUOTES, sealKey, openSeal, kbReady: kbReady, setKB: setKB, retryKB: retryKB };
 
 /* ========== 知识库按需加载（加载提速） ==========
-   页面骨架（样式/设置/搜索框）先出来，1.6M 字知识库异步挂载，加载完成后再 init()
-   失败时给出明确提示，绝不静默空转 */
-function bootKB(cb) {
-  if (window.KB) { KB = window.KB; if (window.MK) window.MK.KB = KB; return cb(); }
+   页面骨架（样式 / 设置 / 导航）先出来，4MB 知识库异步挂载，加载完成后再 init()
+   —— 未就绪：视图区显示「知识库加载中」，读 KB 的入口一律走 kb() / kbReady()
+   —— 加载失败：显示明确原因 +「重新加载知识库」按钮，绝不静默空白 */
+function kbStatusHTML() {
+  var err = kbState === "error";
+  var title = err ? "知识库没加载成功" : "知识库加载中…";
+  var body = err
+    ? `${esc(kbErrText || "mao_kb.js 没能加载。")}`
+    : "正在读取 mao_kb.js（约 4MB，首次较慢，之后走浏览器缓存）。方法论、战例、文章库、关键词检索都要等它到位才能用。";
+  var hint = err
+    ? "排查顺序：① mao_kb.js 是否和 mao_method.html 放在同一目录；② 用 https 部署时确认 mao_kb.js 已上传（它约 4MB，容易漏传）；③ 浏览器插件或公司网络是否拦截了这个文件。"
+    : "如果长时间停在这里，点下面的按钮重试一次；还是不行，就检查 mao_kb.js 是否在同一目录。";
+  return `<section style="max-width:680px;margin:52px auto;padding:0 18px">
+    <div style="border:1px solid #e0d8c8;background:#fffdf8;padding:20px 22px">
+      <h2 style="font-size:19px;margin:0 0 10px;color:${err ? "#8c2f28" : "#1b1a18"}">${title}</h2>
+      <p style="margin:0 0 10px;font-size:14.5px;line-height:1.8">${body}</p>
+      <p style="margin:0 0 16px;font-size:12.5px;line-height:1.8;color:#8c8477">${hint}</p>
+      <button class="btn" id="kbRetry">重新加载知识库</button>
+    </div>
+  </section>`;
+}
+function bindKbStatus() {
+  const b = $("#kbRetry");
+  if (b) b.onclick = () => retryKB();
+}
+
+var kbScript = null, kbTimer = null;   /* 当前加载中的 script 与超时计时器 */
+var __inited = false;
+function ensureInit() {
+  if (__inited) return;
+  __inited = true;
+  init();
+}
+function kbFail(text) {
+  kbState = "error";
+  kbErrText = text;
+  if (kbTimer) { clearTimeout(kbTimer); kbTimer = null; }
+  render();     /* 立刻把失败原因渲染出来，不留白屏 */
+}
+function injectKB() {
+  var url = window.__MAO_KB_URL || "./mao_kb.js";
+  var sep = url.indexOf("?") >= 0 ? "&" : "?";
   var s = document.createElement("script");
-  s.src = window.__MAO_KB_URL || "./mao_kb.js";
+  s.src = url + sep + "t=" + Date.now();   /* 加时间戳：file:// 与 https 都能绕开缓存里的坏副本 */
   s.async = false;
   s.onload = function () {
-    KB = window.KB || KB;
-    if (window.MK) window.MK.KB = KB;
-    if (!KB) {   /* 文件在但内容没挂上：给明确提示，不要带着空 KB 去渲染 */
-      var tip0 = document.getElementById("kbLoadingTip");
-      if (tip0) tip0.innerHTML = "⚠️ mao_kb.js 已加载但 window.KB 为空：请确认文件完整（未截断）后刷新。";
-      var app0 = document.getElementById("app"); if (app0) app0.dataset.ready = "1";
+    if (kbTimer) { clearTimeout(kbTimer); kbTimer = null; }
+    var raw = window.KB;   /* 注意：这里不要直接写 window.kb().methods，避免被下面的批量替换误改 */
+    if (raw && Array.isArray(raw.methods)) {
+      setKB(raw);
+      ensureInit();     /* 数据到位：正式渲染（含深链接、示例数据） */
       return;
     }
-    cb();
+    kbFail("mao_kb.js 下载完成，但里面的 window.KB 是空的：文件可能被截断或不完整。请重新复制一份完整的 mao_kb.js，再点「重新加载知识库」。");
   };
   s.onerror = function () {
-    var tip = document.getElementById("kbLoadingTip");
-    if (tip) tip.innerHTML = "⚠️ 知识库数据 mao_kb.js 没能加载：请确认它和 mao_method.html 放在同一目录，再刷新页面。";
-    cb();
+    kbFail("mao_kb.js 加载失败：网络中断、文件缺失，或请求被拦截。请确认它和 mao_method.html 在同一目录；https 部署时要一起上传。");
   };
+  kbTimer = setTimeout(function () {
+    if (!kbReady()) kbFail("mao_kb.js 加载超时（20 秒没有响应）：文件较大或网络较慢，也可能被浏览器拦截。可以点「重新加载知识库」再试一次。");
+  }, 20000);
+  kbScript = s;
   document.head.appendChild(s);
 }
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { bootKB(init); });
-else bootKB(init);
+function retryKB() {
+  if (kbScript && kbScript.parentNode) { try { kbScript.parentNode.removeChild(kbScript); } catch (e) { } }
+  kbScript = null;
+  kbState = "loading";
+  kbErrText = "";
+  render();
+  injectKB();
+}
+function bootKB() {
+  state.view = parseHash().view;
+  var raw0 = window.KB;
+  if (raw0 && Array.isArray(raw0.methods)) {   /* 已提前内嵌或加载过：直接进入 */
+    setKB(raw0);
+    ensureInit();
+    return;
+  }
+  bindShell();     /* 先把导航绑好：KB 没到位也能切视图（切过去显示加载中） */
+  render();        /* 立刻出「知识库加载中」骨架，不再白屏 */
+  injectKB();
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { bootKB(); });
+else bootKB();
 })();
 
 </script>
