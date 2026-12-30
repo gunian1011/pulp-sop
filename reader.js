@@ -1,0 +1,677 @@
+/* reader.js - 经典精读核心逻辑（省流80% Token / 离线听书 / 章内搜词 / 注释弹窗 / 记忆本互通 / 代理同步） */
+const $=id=>document.getElementById(id);
+const esc=s=>s==null?"":String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+function toast(m){const t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add("hidden"),2600);}
+function cls(id){$(id).classList.add("hidden");syncScrollLock();syncBackGuard();}
+
+const LS_CFG="sop_reader_cfg_v1", LS_PROG="sop_reader_progress_v1", LS_BM="sop_reader_bookmarks_v1", LS_AI="sop_reader_ai_v1", LS_VISITED="sop_reader_visited_v1", MEM_KEY="sop_memories";
+const BOOKS={
+  zizhitongjian:{id:"zizhitongjian",title:"资治通鉴（文白对照）",short:"资治通鉴",repo:"zizhitongjian",upOwner:"JY0284",branch:"main",upBranch:"main",type:"summary",dir:"chapters",localBase:"./books/zizhitongjian/"},
+  daodejing:{id:"daodejing",title:"道德经（译注全本）",short:"道德经",repo:"laozi",upOwner:"tt24h",branch:"main",upBranch:"main",type:"single_ddj",file:"index.md",fallbackFile:"纯原文.md",localBase:"./books/daodejing/"},
+  maoxuan:{id:"maoxuan",title:"毛泽东选集（1-5卷）",short:"毛泽东选集",repo:"MaoZeDongAnthology",upOwner:"weiyinfu",branch:"master",upBranch:"master",type:"maoxuan",dir:"src",localBase:"./books/maoxuan/"}
+};
+const BOOK_SITES={
+  zizhitongjian:[
+    {name:"🗺️ 人物与时间轴探索",ownPath:"zizhitongjian/explore/",url:"https://jy0284.github.io/zizhitongjian/explore/",tip:"前五卷 React+D3 人物关系图、时间轴与历史地图"},
+    {name:"📖 mdBook 文白阅读站",ownPath:"zizhitongjian/",url:"https://jy0284.github.io/zizhitongjian/",tip:"mdBook 在线电子书样式"}
+  ],
+  daodejing:[
+    {name:"🌿 静雅老子(引文问道)",ownPath:"laozi-app/",url:"https://ohhhqz-star.github.io/laozi/",tip:"纯静态水墨风格，81章检索+引经据典对话(Fork命名为laozi-app开Pages即可自有)"},
+    {name:"📚 多版本+概念图谱",ownPath:"",url:"https://daodejing.vercel.app",tip:"王弼/帛书/楚简三版本并列+概念图谱"},
+    {name:"🎨 573张漫画读本",ownPath:"",url:"https://daodejing.qiaomu.ai",tip:"573张漫画卡片"},
+    {name:"📜 校勘古籍原文",ownPath:"laozi/",url:"https://tt24h.github.io/laozi/",tip:"tt24h 单页译注样式"}
+  ],
+  maoxuan:[
+    {name:"🧠 方法论+102职场生活案例",ownPath:"mao-knowledge/",localFile:"./mao_method.html",url:"https://btcgallon.github.io/mao-knowledge/",tip:"51张方法论卡+102职场生活案例(放进pulp-sop/mao_method.html或Fork即可自有)"},
+    {name:"🖼️ 图文图解+语音版",ownPath:"MaoXuan-Annotated/",url:"https://king-jingxiang.github.io/MaoXuan-Annotated/",tip:"每篇配知识图解大图+语音朗读"},
+    {name:"📖 mdBook 原版电子书",ownPath:"MaoZeDongAnthology/",url:"https://weiyinfu.github.io/MaoZeDongAnthology/",tip:"mdBook 原版电子书样式"}
+  ]
+};
+const RD_MOD_GROUPS=[
+  {label:"--- ✨ Google Gemini ---",prov:"gemini",url:"",items:[
+    {id:"gemini-3.8-flash",name:"gemini-3.8-flash (推荐·免费可用)"},
+    {id:"gemini-4-hydrogen",name:"gemini-4-hydrogen (Gemini4·免费备用)"},
+    {id:"gemini-2.5-flash",name:"gemini-2.5-flash (稳定经典版)"},
+    {id:"gemini-3-flash-preview",name:"gemini-3-flash-preview (备用)"},
+    {id:"gemini-3.5-flash-lite",name:"gemini-3.5-flash-lite (轻量备用)"}
+  ]},
+  {label:"--- 🤖 ChatGPT / OpenAI ---",prov:"chatgpt",url:"",items:[
+    {id:"gpt-4o",name:"gpt-4o (经典主力)"},
+    {id:"gpt-4o-mini",name:"gpt-4o-mini (超快低价)"},
+    {id:"gpt-4.1",name:"gpt-4.1"},
+    {id:"gpt-6.1-terra",name:"gpt-6.1-terra"}
+  ]},
+  {label:"--- 🌀 Meta Muse (api.meta.ai) ---",prov:"openai",url:"https://api.meta.ai/v1",items:[
+    {id:"muse-spark-1.3",name:"muse-spark-1.3"},
+    {id:"muse-wonder-1.0",name:"muse-wonder-1.0"},
+    {id:"muse-spark",name:"muse-spark (muse2api网关)"}
+  ]},
+  {label:"--- 🇨🇳 国内接口 ---",prov:"openai",url:"https://api.deepseek.com/v1",items:[
+    {id:"deepseek-flash",name:"DeepSeek V4.1 Flash"},
+    {id:"deepseek-v4-pro",name:"DeepSeek V4 Pro"},
+    {id:"glm-5.4",name:"智谱 GLM-5.4"},
+    {id:"glm-4.7-flash",name:"智谱 GLM-4.7 Flash (免费)"},
+    {id:"qwen4-max",name:"阿里 Qwen4-Max"},
+    {id:"qwen3.7-plus",name:"阿里 Qwen3.7-Plus"},
+    {id:"kimi-k3.1-pro",name:"Kimi K3.1 Pro"}
+  ]}
+];
+
+let cfg=loadCfg(), curBookId=cfg.lastBook||"zizhitongjian", curChapters=[], curChapIdx=0, curChapText="";
+let selParaIdxs=new Set(), selCustomText="", activeQuoteText="", activeQuoteMode="chap", aiAbortCtl=null, scrollTimer=null, quoteExpanded=false;
+let curFootnotes={}, curFnKeys=[], curFnKey="", toolsOpen=false, findCursor=-1, findLastQ="";
+
+function loadCfg(){try{return Object.assign({owner:"gunian1011",mode:"github",fs:17,theme:"warm",readStyle:"card",ttsRate:1,lastBook:"zizhitongjian"},JSON.parse(localStorage.getItem(LS_CFG)||"{}"));}catch(e){return {owner:"gunian1011",mode:"github",fs:17,theme:"warm",readStyle:"card",ttsRate:1,lastBook:"zizhitongjian"};}}
+function saveCfg(){try{localStorage.setItem(LS_CFG,JSON.stringify(cfg));}catch(e){}}
+function getProg(){try{return JSON.parse(localStorage.getItem(LS_PROG)||"{}");}catch(e){return {};}}
+function setProg(p){try{localStorage.setItem(LS_PROG,JSON.stringify(p));}catch(e){}}
+function getBms(){try{return JSON.parse(localStorage.getItem(LS_BM)||"[]");}catch(e){return [];}}
+function setBms(l){try{localStorage.setItem(LS_BM,JSON.stringify(l));}catch(e){}}
+function getVisited(){try{return JSON.parse(localStorage.getItem(LS_VISITED)||"{}");}catch(e){return {};}}
+function markVisited(bookId,chapId){try{const v=getVisited();v[bookId+"|"+chapId]=1;localStorage.setItem(LS_VISITED,JSON.stringify(v));}catch(e){}}
+
+function goBackToMain(){ stopTTS(); location.href="index.html"; }
+function togToolsBar(){toolsOpen=!toolsOpen;$("toolsBar").classList.toggle("hidden",!toolsOpen);}
+
+/* ============ 滚动锁 & 手机返回键守卫 ============ */
+let _rdLocked=false, _rdLockY=0, _ignPop=0;
+function hasOpenLayer(){
+  return !$("rdMemModal").classList.contains("hidden")||!$("fnModal").classList.contains("hidden")||!$("rdAiCfgM").classList.contains("hidden")||!$("origSiteModal").classList.contains("hidden")||!$("bmModal").classList.contains("hidden")||!$("setModal").classList.contains("hidden")||!$("aiDrawer").classList.contains("hidden")||$("tocDrawer").classList.contains("open");
+}
+function syncScrollLock(){
+  const need=hasOpenLayer(), html=document.documentElement;
+  if(need&&!_rdLocked){
+    _rdLockY=isMobile()?(window.pageYOffset||html.scrollTop||0):0;
+    html.style.setProperty("--rd-lock-y",_rdLockY+"px"); html.classList.add("rd-lock"); _rdLocked=true;
+  }else if(!need&&_rdLocked){
+    html.classList.remove("rd-lock"); html.style.removeProperty("--rd-lock-y"); _rdLocked=false;
+    if(isMobile())window.scrollTo(0,_rdLockY);
+  }
+}
+function syncBackGuard(){
+  try{
+    const open=hasOpenLayer(), hasGuard=!!(history.state&&history.state.rdGuard);
+    if(open&&!hasGuard) history.pushState({rdGuard:1},"");
+    else if(!open&&hasGuard){ _ignPop++; setTimeout(()=>{if(_ignPop>0)_ignPop--;},600); history.back(); }
+  }catch(e){}
+}
+window.addEventListener("popstate",()=>{
+  if(_ignPop>0){_ignPop--;return;}
+  if(!$("rdMemModal").classList.contains("hidden")){ cls("rdMemModal"); return; }
+  if(!$("fnModal").classList.contains("hidden")){ cls("fnModal"); return; }
+  if(!$("rdAiCfgM").classList.contains("hidden")){ cls("rdAiCfgM"); return; }
+  if(!$("origSiteModal").classList.contains("hidden")){ closeOrigModal(); return; }
+  if(!$("bmModal").classList.contains("hidden")){ cls("bmModal"); return; }
+  if(!$("setModal").classList.contains("hidden")){ cls("setModal"); return; }
+  if(!$("aiDrawer").classList.contains("hidden")){ togAiDrawer(false); return; }
+  if($("tocDrawer").classList.contains("open")){ togToc(false); return; }
+});
+
+/* ============ 手机端整页滚动：下划收起，停顿 0.9s 或上划立刻显示 ============ */
+function isMobile(){return window.innerWidth<=960;}
+function getScrollTop(){return isMobile()?(window.pageYOffset||document.documentElement.scrollTop||0):($("readerScroll").scrollTop||0);}
+function getScrollMax(){if(isMobile())return Math.max(1,document.documentElement.scrollHeight-window.innerHeight);const sc=$("readerScroll");return Math.max(1,sc.scrollHeight-sc.clientHeight);}
+function setScrollTop(y){if(isMobile())window.scrollTo(0,y);else $("readerScroll").scrollTop=y;}
+let lastY=0, idleBarTimer=null;
+function showBar(){document.body.classList.remove("bar-hide");}
+function onReadScroll(){
+  clearTimeout(scrollTimer); scrollTimer=setTimeout(saveProgressNow,350);
+  if(!isMobile()||_rdLocked||document.body.classList.contains("drawer-open")) return;
+  clearTimeout(idleBarTimer);
+  const y=getScrollTop();
+  if(y>60&&y>lastY+6){
+    document.body.classList.add("bar-hide");
+    if(toolsOpen){toolsOpen=false;$("toolsBar").classList.add("hidden");}
+    idleBarTimer=setTimeout(showBar,900);
+  }else if(y<lastY-4||y<40){showBar();}
+  lastY=y;
+}
+window.addEventListener("scroll",()=>{if(isMobile())onReadScroll();},{passive:true});
+$("readerScroll").addEventListener("scroll",()=>{if(!isMobile())onReadScroll();},{passive:true});
+
+/* ============ 记忆本（与台账 sop_memories 实时互通） ============ */
+const RD_MEM_READ_CATS=["全部","资治通鉴","道德经","毛泽东选集","造纸映射","生活感悟","能力提升","其他"];
+const RD_MEM_PAPER_CATS=["全部","通用经验","制浆要点","抄纸参数","湿部化工","纸病笔记","AI顾问笔记","文章摘录","其他"];
+let rdMemScope="reading", rdMemCat="全部";
+function readAllMems(){try{return JSON.parse(localStorage.getItem(MEM_KEY)||"[]");}catch(e){return [];}}
+function saveAllMems(l){localStorage.setItem(MEM_KEY,JSON.stringify(l));}
+function fmtMemBody(txt){return String(txt||"").replace(/\r/g,"").split("\n").map(l=>{const t=l.trim();if(!t)return "";return /^【.+】/.test(t)?`<div class="mem-h">${esc(t)}</div>`:`<div style="margin:2px 0">${esc(t)}</div>`;}).join("");}
+function openRdMem(scope){rdMemScope=scope==="paper"?"paper":"reading";rdMemCat="全部";rRdMem();$("rdMemModal").classList.remove("hidden");syncScrollLock();syncBackGuard();}
+function swRdMemScope(sc){rdMemScope=sc==="paper"?"paper":"reading";rdMemCat="全部";rRdMem();}
+function setRdMemCat(c){rdMemCat=c;rRdMem();}
+function rRdMem(){
+  const allM=readAllMems(), readList=allM.filter(x=>x&&x.scope==="reading"), paperList=allM.filter(x=>!x||x.scope!=="reading");
+  $("rmTabRead").className="btn "+(rdMemScope==="reading"?"pu":""); $("rmTabRead").textContent=`📖 阅读记忆 (${readList.length})`;
+  $("rmTabPaper").className="btn "+(rdMemScope==="paper"?"p":""); $("rmTabPaper").textContent=`🏭 造纸记忆 (${paperList.length})`;
+  const cats=rdMemScope==="reading"?RD_MEM_READ_CATS:RD_MEM_PAPER_CATS; if(!cats.includes(rdMemCat))rdMemCat="全部";
+  $("rmNewCat").innerHTML=cats.filter(c=>c!=="全部").map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  $("rmCatPills").innerHTML=cats.map(c=>`<span class="dfp ${c===rdMemCat?"on":""}" onclick="setRdMemCat('${esc(c)}')">${esc(c)}</span>`).join("");
+  const q=($("rmSearch").value||"").trim().toLowerCase();
+  const pool=(rdMemScope==="reading"?readList:paperList).filter(m=>(rdMemCat==="全部"||(m.cat||m.category||"其他")===rdMemCat)&&(!q||JSON.stringify(m).toLowerCase().includes(q)));
+  pool.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.updatedAt||0)-(a.updatedAt||0));
+  $("rmList").innerHTML=pool.length?pool.map(m=>{
+    const cat=m.cat||m.category||"其他";
+    const sub=(m.scope==="reading"&&(m.book||m.chapter))?`<span class="mem-tag" style="background:rgba(2,132,199,.14);color:#0369a1">📖 ${esc(m.book||"")} ${esc(m.chapter||"")}</span>`:"";
+    const cp=m.scope==="reading"?`<button class="btn" style="padding:2px 7px;font-size:11px" onclick="copyRdMemToPaper('${esc(m.id)}')">🏭 转存造纸</button>`:"";
+    return `<div class="mem-card ${m.pin?"pin":""}"><div class="mem-hd"><div><strong>${m.pin?"📌 ":""}${esc(m.title||"未命名")}</strong><div style="margin-top:4px"><span class="mem-tag">${esc(cat)}</span>${sub}<span class="mem-tag">${esc(m.date||"")}</span></div></div><div style="display:flex;gap:4px;flex-wrap:wrap">${cp}<button class="btn" style="padding:2px 7px;font-size:11px" onclick="togRdMemPin('${esc(m.id)}')">${m.pin?"取消置顶":"📌 置顶"}</button><button class="btn w" style="padding:2px 7px;font-size:11px" onclick="delRdMem('${esc(m.id)}')">🗑</button></div></div><div class="mem-body">${fmtMemBody(m.content||m.body||m.note||"")}</div></div>`;
+  }).join(""):`<div style="padding:24px;text-align:center;color:var(--mu);font-size:13px">暂无记忆记录</div>`;
+}
+function svRdMem(){
+  const t=$("rmNewTit").value.trim(), b=$("rmNewBody").value.trim(), c=$("rmNewCat").value; if(!t||!b)return alert("请填写标题和内容");
+  const d=new Date(), dt=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`, l=readAllMems();
+  l.unshift({id:"mem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),scope:rdMemScope,book:rdMemScope==="reading"?BOOKS[curBookId].short:"",chapter:rdMemScope==="reading"?(curChapters[curChapIdx]?.title||""):"",title:t,cat:c,date:dt,pin:false,content:b,updatedAt:Date.now()});
+  saveAllMems(l); $("rmNewTit").value=""; $("rmNewBody").value=""; $("rmAddBox").classList.add("hidden"); rRdMem(); toast("✅ 已保存（与台账实时同步）");
+}
+function togRdMemPin(id){saveAllMems(readAllMems().map(m=>m.id===id?{...m,pin:!m.pin}:m));rRdMem();}
+function delRdMem(id){if(!confirm("确定删除这条记忆吗？"))return;saveAllMems(readAllMems().filter(m=>m.id!==id));rRdMem();}
+function copyRdMemToPaper(id){
+  const hit=readAllMems().find(m=>m.id===id); if(!hit)return;
+  const d=new Date(), dt=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`, l=readAllMems();
+  l.unshift({id:"mem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),scope:"paper",title:"【借镜】"+hit.title,cat:"通用经验",date:dt,pin:false,content:hit.content,updatedAt:Date.now()});
+  saveAllMems(l); toast("✅ 已复制一份到「🏭 造纸记忆」");
+}
+
+/* ============ 离线章节缓存 & 多源抓取 ============ */
+let rdb=null;
+function initRDB(){return new Promise((res,rej)=>{if(rdb)return res(rdb);const q=indexedDB.open("PaperMillReader_DB",1);q.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains("cache"))d.createObjectStore("cache",{keyPath:"key"});if(!d.objectStoreNames.contains("localBooks"))d.createObjectStore("localBooks",{keyPath:"id"});};q.onsuccess=e=>{rdb=e.target.result;res(rdb);};q.onerror=e=>rej(e.target.error);});}
+async function cacheGet(key){await initRDB();return new Promise(res=>{const r=rdb.transaction("cache","readonly").objectStore("cache").get(key);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null);});}
+async function cachePut(key,val){await initRDB();return new Promise(res=>{const r=rdb.transaction("cache","readwrite").objectStore("cache").put({key,val,ts:Date.now()});r.onsuccess=()=>res();r.onerror=()=>res();});}
+async function clearBookCache(){await initRDB();await new Promise(res=>{const r=rdb.transaction("cache","readwrite").objectStore("cache").clear();r.onsuccess=()=>res();});toast("已清空章节离线缓存");}
+
+function encPath(p){return String(p||"").split("/").filter(Boolean).map(s=>{try{return encodeURIComponent(decodeURIComponent(s));}catch(e){return encodeURIComponent(s);}}).join("/");}
+function candidateUrls(book,relPath){
+  const p=encPath(relPath), cdn=[], raw=[], pairs=[], co=(cfg.owner||"").trim();
+  if(cfg.mode==="local") cdn.push(book.localBase+p);
+  if(co&&co!==book.upOwner) pairs.push({o:co,b:book.branch});
+  pairs.push({o:book.upOwner,b:book.upBranch},{o:book.upOwner,b:book.upBranch==="main"?"master":"main"});
+  const seen=new Set();
+  pairs.forEach(({o,b})=>{
+    const u1=`https://cdn.jsdelivr.net/gh/${o}/${book.repo}@${b}/${p}`, u2=`https://raw.githubusercontent.com/${o}/${book.repo}/${b}/${p}`;
+    if(!seen.has(u1)){seen.add(u1);cdn.push(u1);} if(!seen.has(u2)){seen.add(u2);raw.push(u2);}
+  });
+  return [...cdn,...raw];
+}
+async function fetchTextSmart(book,relPath,cacheKey){
+  if(cacheKey){const hit=await cacheGet(cacheKey);if(hit&&hit.val)return {text:hit.val,cached:true};}
+  let lastErr="无法连接书源";
+  for(const u of candidateUrls(book,relPath)){
+    try{
+      const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),9000);
+      const r=await fetch(u,{signal:ctl.signal}); clearTimeout(tm);
+      if(r.ok){const txt=await r.text();if(txt&&txt.trim().length>10){if(cacheKey)await cachePut(cacheKey,txt);return {text:txt,cached:false};}}
+      lastErr=`HTTP ${r.status}`;
+    }catch(e){lastErr=e.name==="AbortError"?"请求超时":(e.message||"网络受阻");}
+  }
+  throw new Error(lastErr);
+}
+async function fetchDirViaGitHubApi(book,dir){
+  const owners=[], co=(cfg.owner||"").trim(); if(co&&co!==book.upOwner)owners.push(co); owners.push(book.upOwner);
+  for(const o of owners){
+    try{
+      const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),9000);
+      const r=await fetch(`https://api.github.com/repos/${o}/${book.repo}/contents/${dir}`,{signal:ctl.signal}); clearTimeout(tm);
+      if(!r.ok)continue;
+      const arr=await r.json();
+      if(Array.isArray(arr)&&arr.length){
+        const files=arr.filter(x=>x&&x.type==="file"&&/\.md$/i.test(x.name)&&!/目录|README|SUMMARY/i.test(x.name)).sort((a,b)=>a.name.localeCompare(b.name,"zh-CN"));
+        return files.map(x=>({id:x.path,title:x.name.replace(/\.md$/i,"").replace(/^\d+[_-]/,""),path:x.path}));
+      }
+    }catch(e){}
+  }
+  return [];
+}
+
+function parseZztjSummary(md){const out=[],re=/\[([^\]]+)\]\(([^\n<>]*?\.md)\)/g;let m;while((m=re.exec(md))!==null){const title=m[1].trim(),path=m[2].replace(/^\.\//,"").trim();if(path.includes("chapters/")||/第.*卷/.test(title))out.push({id:path,title,path});}return out;}
+function parseMaoToc(md){const out=[];let vol="";md.split(/\r?\n/).forEach(line=>{const vh=line.match(/^#{1,3}\s+(.+)/);if(vh&&!/目录/.test(vh[1])){vol=vh[1].replace(/[#*]/g,"").trim();return;}const m=line.match(/\[([^\]]+)\]\(([^\n<>]*?\.md)\)/);if(m){let path=m[2].replace(/^\.\//,"").trim();if(!path.startsWith("src/"))path="src/"+path;if(!/(?:目录|SUMMARY)\.md$/i.test(path))out.push({id:path,title:m[1].trim(),sub:vol,path});}});return out;}
+function splitDaoDeJing(md){
+  let clean=String(md||"").replace(/\r/g,"").replace(/^---[\s\S]*?---\n*/,"");
+  const p1=clean.indexOf("第1遍"), p2=clean.indexOf("第2遍"); if(p1>=0&&p2>p1) clean=clean.slice(p1,p2);
+  const lines=clean.split("\n"), out=[]; let curTitle="", buf=[];
+  const isChap=l=>/^(?:#{1,4}\s*)?(?:第?[一二三四五六七八九十百零〇0-9]+章|\d{1,2}\s*[、.．])(?:\s|$)/.test(l.trim());
+  for(const l of lines){if(isChap(l)){if(curTitle&&buf.join("\n").trim())out.push({id:"ddj_"+out.length,title:curTitle,content:buf.join("\n").trim()});curTitle=l.replace(/^#+\s*/,"").trim();buf=[];}else if(curTitle)buf.push(l);}
+  if(curTitle&&buf.join("\n").trim()) out.push({id:"ddj_"+out.length,title:curTitle,content:buf.join("\n").trim()});
+  return out.length<10?[{id:"ddj_all",title:"道德经全本",content:clean}]:out;
+}
+
+async function switchBook(bookId,targetChapIdx,targetScrollPct){
+  stopTTS(); curBookId=bookId; cfg.lastBook=bookId; saveCfg();
+  $("tab_zz").classList.toggle("on",bookId==="zizhitongjian"); $("tab_dd").classList.toggle("on",bookId==="daodejing"); $("tab_mx").classList.toggle("on",bookId==="maoxuan");
+  $("styleSubGrp").style.display=(bookId==="maoxuan")?"none":"inline-flex";
+  const book=BOOKS[bookId]; $("curBookTitle").textContent=book.title;
+  $("tocList").innerHTML=`<div style="padding:16px;font-size:12.5px;color:var(--mu)">⏳ 正在加载《${esc(book.short)}》目录...</div>`;
+  try{
+    curChapters=[];
+    if(book.type==="summary"){
+      try{curChapters=parseZztjSummary((await fetchTextSmart(book,"SUMMARY.md",`toc_v2_${book.id}`)).text);}catch(e){}
+      if(!curChapters.length){const ca=await cacheGet(`toc_api_v2_${book.id}`);if(ca&&ca.val&&ca.val.length)curChapters=ca.val;else{curChapters=await fetchDirViaGitHubApi(book,book.dir||"chapters");if(curChapters.length)await cachePut(`toc_api_v2_${book.id}`,curChapters);}}
+      if(!curChapters.length)throw new Error("未解析到《资治通鉴》目录");
+    }else if(book.type==="maoxuan"){
+      for(const tf of ["src/SUMMARY.md","README.md","src/目录.md"]){try{const p=parseMaoToc((await fetchTextSmart(book,tf,`toc_v3_${book.id}_${tf}`)).text);if(p.length>=10){curChapters=p;break;}}catch(e){}}
+      if(!curChapters.length){const ca=await cacheGet(`toc_api_v2_${book.id}`);if(ca&&ca.val&&ca.val.length)curChapters=ca.val;else{curChapters=await fetchDirViaGitHubApi(book,book.dir||"src");if(curChapters.length)await cachePut(`toc_api_v2_${book.id}`,curChapters);}}
+      if(!curChapters.length)throw new Error("未解析到《毛选》目录");
+    }else{
+      let res; try{res=await fetchTextSmart(book,book.file,`book_v2_${book.id}`);}catch(e){res=await fetchTextSmart(book,book.fallbackFile,`book_v2_${book.id}_raw`);}
+      curChapters=splitDaoDeJing(res.text);
+    }
+    const prog=getProg()[bookId], idx=typeof targetChapIdx==="number"?targetChapIdx:(prog&&typeof prog.chapIdx==="number"?prog.chapIdx:0), pct=typeof targetScrollPct==="number"?targetScrollPct:(prog&&typeof prog.scrollPct==="number"?prog.scrollPct:0);
+    renderToc();
+    await loadChapter(Math.max(0,Math.min(curChapters.length-1,idx)),pct);
+  }catch(e){
+    $("tocList").innerHTML=`<div style="padding:14px;font-size:12.5px;color:#b91c1c">❌ 加载失败：${esc(e.message)}<br><br><button class="btn p" onclick="switchBook('${bookId}')">🔁 重试</button></div>`;
+  }
+}
+
+function renderToc(){
+  const q=($("tocSearch").value||"").trim().toLowerCase(), vis=getVisited();
+  let readCnt=0;
+  curChapters.forEach(c=>{if(vis[curBookId+"|"+c.id])readCnt++;});
+  $("tocStat").textContent=`📖 本书进度：已读 ${readCnt} / ${curChapters.length} 节（${curChapters.length?Math.round(readCnt*100/curChapters.length):0}%）`;
+  const list=curChapters.map((c,i)=>({c,i})).filter(({c})=>!q||c.title.toLowerCase().includes(q)||(c.sub||"").toLowerCase().includes(q));
+  $("tocList").innerHTML=list.length?list.map(({c,i})=>`<div class="cit ${i===curChapIdx?"on":""}" onclick="loadChapter(${i},0);if(isMobile())togToc(false)"><span>${vis[curBookId+"|"+c.id]?'<span class="rd-chk">✓</span>':""}${esc(c.title)}</span>${c.sub?`<small>${esc(c.sub.slice(0,6))}</small>`:""}</div>`).join(""):`<div style="padding:14px;font-size:12px;color:var(--mu)">无匹配章节</div>`;
+}
+
+/* ============ 注释提取 + 纯正文提取（大幅省Token） ============ */
+const CIRCLED_NUMS="⑴⑵⑶⑷⑸⑹⑺⑻⑼⑽⑾⑿⒀⒁⒂⒃⒄⒅⒆⒇";
+function normCircledDigit(ch){const idx=CIRCLED_NUMS.indexOf(ch);return idx>=0?String(idx+1):"";}
+function extractFootnotes(lines){
+  const map={}, keys=[]; let noteStart=-1, firstInlineRest="";
+  for(let i=0;i<lines.length;i++){
+    const mSame=lines[i].trim().match(/^(?:#{1,4}\s*)?(?:\*{1,2})?(?:注\s*释|脚注|尾注)(?:\*{1,2})?\s*[：:]?\s*(.*)$/);
+    if(mSame){const rest=mSame[1].trim();if(!rest){noteStart=i+1;break;}if(/^(?:\(|（|\[|〔|【)?1(?:\)|）|\]|〕|】)/.test(rest)||/^[⑴①]/.test(rest)){noteStart=i;firstInlineRest=rest;break;}}
+  }
+  if(noteStart<0){for(let i=Math.floor(lines.length*0.2);i<lines.length;i++){const t=lines[i].trim();if(/^(?:\(|（|\[|〔|【)1(?:\)|）|\]|〕|】)\s*\S/.test(t)||/^[⑴①]\s*\S/.test(t)){noteStart=i;break;}}}
+  if(noteStart<0)return {map:{},keys:[],noteStart:-1};
+  let curNo="";
+  const fnB=/^(?:\(|（|\[|〔|【)(\d{1,3})(?:\)|）|\]|〕|】)\s*(.*)$/, fnBare=/^(\d{1,3})(?:\.|、)\s+(.+)$/;
+  for(let i=noteStart;i<lines.length;i++){
+    let t=(i===noteStart&&firstInlineRest)?firstInlineRest:lines[i].trim(); if(!t)continue;
+    if(i>noteStart&&/^#{1,4}\s+/.test(t)&&!/注\s*释/.test(t))break;
+    let m=t.match(fnB);
+    if(m){curNo=m[1];if(!map[curNo]){map[curNo]=m[2].trim();keys.push(curNo);}else if(m[2].trim())map[curNo]+="\n"+m[2].trim();continue;}
+    const c1=normCircledDigit(t.charAt(0));
+    if(c1){curNo=c1;const body=t.slice(1).trim();if(!map[curNo]){map[curNo]=body;keys.push(curNo);}else if(body)map[curNo]+="\n"+body;continue;}
+    m=t.match(fnBare);
+    if(m&&Number(m[1])===keys.length+1){curNo=m[1];map[curNo]=m[2].trim();keys.push(curNo);continue;}
+    if(curNo)map[curNo]+="\n"+t;
+  }
+  return {map,keys,noteStart};
+}
+function getCleanBodyText(maxChars){
+  const lines=String(curChapText||"").replace(/\r/g,"").replace(/<!--[\s\S]*?-->/g,"").split("\n");
+  const fn=extractFootnotes(lines);
+  const body=(fn.noteStart>=0?lines.slice(0,fn.noteStart):lines).join("\n").replace(/\n{3,}/g,"\n\n").trim();
+  return maxChars?body.slice(0,maxChars):body;
+}
+function openFootnote(no){
+  if(!curFootnotes[no])return;
+  curFnKey=String(no); const idx=curFnKeys.indexOf(curFnKey);
+  $("fnTitle").textContent=`📌 原文注释 (${no})`; $("fnBody").textContent=curFootnotes[no];
+  $("fnPrevBtn").disabled=(idx<=0); $("fnNextBtn").disabled=(idx<0||idx>=curFnKeys.length-1);
+  $("fnModal").classList.remove("hidden"); syncScrollLock(); syncBackGuard();
+}
+function stepFootnote(d){const idx=curFnKeys.indexOf(curFnKey)+d;if(idx>=0&&idx<curFnKeys.length)openFootnote(curFnKeys[idx]);}
+
+function inlineMd(s,allowFn){
+  let clean=String(s||"").replace(/<!--[\s\S]*?-->/g,"").replace(/<sup>\s*\[?(\d{1,3})\]?\s*<\/sup>/gi,"($1)");
+  let h=esc(clean).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/\*([^*]+)\*/g,"<em>$1</em>").replace(/`([^`]+)`/g,"<code>$1</code>");
+  if(allowFn&&curFnKeys.length){
+    h=h.replace(/(?:\(|（|\[|〔|【)(\d{1,3})(?:\)|）|\]|〕|】)/g,(all,n)=>curFootnotes[n]?`<button type="button" class="fn-ref" onclick="event.stopPropagation();openFootnote('${n}')">${all}</button>`:all);
+    h=h.replace(/[\u2474-\u2487]/g,ch=>{const n=normCircledDigit(ch);return (n&&curFootnotes[n])?`<button type="button" class="fn-ref" onclick="event.stopPropagation();openFootnote('${n}')">${ch}</button>`:ch;});
+  }
+  return h;
+}
+function isZzYearLine(t){return t.length<=45&&(/^[起终]/.test(t)||/^(?:周|秦|汉|魏|晋|宋|齐|梁|陈|隋|唐|后梁|后唐|后晋|后汉|后周|公元前)/.test(t)&&/(?:年|纪|元年)/.test(t));}
+function looksModernZh(t){return ((t.match(/(?:的|了|着|在|把|被|他们|于是|因此|所以|自己|如果|因为|但是|然后|时候)/g)||[]).length>=2)||/^译[：:]/.test(t);}
+function renderMarkdown(md){
+  const lines=String(md||"").replace(/\r/g,"").replace(/<!--[\s\S]*?-->/g,"").replace(/<br\s*\/?>/gi,"\n").split("\n");
+  const fn=extractFootnotes(lines); curFootnotes=fn.map; curFnKeys=fn.keys;
+  const noteStart=fn.noteStart, useCard=(cfg.readStyle!=="plain")&&(curBookId==="zizhitongjian"||curBookId==="daodejing");
+  let html="", pIdx=0, inList=false, zzExpectTrans=false, fnHeaderAdded=false;
+  const closeList=()=>{if(inList){html+="</ul>";inList=false;}};
+  for(let i=0;i<lines.length;i++){
+    const t=lines[i].trim(); if(!t){closeList();continue;}
+    if(noteStart>=0&&i>=noteStart){
+      closeList();
+      if(!fnHeaderAdded){html+=`<div class="fn-sec-hd">📌 篇末注释对照（正文内点击蓝标数字可直接弹出）</div>`;fnHeaderAdded=true;}
+      html+=`<div class="fn-bottom-item">${inlineMd(t,false)}</div>`; continue;
+    }
+    if(/^#{1,4}\s+/.test(t)){closeList();zzExpectTrans=false;const lv=Math.min(4,(t.match(/^#+/)||["#"])[0].length+1);html+=`<h${lv}>${inlineMd(t.replace(/^#+\s+/,""),true)}</h${lv}>`;}
+    else if(/^>\s?/.test(t)){closeList();let qLines=[t.replace(/^>\s?/,"")];while(i+1<lines.length&&/^>\s?/.test(lines[i+1].trim())){i++;qLines.push(lines[i].trim().replace(/^>\s?/,""));}html+=`<blockquote class="rd-p${useCard?" zz-orig":""}" data-pidx="${pIdx++}">${qLines.map(x=>inlineMd(x,true)).join("<br>")}</blockquote>`;zzExpectTrans=true;}
+    else if(/^[-*•]\s+/.test(t)){if(!inList){html+="<ul>";inList=true;}html+=`<li class="rd-p" data-pidx="${pIdx++}">${inlineMd(t.replace(/^[-*•]\s+/,""),true)}</li>`;}
+    else if(/^---+$/.test(t)){closeList();zzExpectTrans=false;html+=`<hr style="border:none;border-top:1px dashed var(--bd);margin:14px 0">`;}
+    else{
+      closeList(); let clsExtra="";
+      if(useCard&&curBookId==="zizhitongjian"){
+        if(isZzYearLine(t)&&!zzExpectTrans){html+=`<div class="zz-year rd-p" data-pidx="${pIdx++}">📅 ${inlineMd(t,true)}</div>`;continue;}
+        if(zzExpectTrans||looksModernZh(t)){clsExtra=" zz-trans";zzExpectTrans=false;}else{clsExtra=" zz-orig";zzExpectTrans=true;}
+      }else if(useCard&&curBookId==="daodejing"){if(/^译[：:]|^译文[：:]/.test(t))clsExtra=" zz-trans";else if(/^原文[：:]/.test(t))clsExtra=" zz-orig";}
+      html+=`<p class="rd-p${clsExtra}" data-pidx="${pIdx++}">${inlineMd(t,true)}</p>`;
+    }
+  }
+  closeList(); return html;
+}
+
+async function loadChapter(idx,restorePct){
+  stopTTS(); const c=curChapters[idx]; if(!c)return;
+  curChapIdx=idx; findCursor=-1; clearSelection();
+  markVisited(curBookId,c.id); renderToc();
+  $("chapTitle").textContent=c.title;
+  $("chapSub").textContent=`${BOOKS[curBookId].short} · 正在加载...`;
+  $("articleBody").innerHTML=`<p style="color:var(--mu)">⏳ 正在读取章节内容...</p>`;
+  $("prevChapBtn").disabled=(idx<=0); $("nextChapBtn").disabled=(idx>=curChapters.length-1);
+  try{
+    let text="", cached=false;
+    if(c.content!==undefined){text=c.content;cached=true;}
+    else{const r=await fetchTextSmart(BOOKS[curBookId],c.path,`chap_v2_${curBookId}_${c.path}`);text=r.text;cached=r.cached;}
+    curChapText=text;
+    const pureBody=getCleanBodyText(0), words=pureBody.replace(/\s/g,"").length, mins=Math.max(1,Math.round(words/380));
+    $("chapSub").textContent=`${BOOKS[curBookId].short}${c.sub?" · "+c.sub:""} · 第 ${idx+1}/${curChapters.length} 节 · 正文 ${words} 字 · 约 ${mins} 分钟`;
+    $("cacheBadge").textContent=cached?"📦 本机已缓存":"🌐 在线加载(已缓存)";
+    $("articleBody").innerHTML=renderMarkdown(text);
+    setTimeout(()=>{setScrollTop(restorePct>0?Math.round(getScrollMax()*restorePct):0);lastY=getScrollTop();showBar();saveProgressNow();},50);
+  }catch(e){
+    $("articleBody").innerHTML=`<div style="color:#b91c1c;padding:12px">❌ 加载失败：${esc(e.message)} <button class="btn p" onclick="loadChapter(${idx},0)">重试</button></div>`;
+  }
+}
+function stepChap(d){const n=curChapIdx+d;if(n>=0&&n<curChapters.length)loadChapter(n,0);}
+
+/* ============ 免费离线语音听书（分段朗读，不耗任何 Token） ============ */
+let ttsPlaying=false, ttsQueue=[], ttsIdx=0;
+function stopTTS(){
+  ttsPlaying=false; ttsQueue=[]; ttsIdx=0;
+  try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
+  const b=$("ttsBtn"); if(b){b.textContent="🔊 听书";b.className="btn te";}
+}
+function speakNextChunk(){
+  if(!ttsPlaying||ttsIdx>=ttsQueue.length){stopTTS();return;}
+  const u=new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+  u.lang="zh-CN"; u.rate=cfg.ttsRate||1;
+  u.onend=()=>{if(ttsPlaying){ttsIdx++;speakNextChunk();}};
+  u.onerror=()=>{stopTTS();};
+  window.speechSynthesis.speak(u);
+}
+function startTTSFromText(txt){
+  if(!window.speechSynthesis)return toast("当前浏览器不支持语音朗读");
+  stopTTS();
+  const clean=String(txt||"").replace(/[#>*`]/g," ").trim(); if(!clean)return toast("暂无可朗读文本");
+  const segs=[];
+  clean.split(/\n+/).forEach(p=>{
+    const s=p.trim(); if(!s)return;
+    for(let i=0;i<s.length;i+=160) segs.push(s.slice(i,i+160));
+  });
+  ttsQueue=segs; ttsIdx=0; ttsPlaying=true;
+  $("ttsBtn").textContent="⏹ 停听"; $("ttsBtn").className="btn w";
+  speakNextChunk();
+}
+function toggleTTS(){if(ttsPlaying)stopTTS();else startTTSFromText(getCleanBodyText(0));}
+function speakSelected(){const t=getSelectedText();if(t)startTTSFromText(t);}
+function cycleTtsRate(){
+  const rs=[1,1.25,1.5,0.85], nxt=rs[(rs.indexOf(cfg.ttsRate||1)+1)%rs.length];
+  cfg.ttsRate=nxt; saveCfg(); $("ttsRateBtn").textContent=nxt+"x";
+  if(ttsPlaying){const curI=ttsIdx, q=ttsQueue.slice();stopTTS();ttsQueue=q;ttsIdx=curI;ttsPlaying=true;$("ttsBtn").textContent="⏹ 停听";$("ttsBtn").className="btn w";speakNextChunk();}
+}
+
+/* ============ 章内搜词定位 ============ */
+function findInChapter(dir){
+  const q=($("rdFindInp").value||"").trim().toLowerCase(); if(!q)return toast("请输入要搜的词");
+  const ps=[...$("articleBody").querySelectorAll(".rd-p")];
+  ps.forEach(p=>p.classList.remove("find-hit"));
+  const hits=ps.filter(p=>(p.textContent||"").toLowerCase().includes(q));
+  if(!hits.length)return toast(`本章未找到「${q}」`);
+  if(q!==findLastQ){findCursor=-1;findLastQ=q;}
+  findCursor=(findCursor+(dir||1)+hits.length)%hits.length;
+  const target=hits[findCursor];
+  target.classList.add("find-hit");
+  target.scrollIntoView({behavior:"smooth",block:"center"});
+  toast(`第 ${findCursor+1}/${hits.length} 处匹配`);
+}
+
+/* ============ 原版交互站 ============ */
+let origCurIdx=0, origResolved=[];
+async function probeUrlOk(u){try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),3500);const r=await fetch(u,{method:"HEAD",signal:ctl.signal});clearTimeout(tm);return r.ok;}catch(e){return false;}}
+async function openOrigSite(){
+  const sites=BOOK_SITES[curBookId]||[]; if(!sites.length)return toast("暂无预设外部站");
+  const owner=(cfg.owner||"gunian1011").trim();
+  origResolved=sites.map(s=>({...s,resolvedUrl:s.url,isOwn:false})); origCurIdx=0; selectOrigSite(0);
+  $("origSiteModal").classList.remove("hidden"); syncScrollLock(); syncBackGuard();
+  for(let i=0;i<origResolved.length;i++){
+    const s=origResolved[i];
+    if(s.localFile&&await probeUrlOk(s.localFile)){s.resolvedUrl=new URL(s.localFile,location.href).href;s.isOwn=true;}
+    else if(s.ownPath&&owner){const u=`https://${owner}.github.io/${s.ownPath}`;if(await probeUrlOk(u)){s.resolvedUrl=u;s.isOwn=true;}}
+  }
+  if(origResolved[origCurIdx]&&origResolved[origCurIdx].isOwn)selectOrigSite(origCurIdx); else renderOrigTabs();
+}
+function closeOrigModal(){$("origSiteModal").classList.add("hidden");$("origFrame").src="about:blank";syncScrollLock();syncBackGuard();}
+function renderOrigTabs(){const cur=origResolved[origCurIdx]||origResolved[0];$("origSiteTabs").innerHTML=origResolved.map((s,i)=>`<button class="btn ${i===origCurIdx?"am":""}" onclick="selectOrigSite(${i})">${esc(s.name)}${s.isOwn?" (自有)":""}</button>`).join("")+`<span style="font-size:11.5px;color:#92400e;margin-left:auto">${cur&&cur.isOwn?"✅ 已切到你的 GitHub 仓库":esc(cur?cur.tip:"")}</span>`;}
+function selectOrigSite(i){const s=origResolved[i];if(!s)return;origCurIdx=i;$("origSiteTitle").textContent="🗺️ "+BOOKS[curBookId].short+" · "+s.name;$("origExtLink").href=s.resolvedUrl;$("origFrame").src=s.resolvedUrl;renderOrigTabs();}
+
+/* ============ 进度记忆 & 书签 & 段落选中 ============ */
+function saveProgressNow(){const c=curChapters[curChapIdx];if(!c)return;const p=getProg();p[curBookId]={bookId:curBookId,chapIdx:curChapIdx,chapTitle:c.title,scrollPct:Math.max(0,Math.min(1,getScrollTop()/getScrollMax())),updatedAt:Date.now()};setProg(p);}
+function resumeLast(){const entries=Object.values(getProg()).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));if(!entries.length)return toast("暂无阅读进度记录");const top=entries[0];switchBook(top.bookId,top.chapIdx,top.scrollPct);if(isMobile())togToc(false);}
+function addBookmarkHere(){const c=curChapters[curChapIdx];if(!c)return;const pct=Math.max(0,Math.min(1,getScrollTop()/getScrollMax())),ex=getSelectedText().slice(0,90)||c.title,note=prompt("书签备注：",ex);if(note===null)return;const l=getBms();l.unshift({id:"bm_"+Date.now(),bookId:curBookId,bookTitle:BOOKS[curBookId].short,chapIdx:curChapIdx,chapTitle:c.title,scrollPct:pct,excerpt:note||ex,createdAt:new Date().toLocaleString()});setBms(l);toast("🔖 书签已保存");}
+function openBookmarks(){const l=getBms();$("bmList").innerHTML=l.length?l.map((b,i)=>`<div style="border:1px solid var(--bd);border-radius:8px;padding:9px 11px;display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="cursor:pointer;flex:1" onclick="cls('bmModal');switchBook('${esc(b.bookId)}',${b.chapIdx},${b.scrollPct||0})"><strong>📖 ${esc(b.bookTitle)} · ${esc(b.chapTitle)}</strong><div style="font-size:12px;color:var(--mu);margin-top:3px">${esc(b.excerpt)} · ${Math.round((b.scrollPct||0)*100)}% · ${esc(b.createdAt||"")}</div></div><button class="btn w" onclick="delBm(${i})">删</button></div>`).join(""):`<div style="color:var(--mu);font-size:13px">暂无书签</div>`;$("bmModal").classList.remove("hidden");syncScrollLock();syncBackGuard();}
+function delBm(i){const l=getBms();l.splice(i,1);setBms(l);openBookmarks();}
+
+function getSelectedText(){if(selCustomText)return selCustomText;return [...selParaIdxs].sort((a,b)=>a-b).map(idx=>{const el=$("articleBody").querySelector(`.rd-p[data-pidx="${idx}"]`);return el?el.textContent.replace(/^(原文|白话)\s*/,"").trim():"";}).filter(Boolean).join("\n");}
+function updateSelBar(){const t=getSelectedText(),bar=$("selBar");if(!t){bar.classList.add("hidden");return;}$("selCountTxt").textContent=`已选 ${t.length} 字`;bar.classList.remove("hidden");}
+function clearSelection(){selParaIdxs.clear();selCustomText="";document.querySelectorAll(".rd-p.sel").forEach(el=>el.classList.remove("sel"));try{window.getSelection().removeAllRanges();}catch(e){}updateSelBar();}
+$("articleBody").addEventListener("click",e=>{
+  if(e.target.closest(".fn-ref"))return;
+  const winSel=String(window.getSelection?window.getSelection():"").trim();if(winSel.length>=4){selCustomText=winSel;updateSelBar();return;}
+  const p=e.target.closest(".rd-p");if(!p)return; selCustomText="";
+  const idx=Number(p.getAttribute("data-pidx"));
+  if(selParaIdxs.has(idx)){selParaIdxs.delete(idx);p.classList.remove("sel");}else{selParaIdxs.add(idx);p.classList.add("sel");}
+  updateSelBar();
+});
+document.addEventListener("mouseup",()=>{const w=String(window.getSelection?window.getSelection():"").trim();if(w.length>=4){selCustomText=w;updateSelBar();}});
+
+/* ============ AI 配置 + 与台账网络插件同步 ============ */
+const OFFICIAL_LIST=['https://generativelanguage.googleapis.com','https://api.openai.com','https://api.meta.ai','https://api.deepseek.com','https://open.bigmodel.cn','https://dashscope.aliyuncs.com','https://api.moonshot.cn','https://api.siliconflow.cn'];
+const isDomesticHost=u=>/deepseek\.com|bigmodel\.cn|aliyuncs\.com|moonshot\.cn|siliconflow\.cn/i.test(String(u||""));
+function isOfficialUrl(u){const x=String(u||"").trim().toLowerCase();return !x||OFFICIAL_LIST.some(o=>x.indexOf(o)===0);}
+function rdInferProv(mod){const m=String(mod||"").trim();if(/^(gpt-|o[134]-)/i.test(m))return{prov:"chatgpt",url:""};if(/^gemini-/i.test(m))return{prov:"gemini",url:""};if(/^muse-/i.test(m))return{prov:"openai",url:"https://api.meta.ai/v1"};if(/^deepseek-/i.test(m))return{prov:"openai",url:"https://api.deepseek.com/v1"};if(/^glm-/i.test(m))return{prov:"openai",url:"https://open.bigmodel.cn/api/paas/v4"};if(/^qwen/i.test(m))return{prov:"openai",url:"https://dashscope.aliyuncs.com/compatible-mode/v1"};if(/^kimi|moonshot/i.test(m))return{prov:"openai",url:"https://api.moonshot.cn/v1"};return{prov:"openai",url:""};}
+function rdBucket(prov,url){if(prov==="gemini")return"gemini";if(prov==="chatgpt")return"chatgpt";try{return new URL(url).host||"openai";}catch(e){return"openai";}}
+function getAiCfg(){try{const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}"),prov=c.prov||"gemini",mod=(c.mod||"gemini-3.8-flash").trim(),url=(c.url||rdInferProv(mod).url||"").trim().replace(/\/$/,""),bucket=rdBucket(prov,url),key=((c.keys&&c.keys[bucket])||c.key||"").trim();return{prov,mod,url,key,aiProxy:String(c.aiProxy||"").trim(),bucket};}catch(e){return{prov:"gemini",mod:"gemini-3.8-flash",url:"",key:"",aiProxy:"",bucket:"gemini"};}}
+function applyProxy(ep,px,prov){if(!px||(prov==="openai"&&isDomesticHost(ep)))return ep;if(px.includes("{url}"))return px.replace("{url}",encodeURIComponent(ep));if(/url=$/i.test(px))return px+encodeURIComponent(ep);const b=px.replace(/\/+$/,"");if(prov==="gemini")return ep.replace("https://generativelanguage.googleapis.com",b+"/gemini");if(prov==="chatgpt")return ep.replace("https://api.openai.com",b+"/openai");return b+"/?url="+encodeURIComponent(ep);}
+function readLpxStore(){try{return JSON.parse(localStorage.getItem("sop_lpx_v3")||"{}");}catch(e){return {};}}
+function renderRdLpxBar(){
+  const bar=$("rdLpxBar"),c=getAiCfg(),s=readLpxStore(),cloudOn=!!(c.aiProxy||(c.url&&!isOfficialUrl(c.url))),hasCloud=!!(s.cloud&&(s.cloud.url||s.cloud.aiProxy));
+  bar.innerHTML=`<span style="font-weight:700;color:${cloudOn?"#b45309":"#047857"}">${cloudOn?"☁️ 云端接口 · "+(c.url||c.aiProxy):"🏠 本机网络直连"}</span><span style="flex:1"></span><button type="button" class="btn ${cloudOn?"":"te"}" style="padding:3px 8px;font-size:11.5px" onclick="rdSwitchNet('local')">🏠 本机网络</button>`+(hasCloud?`<button type="button" class="btn ${cloudOn?"am":""}" style="padding:3px 8px;font-size:11.5px" onclick="rdSwitchNet('cloud')">☁️ 云端接口</button>`:`<span style="font-size:11px;color:var(--mu)">（与台账共用）</span>`);
+}
+function rdSwitchNet(mode){
+  let c={};try{c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");}catch(e){}
+  const s=readLpxStore();
+  if(mode==="cloud"){if(!s.cloud)return toast("台账尚未保存云端配置");c.prov=s.cloud.url&&!isOfficialUrl(s.cloud.url)?(s.cloud.prov||"openai"):(s.cloud.prov||c.prov||"gemini");c.url=s.cloud.url||"";c.aiProxy=s.cloud.aiProxy||"";if(s.cloud.mod)c.mod=s.cloud.mod;if(s.cloud.key)c.key=s.cloud.key;}
+  else{const loc=s.local||{},mod=loc.mod||c.mod||"gemini-3.8-flash",inf=rdInferProv(mod);c.prov=loc.prov||inf.prov||"gemini";c.mod=mod;c.url=(c.prov==="openai"&&isOfficialUrl(loc.url||inf.url))?(loc.url||inf.url):"";if(loc.key!==undefined)c.key=loc.key;c.aiProxy="";}
+  localStorage.setItem("sop_gai_cfg",JSON.stringify(c)); openRdAiCfg(); renderAiMsgs(); toast(mode==="cloud"?"☁️ 已切到云端接口":"🏠 已切到本机网络");
+}
+function openRdAiCfg(){const c=getAiCfg();renderRdLpxBar();$("rdModSel").innerHTML=RD_MOD_GROUPS.map(g=>`<optgroup label="${esc(g.label)}">${g.items.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</optgroup>`).join("")+`<option value="">自定义模型...</option>`;$("rdProv").value=c.prov;$("rdMod").value=c.mod;$("rdUrl").value=c.url;$("rdProxy").value=c.aiProxy;$("rdTestMsg").classList.add("hidden");rdTogProv(false);$("rdAiCfgM").classList.remove("hidden");syncScrollLock();syncBackGuard();}
+function rdSyncKey(){const p=$("rdProv").value,u=$("rdUrl").value.trim().replace(/\/$/,""),b=rdBucket(p,u);try{const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");$("rdKey").value=(c.keys&&c.keys[b]!==undefined)?c.keys[b]:((c.prov===p&&c.key)?c.key:"");}catch(e){}}
+function rdQuickProv(p){$("rdProv").value=p;rdTogProv(true);}
+function rdPresetUrl(u,m){$("rdProv").value="openai";$("rdUrl").value=u;if(m)$("rdMod").value=m;rdTogProv(false);rdSyncKey();}
+function rdOnModSel(v){if(!v)return;$("rdMod").value=v;const inf=rdInferProv(v);$("rdProv").value=inf.prov;if(inf.url)$("rdUrl").value=inf.url;rdTogProv(false);rdSyncKey();}
+function rdTogProv(reset){const p=$("rdProv").value;$("rdUrlBox").classList.toggle("hidden",p!=="openai");if(reset){const def=p==="chatgpt"?"gpt-4o":(p==="gemini"?"gemini-3.8-flash":"deepseek-flash");$("rdMod").value=def;const inf=rdInferProv(def);if(inf.url)$("rdUrl").value=inf.url;}$("rdProxyBox").classList.toggle("hidden",p==="openai"&&isDomesticHost($("rdUrl").value));const cur=$("rdMod").value.trim(),sel=$("rdModSel");sel.value=[...sel.options].some(o=>o.value===cur)?cur:"";rdSyncKey();}
+function rdSaveAi(){let c={};try{c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");}catch(e){}const prov=$("rdProv").value,mod=$("rdMod").value.trim(),url=$("rdUrl").value.trim().replace(/\/$/,""),key=$("rdKey").value.trim(),aiProxy=$("rdProxy").value.trim();if(!mod)return toast("请填写模型 ID");const keys=c.keys||{};keys[rdBucket(prov,url)]=key;localStorage.setItem("sop_gai_cfg",JSON.stringify({prov,mod,url,key,aiProxy,keys}));cls("rdAiCfgM");renderAiMsgs();toast(`✅ 已切换为 ${mod}`);}
+async function rdTestAi(){const m=$("rdTestMsg"),b=$("rdTestBtn"),prov=$("rdProv").value,mod=$("rdMod").value.trim(),url=$("rdUrl").value.trim().replace(/\/$/,""),key=$("rdKey").value.trim(),aiProxy=$("rdProxy").value.trim();if(!key)return alert("请先填入 API Key");b.disabled=true;m.className="";m.style.cssText="display:block;background:#e0f2fe;color:#0369a1;padding:7px 10px;border-radius:6px";m.textContent="⏳ 测试连接中（12s超时）...";const t0=Date.now(),ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);try{await callPlainOnce("回复 OK",{prov,mod,url,key,aiProxy},ctl.signal);clearTimeout(tm);m.style.cssText="display:block;background:#dcfce7;color:#166534;padding:7px 10px;border-radius:6px";m.textContent=`✅ 连接成功！耗时 ${Date.now()-t0}ms`;}catch(e){clearTimeout(tm);m.style.cssText="display:block;background:#fee2e2;color:#991b1b;padding:7px 10px;border-radius:6px";m.textContent=`❌ 失败：${e.name==="AbortError"?"超时，请检查VPN或切「☁️ 云端接口」":e.message}`;}finally{b.disabled=false;}}
+
+/* ============ AI 精读（智能省流 + 结构化卡片 + 深度认知） ============ */
+function inferSecType(t){t=String(t||"");if(/深度|认知|延伸|洞察|思考|本质|规律/.test(t))return"deep";if(/原文|背景|直译|释义|核心/.test(t))return"orig";if(/造纸|车间|工艺|现场|工厂|班组/.test(t))return"paper";if(/生活|例子|职场|案例|对照|故事/.test(t))return"life";if(/怎么|行动|建议|步骤|落地|执行|提升/.test(t))return"act";if(/误区|风险|坑|注意|警惕|防/.test(t))return"warn";return"orig";}
+function cleanItemLine(s){return String(s||"").replace(/\\n/g,"\n").replace(/\\"/g,'"').replace(/\r/g,"").replace(/^[\s•·*+\-]+/,"").replace(/^\d{1,2}[.、)）]\s*/,"").replace(/#{1,6}\s*/g,"").trim();}
+function formatInlineBold(s){return esc(s).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/`([^`]+)`/g,"<code>$1</code>");}
+function unescJsonStr(s){return String(s||"").replace(/\\"/g,'"').replace(/\\n/g,"\n").replace(/\\t/g," ").replace(/\\\\/g,"\\");}
+function hasBrokenJsonInStruct(st){return !!(st&&Array.isArray(st.sections)&&st.sections.some(s=>(s.items||[]).some(it=>/^"(?:sections|title|type|items|conclusion)"\s*:|^[\{\}\[\],]+$/.test(String(it||"").trim()))));}
+function extractPartialJsonStruct(raw){
+  let conclusion=""; const cm=raw.match(/"conclusion"\s*:\s*"((?:[^"\\]|\\.)*)"/); if(cm)conclusion=cleanItemLine(unescJsonStr(cm[1]));
+  const sections=[], secSplit=raw.split(/\{\s*(?="(?:type|title|items)"\s*:)/);
+  for(let i=1;i<secSplit.length;i++){
+    const blk=secSplit[i], tm=blk.match(/"title"\s*:\s*"((?:[^"\\]|\\.)*)"/), tpm=blk.match(/"type"\s*:\s*"([^"]*)"/), im=blk.match(/"items"\s*:\s*\[([\s\S]*?)(?:\]|$)/), title=tm?cleanItemLine(unescJsonStr(tm[1])):"", items=[];
+    if(im){const re=/\"((?:[^\"\\]|\\.)*)\"/g;let m;while((m=re.exec(im[1]))!==null){const v=cleanItemLine(unescJsonStr(m[1]));if(v)items.push(v);}}
+    if(title&&items.length){const vt=["orig","life","paper","act","deep","warn"];sections.push({type:(tpm&&vt.includes(tpm[1]))?tpm[1]:inferSecType(title),title,items});}
+  }
+  return (conclusion||sections.length)?{title:"",conclusion,sections}:null;
+}
+function parseReaderStruct(rawTxt){
+  const raw=String(rawTxt||"").replace(/\r/g,"").replace(/^```(?:json|markdown)?\s*/i,"").replace(/```$/i,"").trim();
+  const tryJson=s=>{try{return JSON.parse(s);}catch(e){}const fi=s.search(/\{/),li=s.lastIndexOf("}");if(fi>=0&&li>fi){try{return JSON.parse(s.slice(fi,li+1).replace(/,\s*([}\]])/g,"$1"));}catch(e){}}return null;};
+  const obj=tryJson(raw);
+  if(obj&&(obj.conclusion||Array.isArray(obj.sections))){
+    const vt=["orig","life","paper","act","deep","warn"];
+    return{title:cleanItemLine(obj.title||""),conclusion:cleanItemLine(obj.conclusion||obj.summary||""),sections:(Array.isArray(obj.sections)?obj.sections:[]).map(sec=>{const st=cleanItemLine(sec&&sec.title)||"要点";return{type:vt.includes(sec&&sec.type)?sec.type:inferSecType(st),title:st,items:(Array.isArray(sec&&sec.items)?sec.items:[]).map(cleanItemLine).filter(Boolean)};}).filter(s=>s.items.length)};
+  }
+  if(/^\s*[\{\[]|"(?:sections|conclusion|items|title|type)"\s*:/m.test(raw)){const ext=extractPartialJsonStruct(raw);if(ext)return ext;}
+  const lines=raw.split("\n").map(x=>x.trim()).filter(Boolean).filter(x=>!/^"(?:sections|title|type|items|conclusion)"\s*:|^[\{\}\[\],]+$/.test(x));
+  let conclusion="", sections=[], curSec=null;
+  const pushSec=t=>{curSec={type:inferSecType(t),title:cleanItemLine(t).replace(/\*\*/g,"")||"精读要点",items:[]};sections.push(curSec);};
+  for(const ln of lines){
+    if(/^#{1,6}\s+/.test(ln)||/^(?:[一二三四五六七八九十]+[、.]|\d+[.、])\s*\*\*[^*]+\*\*[:：]?$/.test(ln)){pushSec(ln);continue;}
+    const clean=cleanItemLine(ln);if(!clean)continue;
+    if(!curSec&&!conclusion&&lines.length>2){conclusion=clean.replace(/\*\*/g,"");continue;}
+    if(!curSec)pushSec("精读要点"); curSec.items.push(clean);
+  }
+  return {title:"",conclusion,sections:sections.filter(s=>s.items.length)};
+}
+function renderAiStructHtml(st){
+  if(!st)return "";
+  return (st.conclusion?`<div class="ai-concl">💡 ${formatInlineBold(st.conclusion)}</div>`:"")+(st.sections||[]).map(s=>`<div class="ai-sec ${esc(s.type||"orig")}"><div class="ai-sec-t">${esc(s.title)}</div><ul class="ai-ul">${s.items.map(it=>`<li>${formatInlineBold(it)}</li>`).join("")}</ul></div>`).join("");
+}
+function structToPlainText(st,fb){
+  if(!st||(!st.conclusion&&!(st.sections||[]).length))return String(fb||"").replace(/\*\*/g,"");
+  const out=[]; if(st.conclusion)out.push("【核心结论】\n"+st.conclusion.replace(/\*\*/g,""));
+  (st.sections||[]).forEach(s=>out.push(`【${s.title}】\n`+s.items.map((x,i)=>`${i+1}. ${x.replace(/\*\*/g,"")}`).join("\n")));
+  return out.join("\n\n");
+}
+
+function getAiHistKey(){const c=curChapters[curChapIdx];return `${curBookId}|${c?c.id:"0"}`;}
+function loadAiMsgs(){try{const all=JSON.parse(localStorage.getItem(LS_AI)||"{}");return all[getAiHistKey()]||[];}catch(e){return [];}}
+function saveAiMsgs(list){try{const all=JSON.parse(localStorage.getItem(LS_AI)||"{}");all[getAiHistKey()]=list.slice(-24);localStorage.setItem(LS_AI,JSON.stringify(all));}catch(e){}}
+function clearAiMsgs(){saveAiMsgs([]);renderAiMsgs();}
+
+function renderAiMsgs(){
+  const ac=getAiCfg(), pxTag=(ac.aiProxy&&(ac.prov!=="openai"||!isDomesticHost(ac.url)))?"·代理":((ac.url&&!isOfficialUrl(ac.url))?"·中转":"");
+  $("aiModelLbl").textContent=`模型：${ac.mod}${pxTag} ${ac.key?"(已就绪)":"(未填Key)"}`;
+  const list=loadAiMsgs(), box=$("aiMsgs");
+  if(!list.length){box.innerHTML=`<div class="amsg" style="color:var(--mu)">点击上方模式即可解析（自动去注释省流）。追问时自动承接上轮要点，不再重复传全文！</div>`;return;}
+  box.innerHTML=list.map((m,i)=>{
+    if(m.role==="user")return `<div class="amsg user">${esc(m.text)}</div>`;
+    let st=m.struct; if(!st||hasBrokenJsonInStruct(st))st=parseReaderStruct(m.raw||m.text);
+    const body=(st&&(st.conclusion||(st.sections&&st.sections.length)))?renderAiStructHtml(st):`<div style="white-space:pre-wrap">${esc(String(m.text||"").replace(/\*\*/g,""))}</div>`;
+    return `<div class="amsg">${body}<div class="amsg-act"><button class="btn" style="padding:3px 7px" onclick="copyAiMsg(${i})">📋 复制</button><button class="btn p" style="padding:3px 8px" onclick="saveAiToReadingMem(${i},1)">💾 原文+解析存记忆</button><button class="btn te" style="padding:3px 8px" onclick="saveAiToReadingMem(${i},0)">💾 仅存解析</button></div></div>`;
+  }).join("");
+  box.scrollTop=box.scrollHeight;
+}
+function copyAiMsg(idx){const m=loadAiMsgs()[idx];if(!m)return;const st=(!m.struct||hasBrokenJsonInStruct(m.struct))?parseReaderStruct(m.raw||m.text):m.struct;const txt=structToPlainText(st,m.text);navigator.clipboard?.writeText(txt).then(()=>toast("📋 已复制")).catch(()=>alert(txt));}
+function togAiDrawer(force){const d=$("aiDrawer"),show=typeof force==="boolean"?force:d.classList.contains("hidden");d.classList.toggle("hidden",!show);document.documentElement.classList.toggle("drawer-open",show);document.body.classList.toggle("drawer-open",show);if(show)renderAiMsgs();syncScrollLock();syncBackGuard();}
+function setQuote(txt,mode){
+  activeQuoteText=String(txt||"").trim(); activeQuoteMode=mode||"chap";
+  const qb=$("aiQuoteBox"), qt=$("aiQuoteTxt");
+  if(activeQuoteText){
+    quoteExpanded=false;
+    $("aiQuoteHead").textContent=activeQuoteMode==="sel"?`📌 已选片段（${activeQuoteText.length}字）`:`📌 本章正文（${activeQuoteText.length}字 · 已去注释 · 追问省流）`;
+    $("aiQuoteArrow").textContent="展开原文 ▾"; qt.textContent=activeQuoteText.slice(0,900)+(activeQuoteText.length>900?"...":"");
+    qt.classList.add("hidden"); qb.classList.remove("hidden");
+  }else qb.classList.add("hidden");
+}
+function togQuoteExpand(){quoteExpanded=!quoteExpanded;$("aiQuoteTxt").classList.toggle("hidden",!quoteExpanded);$("aiQuoteArrow").textContent=quoteExpanded?"收起 ▲":"展开原文 ▾";}
+function openAiWithChapter(){setQuote(getCleanBodyText(2600),"chap");togAiDrawer(true);runAiMode("growth");}
+function askAiSelection(mode){const txt=getSelectedText();if(!txt)return toast("请先选择一段文字");setQuote(txt,"sel");togAiDrawer(true);runAiMode(mode);}
+
+function buildPrompt(mode,userFollow){
+  const book=BOOKS[curBookId].short, chap=curChapters[curChapIdx]?.title||"";
+  const srcText=activeQuoteText||getCleanBodyText(2600);
+  const jsonRule=`\n只输出纯JSON对象(字符串内用中文引号“”):{"title":"主题","conclusion":"一句话核心","sections":[{"type":"orig|life|paper|act|deep|warn","title":"标题","items":["条1","条2"]}]}`;
+  if(userFollow){
+    const hist=loadAiMsgs().filter(x=>x.role==="ai");
+    const lastAi=hist.length?hist[hist.length-1]:null;
+    if(lastAi&&(activeQuoteMode==="chap"||srcText.length>500)){
+      return `陪读《${book}·${chap}》。上轮精读要点：\n${String(lastAi.text||"").slice(0,550)}\n追问：${userFollow}\n请精炼回答并含deep深度洞察。${jsonRule}`;
+    }
+    return `陪读《${book}·${chap}》。原文：\n"""\n${srcText.slice(0,1200)}\n"""\n追问：${userFollow}\n请精炼回答并含deep深度洞察。${jsonRule}`;
+  }
+  if(mode==="life") return `用大白话精讲《${book}·${chap}》(纯生活智慧不提造纸)：1.orig直译背景 2.life生活例子 3.warn易踩误区 4.deep AI深度认知(底层规律与人性本质)。${jsonRule}\n原文：\n"""\n${srcText}\n"""`;
+  if(mode==="paper") return `你是造纸厂工艺总工兼经典老师，把《${book}·${chap}》映射到造纸实战：1.orig精义 2.paper车间真实场景 3.act可落地管理/工艺动作 4.warn忌讳 5.deep AI深度认知(系统与博弈本质)。${jsonRule}\n原文：\n"""\n${srcText}\n"""`;
+  return `把《${book}·${chap}》转化为实战能力：1.orig底层逻辑 2.life生活例子 3.paper造纸/职场例子 4.act今后怎么做(3条具体动作) 5.warn误区 6.deep AI深度认知与历史现实延伸。${jsonRule}\n原文：\n"""\n${srcText}\n"""`;
+}
+
+async function callPlainOnce(prompt,cfgOv,extSig){
+  const ac=cfgOv||getAiCfg(); if(!ac.key)throw new Error("请点右上「🔑 换模型」填好 API Key");
+  let ep="",body={}; const hdr={"Content-Type":"application/json"};
+  if(ac.prov==="gemini"){ep=applyProxy(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ac.mod)}:generateContent?key=${encodeURIComponent(ac.key)}`,ac.aiProxy,ac.prov);body={contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.35,maxOutputTokens:8192}};}
+  else{const base=ac.prov==="chatgpt"?"https://api.openai.com/v1":ac.url;ep=applyProxy(`${base}/chat/completions`,ac.aiProxy,ac.prov);hdr["Authorization"]="Bearer "+ac.key;body={model:ac.mod,temperature:0.35,max_tokens:4096,messages:[{role:"user",content:prompt}]};}
+  const r=await fetch(ep,{method:"POST",headers:hdr,body:JSON.stringify(body),signal:extSig||(aiAbortCtl?aiAbortCtl.signal:undefined)});
+  if(!r.ok)throw new Error(`HTTP ${r.status}`);
+  const d=await r.json();
+  return ac.prov==="gemini"?(d.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join(""):(d.choices?.[0]?.message?.content||"");
+}
+async function streamAiCall(prompt,onDelta){
+  const ac=getAiCfg(); if(!ac.key)throw new Error("请点右上「🔑 换模型」填好 API Key");
+  aiAbortCtl=new AbortController();
+  const sendOnce=async(useJson)=>{
+    let ep="",body={}; const hdr={"Content-Type":"application/json"};
+    if(ac.prov==="gemini"){ep=applyProxy(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ac.mod)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(ac.key)}`,ac.aiProxy,ac.prov);const gc={temperature:0.35,maxOutputTokens:8192};if(useJson)gc.responseMimeType="application/json";body={contents:[{parts:[{text:prompt}]}],generationConfig:gc};}
+    else{const base=ac.prov==="chatgpt"?"https://api.openai.com/v1":ac.url;ep=applyProxy(`${base}/chat/completions`,ac.aiProxy,ac.prov);hdr["Authorization"]="Bearer "+ac.key;body={model:ac.mod,stream:true,temperature:0.35,max_tokens:4096,messages:[{role:"user",content:prompt}]};}
+    const r=await fetch(ep,{method:"POST",headers:hdr,body:JSON.stringify(body),signal:aiAbortCtl.signal});
+    if(!r.ok)throw Object.assign(new Error(`HTTP ${r.status}`),{status:r.status});
+    const reader=r.body.getReader(),dec=new TextDecoder(); let buf="",full="";
+    while(true){
+      const{done,value}=await reader.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});const lines=buf.split(/\r?\n/);buf=lines.pop();
+      for(const ln of lines){
+        const t=ln.trim();if(!t.startsWith("data:"))continue;const p=t.slice(5).trim();if(!p||p==="[DONE]")continue;
+        try{const j=JSON.parse(p);const d=ac.prov==="gemini"?((j.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join("")):(j.choices?.[0]?.delta?.content||"");if(d){full+=d;onDelta(full);}}catch(e){}
+      }
+    }
+    return full;
+  };
+  try{return await sendOnce(true);}catch(e){if(e&&e.name==="AbortError")throw e;if(e&&e.status===400&&ac.prov==="gemini")return await sendOnce(false);return await callPlainOnce(prompt,ac);}
+}
+function abortAi(){if(aiAbortCtl){try{aiAbortCtl.abort();}catch(e){}}}
+async function executeAi(label,prompt,quoteSnap){
+  const list=loadAiMsgs();list.push({role:"user",text:label});saveAiMsgs(list);renderAiMsgs();
+  const box=$("aiMsgs"),live=document.createElement("div");live.className="amsg";live.textContent="⏳ 正在思考...";box.appendChild(live);box.scrollTop=box.scrollHeight;
+  $("aiSendBtn").disabled=true;$("aiStopBtn").classList.remove("hidden");
+  try{
+    const ans=await streamAiCall(prompt,txt=>{const st=parseReaderStruct(txt);if(st&&(st.conclusion||(st.sections&&st.sections.length)))live.innerHTML=renderAiStructHtml(st);else live.innerHTML=`<div style="color:var(--mu);font-size:12.5px">⏳ 正在生成结构化卡片...（已收 ${txt.length} 字）</div>`;box.scrollTop=box.scrollHeight;});
+    const st=parseReaderStruct(ans), next=loadAiMsgs();
+    next.push({role:"ai",text:structToPlainText(st,ans),raw:ans,struct:st,quote:quoteSnap||""});saveAiMsgs(next);renderAiMsgs();
+  }catch(e){
+    live.style.color="#b91c1c";live.innerHTML=e.name==="AbortError"?"⏹ 已手动停止":`❌ 请求失败：${esc(e.message)} <button class="btn a" style="padding:2px 8px;margin-left:6px" onclick="openRdAiCfg()">🔑 换模型/切云端</button>`;
+  }finally{aiAbortCtl=null;$("aiSendBtn").disabled=false;$("aiStopBtn").classList.add("hidden");}
+}
+function runAiMode(mode){if(!activeQuoteText&&!curChapText)return toast("请先打开一章");if(!activeQuoteText)setQuote(getCleanBodyText(2600),"chap");const labels={life:"🌱 请用生活例子通俗精讲这段内容",paper:"🏭 请映射到造纸工艺与现场管理",growth:"🚀 请总结道理并给出能力提升行动建议"};executeAi(labels[mode],buildPrompt(mode,""),activeQuoteText);}
+function sendAiFollowup(){const q=$("aiInput").value.trim();if(!q)return;$("aiInput").value="";executeAi(q,buildPrompt("follow",q),activeQuoteText);}
+function quickFollow(q){if(!activeQuoteText&&!curChapText)return toast("请先打开一章");if(!activeQuoteText)setQuote(getCleanBodyText(2600),"chap");executeAi(q,buildPrompt("follow",q),activeQuoteText);}
+
+function writeReadingMemory(title,cat,content,quote){
+  let list=[];try{list=JSON.parse(localStorage.getItem(MEM_KEY)||"[]");}catch(e){}
+  const d=new Date(),dt=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  list.unshift({id:"rmem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),scope:"reading",book:BOOKS[curBookId].short,chapter:curChapters[curChapIdx]?.title||"",title,cat,date:dt,pin:false,quote:quote||"",content,updatedAt:Date.now()});
+  localStorage.setItem(MEM_KEY,JSON.stringify(list));toast("✅ 已存入「记忆本 → 📖 阅读记忆」");
+}
+function saveSelectionQuote(){const txt=getSelectedText();if(!txt)return toast("请先选中段落");const book=BOOKS[curBookId].short,chap=curChapters[curChapIdx]?.title||"";writeReadingMemory(`${book}·${chap.slice(0,18)}`,book,`【原文摘录】\n${txt}`,txt);}
+function saveAiToReadingMem(idx,withQuote){const m=loadAiMsgs()[idx];if(!m)return;const book=BOOKS[curBookId].short,chap=curChapters[curChapIdx]?.title||"",st=(!m.struct||hasBrokenJsonInStruct(m.struct))?parseReaderStruct(m.raw||m.text):m.struct,cleanAns=structToPlainText(st,m.text);writeReadingMemory(`${book}·${chap.slice(0,18)}`,book,(withQuote&&m.quote)?`【经典原文】\n${m.quote.slice(0,800)}\n\n${cleanAns}`:cleanAns,m.quote||"");}
+
+/* ============ 主题 / 样式 / 设置 / 导入 ============ */
+function setReadStyle(st){cfg.readStyle=st;saveCfg();applyPrefs();if(curChapText)$("articleBody").innerHTML=renderMarkdown(curChapText);}
+function applyPrefs(){
+  document.documentElement.style.setProperty("--fs",cfg.fs+"px");
+  const c=[]; if(cfg.theme==="night")c.push("th-night");else if(cfg.theme==="day")c.push("th-day");
+  if(cfg.readStyle==="orig")c.push("zz-only-orig");else if(cfg.readStyle==="trans")c.push("zz-only-trans");
+  if(document.documentElement.classList.contains("drawer-open"))c.push("drawer-open");
+  document.body.className=c.join(" ");
+  $("thBtn").textContent=cfg.theme==="night"?"🌙 夜间":(cfg.theme==="day"?"☀️ 日间":"📜 护眼");
+  $("ttsRateBtn").textContent=(cfg.ttsRate||1)+"x";
+  ["card","orig","trans","plain"].forEach(k=>{const b=$("st_"+k);if(b)b.className="btn "+(cfg.readStyle===k?"p":"");});
+}
+function chgFs(d){cfg.fs=Math.max(14,Math.min(24,(cfg.fs||17)+d));saveCfg();applyPrefs();}
+function cycleTheme(){const arr=["warm","day","night"];cfg.theme=arr[(arr.indexOf(cfg.theme)+1)%arr.length];saveCfg();applyPrefs();}
+function togToc(f){const el=$("tocDrawer"),mk=$("mask"),on=typeof f==="boolean"?f:!el.classList.contains("open");el.classList.toggle("open",on);mk.classList.toggle("on",on);syncScrollLock();syncBackGuard();}
+function openSettings(){$("cfgOwner").value=cfg.owner||"gunian1011";$("cfgMode").value=cfg.mode||"github";$("setModal").classList.remove("hidden");syncScrollLock();syncBackGuard();}
+function saveSettings(){cfg.owner=$("cfgOwner").value.trim()||"gunian1011";cfg.mode=$("cfgMode").value;saveCfg();cls("setModal");switchBook(curBookId);}
+function importLocalBook(e){
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=v=>{const txt=String(v.target.result||"");curChapters=splitDaoDeJing(txt);if(curChapters.length===1&&curChapters[0].id==="ddj_all")curChapters=[{id:"loc_"+Date.now(),title:f.name.replace(/\.(md|txt)$/i,""),content:txt}];$("curBookTitle").textContent="本地导入："+f.name;renderToc();loadChapter(0,0);cls("setModal");toast("已导入并打开本地书籍");};
+  r.readAsText(f,"UTF-8");e.target.value="";
+}
+
+applyPrefs();
+switchBook(curBookId);
