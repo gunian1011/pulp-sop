@@ -30,7 +30,7 @@ html,body{height:100%;font-family:"Microsoft YaHei","PingFang SC","Noto Serif SC
 .cit.on{background:rgba(2,132,199,.15);border-color:#0284c7;font-weight:700;color:var(--ac)}
 .cit small{font-size:11px;color:var(--mu);flex-shrink:0}
 .main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
-.topbar{background:var(--card);border-bottom:1px solid var(--bd);padding:7px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;z-index:30;transition:transform .2s}
+.topbar{background:var(--card);border-bottom:1px solid var(--bd);padding:7px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;z-index:30;transition:transform .22s ease}
 .tbl,.tbr{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .btn{padding:5px 9px;border-radius:6px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
 .btn.p{background:#1e3a5f;color:#fff;border-color:#1e3a5f}
@@ -39,7 +39,7 @@ html,body{height:100%;font-family:"Microsoft YaHei","PingFang SC","Noto Serif SC
 .btn.pu{background:#6d28d9;color:#fff;border-color:#6d28d9}
 .btn.am{background:#b45309;color:#fff;border-color:#b45309}
 .btn.w{background:#fef2f2;color:#b91c1c;border-color:#fca5a5}
-.tools-bar{background:rgba(0,0,0,.025);border-bottom:1px solid var(--bd);padding:6px 12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;z-index:25}
+.tools-bar{background:var(--card);border-bottom:1px solid var(--bd);padding:6px 12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;z-index:29}
 .tools-bar .btn{padding:4px 8px;font-size:11.5px}
 .reader-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 14px 120px}
 .paper{width:min(var(--rw),100%);margin:0 auto;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:24px 26px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
@@ -55,10 +55,12 @@ html,body{height:100%;font-family:"Microsoft YaHei","PingFang SC","Noto Serif SC
 .rd-p:hover{background:rgba(2,132,199,.07)}
 .rd-p.sel{background:var(--hl)!important;outline:1.5px solid #eab308}
 
-/* 文内可点击注释数字标 */
+/* 文内可点击注释数字标（仅正文区出现，底部注释区不再重复套标） */
 .fn-ref{display:inline-block;padding:0 5px;margin:0 2px;font-size:.78em;line-height:1.35;font-weight:700;color:#0369a1;background:#e0f2fe;border:1px solid #7dd3fc;border-radius:10px;cursor:pointer;vertical-align:1px}
 .fn-ref:active{background:#0284c7;color:#fff}
 body.th-night .fn-ref{background:rgba(56,189,248,.18);color:#7dd3fc;border-color:#0284c7}
+.fn-sec-hd{margin:24px 0 10px;padding:6px 10px;border-radius:6px;background:rgba(100,116,139,.1);border-left:4px solid #64748b;font-size:13px;font-weight:700;color:var(--mu)}
+.fn-bottom-item{font-size:calc(var(--fs)*.9);line-height:1.7;color:var(--mu);padding:4px 0;border-bottom:1px dashed var(--bd)}
 
 .zz-year{margin:18px 0 8px;padding:6px 11px;border-radius:6px;background:rgba(30,58,95,.09);border-left:4px solid #1e3a5f;font-weight:700;color:var(--ac);font-size:calc(var(--fs)*.96)}
 .zz-orig{border-left:3.5px solid #b45309;background:rgba(180,83,9,.06);padding:9px 12px;margin:10px 0 4px;border-radius:0 7px 7px 0;font-weight:600}
@@ -107,9 +109,8 @@ body.th-night .ai-sec-t{background:rgba(255,255,255,.08);color:#e2e8f0}
 .orig-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:7px 12px;background:#fffbeb;border-bottom:1px solid #fde68a;align-items:center}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 16px;border-radius:20px;font-size:12.5px;font-weight:700;z-index:200;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40;display:none}
-.fab-bar{position:fixed;right:12px;bottom:14px;display:none;gap:6px;z-index:35}
 
-/* 手机端原生整页滚动：滑动正文可隐藏浏览器顶部/底部工具栏，沉浸阅读 */
+/* 手机端原生整页滚动：顶栏固定悬浮无跳动，下划自动隐藏、停顿或上划自动显示 */
 @media (max-width:960px){
   html:not(.drawer-open), body:not(.drawer-open){height:auto;min-height:100dvh;overflow-y:auto;overflow-x:hidden}
   body:not(.drawer-open) .app, body:not(.drawer-open) .main, body:not(.drawer-open) .reader-scroll{height:auto;overflow:visible}
@@ -117,11 +118,11 @@ body.th-night .ai-sec-t{background:rgba(255,255,255,.08);color:#e2e8f0}
   .toc{position:fixed;left:0;top:0;bottom:0;height:100dvh;transform:translateX(-100%)}
   .toc.open{transform:translateX(0)}
   .mask.on{display:block}
-  .topbar{position:sticky;top:0;padding:6px 9px}
-  body.bar-hide .topbar{transform:translateY(-110%);position:fixed;left:0;right:0}
+  .topbar{position:fixed;top:0;left:0;right:0;padding:6px 9px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .tools-bar{position:fixed;top:43px;left:0;right:0;box-shadow:0 3px 10px rgba(0,0,0,.1)}
+  body.bar-hide .topbar{transform:translateY(-110%)}
   body.bar-hide .tools-bar{display:none!important}
-  body.bar-hide:not(.drawer-open) .fab-bar{display:flex}
-  .reader-scroll{padding:8px 7px 90px}
+  .reader-scroll{padding:52px 7px 90px}
   .paper{padding:15px 12px;border-radius:8px}
   .ai-drawer{position:fixed;inset:0;width:100vw;height:100dvh;border-left:none}
   .fg{grid-template-columns:1fr}
@@ -198,10 +199,6 @@ body.th-night .ai-sec-t{background:rgba(255,255,255,.08);color:#e2e8f0}
       </div>
     </div>
 
-    <div class="fab-bar" id="fabBar">
-      <button class="btn" style="opacity:.88;box-shadow:0 3px 10px rgba(0,0,0,.18)" onclick="document.body.classList.remove('bar-hide')">☰ 显示栏</button>
-    </div>
-
     <div class="sel-bar hidden" id="selBar">
       <span id="selCountTxt" style="font-size:12px;color:#93c5fd;font-weight:700">已选</span>
       <button class="btn te" onclick="askAiSelection('life')">🌱 通俗精讲</button>
@@ -253,7 +250,7 @@ body.th-night .ai-sec-t{background:rgba(255,255,255,.08);color:#e2e8f0}
   </aside>
 </div>
 
-<!-- 注释快速弹窗（点击文内 (9) (10) 直接弹出，不用往下滑） -->
+<!-- 文内注释快速弹窗（点击文章内的 (12) (13) (14) 直接弹出） -->
 <div class="mbk hidden" id="fnModal" onclick="if(event.target===this)cls('fnModal')">
   <div class="md" style="max-width:540px">
     <div class="mdh" style="background:#0369a1">
@@ -270,7 +267,7 @@ body.th-night .ai-sec-t{background:rgba(255,255,255,.08);color:#e2e8f0}
   </div>
 </div>
 
-<!-- 读书页内置全局 AI 模型与接口设置（与台账完全共用 sop_gai_cfg） -->
+<!-- 读书页内置全局 AI 模型与接口设置 -->
 <div class="mbk hidden" id="rdAiCfgM">
   <div class="md" style="max-width:680px">
     <div class="mdh" style="background:linear-gradient(90deg,#1e3a5f,#0284c7)">
@@ -438,7 +435,7 @@ function togToolsBar(){
   $("toolsBar").classList.toggle("hidden",!toolsOpen);
 }
 
-/* ============ 手机端原生整页滚动 + 自动隐藏顶栏实现浏览器栏自动收起 ============ */
+/* ============ 手机端整页滚动：下划收起顶栏，停顿 0.9s 或上划立即自动显示 ============ */
 function isMobile(){ return window.innerWidth<=960; }
 function getScrollTop(){ return isMobile() ? (window.pageYOffset||document.documentElement.scrollTop||0) : ($("readerScroll").scrollTop||0); }
 function getScrollMax(){
@@ -448,16 +445,20 @@ function getScrollMax(){
 function setScrollTop(y){
   if(isMobile()) window.scrollTo(0,y); else $("readerScroll").scrollTop=y;
 }
-let lastY=0;
+let lastY=0, idleBarTimer=null;
+function showBar(){ document.body.classList.remove("bar-hide"); }
 function onReadScroll(){
   clearTimeout(scrollTimer); scrollTimer=setTimeout(saveProgressNow,350);
   if(!isMobile()||document.body.classList.contains("drawer-open")) return;
+  clearTimeout(idleBarTimer);
   const y=getScrollTop();
-  if(y>90 && y>lastY+12){
+  if(y>60 && y>lastY+6){
     document.body.classList.add("bar-hide");
     if(toolsOpen){toolsOpen=false;$("toolsBar").classList.add("hidden");}
-  }else if(y<lastY-18 || y<40){
-    document.body.classList.remove("bar-hide");
+    /* 停顿 0.9 秒自动浮出顶部 AI 工具栏，方便随时点用 */
+    idleBarTimer=setTimeout(showBar,900);
+  }else if(y<lastY-4 || y<40){
+    showBar();
   }
   lastY=y;
 }
@@ -661,39 +662,66 @@ function renderToc(){
   $("tocList").innerHTML=list.length?list.map(({c,i})=>`<div class="cit ${i===curChapIdx?"on":""}" onclick="loadChapter(${i},0);if(isMobile())togToc(false)"><span>${esc(c.title)}</span>${c.sub?`<small>${esc(c.sub.slice(0,6))}</small>`:""}</div>`).join(""):`<div style="padding:14px;font-size:12px;color:var(--mu)">无匹配章节</div>`;
 }
 
-/* ============ 自动提取文末注释 + 文内点击弹窗 ============ */
-function extractFootnotes(md){
-  const clean=String(md||"").replace(/\r/g,"").replace(/<!--[\s\S]*?-->/g,"");
-  const lines=clean.split("\n");
+/* ============ 精准提取文末注释（兼容 注释〔1〕粘在一起 + 只给正文加点击标） ============ */
+const CIRCLED_NUMS="⑴⑵⑶⑷⑸⑹⑺⑻⑼⑽⑾⑿⒀⒁⒂⒃⒄⒅⒆⒇";
+function normCircledDigit(ch){ const idx=CIRCLED_NUMS.indexOf(ch); return idx>=0?String(idx+1):""; }
+
+function extractFootnotes(lines){
   const map={}, keys=[];
-  let noteStart=-1;
+  let noteStart=-1, firstInlineRest="";
   for(let i=0;i<lines.length;i++){
-    if(/^(?:#{1,4}\s*)?(?:【?\s*注\s*释\s*】?|脚注|尾注)\s*$/.test(lines[i].trim())){ noteStart=i+1; break; }
-  }
-  if(noteStart<0){
-    const startSearch=Math.floor(lines.length*0.45);
-    for(let i=startSearch;i<lines.length;i++){
-      if(/^(?:\(|（|\[|〔)1(?:\)|）|\]|〕)/.test(lines[i].trim())){ noteStart=i; break; }
+    const t=lines[i].trim();
+    const mSame=t.match(/^(?:#{1,4}\s*)?(?:\*{1,2})?(?:注\s*释|脚注|尾注)(?:\*{1,2})?\s*[：:]?\s*(.*)$/);
+    if(mSame){
+      const rest=mSame[1].trim();
+      if(!rest){ noteStart=i+1; break; }
+      if(/^(?:\(|（|\[|〔|【)?1(?:\)|）|\]|〕|】)/.test(rest)||/^[⑴①]/.test(rest)){
+        noteStart=i; firstInlineRest=rest; break;
+      }
     }
   }
-  if(noteStart<0) return {map:{},keys:[]};
+  if(noteStart<0){
+    const startSearch=Math.floor(lines.length*0.2);
+    for(let i=startSearch;i<lines.length;i++){
+      const t=lines[i].trim();
+      if(/^(?:\(|（|\[|〔|【)1(?:\)|）|\]|〕|】)\s*\S/.test(t)||/^[⑴①]\s*\S/.test(t)){ noteStart=i; break; }
+    }
+  }
+  if(noteStart<0) return {map:{},keys:[],noteStart:-1};
+
   let curNo="";
-  const fnRe=/^(?:\(|（|\[|〔)?(\d{1,3})(?:\)|）|\]|〕|\.|、)\s*(.+)$/;
+  const fnBracketRe=/^(?:\(|（|\[|〔|【)(\d{1,3})(?:\)|）|\]|〕|】)\s*(.*)$/;
+  const fnBareRe=/^(\d{1,3})(?:\.|、)\s+(.+)$/;
   for(let i=noteStart;i<lines.length;i++){
-    const t=lines[i].trim();
+    let t=(i===noteStart&&firstInlineRest)?firstInlineRest:lines[i].trim();
     if(!t) continue;
-    if(/^#{1,4}\s+/.test(t)&&!/注\s*释/.test(t)) break;
-    const m=t.match(fnRe);
+    if(i>noteStart&&/^#{1,4}\s+/.test(t)&&!/注\s*释/.test(t)) break;
+    let m=t.match(fnBracketRe);
     if(m){
       curNo=m[1];
       if(!map[curNo]){map[curNo]=m[2].trim();keys.push(curNo);}
-      else map[curNo]+="\n"+m[2].trim();
-    }else if(curNo){
-      map[curNo]+="\n"+t;
+      else if(m[2].trim()) map[curNo]+="\n"+m[2].trim();
+      continue;
     }
+    const c1=normCircledDigit(t.charAt(0));
+    if(c1){
+      curNo=c1;
+      const body=t.slice(1).trim();
+      if(!map[curNo]){map[curNo]=body;keys.push(curNo);}
+      else if(body) map[curNo]+="\n"+body;
+      continue;
+    }
+    m=t.match(fnBareRe);
+    if(m&&Number(m[1])===keys.length+1){
+      curNo=m[1];
+      map[curNo]=m[2].trim(); keys.push(curNo);
+      continue;
+    }
+    if(curNo) map[curNo]+="\n"+t;
   }
-  return {map,keys};
+  return {map,keys,noteStart};
 }
+
 function openFootnote(no){
   if(!curFootnotes[no])return;
   curFnKey=String(no);
@@ -710,13 +738,18 @@ function stepFootnote(d){
   if(idx>=0&&idx<curFnKeys.length) openFootnote(curFnKeys[idx]);
 }
 
-function inlineMd(s){
+function inlineMd(s,allowFn){
   let clean=String(s||"").replace(/<!--[\s\S]*?-->/g,"").replace(/<sup>\s*\[?(\d{1,3})\]?\s*<\/sup>/gi,"($1)");
   let h=esc(clean).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>").replace(/\*([^*]+)\*/g,"<em>$1</em>").replace(/`([^`]+)`/g,"<code>$1</code>");
-  if(curFnKeys.length){
-    h=h.replace(/(?:\(|（|\[|〔)(\d{1,3})(?:\)|）|\]|〕)/g,(all,n)=>{
+  if(allowFn&&curFnKeys.length){
+    h=h.replace(/(?:\(|（|\[|〔|【)(\d{1,3})(?:\)|）|\]|〕|】)/g,(all,n)=>{
       if(!curFootnotes[n])return all;
       return `<button type="button" class="fn-ref" onclick="event.stopPropagation();openFootnote('${n}')">${all}</button>`;
+    });
+    h=h.replace(/[\u2474-\u2487]/g,ch=>{
+      const n=normCircledDigit(ch);
+      if(!n||!curFootnotes[n])return ch;
+      return `<button type="button" class="fn-ref" onclick="event.stopPropagation();openFootnote('${n}')">${ch}</button>`;
     });
   }
   return h;
@@ -729,29 +762,36 @@ function looksModernZh(t){
   return m>=2 || /^译[：:]/.test(t);
 }
 function renderMarkdown(md){
-  const fn=extractFootnotes(md);
-  curFootnotes=fn.map; curFnKeys=fn.keys;
   const lines=String(md||"").replace(/\r/g,"").replace(/<!--[\s\S]*?-->/g,"").replace(/<br\s*\/?>/gi,"\n").split("\n");
+  const fn=extractFootnotes(lines);
+  curFootnotes=fn.map; curFnKeys=fn.keys;
+  const noteStart=fn.noteStart;
   const useCard=(cfg.readStyle!=="plain")&&(curBookId==="zizhitongjian"||curBookId==="daodejing");
-  let html="", pIdx=0, inList=false, zzExpectTrans=false;
+  let html="", pIdx=0, inList=false, zzExpectTrans=false, fnHeaderAdded=false;
   const closeList=()=>{if(inList){html+="</ul>";inList=false;}};
   for(let i=0;i<lines.length;i++){
     const raw=lines[i], t=raw.trim();
     if(!t){closeList();continue;}
+    if(noteStart>=0&&i>=noteStart){
+      closeList();
+      if(!fnHeaderAdded){ html+=`<div class="fn-sec-hd">📌 篇末注释对照（正文内点击蓝标数字可直接弹出）</div>`; fnHeaderAdded=true; }
+      html+=`<div class="fn-bottom-item">${inlineMd(t,false)}</div>`;
+      continue;
+    }
     if(/^#{1,4}\s+/.test(t)){
       closeList(); zzExpectTrans=false;
       const lv=Math.min(4,(t.match(/^#+/)||["#"])[0].length+1);
-      html+=`<h${lv}>${inlineMd(t.replace(/^#+\s+/,""))}</h${lv}>`;
+      html+=`<h${lv}>${inlineMd(t.replace(/^#+\s+/,""),true)}</h${lv}>`;
     }else if(/^>\s?/.test(t)){
       closeList();
       let qLines=[t.replace(/^>\s?/,"")];
       while(i+1<lines.length&&/^>\s?/.test(lines[i+1].trim())){i++;qLines.push(lines[i].trim().replace(/^>\s?/,""));}
       const clsExtra=useCard?" zz-orig":"";
-      html+=`<blockquote class="rd-p${clsExtra}" data-pidx="${pIdx++}">${qLines.map(inlineMd).join("<br>")}</blockquote>`;
+      html+=`<blockquote class="rd-p${clsExtra}" data-pidx="${pIdx++}">${qLines.map(x=>inlineMd(x,true)).join("<br>")}</blockquote>`;
       zzExpectTrans=true;
     }else if(/^[-*•]\s+/.test(t)){
       if(!inList){html+="<ul>";inList=true;}
-      html+=`<li class="rd-p" data-pidx="${pIdx++}">${inlineMd(t.replace(/^[-*•]\s+/,""))}</li>`;
+      html+=`<li class="rd-p" data-pidx="${pIdx++}">${inlineMd(t.replace(/^[-*•]\s+/,""),true)}</li>`;
     }else if(/^---+$/.test(t)){
       closeList(); zzExpectTrans=false;
       html+=`<hr style="border:none;border-top:1px dashed var(--bd);margin:14px 0">`;
@@ -760,7 +800,7 @@ function renderMarkdown(md){
       let clsExtra="";
       if(useCard&&curBookId==="zizhitongjian"){
         if(isZzYearLine(t)&&!zzExpectTrans){
-          html+=`<div class="zz-year rd-p" data-pidx="${pIdx++}">📅 ${inlineMd(t)}</div>`;
+          html+=`<div class="zz-year rd-p" data-pidx="${pIdx++}">📅 ${inlineMd(t,true)}</div>`;
           continue;
         }
         if(zzExpectTrans||looksModernZh(t)){ clsExtra=" zz-trans"; zzExpectTrans=false; }
@@ -769,7 +809,7 @@ function renderMarkdown(md){
         if(/^译[：:]|^译文[：:]/.test(t)) clsExtra=" zz-trans";
         else if(/^原文[：:]/.test(t)) clsExtra=" zz-orig";
       }
-      html+=`<p class="rd-p${clsExtra}" data-pidx="${pIdx++}">${inlineMd(t)}</p>`;
+      html+=`<p class="rd-p${clsExtra}" data-pidx="${pIdx++}">${inlineMd(t,true)}</p>`;
     }
   }
   closeList();
@@ -798,7 +838,7 @@ async function loadChapter(idx,restorePct){
       const max=getScrollMax();
       setScrollTop(restorePct>0?Math.round(max*restorePct):0);
       lastY=getScrollTop();
-      document.body.classList.remove("bar-hide");
+      showBar();
       saveProgressNow();
     },50);
   }catch(e){
@@ -813,8 +853,7 @@ async function probeUrlOk(u){
   try{
     const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),3500);
     const r=await fetch(u,{method:"HEAD",signal:ctl.signal});
-    clearTimeout(tm);
-    return r.ok;
+    clearTimeout(tm); return r.ok;
   }catch(e){return false;}
 }
 async function openOrigSite(){
@@ -822,11 +861,8 @@ async function openOrigSite(){
   if(!sites.length)return toast("当前书籍暂无预设外部站");
   const owner=(cfg.owner||"gunian1011").trim();
   origResolved=sites.map(s=>({...s,resolvedUrl:s.url,isOwn:false}));
-  origCurIdx=0;
-  selectOrigSite(0);
-  $("origSiteModal").classList.remove("hidden");
-  syncBackGuard();
-  /* 后台静默探测是否有你自己的 Pages / 同仓库文件，有则自动切过去 */
+  origCurIdx=0; selectOrigSite(0);
+  $("origSiteModal").classList.remove("hidden"); syncBackGuard();
   for(let i=0;i<origResolved.length;i++){
     const s=origResolved[i];
     if(s.localFile && await probeUrlOk(s.localFile)){
@@ -1020,7 +1056,7 @@ async function rdTestAi(){
   }finally{b.disabled=false;}
 }
 
-/* ============ 结构化解析（清理旧损坏缓存 + 健壮抽取） ============ */
+/* ============ 结构化解析 ============ */
 function inferSecType(title){
   const t=String(title||"");
   if(/原文|背景|直译|释义|核心/.test(t))return "orig";
@@ -1264,7 +1300,6 @@ async function streamAiCall(prompt,onDelta){
   catch(e){
     if(e&&e.name==="AbortError")throw e;
     if(e&&e.status===400&&ac.prov==="gemini") return await sendOnce(false);
-    /* 流式连接中断(Failed to fetch 等)时自动降级标准非流式再试一次 */
     return await callPlainOnce(prompt,ac);
   }
 }
