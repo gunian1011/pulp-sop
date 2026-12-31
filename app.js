@@ -235,32 +235,169 @@ function chkMatch(s,rd,rg){
 }
 function pvPr(){const s=all.find(x=>x.id===actId),b=$("prChk");if(!s)return;const d=$("npD").value.trim(),g=$("npG").value.trim();if(!d&&!g){b.classList.add("hidden");return;}const r=chkMatch(s,d,g);b.textContent=r.msg;b.className="mb "+(r.ok?"ok":"w");}
 
-function initDB(){
+/* ==================== V16.30：本地库「用前确保就绪」====================
+   旧写法只有 boot() 里的 initDB() 成功那一次才会给 db 赋值，之后 7 个读写函数直接
+   db.transaction(...)。initDB 一旦没成功（被别的标签页占着旧版本、无痕模式、
+   站点数据被限制、页面刚打开就点「拉取到本机」），db 恒为 null，任何读写都会抛英文的
+   Cannot read properties of null (reading 'transaction')，还会被云同步的 catch
+   包装成「Supabase 拉取失败」，把「本地库没开」误导成「云端出错」。
+   现在改成：每次读写先 await ensureDB()，库没开就开；并发调用只真正打开一次；
+   打不开时一律抛中文原因，页面据此区分「本地库」与「网络 / 配置」两类问题。 */
+let _dbOpening=null;      /* 正在打开的 Promise（并发调用共享，只真正打开一次） */
+let _dbLastErr=null;      /* 上一次打开失败的中文原因，供提示复用 */
+
+/* 统一的本地库错误：中文说明 + ko 分类，页面靠 isDbErr 区分责任方 */
+function dbErr(msg,ko){const e=new Error(msg);e.ko=ko||"db";e.zh=1;return e;}
+function isDbErr(e){return !!(e&&(e.zh||/^db/.test(String(e.ko||""))));}
+
+/* 浏览器原始错误 → 中文原因（不把英文原文抛给用户） */
+function dbWhy(e){
+  const n=String((e&&e.name)||"");
+  if(n==="QuotaExceededError") return "本地存储空间已满";
+  if(n==="NotFoundError") return "本地库里缺少对应的数据表";
+  if(n==="InvalidStateError") return "本地库连接已失效（可能被其它标签页或浏览器回收）";
+  if(n==="DataCloneError") return "要写入的数据无法被本地库保存";
+  if(n==="VersionError") return "本地库版本比当前程序新（旧版本残留）";
+  if(n==="SecurityError") return "浏览器拒绝了本站的本地存储权限";
+  if(n==="AbortError") return "本地库操作被中断";
+  if(n==="UnknownError") return "浏览器底层拒绝了这个数据库操作（常见于无痕模式或存储被限制）";
+  return "原因未明";
+}
+
+/* 打开一次数据库。ver 传 null 表示不带版本号（版本冲突时降级用它） */
+function openDbOnce(ver){
   return new Promise((res,rej)=>{
-    const q=indexedDB.open(DBN,2);
+    let q;
+    try{
+      if(!window.indexedDB) return rej(dbErr("这个浏览器环境不允许本站使用本地数据库（IndexedDB 不可用，常见于无痕模式或站点数据被禁用）","db_off"));
+      q=ver?indexedDB.open(DBN,ver):indexedDB.open(DBN);
+    }catch(e){ return rej(dbErr("打不开本地数据库："+dbWhy(e)+"。请允许本站保存站点数据后重新打开页面","db_open")); }
+    let done=false;
+    const fin=(ok,val)=>{ if(done) return; done=true; clearTimeout(tm); ok?res(val):rej(val); };
+    /* 被别的标签页占着旧版本时，有些浏览器 onsuccess / onerror 都不来，必须自己设超时 */
+    const tm=setTimeout(()=>fin(false,dbErr("打开本地数据库超时（多半是本站其它标签页还占着旧版本）。请关掉本站其它标签页 / 窗口后重试","db_timeout")),8000);
     q.onupgradeneeded=e=>{
-      const d=e.target.result;
-      if(!d.objectStoreNames.contains(ST)) d.createObjectStore(ST,{keyPath:"id"});
-      if(!d.objectStoreNames.contains(BK)) d.createObjectStore(BK,{keyPath:"id"});
+      try{
+        const d=e.target.result;
+        if(!d.objectStoreNames.contains(ST)) d.createObjectStore(ST,{keyPath:"id"});
+        if(!d.objectStoreNames.contains(BK)) d.createObjectStore(BK,{keyPath:"id"});
+      }catch(err){}
     };
-    q.onsuccess=e=>{db=e.target.result;res(db);};
-    q.onerror=e=>rej(e.target.error);
+    q.onblocked=()=>fin(false,dbErr("本地数据库被其它标签页占用（旧版本还没关闭）。请关闭本站其它标签页 / 窗口后重试","db_blocked"));
+    q.onsuccess=e=>{
+      const d=e.target.result;
+      /* 连接被外部关闭（清站点数据 / 其它标签页升级）时清掉全局引用，下次读写会自己重开 */
+      d.onversionchange=()=>{ try{d.close();}catch(_){} if(db===d) db=null; };
+      d.onclose=()=>{ if(db===d) db=null; };
+      fin(true,d);
+    };
+    q.onerror=e=>{
+      const err=e&&e.target&&e.target.error;
+      if(err&&err.name==="VersionError") return fin(false,dbErr("本地库版本比当前程序新（旧版本残留）","db_version"));
+      fin(false,dbErr("打开本地数据库失败："+dbWhy(err)+"。请检查浏览器是否允许本站保存数据","db_open"));
+    };
   });
 }
-const dbAll=()=>new Promise((res,rej)=>{const r=db.transaction(ST,"readonly").objectStore(ST).getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=e=>rej(e.target.error);});
-const dbPut=rec=>new Promise((res,rej)=>{sortSheetData(rec);const r=db.transaction(ST,"readwrite").objectStore(ST).put(rec);r.onsuccess=()=>res();r.onerror=e=>rej(e.target.error);});
-const dbDel=id=>new Promise((res,rej)=>{const r=db.transaction(ST,"readwrite").objectStore(ST).delete(id);r.onsuccess=()=>res();r.onerror=e=>rej(e.target.error);});
-const dbClearAll=()=>new Promise((res,rej)=>{const r=db.transaction(ST,"readwrite").objectStore(ST).clear();r.onsuccess=()=>res();r.onerror=e=>rej(e.target.error);});
-const bkAll=()=>new Promise((res,rej)=>{const r=db.transaction(BK,"readonly").objectStore(BK).getAll();r.onsuccess=()=>res((r.result||[]).sort((a,b)=>(b.ts||0)-(a.ts||0)));r.onerror=e=>rej(e.target.error);});
-const bkPut=rec=>new Promise((res,rej)=>{const r=db.transaction(BK,"readwrite").objectStore(BK).put(rec);r.onsuccess=()=>res();r.onerror=e=>rej(e.target.error);});
-const bkDel=id=>new Promise((res,rej)=>{const r=db.transaction(BK,"readwrite").objectStore(BK).delete(id);r.onsuccess=()=>res();r.onerror=e=>rej(e.target.error);});
+
+/* 加固版 initDB：同步异常 / 被阻塞 / 超时 / 版本冲突 / 缺表，全部转成中文原因 */
+async function initDB(){
+  let d=null;
+  try{ d=await openDbOnce(2); }
+  catch(e){
+    /* 版本冲突（旧库版本更高）：不带版本号重开，先把数据用起来，绝不清库 */
+    if(e&&e.ko==="db_version") d=await openDbOnce(null);
+    else throw e;
+  }
+  if(!d.objectStoreNames.contains(ST)||!d.objectStoreNames.contains(BK)){
+    try{d.close();}catch(_){}
+    throw dbErr("本地库结构不完整（缺少工艺单或备份数据表）。可在浏览器设置里清除本站数据后重新打开页面","db_schema");
+  }
+  db=d; _dbLastErr=null;
+  return d;
+}
+
+/* 用前确保就绪：已开直接用；正在开就等同一次打开；没开就开 */
+function ensureDB(){
+  if(db) return Promise.resolve(db);
+  if(_dbOpening) return _dbOpening;
+  _dbOpening=initDB().then(d=>{_dbOpening=null;hideDbWarn();return d;})
+    .catch(e=>{_dbOpening=null;_dbLastErr=e;throw e;});
+  return _dbOpening;
+}
+
+/* 事务包装：连接在使用中失效（切后台 / 被清数据 / 被浏览器回收）时自动重开一次再试 */
+async function withDB(fn){
+  const d=await ensureDB();
+  try{ return await fn(d); }
+  catch(e){
+    const n=String((e&&e.name)||"");
+    if(n==="InvalidStateError"||n==="TransactionInactiveError"){
+      db=null;
+      const d2=await ensureDB();
+      try{ return await fn(d2); }
+      catch(e2){ throw dbErr("本地库读写失败："+dbWhy(e2),"db_io"); }
+    }
+    if(isDbErr(e)) throw e;
+    throw dbErr("本地库读写失败："+dbWhy(e),"db_io");
+  }
+}
+
+/* 本地库起不来时页面内可见提示：不弹 alert 阻塞，也不中断后面的渲染与事件绑定 */
+function showDbWarn(e){
+  const msg=(e&&e.message)||"本地数据库没准备好";
+  let bar=document.getElementById("dbWarnBar");
+  if(!bar){
+    bar=document.createElement("div");
+    bar.id="dbWarnBar";
+    bar.style.cssText="position:sticky;top:0;z-index:1300;background:#fef3c7;border-bottom:1px solid #f59e0b;color:#7c2d12;font-size:12.5px;line-height:1.7;padding:8px 12px;display:flex;gap:10px;align-items:flex-start";
+    if(document.body.firstChild) document.body.insertBefore(bar,document.body.firstChild);
+    else document.body.appendChild(bar);
+  }
+  bar.innerHTML=`<div style="flex:1">⚠️ <strong>本地数据库没准备好</strong>，本机工艺单暂时读不出来，云端的「拉取到本机 / 上传」也会失败。<br>
+    <span style="color:#92400e">原因：${esc(msg)}</span><br>
+    处理建议：关闭本站其它标签页 / 窗口 → 退出无痕模式 → 在浏览器设置里允许本站保存站点数据，然后重新打开页面。</div>
+    <button type="button" id="dbWarnOk" style="background:#fff;border:1px solid #f59e0b;border-radius:4px;padding:2px 8px;cursor:pointer;color:#7c2d12">知道了</button>`;
+  const ok=document.getElementById("dbWarnOk");
+  if(ok) ok.onclick=()=>hideDbWarn();
+}
+function hideDbWarn(){const b=document.getElementById("dbWarnBar");if(b) b.remove();}
+
+/* 云同步提示分流：本地库没就绪 ≠ Supabase / 网络出错 */
+function syncErrText(what,e){
+  const m=(e&&e.message)||"未知原因";
+  if(isDbErr(e)){
+    return `本地数据库没准备好，${what}没能进行。\n\n原因：${m}\n\n处理建议：关闭本站其它标签页 / 窗口、退出无痕模式、允许本站保存站点数据后重试。`;
+  }
+  return `${what}失败：${m}`;
+}
+function syncErrCls(e){return isDbErr(e)?"☁️ 本地库未就绪":"☁️ 失败";}
+
+/* 兜底：漏网的本地库异常不弹英文报错，统一转成中文提示 + 顶部横幅 */
+window.addEventListener("unhandledrejection",function(ev){
+  const e=ev&&ev.reason;
+  if(!isDbErr(e)) return;
+  showDbWarn(e);
+  try{ toast("本地数据库没准备好："+e.message,1); }catch(_){}
+  if(ev.preventDefault) ev.preventDefault();
+});
+
+/* 7 个读写函数：一律先经 withDB（内部 ensureDB），不再裸用 db */
+const dbAll=()=>withDB(d=>new Promise((res,rej)=>{let r;try{r=d.transaction(ST,"readonly").objectStore(ST).getAll();}catch(e){return rej(e);} r.onsuccess=()=>res(r.result||[]);r.onerror=e=>rej(e.target.error);}));
+const dbPut=rec=>{sortSheetData(rec);return withDB(d=>new Promise((res,rej)=>{let r;try{r=d.transaction(ST,"readwrite").objectStore(ST).put(rec);}catch(e){return rej(e);} r.onsuccess=()=>res();r.onerror=e=>rej(e.target.error);}));};
+const dbDel=id=>withDB(d=>new Promise((res,rej)=>{let r;try{r=d.transaction(ST,"readwrite").objectStore(ST).delete(id);}catch(e){return rej(e);} r.onsuccess=()=>res();r.onerror=e=>rej(e.target.error);}));
+const dbClearAll=()=>withDB(d=>new Promise((res,rej)=>{let r;try{r=d.transaction(ST,"readwrite").objectStore(ST).clear();}catch(e){return rej(e);} r.onsuccess=()=>res();r.onerror=e=>rej(e.target.error);}));
+const bkAll=()=>withDB(d=>new Promise((res,rej)=>{let r;try{r=d.transaction(BK,"readonly").objectStore(BK).getAll();}catch(e){return rej(e);} r.onsuccess=()=>res((r.result||[]).sort((a,b)=>(b.ts||0)-(a.ts||0)));r.onerror=e=>rej(e.target.error);}));
+const bkPut=rec=>withDB(d=>new Promise((res,rej)=>{let r;try{r=d.transaction(BK,"readwrite").objectStore(BK).put(rec);}catch(e){return rej(e);} r.onsuccess=()=>res();r.onerror=e=>rej(e.target.error);}));
+const bkDel=id=>withDB(d=>new Promise((res,rej)=>{let r;try{r=d.transaction(BK,"readwrite").objectStore(BK).delete(id);}catch(e){return rej(e);} r.onsuccess=()=>res();r.onerror=e=>rej(e.target.error);}));
 
 async function clrDb(){if(!confirm("确定清空当前浏览器的全部本地工艺单数据吗？（同步备份历史会保留）"))return;await saveSyncBackup("manual","清空前备份");await dbClearAll();all=[];actId=null;rSb();rWs();toast("本地库已清空");}
 
 async function boot(){
   setFs(parseInt(localStorage.getItem("sop_font_size")||"13",10));
-  await initDB();
-  all=sortSheets(await dbAll());
+  /* V16.30：本地库起不来不拦后续渲染与事件绑定 —— 顶部挂一条中文说明，页面照样能用 */
+  try{ await ensureDB(); }catch(e){ showDbWarn(e); }
+  try{ all=sortSheets(await dbAll()); }
+  catch(e){ all=[]; if(!document.getElementById("dbWarnBar")) showDbWarn(e); }
   actId=all[0]?.id||null;
   if(window.innerWidth<=900) togSb(0);
   rSb(); rWs(); runAllPlgs();
@@ -358,7 +495,7 @@ function rWs(){
 
   if(cView==="chat"){ renderChatView(); return; }
   if(!s){
-    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺云台账 V${window.APP_VERSION||"16.25"}</h2><p style="color:#64748b;margin-bottom:14px">支持拖入/导入数据包、☁️ 云端同步(Supabase/Gist · 防旧盖新)、🤖 AI识图建单、📚 知识库、🧠 双记忆本、📖 经典精读。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ai" onclick="openGai()">🤖 AI识图</button><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 云同步拉取</button><button class="btn pu" onclick="openMem()">🧠 打开记忆本</button><button class="btn te" onclick="location.href='reader.html'">📖 经典精读</button></div></div>`;
+    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺云台账 V${window.APP_VERSION||"16.30"}</h2><p style="color:#64748b;margin-bottom:14px">支持拖入/导入数据包、☁️ 云端同步(Supabase/Gist · 防旧盖新)、🤖 AI识图建单、📚 知识库、🧠 双记忆本、📖 经典精读。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ai" onclick="openGai()">🤖 AI识图</button><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 云同步拉取</button><button class="btn pu" onclick="openMem()">🧠 打开记忆本</button><button class="btn te" onclick="location.href='reader.html'">📖 经典精读</button></div></div>`;
     return;
   }
 
@@ -863,7 +1000,7 @@ async function sbTest(){
     const r=await fetch(`${sbRestBase(c.url)}/rest/v1/${encodeURIComponent(c.table)}?select=id&limit=1`,{headers:sbHeaders(c.key)});
     if(!r.ok) throw new Error(`HTTP ${r.status}: ${await r.text()}`);
     updClBtn(); toast("✅ Supabase 连接成功！");
-  }catch(e){setClB("☁️ 失败","d");alert("Supabase 测试失败："+e.message);}
+  }catch(e){setClB(syncErrCls(e),"d");alert(syncErrText("Supabase 连接测试",e));}
 }
 async function sbPush(si,opt={}){
   if(!si&&$("sbUrl")&&!opt.force) svSb();
@@ -916,7 +1053,7 @@ async function sbPush(si,opt={}){
       setClB("☁️ 云端有新版","d");
       if(si){
         /* 自动同步场景：两边都改 → 按条目 updatedAt 后写胜出合并，再上传，并提示已发生的冲突合并 */
-        try{ await autoMergeCloud("supabase",cloudPayload); }catch(e){ toast("⚠️ 自动合并失败，已暂停上传防覆盖："+e.message,1); }
+        try{ await autoMergeCloud("supabase",cloudPayload); }catch(e){ toast("⚠️ "+syncErrText("自动合并（已暂停上传防覆盖）",e).replace(/\s+/g," "),1); }
       }else{
         openCloudConflictModal("supabase",cloudPayload,bd);
       }
@@ -937,7 +1074,7 @@ async function sbPush(si,opt={}){
     setClB(gate&&gate.hit?"☁️ 探测命中·未拉取":"☁️ 已同步","pm"); toast(`☁️ Supabase 上传成功 (${bd.sheets.length}份)`);
     /* 上传完立刻把新的云端版本标识记成基线，下次同步就能纯靠探测判断 */
     try{ SOP_SYNC.markLocal(bdFp); SOP_SYNC.settleVer("supabase"); }catch(e){}
-  }catch(e){setClB("☁️ 失败","d");if(!si)alert("Supabase 上传失败："+e.message);else toast("Supabase 自动上传失败",1);}
+  }catch(e){setClB(syncErrCls(e),"d");if(!si)alert(syncErrText("Supabase 上传",e));else toast(syncErrText("Supabase 自动上传",e).replace(/\s+/g," "),1);}
 }
 async function sbPull(si){
   if(!si&&$("sbUrl")) svSb();
@@ -974,7 +1111,7 @@ async function sbPull(si){
     setClB("☁️ 已同步","pm"); toast(`☁️ Supabase 拉取成功 (${cnt}份)`);
     /* 拉取后把「云端版本标识」记成基线，下次靠探测就能判断云端有没有再变 */
     try{ if(window.SOP_SYNC){ SOP_SYNC.markLocal(rows[0].payload.fp||SOP_SYNC.fp(rows[0].payload)); SOP_SYNC.markBase(rows[0].payload.fp||SOP_SYNC.fp(rows[0].payload)); SOP_SYNC.settleVer("supabase"); } }catch(e){}
-  }catch(e){setClB("☁️ 失败","d");if(!si)alert("Supabase 拉取失败："+e.message);else toast("Supabase 自动拉取失败",1);}
+  }catch(e){setClB(syncErrCls(e),"d");if(!si)alert(syncErrText("Supabase 拉取",e));else toast(syncErrText("Supabase 自动拉取",e).replace(/\s+/g," "),1);}
 }
 async function sbRestorePrev(){
   const c=getSb(); if(!c.url||!c.key) return alert("请先配置 Supabase！");
@@ -991,7 +1128,7 @@ async function sbRestorePrev(){
     _cloudPendingConflict=null;
     setCloudBase("supabase",rows[0].payload);
     toast(`✅ 已从云端上一版本恢复 (${cnt}份)`);
-  }catch(e){alert("恢复失败："+e.message);}
+  }catch(e){alert(syncErrText("从云端上一版本恢复",e));}
 }
 
 async function mkGist(){const tk=$("clTk").value.trim();if(!tk)return alert("请填 GitHub Token！");try{setClB("☁️ 建库中","a");const bd=mkBundle(await dbAll(),"gist"),r=await fetch("https://api.github.com/gists",{method:"POST",headers:{"Authorization":"Bearer "+tk,"Content-Type":"application/json"},body:JSON.stringify({description:"造纸工艺云台账库",public:false,files:{"paper_mill_sop_db.json":{content:JSON.stringify(bd)}}})});if(!r.ok)throw new Error("HTTP "+r.status);const res=await r.json();$("clId").value=res.id;$("clAu").checked=true;svCl();setCloudBase("gist",bd);localStorage.setItem("cl_ls","建库 "+new Date().toLocaleTimeString());setClB("☁️ 已同步","pm");alert("建库成功！Gist ID：\n"+res.id+"\n\n把同一串 Token 和 Gist ID 填到另一台设备即可同步！");}catch(e){setClB("☁️ 失败","d");alert("失败："+e.message);}}
@@ -1051,7 +1188,7 @@ async function pushCl(si,opt={}){
         setClB("☁️ 云端有新版","d");
         if(si){
           /* 自动同步场景：两边都改 → 按条目 updatedAt 后写胜出合并，再上传，并在界面提示 */
-          try{ await autoMergeCloud("gist",oldData); }catch(e){ toast("⚠️ 自动合并失败，已暂停上传防覆盖："+e.message,1); }
+          try{ await autoMergeCloud("gist",oldData); }catch(e){ toast("⚠️ "+syncErrText("自动合并（已暂停上传防覆盖）",e).replace(/\s+/g," "),1); }
         }else{
           openCloudConflictModal("gist",oldData,bd);
         }
@@ -1077,7 +1214,7 @@ async function pushCl(si,opt={}){
     setClB("☁️ 已同步","pm"); toast("☁️ Gist 已同步上传("+bd.sheets.length+"份)");
     /* 上传完把新的云端版本标识记成基线，下次同步纯靠探测即可判断云端有没有变 */
     try{ SOP_SYNC.markLocal(bdFp); SOP_SYNC.settleVer(c.mode==="gist"?"gist":"rest"); }catch(e){}
-  }catch(e){setClB("☁️ 失败","d");if(!si)alert("上传失败："+e.message);else toast("云端上传失败",1);}
+  }catch(e){setClB(syncErrCls(e),"d");if(!si)alert(syncErrText("云端上传",e));else toast(syncErrText("云端自动上传",e).replace(/\s+/g," "),1);}
 }
 async function pullCl(si){
   const c=getCl();if(!hasCl())return !si&&alert("请先配置 Gist/REST！");
@@ -1131,7 +1268,7 @@ async function pullCl(si){
     setClB("☁️ 已同步","pm"); toast("☁️ Gist 已同步云端("+cnt+"份)");
     /* 拉取后把云端版本标识记成基线，下次靠探测即可判断云端有没有再变 */
     try{ SOP_SYNC.markLocal(data.fp||SOP_SYNC.fp(data)); SOP_SYNC.markBase(data.fp||SOP_SYNC.fp(data)); SOP_SYNC.settleVer(c.mode==="gist"?"gist":"rest"); }catch(e){}
-  }catch(e){setClB("☁️ 失败","d");if(!si)alert("拉取失败："+e.message);else toast("云端拉取失败",1);}
+  }catch(e){setClB(syncErrCls(e),"d");if(!si)alert(syncErrText("云端拉取",e));else toast(syncErrText("云端自动拉取",e).replace(/\s+/g," "),1);}
 }
 function autoP(){
   const doSb=hasSb()&&getSb().auto, doCl=hasCl()&&getCl().auto;
@@ -1204,7 +1341,7 @@ async function doQi(){
     if(!ip) actId=all[0]?.id||null;
     cls("qiM"); rSb(); if(ip) swV("production",0); else rWs();
     autoP(); toast("✅ 导入完成并已自动按最新排序");
-  }catch(e){alert("失败："+e.message);}
+  }catch(e){alert(syncErrText("导入工艺单",e));}
 }
 
 function openEd(s){edId=s?s.id:null;$("edT").textContent=s?"编辑制浆":"新建工艺";flEd(s||{category:sCat!=="全部"?sCat:"白芯烟包",title:"",subtitle:"",date:todayStr(),specs:"",certTag:"",lines:[],ratios:[],notices:[],transitionAlerts:[],imageData:""});$("edM").classList.remove("hidden");}
@@ -1301,7 +1438,7 @@ function impBakFn(e){
       for(const it of ls) if(it&&it.title) await dbPut({...it,id:it.id||("sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)),updatedAt:Date.now()});
       all=sortSheets(await dbAll()); actId=all[0]?.id||null; rSb(); rWs(); autoP();
       toast(`✅ 导入 ${ls.length} 份单据并自动排序`);
-    }catch(err){ alert("失败:"+err.message); }
+    }catch(err){ alert(syncErrText("导入文件",err)); }
   };
   r.readAsText(f,"UTF-8"); e.target.value="";
 }
