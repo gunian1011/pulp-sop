@@ -39,13 +39,12 @@
   }
   function elFrom(html) { var d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstElementChild; }
 
-  /* ================= 1. 页脚版本号（V16.24 去掉强制刷新按钮） ================= */
+  /* ================= 1. 版本号同步（V16.26 起不再在左下角挂版本徽标） ================= */
   function mountFooter() {
-    if (document.getElementById("sopVerFoot")) return;
-    var box = elFrom('<div id="sopVerFoot" class="sop-ver-foot no-print">' +
-      '<span class="svf-txt">V' + VERSION + '</span>' +
-      '</div>');
-    document.body.appendChild(box);
+    /* 用户要求删掉左下角版本号：不再插入 #sopVerFoot（模板里若残留也一并清掉），
+       仅保留「版本历史弹层标题 / 侧栏版本按钮」跟随 version.js 同步 */
+    var old = document.getElementById("sopVerFoot");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
     /* 版本历史弹层标题、左侧栏版本按钮同步成真实版本 */
     var vt = document.getElementById("verBtn");
     if (vt) vt.textContent = "V" + VERSION + " ▾";

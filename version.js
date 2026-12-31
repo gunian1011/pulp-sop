@@ -4,7 +4,7 @@
       2) 页脚版本号、版本历史弹层标题、Service Worker 缓存名 全部跟随
       3) 页脚只显示版本号（V16.24 起去掉「强制刷新」按钮，缓存更新交给 ?v= 与 Service Worker 自动处理）
    ── 注意：本文件本身不带 ?v= 参数，保证浏览器每次都会重新校验，其余资源才由它驱动 */
-const APP_VERSION = "16.25";
+const APP_VERSION = "16.26";
 
 /* 兼容多种运行环境：普通页面用 window，Service Worker 用 self（sw.js 会 importScripts 本文件） */
 (function (g) {

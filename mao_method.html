@@ -305,16 +305,22 @@ window.addEventListener("error", function (e) {
   a.innerHTML = "<div style='max-width:720px;margin:60px auto;padding:20px 24px;border:1px solid #e0d8c8;background:#fffdf8;font-size:14px;line-height:1.9'>" +
     (kbWait
       ? "<b>知识库加载期间出错。</b><br>原因：" + msg + "<br>" +
-        "请确认 <b>mao_kb.js</b> 和 mao_method.html 放在同一目录（https 部署时要一起上传），然后刷新页面。"
+        "请确认 <b>mao_kb.json</b>、<b>mao_kb.js</b> 和 mao_method.html 放在同一目录（https 部署时要一起上传），然后刷新页面。"
       : "<b>页面脚本没有跑起来。</b><br>原因：" + msg + "<br>" +
         "请换 <b>Chrome</b> 或 <b>Edge</b> 打开这个文件；Safari 对本地文件（file://）的限制更多。") + "</div>";
 });
 </script>
+<script src="version.js"></script>
 <script>
 /* 知识库数据已拆到同目录 mao_kb.js（原第 309 行 1.59 兆字符内嵌 JSON，内容完整未删减）
    —— 拆分目的：本页首屏只解析结构与样式，1.6M 字知识库改为按需异步加载，首屏更快出来
    —— 加载入口在页面末尾的 bootKB()：先出骨架，再挂 <script src="./mao_kb.js">，加载完才 init() */
 window.__MAO_KB_URL = "./mao_kb.js";
+/* V16.26 提速：知识库同时提供 JSON 版（mao_kb.json），优先走 fetch + JSON.parse。
+   原因：① JSON.parse 比解析同样体积的 JS 对象字面量快得多；② 旧代码给 script 加了 ?t=时间戳，
+   每次打开都是新地址，浏览器缓存永远命中不了，等于每次都重新下 4MB —— 这才是「方法论加载太慢」的真凶。
+   现在按版本号取文件并写进 Cache Storage，第二次打开直接从缓存读，离线也能用。 */
+window.__MAO_KB_JSON = "./mao_kb.json";
 </script>
 <script>
 /* 毛泽东方法论 · 拆书知识库 v2
@@ -565,15 +571,64 @@ function applyPx(ep, pxRaw) {
   return base + "/?url=" + encodeURIComponent(ep);
 }
 
+/* ================= V16.26：AI 彻底接管台账配置 =================
+   ── 本页不再维护自己的一套模型 / Key：一律读 index.html 里「AI 配置」写进 localStorage 的 sop_gai_cfg
+      （prov / mod / url / key / keys[host] / aiProxy / aiProxyZhipu / aiProxyOff）
+   ── 只有台账完全没配置时，才退回本页旧的加密 Key 方式（保住老用户）
+   ── 本页设置面板里的模型与 Key 只作为兼容保留，实际请求不再使用它们 */
+function guessBaseByMod(mod) {
+  const m = String(mod || "").trim();
+  if (/^glm-/i.test(m)) return "https://open.bigmodel.cn/api/paas/v4";
+  if (/^deepseek-(?!ai\/)/i.test(m)) return "https://api.qnaigc.com/v1";
+  if (/^gemini-/i.test(m)) return "https://generativelanguage.googleapis.com/v1beta/openai";
+  if (/^(gpt-|o[134]-)/i.test(m)) return "https://api.openai.com/v1";
+  if (/^muse-/i.test(m)) return "https://api.meta.ai/v1";
+  if (/^qwen/i.test(m) && !/^Qwen\//.test(m)) return "https://dashscope.aliyuncs.com/compatible-mode/v1";
+  if (/^(kimi-|moonshot-)/i.test(m)) return "https://api.moonshot.cn/v1";
+  if (/^(Qwen\/|Pro\/)/.test(m)) return "https://api.siliconflow.cn/v1";
+  return "";
+}
+function ledgerAiCfg() {
+  let c = {};
+  try { c = JSON.parse(localStorage.getItem("sop_gai_cfg") || "{}") || {}; } catch (e) { c = {}; }
+  const prov = String(c.prov || "").trim();
+  const mod = String(c.mod || "").trim();
+  let base = String(c.url || "").trim().replace(/\/+$/, "");
+  if (!base && mod) base = guessBaseByMod(mod);
+  let ep = "";
+  if (prov === "gemini") {
+    ep = base
+      ? (/\/openai\//i.test(base) ? base + "/chat/completions" : base + "/openai/chat/completions")
+      : "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+  } else if (base) {
+    ep = /\/chat\/completions$/i.test(base) ? base : base + "/chat/completions";
+  } else if (prov === "chatgpt") {
+    ep = "https://api.openai.com/v1/chat/completions";
+  }
+  let bucket = "";
+  try { bucket = new URL(ep).host; } catch (e) { bucket = ""; }
+  const ks = c.keys || {};
+  const key = String(ks[bucket] || ks[prov] || ks[mod] || c.key || "").trim();
+  return { prov: prov, mod: mod, ep: ep, key: key, name: mod || prov || "未配置" };
+}
+
 /* ================= 调模型（流式） ================= */
 function endpoint() {
+  /* 台账配了就用台账的，完全没配才回退本页旧设置 */
+  const L = ledgerAiCfg();
+  if (L.ep) return { url: L.ep, model: L.mod, name: L.name, from: "ledger" };
   const p = P(CFG.provider);
-  return { url: CFG.base || p.base, model: CFG.model || p.model, name: p.name };
+  return { url: CFG.base || p.base, model: CFG.model || p.model, name: p.name, from: "local" };
 }
 async function callLLM({ messages, onDelta, signal, max_tokens = 2400, temperature = 0.55 }) {
-  const key = memoryKey;
+  const __L = ledgerAiCfg();
+  const key = __L.key || memoryKey;          /* 台账的 Key 优先，其次才是本页解锁的 */
   const useProxy = (CFG.proxy || !hasSubtle) && !!PROXY;
-  if (!key && !useProxy) throw new Error("还没有解锁 Key");
+  if (!key && !useProxy) {
+    throw new Error(__L.ep
+      ? "台账里这个模型还没填 Key：打开「造纸工艺台账 → AI 配置」，给当前模型填上 Key 再回来"
+      : "还没配 AI：打开「造纸工艺台账 → AI 配置」，选好模型并填 Key，本页会自动接管，不用在这里重复设置");
+  }
   const { url, model } = endpoint();
   if (!url) throw new Error("服务商地址为空");
   if (!model) throw new Error("模型名为空（豆包要填 ep- 开头的接入点 ID）");
@@ -1206,6 +1261,16 @@ function viewSettings() {
         ${checks.map(c => `<span style="color:${c[1] ? "#2e7d4f" : "var(--accent)"}">${c[1] ? "●" : "✕"} ${esc(c[0])}</span>`).join("")}
       </div>` : ""}
 
+      ${(function () {
+        var L = ledgerAiCfg(), px = readLedgerPx();
+        var pxTxt = px.off ? "本机直连" : (px.global || px.zhipu ? "已配置" : "未配置");
+        return `<div class="setrow" style="border:1px solid var(--line);background:#fffdf8;padding:12px 14px">
+        <label>AI 已由「造纸工艺台账」统一接管</label>
+        <p class="hint" style="margin-top:6px">当前生效模型：<b>${esc(L.mod || "台账里还没配")}</b>　Key：${L.key ? "已读取" : "台账里没填"}　代理：${esc(pxTxt)}</p>
+        <p class="hint">本页不再单独保存模型和 Key。要换模型、填 Key、配代理，去台账首页的「AI 配置」改一次，三个页面同时生效。下面的选择只在台账完全没配置时作为兜底。</p>
+      </div>`;
+      })()}
+
       <div class="setrow" style="margin-top:26px">
         <label>第一步 · 选服务商（带“有免费”的都不用先充钱）</label>
         <div class="ptab" id="ptab">
@@ -1590,9 +1655,9 @@ function kbStatusHTML() {
   var title = err ? "知识库没加载成功" : "知识库加载中…";
   var body = err
     ? `${esc(kbErrText || "mao_kb.js 没能加载。")}`
-    : "正在读取 mao_kb.js（约 4MB，首次较慢，之后走浏览器缓存）。方法论、战例、文章库、关键词检索都要等它到位才能用。";
+    : "正在读取知识库（首次约 1.5MB，装好后本机离线缓存，下次打开基本秒开）。方法论、战例、文章库、关键词检索都要等它到位才能用。";
   var hint = err
-    ? "排查顺序：① mao_kb.js 是否和 mao_method.html 放在同一目录；② 用 https 部署时确认 mao_kb.js 已上传（它约 4MB，容易漏传）；③ 浏览器插件或公司网络是否拦截了这个文件。"
+    ? "排查顺序：① mao_kb.json / mao_kb.js 是否和 mao_method.html 放在同一目录；② 用 https 部署时确认这两个文件都已上传（约 1.5MB / 4MB，容易漏传）；③ 浏览器插件或公司网络是否拦截了这个文件。"
     : "如果长时间停在这里，点下面的按钮重试一次；还是不行，就检查 mao_kb.js 是否在同一目录。";
   return `<section style="max-width:680px;margin:52px auto;padding:0 18px">
     <div style="border:1px solid #e0d8c8;background:#fffdf8;padding:20px 22px">
@@ -1625,7 +1690,8 @@ function injectKB() {
   var url = window.__MAO_KB_URL || "./mao_kb.js";
   var sep = url.indexOf("?") >= 0 ? "&" : "?";
   var s = document.createElement("script");
-  s.src = url + sep + "t=" + Date.now();   /* 加时间戳：file:// 与 https 都能绕开缓存里的坏副本 */
+  /* V16.26：不再用 ?t=时间戳（它会让缓存永久失效）。改按版本号取，改版才换文件 */
+  s.src = url + sep + "v=" + (window.APP_VERSION || "0");
   s.async = false;
   s.onload = function () {
     if (kbTimer) { clearTimeout(kbTimer); kbTimer = null; }
@@ -1646,13 +1712,54 @@ function injectKB() {
   kbScript = s;
   document.head.appendChild(s);
 }
+/* ---------- V16.26：JSON 通道（fetch + Cache Storage），慢网 / 重复打开都能明显提速 ---------- */
+function kbVerQ() { return "?v=" + (window.APP_VERSION || "0"); }
+function kbCacheName() { return "sop-kb-" + (window.APP_VERSION || "0"); }
+async function kbCacheOpen() {
+  try {
+    if (!window.caches || location.protocol === "file:") return null;
+    return await caches.open(kbCacheName());
+  } catch (e) { return null; }
+}
+async function loadKBFromJson() {
+  var url = (window.__MAO_KB_JSON || "./mao_kb.json") + kbVerQ();
+  var c = await kbCacheOpen();
+  if (c) {
+    try {
+      var hit = await c.match(url);
+      if (hit && hit.ok) {
+        var cached = await hit.json();
+        if (cached && Array.isArray(cached.methods)) return cached;
+      }
+    } catch (e) { }
+  }
+  var resp = await fetch(url, { credentials: "same-origin" });
+  if (!resp || !resp.ok) throw new Error("HTTP " + (resp ? resp.status : "0"));
+  if (c) { try { c.put(url, resp.clone()); } catch (e) { } }
+  return await resp.json();
+}
+/* 统一入口：先 JSON，失败回退原来的 script 方式（file:// 双击打开走回退那条） */
+function loadKB() {
+  kbState = "loading";
+  kbErrText = "";
+  if (kbTimer) { clearTimeout(kbTimer); kbTimer = null; }
+  kbTimer = setTimeout(function () {
+    if (!kbReady()) kbFail("知识库加载超时（20 秒没有响应）：文件较大或网络较慢，也可能被浏览器拦截。可以点「重新加载知识库」再试一次。");
+  }, 20000);
+  loadKBFromJson().then(function (data) {
+    if (kbTimer) { clearTimeout(kbTimer); kbTimer = null; }
+    if (setKB(data)) { ensureInit(); return; }
+    throw new Error("知识库结构不完整");
+  }).catch(function () {
+    if (kbTimer) { clearTimeout(kbTimer); kbTimer = null; }
+    injectKB();     /* JSON 不通：退回脚本通道，由它自己报错 */
+  });
+}
 function retryKB() {
   if (kbScript && kbScript.parentNode) { try { kbScript.parentNode.removeChild(kbScript); } catch (e) { } }
   kbScript = null;
-  kbState = "loading";
-  kbErrText = "";
   render();
-  injectKB();
+  loadKB();
 }
 function bootKB() {
   state.view = parseHash().view;
@@ -1664,7 +1771,7 @@ function bootKB() {
   }
   bindShell();     /* 先把导航绑好：KB 没到位也能切视图（切过去显示加载中） */
   render();        /* 立刻出「知识库加载中」骨架，不再白屏 */
-  injectKB();
+  loadKB();        /* V16.26：走 JSON + 缓存通道 */
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { bootKB(); });
 else bootKB();

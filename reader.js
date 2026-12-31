@@ -93,7 +93,27 @@ function getVisited(){try{return JSON.parse(localStorage.getItem(LS_VISITED)||"{
 function markVisited(bookId,chapId){try{const v=getVisited();v[bookId+"|"+chapId]=1;localStorage.setItem(LS_VISITED,JSON.stringify(v));}catch(e){}}
 
 function goBackToMain(){ stopTTS(); location.href="index.html"; }
-function togToolsBar(){toolsOpen=!toolsOpen;$("toolsBar").classList.toggle("hidden",!toolsOpen);/* V16.24：点开工具条先把头部叫回来，避免处于 bar-hide 状态时点了看不到、也点不到 */if(toolsOpen)showBar();syncTopMetrics();/* 工具条显隐改变顶部总高度，立刻同步正文让位 */}
+/* V16.26：点一下工具条要「直接出来」，不能先藏再现。
+   原来 togToolsBar → showBar() → syncTopMetrics() 会在让位高度变化时补偿滚动位置，
+   这个 scrollTo 又触发 onReadScroll，判定成「向下滚」立刻把头部藏起来，900ms 后自动 showBar 再出来，
+   于是视觉上就是卡一下、工具条先消失再弹出。现在：点开期间封锁收起判定 + 让位不做滚动补偿 + 一次性量准。 */
+let _hideBlockUntil=0;
+function blockBarHide(ms){_hideBlockUntil=Date.now()+(ms||700);}
+function togToolsBar(){
+  toolsOpen=!toolsOpen;
+  $("toolsBar").classList.toggle("hidden",!toolsOpen);
+  if(toolsOpen){
+    blockBarHide(800);
+    /* 瞬时回到位：这一下不要 .22s/.18s 的过渡动画，否则看起来就是「先藏起来再慢慢出现」 */
+    document.documentElement.classList.add("rd-nofx");
+    document.body.classList.remove("bar-hide", "bar-idle");
+    showBar();
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){ document.documentElement.classList.remove("rd-nofx"); });
+    });
+  }
+  syncTopMetrics(true);          /* true：工具条切换时不补偿滚动，避免被误判成下滑 */
+}
 
 /* ============ 滚动锁 & 手机返回键守卫 ============ */
 let _rdLocked=false, _rdLockY=0, _ignPop=0;
@@ -140,7 +160,7 @@ function getScrollMax(){if(isMobile())return Math.max(1,document.documentElement
 function setScrollTop(y){if(isMobile())window.scrollTo(0,y);else $("readerScroll").scrollTop=y;}
 /* ============ 顶部实测尺寸：头部真实高度写进 CSS 变量，工具条定位与正文让位共用一处真值 ============ */
 /* 真机上头部高度会随「宽度 + 系统字体放大 + 标题换行」变化，所以不用写死的 43/44px，一律实测 */
-function syncTopMetrics(){
+function syncTopMetrics(skipCompensate){
   try{
     const root=document.documentElement, tb=document.getElementById("topbar"), tls=document.getElementById("toolsBar");
     if(!isMobile()){root.style.removeProperty("--topbar-h");root.style.removeProperty("--rd-top-pad");return;}
@@ -152,7 +172,7 @@ function syncTopMetrics(){
     root.style.setProperty("--topbar-h",h+"px");
     root.style.setProperty("--rd-top-pad",pad+"px");
     /* 已经滚下去时才改让位高度会把正文整体推移，这里补偿滚动位置，视觉上不跳 */
-    if(prev&&Math.abs(pad-prev)>1){
+    if(!skipCompensate&&prev&&Math.abs(pad-prev)>1){
       const y=window.pageYOffset||root.scrollTop||0;
       if(y>10)window.scrollTo(0,Math.max(0,y+(pad-prev)));
     }
@@ -184,6 +204,8 @@ function showBar(){document.body.classList.remove("bar-hide");syncTopMetrics();/
 function onReadScroll(){
   clearTimeout(scrollTimer); scrollTimer=setTimeout(saveProgressNow,350);
   if(!isMobile()||_rdLocked||document.body.classList.contains("drawer-open")) return;
+  /* 刚点开工具条 / 刚被叫回头部的一小段时间内不判定收起，否则会被让位补偿的滚动误伤 */
+  if(Date.now()<_hideBlockUntil){ lastY=getScrollTop(); return; }
   clearTimeout(idleBarTimer);
   const y=getScrollTop();
   if(y>60&&y>lastY+6){
