@@ -1,6 +1,20 @@
 /* ai_chat.js - AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
 
 const VERSION_LOGS=[
+  {v:"V16.32",d:"2026-12-31",items:[
+    "应用图标换成「造」字纸卷图：原图是深蓝圆角方块 + 米白「造」字与纸带，外围带白底和投影，不能直接当图标用",
+    "自动探测原图方块边界（147,147 到 876,876，边长 730）与圆角半径（约 155px，按左上角圆弧逐行拟合），不靠目测硬裁；底色取方块内部出现最多的深蓝 #111F39",
+    "圆角外区域一律用采样出的深蓝主色填充，得到全出血方形图标 —— 安卓圆形 / 方形 / squircle 三种裁切都不会露出白边",
+    "内容按用途等比缩放：any 用途（icon-192 / icon-512 / apple-touch-icon-180）主体约占画布 86%，maskable 用途（icon-maskable-512）缩到约 80%，留足系统裁切余量；缩放统一走高质量重采样，边缘不出现生硬台阶",
+    "manifest 的 icons 精简为三条：any 指向 icon-192 / icon-512，maskable 指向 icon-maskable-512，尺寸与 purpose 与实际文件一一对应；sw.js 预缓存补 icon-maskable-512.png；版本升 16.32"
+  ]},
+  {v:"V16.31",d:"2026-12-31",items:[
+    "手机加到主屏幕后每次点开都新开一个浏览器标签：原因是清单缺图标、scope、id，三个页面也没引用清单 —— 这种条件下浏览器只能当普通书签处理，不会当独立应用启动",
+    "新增 root 图标三件套：icon-192.png / icon-512.png / apple-touch-icon-180.png（深蓝底 + 白色纸卷，全部图形落在中心安全区内，可直接当 maskable 用，无外部网络依赖）",
+    "manifest.json 补全 icons（192/512，any + maskable）、scope、id、lang、description、display_override、orientation；start_url 保持相对路径不带版本参数",
+    "index.html / reader.html / mao_method.html 三个页面 head 统一补 manifest 引用（带 ?v= 版本参数）、theme-color、apple-touch-icon、apple-mobile-web-app-capable / -title / -status-bar-style，安卓与 iOS 加主屏幕后都以独立窗口打开",
+    "sw.js 预缓存清单补 manifest.json 与三个图标，离线时清单与图标照样可用；版本升 16.31"
+  ]},
   {v:"V16.30",d:"2026-12-31",items:[
     "修好手机端点「拉取到本机」报「Supabase 拉取失败：Cannot read properties of null (reading 'transaction')」：根因不是云端，而是本地库 db 只在启动时初始化一次，一旦没开成功（被别的标签页占着旧版本、无痕模式、站点数据被限制、页面刚打开就点拉取），之后所有读写都在 null 上取 transaction",
     "本地库改为「用前确保就绪」：新增 ensureDB()，每次读写前先确保数据库已打开，已关闭或从未打开就重新打开，并发调用只真正打开一次，不再依赖启动时那一次初始化",
