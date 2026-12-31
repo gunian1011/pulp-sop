@@ -600,7 +600,7 @@ async function probeProxy(px){
   }
   return r1;
 }
-async async function testAiProxy(){
+async function testAiProxy(){
   /* V16.29：通道地址来自「AI 总控 → ① 通道」，结果直接写回本弹窗的测试结果区 */
   const el=$("acTestRes"), btn=$("acProxyTestBtn");
   const px=(window.AIRouter?AIRouter.channelUrl("cf"):"").trim();

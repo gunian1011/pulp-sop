@@ -1,6 +1,13 @@
 /* ai_chat.js - AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
 
 const VERSION_LOGS=[
+  {v:"V16.34",d:"2026-12-31",items:[
+    "定位并修掉整页功能失效的真正根因：ai_core.js 里 testAiProxy 被写成了 async async function，重复的 async 修饰符让 node / 浏览器在解析阶段直接抛 SyntaxError，这一份 ai_core.js 整个不执行，文件里所有顶层函数（含 getAiSyncOpt / getActiveAiCfg / parseStruct / aiStructHtml / ensureDB 等）在页面上全部不存在 —— 这就是之前「缺 getAiSyncOpt」和台账列表空白的来源，不是文件版本混搭",
+    "改为 async function testAiProxy，其余代码一字未动，业务逻辑与 AI 配置结构完全不变",
+    "全项目排查同类重复修饰符（async async / function function / const-let-var 重复 / await await / new new / default default），确认再无第二处",
+    "语法校验改用便携版 node --check 逐份严格校验：根目录 15 个 .js 全部 PASS；worker_zhipu.js 是 ES module（export default），先复制成 .mjs 再校验，避免被当成 CommonJS 误报",
+    "版本号升到 16.34，三页 manifest / 脚本引用与页首徽标同步；本次增量包只需覆盖 ai_core.js 与版本相关文件即可恢复"
+  ]},
   {v:"V16.33",d:"2026-12-31",items:[
     "修掉手机端「Supabase 拉取失败：getAiSyncOpt is not defined」：ai_chat.js 不再裸调 ai_core.js 的顶层函数，改走 sopAiSyncOpt() 安全取值，函数缺失时按默认值（同步开启、无 PIN）处理，行为与原来一致，也不会再抛 ReferenceError 打断整条云同步链",
     "同类跨文件裸调用一并加固：被包装的 rWs / mkBundle / applyBundle / openCl、AI 配置读取 getActiveAiCfg、图片预处理 prepImgForAi 都先判存在再用，缺模块时退化为最小可用行为",
