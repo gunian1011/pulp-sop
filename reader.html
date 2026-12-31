@@ -159,13 +159,19 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
      窄屏 + 系统字体放大时按钮只换行不越界，「←」与「☰ 目录」也不会再叠在一起 */
   .topbar{position:fixed;top:0;left:0;right:0;padding:6px 8px;box-shadow:0 2px 8px rgba(0,0,0,.06);row-gap:5px;column-gap:6px}
   .topbar .tbl{flex:1 1 100%;width:100%;flex-wrap:nowrap;overflow:hidden}
-  .topbar .tbr{flex:1 1 100%;width:100%;justify-content:flex-start;row-gap:5px}
+  .topbar .tbr{flex:1 1 100%;width:100%;justify-content:flex-end;row-gap:5px;margin-left:auto}
+  /* V16.24：工具栏图标放大到与造纸台账同等手感，并整体靠右 */
+  .topbar .btn{padding:6px 10px;font-size:12.5px}
+  .topbar .btn.ic{min-width:38px;min-height:36px;font-size:15px;line-height:1;padding:6px 8px}
   #curBookTitle{flex:1 1 auto;min-width:0}
   /* 工具条跟随头部真实高度（--topbar-h 由 reader.js 测量写入），层级高于头部，
      任何宽度下整条工具条都完整可见、可点，不再被 header 压掉一半 */
   .tools-bar{position:fixed;top:var(--topbar-h,44px);left:0;right:0;z-index:31;box-shadow:0 3px 10px rgba(0,0,0,.1);max-height:calc(100dvh - var(--topbar-h,44px) - 10px);overflow-y:auto;overscroll-behavior:contain}
   body.bar-hide .topbar{transform:translateY(-110%)}
-  body.bar-hide .tools-bar{display:none!important}
+  /* V16.24：工具条不再用 display:none 硬藏（那样点了 🛠 也永远不出现，必须滑到页面最上方才生效）；
+     改成跟随头部一起淡出 / 回来的软隐藏，上滑显示头部时工具条立刻可点 */
+  .tools-bar{transition:opacity .18s ease,transform .18s ease}
+  body.bar-hide .tools-bar{opacity:0;pointer-events:none;transform:translateY(-8px)}
   /* 正文起点跟着「头部 + 工具条」的实际总高度走：既不被浮层遮住，也不会出现大片空白 */
   .reader-scroll{padding:calc(var(--rd-top-pad,52px) + 8px) 7px 90px}
   .paper{padding:15px 12px;border-radius:8px}
@@ -189,7 +195,8 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
 /* 超窄屏（老机型 + 系统字体放大）：按钮字号与内边距再收一档，保证 5 个按钮完整排进两行以内 */
 @media (max-width:420px){
   .topbar{padding:5px 6px;gap:4px;row-gap:4px}
-  .topbar .btn{padding:5px 7px;font-size:11.5px}
+  .topbar .btn{padding:6px 9px;font-size:12.5px}
+  .topbar .btn.ic{min-width:38px;min-height:34px;font-size:15px;padding:5px 7px}
   .tbl,.tbr{gap:4px}
   .tools-bar{padding:6px 7px;font-size:11.5px}
   .tools-bar .btn{padding:4px 7px;font-size:11px}
@@ -238,8 +245,8 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
         <strong id="curBookTitle" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">加载中...</strong>
       </div>
       <div class="tbr">
-        <button class="btn pu" style="padding:5px 7px" onclick="openRdMem('reading')" title="记忆本">🧠</button>
-        <button class="btn" onclick="openSettings()" title="设置：书源 / 模型（支持云同步）/ 云同步 / 版本">⚙️</button><button class="btn" onclick="togToolsBar()" title="听书/搜词/字号/主题/书签/原版交互">🛠</button>
+        <button class="btn pu ic" onclick="openRdMem('reading')" title="记忆本">🧠</button>
+        <button class="btn ic" onclick="openSettings()" title="设置：书源 / 模型（支持云同步）/ 云同步 / 版本">⚙️</button><button class="btn ic" onclick="togToolsBar()" title="听书/搜词/字号/主题/书签/原版交互">🛠</button>
         <button class="btn te" onclick="openAiWithChapter()">✨ 精讲</button>
         <button class="btn p" onclick="togAiDrawer(true)">🤖 AI</button>
       </div>

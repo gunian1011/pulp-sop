@@ -1,5 +1,5 @@
 /* ============================================================================
-   worker_zhipu.js —— V16.23 通用 AI 代理（Cloudflare Worker 反向代理，纯 JS，无需依赖）
+   worker_zhipu.js —— V16.24 通用 AI 代理（Cloudflare Worker 反向代理，纯 JS，无需依赖）
    ----------------------------------------------------------------------------
    作用：把浏览器里「被跨域(CORS)拦住」的 AI 官方接口，改成经本 Worker 转发。
         一个地址就覆盖全部供应商，应用里只要填这一个「通用 AI 代理前缀」：
@@ -108,7 +108,7 @@ export default {
 
     /* 2) 根路径/自检：返回可读的 JSON，方便浏览器直接打开确认识别到的是「新版本通用代理」 */
     if (u.pathname === "/" && !u.searchParams.get("url")) {
-      return jsonResp({ ok: true, worker: "universal", version: "16.23", allow: ALLOW });
+      return jsonResp({ ok: true, worker: "universal", version: "16.24", allow: ALLOW });
     }
 
     /* 3) 解析上游目标 */

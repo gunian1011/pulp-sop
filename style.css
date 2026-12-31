@@ -279,19 +279,24 @@ html.sop-scroll-lock .mdb,html.sop-scroll-lock .sl,html.sop-scroll-lock .more-me
   .ac,.nb{break-inside:auto}
 }
 
-/* ===== 侧栏头部（标题 + 版本按钮）滚动方向感知吸顶（V16.22） =====
-   —— 手机端：向下滚内容时收起成半透明条，向上滚立即完整显示，滚到顶部始终显示
-   —— 用 transform + opacity 收放：不改高度、不引发布局抖动；收起时关掉 pointer-events，不挡点击
+/* ===== 目录栏头部（标题 + 版本按钮）吸顶（V16.24 起固定不动） =====
+   —— V16.22 的「向下滚收起、向上滚出现」动画已取消：用户要求最上面那行不要跟着动
+   —— 头部只做 sticky 钉顶，不做任何位移 / 透明变化，滚动时视觉上完全静止
    —— z-index 只在 .sb 这一层叠加里抬高，弹层（.mbk / .md 等）原有层级不受影响 */
-.sbh{position:relative;z-index:3;transition:transform .22s ease,opacity .22s ease}
-.sbh.sbh-hide{transform:translateY(-72%);opacity:.28;pointer-events:none}
+.sbh{position:relative;z-index:3}
 @media screen and (max-width:900px){
   .sbh{position:sticky;top:0}   /* 侧栏整体滚动时，头部也钉在顶部，不会一滚就消失 */
   /* 内容比屏幕高、列表被压扁时由 JS 加 .sb-selfscroll：改由整个侧栏滚动，头部仍吸顶 */
   .sb.sb-selfscroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
   .sb.sb-selfscroll .sl{flex:0 0 auto;min-height:0;overflow:visible}
+  /* ===== 顶部工具栏跟随滚动方向（V16.24）=====
+     —— 向下滚：整条工具栏滑出屏幕（和浏览器自带工具栏一致）
+     —— 向上滚 / 回到顶部：与浏览器工具栏一起回来，按钮始终可点
+     —— 只接管手机端；聊天视图（in-chat）内部滚动，不参与 */
+  .tb{position:sticky;top:0;z-index:820;transition:transform .22s ease}
+  body.tb-hide .tb{transform:translateY(-100%)}
+  body.in-chat .tb{position:static;transform:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .sbh{transition:none}
-  .sbh.sbh-hide{transform:none}
+  .tb{transition:none}
 }

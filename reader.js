@@ -93,7 +93,7 @@ function getVisited(){try{return JSON.parse(localStorage.getItem(LS_VISITED)||"{
 function markVisited(bookId,chapId){try{const v=getVisited();v[bookId+"|"+chapId]=1;localStorage.setItem(LS_VISITED,JSON.stringify(v));}catch(e){}}
 
 function goBackToMain(){ stopTTS(); location.href="index.html"; }
-function togToolsBar(){toolsOpen=!toolsOpen;$("toolsBar").classList.toggle("hidden",!toolsOpen);syncTopMetrics();/* 工具条显隐改变顶部总高度，立刻同步正文让位 */}
+function togToolsBar(){toolsOpen=!toolsOpen;$("toolsBar").classList.toggle("hidden",!toolsOpen);/* V16.24：点开工具条先把头部叫回来，避免处于 bar-hide 状态时点了看不到、也点不到 */if(toolsOpen)showBar();syncTopMetrics();/* 工具条显隐改变顶部总高度，立刻同步正文让位 */}
 
 /* ============ 滚动锁 & 手机返回键守卫 ============ */
 let _rdLocked=false, _rdLockY=0, _ignPop=0;
@@ -188,7 +188,7 @@ function onReadScroll(){
   const y=getScrollTop();
   if(y>60&&y>lastY+6){
     document.body.classList.add("bar-hide");
-    if(toolsOpen){toolsOpen=false;$("toolsBar").classList.add("hidden");}
+    /* V16.24：工具条不再被滚动强制关掉——它跟随头部一起淡出，上滑回来即可直接点 */
     idleBarTimer=setTimeout(showBar,900);
   }else if(y<lastY-4||y<40){showBar();}
   lastY=y;
@@ -514,7 +514,6 @@ async function loadChapter(idx,restorePct){
       $("articleBody").innerHTML=`<div class="rd-empty-note">⚠️ 本章正文为空，没取到内容（${esc(c.title||"当前章节")}）。${_plain.length<5?"可能是书源该章为空或缓存残缺。":""}
         <div style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap">
           <button class="btn p" onclick="loadChapter(${idx},0)">🔄 重新加载本章</button>
-          <button class="btn" onclick="rdForceReload()">🧹 强制刷新缓存</button>
         </div></div>`;
       $("chapSub").textContent=`${BOOKS[curBookId].short} · 第 ${idx+1}/${curChapters.length} 节 · 正文为空`;
       $("cacheBadge").textContent="";
@@ -525,7 +524,6 @@ async function loadChapter(idx,restorePct){
     $("articleBody").innerHTML=`<div class="rd-empty-note" style="border-color:#fca5a5;background:#fef2f2;color:#b91c1c">❌ 加载失败：${esc(_msg)}
       <div style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap">
         <button class="btn p" onclick="loadChapter(${idx},0)">🔄 重试</button>
-        <button class="btn" onclick="rdForceReload()">🧹 强制刷新缓存</button>
       </div></div>`;
     $("chapSub").textContent=`${BOOKS[curBookId].short} · 第 ${idx+1}/${curChapters.length} 节 · 加载失败`;
   }
@@ -747,7 +745,7 @@ function rdSyncKey(){const p=$("rdProv").value,u=$("rdUrl").value.trim().replace
 function rdQuickProv(p){$("rdProv").value=p;rdTogProv(true);}
 function rdPresetUrl(u,m){$("rdProv").value="openai";$("rdUrl").value=u;if(m)$("rdMod").value=m;rdTogProv(false);rdSyncKey();}
 function rdOnModSel(v){if(!v)return;$("rdMod").value=v;const inf=rdInferProv(v);$("rdProv").value=inf.prov;if(inf.url)$("rdUrl").value=inf.url;rdTogProv(false);rdSyncKey();}
-function rdTogProv(reset){const p=$("rdProv").value;$("rdUrlBox").classList.toggle("hidden",p!=="openai");if(reset){const def=p==="chatgpt"?"gpt-4o":(p==="gemini"?"gemini-3.8-flash":"deepseek-flash");$("rdMod").value=def;const inf=rdInferProv(def);if(inf.url)$("rdUrl").value=inf.url;}$("rdProxyBox").classList.toggle("hidden",p!=="openai");$("rdZhipuBox")?.classList.remove("hidden");const cur=$("rdMod").value.trim(),sel=$("rdModSel");sel.value=[...sel.options].some(o=>o.value===cur)?cur:"";rdSyncKey();}
+function rdTogProv(reset){const p=$("rdProv").value;$("rdUrlBox").classList.toggle("hidden",p!=="openai");if(reset){const def=p==="chatgpt"?"gpt-4o":(p==="gemini"?"gemini-3.8-flash":"deepseek-flash");$("rdMod").value=def;const inf=rdInferProv(def);if(inf.url)$("rdUrl").value=inf.url;}$("rdProxyBox").classList.toggle("hidden",p!=="openai");/* V16.24：智谱专用代理框只在当前真的用智谱时才出现 */$("rdZhipuBox")?.classList.toggle("hidden",!(isZhipuHost($("rdUrl").value.trim())||/^glm-/i.test($("rdMod").value.trim())));const cur=$("rdMod").value.trim(),sel=$("rdModSel");sel.value=[...sel.options].some(o=>o.value===cur)?cur:"";rdSyncKey();}
 function rdSaveAi(){let c={};try{c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");}catch(e){}const prov=$("rdProv").value,mod=$("rdMod").value.trim(),url=$("rdUrl").value.trim().replace(/\/$/,""),key=$("rdKey").value.trim(),aiProxy=$("rdProxy").value.trim(),aiProxyZhipu=($("rdProxyZhipu")?.value||"").trim();if(!mod)return toast("请填写模型 ID");if(isZhipuHost(url)&&!aiProxy&&!aiProxyZhipu)toast("⚠ 智谱不支持浏览器直连：通用代理与智谱专用都没填，调用必然失败");const keys=c.keys||{};keys[rdBucket(prov,url)]=key;localStorage.setItem("sop_gai_cfg",JSON.stringify({prov,mod,url,key,aiProxy,aiProxyZhipu,aiProxyOff:false,keys:keys,savedAt:Date.now()}));
   /* 密钥只在 AES 通道里加密成 sop_gai_cfg_enc 上传，明文不出本机 */
   try{localStorage.setItem("sop_mem_dirty","1");}catch(e){}
@@ -1095,7 +1093,6 @@ function rdBuildSettings(){
         <b>🏷 版本</b>
         <div class="hint">当前版本：<span id="rdSetVer">—</span>（版本号由 version.js 的 APP_VERSION 统一下发）</div>
         <div class="rdset-row" style="margin-top:7px">
-          <button class="btn a" onclick="rdForceReload()">🔄 强制刷新缓存</button>
           <button class="btn d" onclick="rdClearChapterCache()">🧹 清空章节缓存</button>
         </div>
       </div>
@@ -1152,7 +1149,7 @@ function openSettings(){
     p.classList.remove("hidden");
     syncScrollLock();syncBackGuard(); /* 打开即锁背景滚动，并登记返回键守卫 */
   }catch(e){
-    try{toast("设置面板打开失败，请点版本区的强制刷新缓存");}catch(_){}
+    try{toast("设置面板打开失败，请关掉当前页重新打开");}catch(_){}
   }
 }
 function closeSettings(){const p=document.getElementById("rdSetPanel");if(p)p.classList.add("hidden");syncScrollLock();syncBackGuard();}
@@ -1169,10 +1166,6 @@ function rdSetSave(){
   closeSettings();
   toast("✅ 书源已保存，正在重新加载");
   switchBook(curBookId);
-}
-function rdForceReload(){
-  if(typeof window.sopForceReload==="function")return window.sopForceReload();
-  location.reload();
 }
 async function rdClearChapterCache(){
   if(!confirm("清空本地章节缓存？下次打开重新从仓库拉取。"))return;

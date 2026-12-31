@@ -509,7 +509,10 @@ function acTogProv(resetMod){
   const curUrl=$("acUrl").value.trim();
   /* 代理框不再按「国内域名」强制隐藏：填了代理就一定走代理（智谱等接口直连必被跨域拦） */
   $("acProxyB")?.classList.remove("hidden");   /* 通用代理对所有供应商生效，不再按平台隐藏 */
-  $("acZpB")?.classList.remove("hidden");
+  /* V16.24：智谱专用代理框只在「当前真的用智谱」时出现，选别的平台就收起来，
+     也不再参与请求（pickAiProxy 里本来就只对智谱主机生效） */
+  const zpOn=isZhipuHost(curUrl)||/^glm-/i.test($("acMod").value.trim());
+  $("acZpB")?.classList.toggle("hidden",!zpOn);
   const cur=$("acMod").value.trim(), sel=$("acModSel");
   sel.value=[...sel.options].some(o=>o.value===cur)?cur:"";
   acSyncKey();

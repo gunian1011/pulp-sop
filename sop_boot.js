@@ -1,6 +1,6 @@
 /* sop_boot.js - 全站共用引导层（台账 index.html 与精读 reader.html 都加载）
    承担 4 件事：
-   1) 页脚版本号 + 手动强制刷新缓存（版本号来自 version.js 的唯一常量 APP_VERSION）
+   1) 页脚版本号（版本号来自 version.js 的唯一常量 APP_VERSION；V16.24 起不再有强制刷新按钮）
    2) 随机金句卡片（纯本地抽取：内嵌知识库抽句 → 记忆本摘录 → 代码内置精选集，不调模型不耗 Token）
    3) 统一云同步内核 SOP_SYNC：同步前先做内容指纹比对（一致跳过 / 仅本地改上传 / 仅云端改拉取 / 两边都改按条目 updatedAt 合并）
    4) Service Worker 离线缓存注册 + 浏览器保存密码提示的自动填充压制
@@ -39,17 +39,12 @@
   }
   function elFrom(html) { var d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstElementChild; }
 
-  /* ================= 1. 页脚版本号 + 强制刷新 ================= */
+  /* ================= 1. 页脚版本号（V16.24 去掉强制刷新按钮） ================= */
   function mountFooter() {
     if (document.getElementById("sopVerFoot")) return;
     var box = elFrom('<div id="sopVerFoot" class="sop-ver-foot no-print">' +
       '<span class="svf-txt">V' + VERSION + '</span>' +
-      '<button type="button" class="svf-btn" title="清掉旧缓存，按当前版本重新加载">🔄 强制刷新</button>' +
       '</div>');
-    box.querySelector(".svf-btn").addEventListener("click", function () {
-      if (typeof window.sopForceReload === "function") window.sopForceReload(location.pathname);
-      else location.reload(true);
-    });
     document.body.appendChild(box);
     /* 版本历史弹层标题、左侧栏版本按钮同步成真实版本 */
     var vt = document.getElementById("verBtn");
@@ -629,8 +624,6 @@
       + '.sop-ver-foot{position:fixed;left:8px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:6px;'
       + 'background:rgba(15,23,42,.72);color:#e2e8f0;font-size:11px;padding:3px 7px;border-radius:12px;backdrop-filter:blur(4px)}'
       + '.sop-ver-foot .svf-txt{font-weight:700;letter-spacing:.3px}'
-      + '.sop-ver-foot .svf-btn{background:rgba(255,255,255,.16);border:0;color:#fff;font-size:11px;padding:2px 7px;border-radius:9px;cursor:pointer}'
-      + '.sop-ver-foot .svf-btn:active{background:rgba(255,255,255,.3)}'
       + '@media print{.sop-ver-foot{display:none}}'
       /* 随机金句卡 */
       + '.sop-quote-card{background:linear-gradient(135deg,#fffdf7,#f5f1e8);border:1px solid #e2d9c5;border-left:4px solid #b45309;border-radius:10px;'
@@ -713,11 +706,22 @@
       var body = String(m.content || m.body || m.note || "");
       var chars = plain(body).length;
       var sum = plain(body).slice(0, 58) + (chars > 58 ? "…" : "");
-      var tags = '<span class="mem-tag">' + esc0(m.cat || m.category || "其他") + "</span>"
+      /* V16.24：标题里已经写过的分类 / 书名 / 章节不再重复出标签
+         （原来「毛泽东选集 · 中国社会各阶级的分析」这种标题会在标题行、分类标签、
+           📖 书名标签里重复出现三遍，卡片又长又乱） */
+      var tTitle = plain(m.title || "未命名");
+      var tCat = String(m.cat || m.category || "其他").trim();
+      var tBook = String(m.book || "").trim();
+      var tCh = String(m.chapter || "").trim();
+      function inTitle(x) { return !!x && tTitle.indexOf(x) >= 0; }
+      var catTag = inTitle(tCat) ? "" : '<span class="mem-tag">' + esc0(tCat) + "</span>";
+      var bookTag = (tBook && !(inTitle(tBook) && (!tCh || inTitle(tCh))))
+        ? '<span class="mem-tag" style="background:#e0f2fe;color:#0369a1">📖 ' + esc0(tBook) + (tCh ? " · " + esc0(tCh) : "") + "</span>" : "";
+      var tags = catTag
         + (extraTags || "")
         + '<span class="mem-tag">' + esc0(m.date || "") + "</span>"
         + '<span class="mem-tag">' + chars + " 字</span>"
-        + (m.book ? '<span class="mem-tag" style="background:#e0f2fe;color:#0369a1">📖 ' + esc0(m.book) + (m.chapter ? " · " + esc0(m.chapter) : "") + "</span>" : "");
+        + bookTag;
       var opsHtml = (ops || []).map(function (o) {
         return '<button class="btn ' + (o.cls || "") + '" onclick="event.stopPropagation();' + o.onclick + '">' + o.label + "</button>";
       }).join("");

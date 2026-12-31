@@ -526,6 +526,45 @@ const INSTR = `请基于上面的方法论，拆解用户的困境。只输出 J
 4. 不涉及阶级斗争、路线斗争等与用户场景无关的政治内容。
 5. 全部简体中文。`;
 
+/* ================= V16.24：复用台账/精读页的「AI 代理」配置 =================
+   ── 原来本页只套用了台账的模型和 Key，代理字段被丢掉，于是浏览器直连
+      open.bigmodel.cn 这类不带 CORS 放行头的接口一律 Failed to fetch；
+   ── 现在按台账同一套规则取代理：切到智谱且填了智谱专用代理就用它，否则用通用代理，
+      台账里选了「本机直连」(aiProxyOff) 就直连；
+   ── 请求顺序：代理优先 → 代理不通自动回退直连，最多两条，不重复同一地址。 */
+let LEDGER_PX = { global: "", zhipu: "", off: false };
+function readLedgerPx() {
+  try {
+    const s = JSON.parse(localStorage.getItem("sop_gai_cfg") || "{}");
+    LEDGER_PX.global = String(s.aiProxy || "").trim();
+    LEDGER_PX.zhipu = String(s.aiProxyZhipu || "").trim();
+    LEDGER_PX.off = !!s.aiProxyOff;
+  } catch (e) { LEDGER_PX = { global: "", zhipu: "", off: false }; }
+  return LEDGER_PX;
+}
+function isZpHost(u) { return /bigmodel\.cn/i.test(String(u || "")); }
+function pxFor(url) {
+  const px = readLedgerPx();
+  if (px.off) return "";
+  if (isZpHost(url) && px.zhipu) return px.zhipu;   /* 智谱专用代理只在智谱时生效 */
+  return px.global;
+}
+/* 与台账 applyAiProxy 保持一致的 5 种写法：根域名 / ?url= / ?url={url} / {url} / {path} / 路径式 */
+function applyPx(ep, pxRaw) {
+  const px = String(pxRaw || "").trim();
+  if (!px) return ep;
+  if (px.includes("{url}")) return px.split("{url}").join(encodeURIComponent(ep));
+  let tpath = "/";
+  const mm = String(ep).match(/^https?:\/\/[^/]+(\/.*)$/);
+  if (mm && mm[1]) tpath = mm[1];
+  if (px.includes("{path}")) return px.replace("{path}", tpath.replace(/^\//, ""));
+  if (/[?&]url=$/i.test(px)) return px + encodeURIComponent(ep);
+  const base = px.replace(/\/+$/, "");
+  if (/\/api\/paas(\/v\d+)?$/i.test(base)) return base + tpath.replace(/^\/api\/paas(\/v\d+)?/i, "");
+  if (/\/chat\/completions$/i.test(base)) return base;
+  return base + "/?url=" + encodeURIComponent(ep);
+}
+
 /* ================= 调模型（流式） ================= */
 function endpoint() {
   const p = P(CFG.provider);
@@ -546,11 +585,26 @@ async function callLLM({ messages, onDelta, signal, max_tokens = 2400, temperatu
       body: JSON.stringify({ url, key, body }), signal
     });
   } else {
-    resp = await fetch(url, {
-      method: "POST", signal,
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
-      body: JSON.stringify(body)
-    });
+    /* V16.24：直连分支也必须过代理——先代理、失败再直连，避免智谱一类接口被跨域拦死 */
+    const px = pxFor(url);
+    const ep = px ? applyPx(url, px) : "";
+    const tries = (ep && ep !== url) ? [ep, url] : [url];
+    let lastErr = null;
+    for (let i = 0; i < tries.length; i++) {
+      try {
+        resp = await fetch(tries[i], {
+          method: "POST", signal,
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+          body: JSON.stringify(body)
+        });
+        lastErr = null;
+        break;
+      } catch (e) {
+        lastErr = e;
+        if (i === tries.length - 1) throw e;
+      }
+    }
+    if (lastErr && !resp) throw lastErr;
   }
   if (!resp.ok) {
     let msg = "HTTP " + resp.status;
@@ -1399,7 +1453,11 @@ function render() {
   if (gb) {
     const p = P(CFG.provider);
     const mdl = CFG.model || p.model || "未填";
-    gb.textContent = memoryKey ? `已解锁 · ${p.name.replace(/\s.*/, "")} · ${mdl}`
+    /* V16.24：角标带上通道（通用代理 / 智谱专用代理 / 直连），一眼能看出走哪条路 */
+    const _ep = CFG.base || p.base;
+    const _px = pxFor(_ep);
+    const _via = _px ? (isZpHost(_ep) && _px === readLedgerPx().zhipu ? " · 智谱代理" : " · 代理") : " · 直连";
+    gb.textContent = memoryKey ? `已解锁 · ${p.name.replace(/\s.*/, "")} · ${mdl}${_via}`
       : CFG.proxy ? `本机服务 · ${p.name.replace(/\s.*/, "")}`
       : hasSeal() ? "Key 已加密 · 待解锁" : "模型 · 未配置";
     gb.classList.toggle("live", !!memoryKey || CFG.proxy);
@@ -1483,7 +1541,8 @@ function init() {
       saveCfg();
     }
     if (!memoryKey && m.key) memoryKey = m.key;
-    if (!silent) toast(memoryKey ? "☁️ 已套用台账云端 AI 配置（含 Key）" : "☁️ 已套用台账云端模型配置（Key 需在设置里填）");
+    try { readLedgerPx(); } catch (e) {}
+    if (!silent) toast(memoryKey ? "☁️ 已套用台账云端 AI 配置（含 Key 与代理）" : "☁️ 已套用台账云端模型配置（Key 需在设置里填）");
     return true;
   }
   applyFromLedger(true);
@@ -1511,7 +1570,7 @@ function init() {
     d.style.cssText = "position:fixed;right:10px;bottom:10px;z-index:9999;background:#0f766e;color:#fff;font-size:11.5px;" +
       "padding:5px 9px;border-radius:14px;cursor:pointer;box-shadow:0 3px 10px rgba(15,23,42,.28);user-select:none";
     d.textContent = "☁️ AI 配置与台账同步";
-    d.title = "点一下：重新套用台账/精读页保存的模型与 Key";
+    d.title = "点一下：重新套用台账/精读页保存的模型、Key 与代理";
     d.onclick = function () { applyFromLedger(false); render && render(); };
     document.body.appendChild(d);
   }
