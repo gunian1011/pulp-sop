@@ -1,9 +1,10 @@
-/* sop_boot.js - 全站共用引导层（台账 index.html 与精读 reader.html 都加载）
+// --- START OF FILE sop_boot.js ---
+/* sop_boot.js - V16.37 全站共用引导层（台账 index.html 与精读 reader.html 都加载）
    承担 4 件事：
-   1) 页脚版本号（版本号来自 version.js 的唯一常量 APP_VERSION；V16.24 起不再有强制刷新按钮）
-   2) 随机金句卡片（纯本地抽取：内嵌知识库抽句 → 记忆本摘录 → 代码内置精选集，不调模型不耗 Token）
-   3) 统一云同步内核 SOP_SYNC：同步前先做内容指纹比对（一致跳过 / 仅本地改上传 / 仅云端改拉取 / 两边都改按条目 updatedAt 合并）
-   4) Service Worker 离线缓存注册 + 浏览器保存密码提示的自动填充压制
+   1) 页脚与标题版本号同步（来自 version.js 的唯一常量 APP_VERSION）
+   2) 随机金句卡片（纯本地抽取：内嵌知识库抽句 → 记忆本摘录 → 代码内置精选集）
+   3) 统一云同步内核 SOP_SYNC（含 aiRouter 配置指纹比对 + 轻量版本探测）
+   4) Service Worker 离线缓存注册 + 自动填充压制 + 启动版本一致性自检
 */
 (function () {
   "use strict";
@@ -11,18 +12,11 @@
   var VERSION = (typeof window !== "undefined" && window.APP_VERSION) ? window.APP_VERSION : "0";
   var KEY_FP_LOCAL = "sop_fp_local";
   var KEY_FP_BASE = "sop_fp_base";
-  /* 局部 patch（精读页只带记忆本/打卡/AI配置/阅读进度这几类字段）自己的基线，
-     用来判断「本机这部分有没有未上传改动」；不与整包 fingerprint 混用，避免永远被判成有改动 */
   var KEY_FP_PBASE = "sop_fp_pbase";
-  /* 轻量探测专用的本地基线：只存「云端版本标识」，不含任何业务数据
-     sop_cl_ver = { supabase:{ver,ts}, gist:{ver,ts}, rest:{ver,ts} } */
   var KEY_CL_VER = "sop_cl_ver";
-  /* Supabase 是否支持直接取 payload 里的 fp 字段（探到不支持就记 0，后续只取 updated_at，避免每次都撞 400） */
   var KEY_SB_FP_SEL = "sop_sb_fp_sel";
-  /* Gist 的 ETag 缓存：条件请求命中 304 时响应体为空，等于不下载内容 */
   var KEY_GIST_ETAG = "sop_gist_etag";
 
-  /* ---------- 通用小工具 ---------- */
   function ls(k, d) {
     try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; }
   }
@@ -39,13 +33,10 @@
   }
   function elFrom(html) { var d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstElementChild; }
 
-  /* ================= 1. 版本号同步（V16.26 起不再在左下角挂版本徽标） ================= */
+  /* ================= 1. 版本号同步 ================= */
   function mountFooter() {
-    /* 用户要求删掉左下角版本号：不再插入 #sopVerFoot（模板里若残留也一并清掉），
-       仅保留「版本历史弹层标题 / 侧栏版本按钮」跟随 version.js 同步 */
     var old = document.getElementById("sopVerFoot");
     if (old && old.parentNode) old.parentNode.removeChild(old);
-    /* 版本历史弹层标题、左侧栏版本按钮同步成真实版本 */
     var vt = document.getElementById("verBtn");
     if (vt) vt.textContent = "V" + VERSION + " ▾";
     var vn = document.getElementById("verTitleNum");
@@ -54,7 +45,6 @@
 
   /* ================= 2. 随机金句卡片 ================= */
   var Quote = {
-    /* 数据来源优先级：① 从项目内嵌知识库拆出来的抽句库 ② 记忆本里存过的原文摘录 ③ 代码内置精选集 */
     pool: function () {
       var out = [];
       if (window.SOP_KB_QUOTES && window.SOP_KB_QUOTES.length) out = out.concat(window.SOP_KB_QUOTES);
@@ -74,7 +64,6 @@
       if (!p.length) return null;
       return p[Math.floor(Math.random() * p.length)];
     },
-    /* 渲染成一张卡片；host 为容器元素，ctrl 传 true 时带「换一句」按钮 */
     render: function (host, ctrl) {
       if (!host) return null;
       var q = this.pick();
@@ -101,7 +90,7 @@
   };
   window.SOPQuote = Quote;
 
-  /* ================= 3. 统一云同步内核（内容指纹 + 四种情况判定） ================= */
+  /* ================= 3. 统一云同步内核 ================= */
   function stableStringify(v) {
     if (v === null || typeof v !== "object") return JSON.stringify(v);
     if (Array.isArray(v)) return "[" + v.map(stableStringify).join(",") + "]";
@@ -109,7 +98,6 @@
     return "{" + ks.map(function (k) { return JSON.stringify(k) + ":" + stableStringify(v[k]); }).join(",") + "}";
   }
   function hashStr(s) {
-    /* FNV-1a 32 位，两轮不同初值降低碰撞，够做「内容指纹」用 */
     var h1 = 0x811c9dc5, h2 = 0x01000193;
     for (var i = 0; i < s.length; i++) {
       var c = s.charCodeAt(i);
@@ -119,7 +107,7 @@
     return h1.toString(36) + "-" + h2.toString(36) + "-" + s.length.toString(36);
   }
 
-  var SYNC_FIELDS = ["sheets", "memories", "checkins", "aiCfgEnc", "readerProgress", "readerBookmarks", "readerCfg", "wetChem", "defects", "chatSessions"];
+  var SYNC_FIELDS = ["sheets", "memories", "checkins", "aiCfgEnc", "aiRouter", "readerProgress", "readerBookmarks", "readerCfg", "wetChem", "defects", "chatSessions"];
 
   var SOP_SYNC = {
     fp: function (obj) {
@@ -130,10 +118,8 @@
     localFp: function () { return ls(KEY_FP_LOCAL, ""); },
     baseFp: function () { return ls(KEY_FP_BASE, ""); },
     markLocal: function (fp) { try { localStorage.setItem(KEY_FP_LOCAL, fp); } catch (e) {} },
-    /* ---------- 局部 patch 基线：只用于 syncPatch 判断「本机这部分有没有未上传改动」 ---------- */
     patchBase: function () { return ls(KEY_FP_PBASE, ""); },
     markPatchBase: function (fp) { try { localStorage.setItem(KEY_FP_PBASE, fp || ""); } catch (e) {} },
-    /* 从云端整包里挑出与 patch 同名的字段算指纹：拉取/合并后用它当新基线，下次就不会再被判成脏 */
     patchFpOf: function (keys, data) {
       var sub = {};
       for (var i = 0; i < keys.length; i++) {
@@ -144,11 +130,9 @@
     },
     markBase: function (fp, opt) {
       try { localStorage.setItem(KEY_FP_BASE, fp); } catch (e) {}
-      /* 可选第二参数：{prov, ver} 顺手把「云端版本标识」也记成基线，下次只靠探测就能判断云端有没有变动 */
       if (opt && opt.ver) this.markVer(opt.prov || "", opt.ver);
     },
 
-    /* ---------- 云端版本基线（轻量探测用，只存版本标识，不存数据） ---------- */
     verAll: function () { return lsJson(KEY_CL_VER, {}); },
     baseVer: function (prov) {
       var m = this.verAll(), o = prov ? m[prov] : null;
@@ -164,9 +148,6 @@
       setJson(KEY_CL_VER, m);
     },
 
-    /* ---------- 本会话拿到的「云端整包」缓存 ----------
-       只放内存不放 localStorage：局部 patch 上传时必须叠在整包上，否则会冲掉不便携带的字段（如工序单）。
-       同时记下它对应的云端版本 ver，只有「探测版本 == 缓存版本」时才敢当作底座用。 */
     _cache: null,
     cacheCloud: function (prov, data) {
       if (!prov || !data) return;
@@ -175,8 +156,8 @@
     cachedCloud: function (prov, ver) {
       var c = this._cache;
       if (!c || !c.data || c.prov !== prov) return null;
-      if (!c.ver || !ver || c.ver !== ver) return null;      /* 版本对不上就不用，宁可多拉一次 */
-      if (Date.now() - c.at > 30 * 60 * 1000) return null;   /* 超过半小时视为过期 */
+      if (!c.ver || !ver || c.ver !== ver) return null;
+      if (Date.now() - c.at > 30 * 60 * 1000) return null;
       return c.data;
     },
 
@@ -198,14 +179,6 @@
       return h;
     },
 
-    /* ================= 轻量版本探测：只读版本标识，绝不下载全量数据 =================
-       三条通道各自的探测请求：
-       ① Supabase：GET /rest/v1/{table}?id=eq.{docId}&limit=1&select=updated_at,fp:payload->>fp,ts:payload->>ts
-          只取 updated_at 与 payload 里的 fp/ts 两个标量字段；不支持 json 路径时自动退到 select=updated_at
-       ② Gist：GET /gists/{id}/commits?per_page=1 → 只读最新提交的 version(sha) 与 committed_at，响应里没有文件内容；
-          该接口不可用时退到 ETag 条件请求 GET /gists/{id}（If-None-Match），命中 304 时响应体为空 = 没下载内容
-       ③ 自定义 REST(Gist 备用地址)：HEAD 请求，只看 Content-Length / ETag / Last-Modified 三个响应头
-       探测失败、超时、字段缺失一律返回 ok:false，调用方自动降级为原来的全量比对逻辑 */
     fetchT: async function (url, init, ms) {
       var opt = init || {};
       var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
@@ -218,7 +191,6 @@
       finally { if (timer) clearTimeout(timer); }
     },
 
-    /* ① Supabase：只取版本列 */
     probeSb: async function () {
       var c = this.sbCfg();
       if (!c.url || !c.key) return null;
@@ -231,7 +203,6 @@
         try {
           var r = await this.fetchT(urls[i], { headers: this.sbHeaders(c.key), cache: "no-store" }, 6000);
           if (!r.ok) {
-            /* 第一次带 fp 取不到（payload 不是 jsonb 等）就记下来，以后只取 updated_at */
             if (i === 0 && withFp) { try { localStorage.setItem(KEY_SB_FP_SEL, "0"); } catch (e) {} }
             continue;
           }
@@ -250,7 +221,6 @@
       return { ok: false, prov: "supabase", reason: "探测请求失败或超时" };
     },
 
-    /* ② Gist：先读提交历史（无正文），再用 ETag 条件请求兜底 */
     probeGist: async function () {
       var g = this.gistCfg();
       if (!g.gistId) return null;
@@ -264,7 +234,6 @@
           }
         }
       } catch (e) {}
-      /* 退路：ETag 条件请求。304 = 云端没变，且响应体为空，等于没下载内容 */
       try {
         var etag = (lsJson(KEY_GIST_ETAG, {})[g.gistId]) || "";
         var hd = { "Authorization": "Bearer " + g.token };
@@ -274,8 +243,6 @@
         if (r.ok) {
           var ne = r.headers.get("etag") || "";
           if (ne) { var em = lsJson(KEY_GIST_ETAG, {}); em[g.gistId] = ne; setJson(KEY_GIST_ETAG, em); }
-          /* 200 说明云端确实变了，这份响应体正好就是要拉的全量包，缓存起来给调用方复用，不重复请求
-             版本标识优先用 ETag：这样下次条件请求命中 304 时算出来的 ver 与本次完全一致，能直接判无变动 */
           var gj = await r.json();
           var f = gj.files && (gj.files["paper_mill_sop_db.json"] || Object.values(gj.files)[0]);
           var ver = ne ? ("etag:" + ne)
@@ -292,7 +259,6 @@
       return { ok: false, prov: "gist", reason: "探测请求失败或超时" };
     },
 
-    /* ③ 自定义 REST 地址：HEAD 只看响应头 */
     probeRest: async function () {
       var g = this.gistCfg();
       if (!g.url) return null;
@@ -303,16 +269,13 @@
           var et = String(r.headers.get("etag") || "");
           var lm = String(r.headers.get("last-modified") || "");
           var cl = String(r.headers.get("content-length") || "");
-          /* 只有 ETag / Last-Modified 才能代表「内容版本」；仅靠文件长度，同长度改动会漏判，
-             所以没有这两项时不当作版本依据，直接降级成全量比对 */
           if (et || lm) return { ok: true, prov: "rest", ver: "h:" + et + "|" + lm + "|" + cl };
-          return { ok: false, prov: "rest", reason: "HEAD 未返回 ETag/Last-Modified，不当作版本依据" };
+          return { ok: false, prov: "rest", reason: "HEAD 未返回 ETag/Last-Modified" };
         }
       } catch (e) {}
       return { ok: false, prov: "rest", reason: "HEAD 探测不可用" };
     },
 
-    /* 统一探测入口：Supabase → Gist → 自定义 REST，任一成功即返回 */
     probe: async function () {
       try {
         if (this.hasSb()) {
@@ -333,8 +296,6 @@
       }
     },
 
-    /* 同步完成后记一次云端版本基线：只做轻量探测；失败就清掉基线，下次退回全量比对，功能不中断
-       knownVer：调用方已经知道云端版本（拉取/一致场景）时直接写，省掉一次探测请求 */
     settleVer: async function (provHint, knownVer) {
       try {
         if (provHint && knownVer) {
@@ -352,7 +313,6 @@
       } catch (e) {}
     },
 
-    /* 拉云端整包（Supabase 优先，Gist 兜底）。只在「探测显示云端有变动」或「没有可比基线」时才走这里 */
     pull: async function () {
       var c = this.sbCfg();
       if (c.url && c.key) {
@@ -362,7 +322,7 @@
           if (r.ok) {
             var rows = await r.json();
             if (rows && rows[0] && rows[0].payload) {
-              this.cacheCloud("supabase", rows[0].payload);   /* 记住整包，局部 patch 上传时才有安全底座 */
+              this.cacheCloud("supabase", rows[0].payload);
               return { prov: "supabase", data: rows[0].payload };
             }
           }
@@ -399,7 +359,6 @@
       return null;
     },
 
-    /* 上传整包（覆盖式写同一文档，保留云端上一版） */
     push: async function (payload) {
       payload = payload || {};
       payload.__bundle = 1;
@@ -415,7 +374,7 @@
         });
         if (!r.ok) throw new Error("Supabase HTTP " + r.status);
         this.markBase(payload.fp);
-        this.cacheCloud("supabase", payload);   /* 刚推上去的就是云端当前整包 */
+        this.cacheCloud("supabase", payload);
         return { prov: "supabase", payload: payload };
       }
       var g = this.gistCfg();
@@ -441,7 +400,6 @@
       throw new Error("尚未配置云同步（Supabase 或 Gist）");
     },
 
-    /* 按条目 updatedAt 后写胜出的合并（数组类数据通用） */
     mergeArr: function (localArr, cloudArr, idKeys) {
       var keys = idKeys || ["id"];
       var map = new Map();
@@ -461,7 +419,6 @@
       return { list: Array.from(map.values()), conflict: conflict, added: added };
     },
 
-    /* 四种情况判定：一致跳过 / 仅本地改上传 / 仅云端改拉取 / 两边都改合并 */
     decide: function (localFp, baseFp, cloudFp) {
       if (cloudFp && localFp === cloudFp) return "same";
       if (!baseFp) return cloudFp ? "first" : "upload";
@@ -471,34 +428,27 @@
       return "upload";
     },
 
-    /* 精读页 / 任意页面调用：把 patch 里的字段同步到云端，遵守「先轻量探测 → 再比对 → 最后才动作」 */
     syncPatch: async function (patch, opt) {
       opt = opt || {};
       if (!this.hasSb() && !this.hasGist()) return { action: "none", reason: "未配置云同步" };
       var localFp = this.fp(patch);
       var pbase = this.patchBase();
       var base = this.baseFp();
-      /* 本机这部分有没有未上传改动：优先用 patch 自己的基线，没有再退回整包基线 */
       var dirty = pbase ? pbase !== localFp : (base ? base !== localFp : true);
       var pk = Object.keys(patch || {});
 
-      /* ---------- 第一步：轻量探测云端版本标识（不下载全量数据） ---------- */
       var pb = await this.probe();
-      /* Gist 条件请求没命中 304 时，响应体里本来就有整包，顺手带上，避免同一份内容再请求一次 */
       var probedData = (pb && pb.ok && pb.data) ? pb.data : null;
       if (probedData) this.cacheCloud(pb.prov, probedData);
 
       if (pb && pb.ok && pb.ver) {
         var bv = this.baseVer(pb.prov);
         if (bv && bv === pb.ver && !probedData) {
-          /* 云端版本标识与本地基线完全一致 → 云端铁定没变动 */
           if (!dirty) {
-            /* 本机也没改：不发全量 GET、不写本地，静默结束 */
             this.markLocal(localFp);
             this.markPatchBase(localFp);
             return { action: "same", probeHit: true, fetched: false, prov: pb.prov, reason: "云端无变动，已跳过拉取" };
           }
-          /* 本机有改动、云端没动：直接上传，同样不拉全量 */
           var baseBundle = this.cachedCloud(pb.prov, pb.ver);
           if (baseBundle || opt.fullBundle) {
             var up = Object.assign({}, baseBundle || {}, patch);
@@ -506,13 +456,11 @@
             this.markLocal(this.fp(up));
             this.markPatchBase(localFp);
             await this.settleVer(pb.prov);
-            return { action: "upload", probeHit: true, fetched: false, prov: pb.prov, reason: "探测命中·云端无变动，未拉取，已上传本机修改" };
+            return { action: "upload", probeHit: true, fetched: false, prov: pb.prov, reason: "探测命中·云端无变动，已上传本机修改" };
           }
-          /* 手上没有可复用的云端整包时，不能拿局部 patch 覆盖云端（会丢掉台账工艺单等字段），退回全量流程 */
         }
       }
 
-      /* ---------- 第二步：探测不可比（无基线 / 云端有变动 / 探测失败）→ 原全量比对逻辑 ---------- */
       var cloud = probedData ? { prov: pb.prov, data: probedData } : await this.pull();
       var cloudData = cloud ? cloud.data : null;
       var cloudFp = cloudData ? (cloudData.fp || this.fp(cloudData)) : "";
@@ -529,7 +477,6 @@
       if (action === "pull") {
         this.markLocal(cloudFp);
         this.markBase(cloudFp);
-        /* 云端已应用到本机，下次 rdSyncPatch() 生成的内容就是这个子集，用它当新基线 */
         this.markPatchBase(this.patchFpOf(pk, cloudData || {}));
         await this.settleVer(knownProv, (pb && pb.ok) ? pb.ver : "");
         return { action: "pull", data: cloudData, probeHit: false, fetched: true, reason: "仅云端有修改，已拉取" };
@@ -557,7 +504,7 @@
   };
   window.SOP_SYNC = SOP_SYNC;
 
-  /* ================= 4. 自动填充压制（去掉浏览器「保存账号密码」提示） ================= */
+  /* ================= 4. 自动填充压制 ================= */
   function hardenAutofill(root) {
     var scopes = root ? [root] : [document];
     scopes.forEach(function (sc) {
@@ -585,8 +532,6 @@
   function watchAutofill() {
     hardenAutofill();
     try {
-      /* V16.25：DOM 批量插入时（渲染台账、开弹窗）原来每插一个节点就当场全量扫一次，
-         改成先攒起来、每帧统一处理一次，避免一次渲染里成百上千次重复查询 */
       var pend = [], queued = false;
       function flush() {
         queued = false;
@@ -611,34 +556,22 @@
   }
 
   /* ================= 5. 离线缓存注册 ================= */
+  var SW_RELOAD_KEY = "sop_sw_reload_at";
   function registerSW() {
     if (!("serviceWorker" in navigator)) return;
-    if (location.protocol === "file:") return; /* 本地双击打开 file:// 不支持 SW，直接跳过 */
+    if (location.protocol === "file:") return;
     try {
-      /* V16.36：
-         ── 注册地址固定成 ./sw.js，不再拼 ?v= 版本号：地址里带版本号等于每换一次版本就新建一份注册，
-            配合 sw.js 里的 skipWaiting + clients.claim，独立窗口冷启动时会被新 SW 抢走控制权并触发刷新，
-            观感就是「闪过一次 / 老是刷新」。地址固定后浏览器按同一个 URL 认同一份注册，
-            版本更新交给 sw.js 内部的缓存名去控制，不再靠脚本 URL 变化来换缓存
-         ── updateViaCache:"none" 保留：每次都真的去问服务器要 sw.js，不拿 HTTP 缓存里的旧 sw.js
-         ── 新 SW 装好后由 sw.js 自己 skipWaiting + clients.claim 立刻接管 */
-      /* 记下本页「原本是不是已经被 SW 管着」：首次安装时为 null，换版本时非 null —— 刷新判断全靠它 */
       var hadController = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.register("./sw.js", { scope: "./", updateViaCache: "none" })
         .catch(function () {});
-      /* 控制权换人时是否刷新，V16.36 改成两道闸：
-         ① 首次安装不刷 —— 第一次装好时 controller 从 null 变成有值同样会触发 controllerchange，
-            照着刷等于用户第一次打开独立窗口就被硬刷一次；
-         ② 同一版本只刷一次，记录改用 localStorage —— 独立窗口每次冷启动 sessionStorage 都是空的，
-            用 sessionStorage 存等于每次打开都再刷一遍。 */
       navigator.serviceWorker.addEventListener("controllerchange", function () {
         try {
-          if (!hadController) { hadController = true; return; }   /* 首次安装：接管完不刷新 */
+          if (!hadController) { hadController = true; return; }
           var done = "";
           try { done = localStorage.getItem(SW_RELOAD_KEY) || ""; } catch (e) {}
-          if (done === VERSION) return;                            /* 这个版本已经刷过，绝不循环 */
+          if (done === VERSION) return;
           var ae = document.activeElement;
-          if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(String(ae.tagName || ""))) return; /* 正在填表就别打断 */
+          if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(String(ae.tagName || ""))) return;
           try { localStorage.setItem(SW_RELOAD_KEY, VERSION); } catch (e) {}
           location.reload();
         } catch (e) {}
@@ -646,23 +579,14 @@
     } catch (e) {}
   }
 
-  /* ================= 5.1 启动版本一致性自检（V16.33） =================
-     Service Worker 更新时最容易出现的不是「全旧」，而是「半新半旧」：
-     调用方（如 ai_chat.js）是新的，被它调用的函数（如 ai_core.js 的 getAiSyncOpt）还是旧的，
-     于是抛英文 ReferenceError，把整条云同步链打断。
-     这里在页面加载完后点名检查关键全局入口，缺了就顶部给一句中文提示，
-     不抛英文错、不挡任何操作（提示条自己可关闭，其余按钮照常可点）。 */
-  var SW_RELOAD_KEY = "sop_sw_reload_at"; /* 记录「已经因为换 SW 自动刷新过」的版本号 */
-
-  /* 每项：need = 依赖哪个脚本（本页没引就不查），label = 中文名，alive = 存活判断 */
+  /* ================= 5.1 启动版本一致性自检 ================= */
   var SOP_ENTRY = [
     { need: "ai_core.js",   label: "AI 同步开关 getAiSyncOpt", alive: function () { return typeof getAiSyncOpt === "function"; } },
-    { need: "ai_router.js", label: "AI 总控 AIRouter",          alive: function () { return typeof AIRouter !== "undefined" && !!AIRouter; } },
+    { need: "ai_router.js", label: "AI 总控 AIRouter",          alive: function () { return typeof AIRouter !== "undefined" && !!AIRouter && typeof AIRouter.openCenter === "function"; } },
     { need: "app.js",       label: "本地库 ensureDB",           alive: function () { return typeof ensureDB === "function"; } },
     { need: "app.js",       label: "本地库 initDB",             alive: function () { return typeof initDB === "function"; } }
   ];
 
-  /* 本页是否引用了某个脚本（?v= 参数不影响判断） */
   function hasScript(name) {
     try {
       var ss = document.getElementsByTagName("script");
@@ -673,7 +597,6 @@
     return false;
   }
 
-  /* 顶部中文提示条：只在确实缺入口时出现，可手动关掉 */
   function showVerWarn(miss) {
     try {
       if (document.getElementById("sopVerWarn")) return;
@@ -691,8 +614,7 @@
         bar.appendChild(sp);
       }
       var x = document.createElement("button");
-      x.type = "button";
-      x.textContent = "✕";
+      x.type = "button"; x.textContent = "✕";
       x.setAttribute("style",
         "position:absolute;right:6px;top:6px;width:24px;height:24px;border:none;border-radius:6px;"
         + "background:rgba(255,255,255,.2);color:#fff;font-size:13px;line-height:1;cursor:pointer");
@@ -707,7 +629,7 @@
       var miss = [];
       for (var i = 0; i < SOP_ENTRY.length; i++) {
         var it = SOP_ENTRY[i];
-        if (!hasScript(it.need)) continue;   /* 本页根本没引这个脚本，就不是它的问题 */
+        if (!hasScript(it.need)) continue;
         var ok = false;
         try { ok = !!it.alive(); } catch (e) { ok = false; }
         if (!ok) miss.push(it.label);
@@ -716,13 +638,11 @@
     } catch (e) {}
   }
 
-  /* ================= 启动 ================= */
   function boot() {
     injectCSS();
     mountFooter();
     watchAutofill();
     registerSW();
-    /* 等本轮同步脚本都执行完再点名，避免抢在 app.js / ai_core.js 之前误报 */
     try { setTimeout(checkScriptVersion, 600); } catch (e) {}
     if (document.readyState === "complete") setTimeout(checkScriptVersion, 800);
     else window.addEventListener("load", function () { setTimeout(checkScriptVersion, 300); });
@@ -730,15 +650,10 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 
-  /* ================= 6. 共用样式（两页通用：金句卡 / 记忆卡 / 打卡 / 页脚 / 目录分组） ================= */
+  /* ================= 6. 共用样式 ================= */
   function injectCSS() {
     if (document.getElementById("sopBootCss")) return;
     var css = ''
-      + '.sop-ver-foot{position:fixed;left:8px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:6px;'
-      + 'background:rgba(15,23,42,.72);color:#e2e8f0;font-size:11px;padding:3px 7px;border-radius:12px;backdrop-filter:blur(4px)}'
-      + '.sop-ver-foot .svf-txt{font-weight:700;letter-spacing:.3px}'
-      + '@media print{.sop-ver-foot{display:none}}'
-      /* 随机金句卡 */
       + '.sop-quote-card{background:linear-gradient(135deg,#fffdf7,#f5f1e8);border:1px solid #e2d9c5;border-left:4px solid #b45309;border-radius:10px;'
       + 'padding:12px 14px;margin:12px auto;max-width:620px;text-align:left;box-shadow:0 2px 10px rgba(15,23,42,.06)}'
       + '.sop-quote-card .sqc-mark{font-size:11px;color:#b45309;font-weight:700;margin-bottom:6px;letter-spacing:.5px}'
@@ -746,7 +661,6 @@
       + '.sop-quote-card .sqc-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px}'
       + '.sop-quote-card .sqc-src{font-size:12px;color:#64748b}'
       + '.sop-quote-card .sqc-btn{background:#fef3c7;border:1px solid #fcd34d;color:#92400e;font-size:11.5px;padding:3px 9px;border-radius:8px;cursor:pointer}'
-      /* 记忆本卡片（折叠） */
       + '.mem-card{border:1px solid #cbd5e1;border-radius:9px;background:#fff;padding:9px 11px;margin-bottom:8px;box-shadow:0 1px 4px rgba(15,23,42,.04)}'
       + '.mem-card.pin{border-color:#f59e0b;background:#fffdf7}'
       + '.mem-card .mch{cursor:pointer;display:flex;flex-direction:column;gap:3px}'
@@ -759,7 +673,6 @@
       + '.mem-card.open .mcm{white-space:normal}'
       + '.mem-card .mcops{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}'
       + '.mem-card .mcops .btn{padding:2px 8px;font-size:11.5px}'
-      /* 学以致用打卡 */
       + '.sop-ck{border:1px solid #bbf7d0;background:#f0fdf4;border-radius:9px;padding:9px 11px;margin-bottom:9px}'
       + '.sop-ck .ckh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:#166534}'
       + '.sop-ck .ckn{background:#15803d;color:#fff;border-radius:10px;padding:1px 8px;font-size:11.5px}'
@@ -768,7 +681,6 @@
       + '.sop-ck .cklist{margin-top:7px;display:flex;flex-direction:column;gap:4px}'
       + '.sop-ck .ckitem{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#14532d;background:#fff;border:1px solid #dcfce7;border-radius:6px;padding:4px 7px}'
       + '.sop-ck .ckempty{font-size:12px;color:#4d7c0f}'
-      /* 精读侧栏目录分组 */
       + '.tocv{display:flex;flex-direction:column;gap:5px}'
       + '.tocpgw{position:sticky;top:0;z-index:2;background:var(--card,#fff);padding:6px 2px 5px;border-bottom:1px solid var(--bd,#e2d9c5)}'
       + '.tocpgtxt{font-size:11.5px;color:#64748b;margin-bottom:4px}'
@@ -785,7 +697,6 @@
       + '.cit .cit-m{font-size:11px;color:#94a3b8;flex-shrink:0}'
       + '.cit.hit{background:#fef9c3;border-color:#facc15}'
       + '.cit .rd-chk{color:#15803d;font-weight:700}'
-      /* 统一设置面板：移动端安全形态 —— 最顶层(9000)、宽度不超视口、最大 80vh 内部滚动、标题栏与 ✕ 常驻可见 */
       + '.rdset-mbk{position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:9000;display:flex;align-items:center;justify-content:center;padding:10px;overscroll-behavior:contain;overflow:hidden;touch-action:manipulation}'
       + '.rdset-mbk.hidden{display:none}'
       + '.rdset-md{background:#fff;color:#0f172a;width:min(560px,100%);max-width:100%;max-height:min(80vh,80dvh);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 48px rgba(2,6,23,.4)}'
@@ -797,7 +708,6 @@
       + '.rdset-sec>b{font-size:12.5px;color:#0f172a;display:block;margin-bottom:6px}'
       + '.rdset-sec .hint{font-size:11.5px;color:#64748b;line-height:1.6}'
       + '.rdset-row{display:flex;gap:6px;flex-wrap:wrap}'
-      /* 手机端：仍限 80vh（含矮屏横屏），标题栏吸顶，底部留安全区 */
       + '@media (max-width:520px){.rdset-md{max-height:min(80vh,80dvh)}.rdset-hd{padding:9px 11px}.rdset-bd{padding-bottom:calc(20px + env(safe-area-inset-bottom))}}';
     var st = document.createElement("style");
     st.id = "sopBootCss";
@@ -805,7 +715,6 @@
     document.head.appendChild(st);
   }
 
-  /* ================= 7. 记忆本卡片（两页共用渲染 + 折叠） ================= */
   function esc0(s) {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
@@ -813,15 +722,11 @@
     return String(s || "").replace(/[#*>`_~]/g, "").replace(/\s+/g, " ").trim();
   }
   var MEMCARD = {
-    /* m: 记忆对象；ops: [{label, onclick, cls}]；extraTags: 追加标签 html */
     html: function (m, ops, extraTags) {
       var id = String(m.id || "");
       var body = String(m.content || m.body || m.note || "");
       var chars = plain(body).length;
       var sum = plain(body).slice(0, 58) + (chars > 58 ? "…" : "");
-      /* V16.24：标题里已经写过的分类 / 书名 / 章节不再重复出标签
-         （原来「毛泽东选集 · 中国社会各阶级的分析」这种标题会在标题行、分类标签、
-           📖 书名标签里重复出现三遍，卡片又长又乱） */
       var tTitle = plain(m.title || "未命名");
       var tCat = String(m.cat || m.category || "其他").trim();
       var tBook = String(m.book || "").trim();
@@ -830,11 +735,7 @@
       var catTag = inTitle(tCat) ? "" : '<span class="mem-tag">' + esc0(tCat) + "</span>";
       var bookTag = (tBook && !(inTitle(tBook) && (!tCh || inTitle(tCh))))
         ? '<span class="mem-tag" style="background:#e0f2fe;color:#0369a1">📖 ' + esc0(tBook) + (tCh ? " · " + esc0(tCh) : "") + "</span>" : "";
-      var tags = catTag
-        + (extraTags || "")
-        + '<span class="mem-tag">' + esc0(m.date || "") + "</span>"
-        + '<span class="mem-tag">' + chars + " 字</span>"
-        + bookTag;
+      var tags = catTag + (extraTags || "") + '<span class="mem-tag">' + esc0(m.date || "") + "</span>" + '<span class="mem-tag">' + chars + " 字</span>" + bookTag;
       var opsHtml = (ops || []).map(function (o) {
         return '<button class="btn ' + (o.cls || "") + '" onclick="event.stopPropagation();' + o.onclick + '">' + o.label + "</button>";
       }).join("");
@@ -855,7 +756,6 @@
       var arrow = el.querySelector(".mcar");
       if (arrow) arrow.textContent = el.classList.contains("open") ? "收起 ▴" : "展开 ▾";
     },
-    /* 简易编辑：改标题/分类/内容，写回同一个存储键 */
     edit: function (id, key, cb) {
       var list = [];
       try { list = JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) {}
@@ -875,7 +775,6 @@
   };
   window.SOP_MEMCARD = MEMCARD;
 
-  /* ================= 8. 学以致用打卡（写入记忆本同一存储链，随云同步） ================= */
   var CK_KEY = "sop_checkins_v1";
   function ckLoad() { return lsJson(CK_KEY, []); }
   function ckSave(list) {
@@ -914,7 +813,6 @@
       return l;
     },
     del: function (id) { ckSave(ckLoad().filter(function (x) { return x.id !== id; })); },
-    /* 渲染「本周复盘」区块到指定容器 */
     render: function (host, after) {
       if (!host) return;
       var w = weekKey(new Date());
@@ -931,12 +829,12 @@
       host.innerHTML = '<div class="ckh">🌱 学以致用打卡（本周复盘）<span class="ckn">本周 ' + total + " 条</span>" +
         '<span style="font-weight:400;color:#4d7c0f;font-size:11.5px">' + w + " · 已纳入云同步</span></div>" +
         '<div class="ckrow">' +
-        '<input id="' + host.id + '_method" placeholder="用上的读书方法（如：没有调查没有发言权）" />' +
-        '<input id="' + host.id + '_scene" placeholder="用在哪个场景（车间/生活）" />' +
+        '<input id="' + host.id + '_method" placeholder="用上的读书方法" />' +
+        '<input id="' + host.id + '_scene" placeholder="用在哪个场景" />' +
         '<input id="' + host.id + '_cnt" type="number" min="1" value="1" style="max-width:76px" />' +
         '<button class="btn pm" style="flex-shrink:0" onclick="SOP_CHECKIN.submit(\'' + host.id + '\')">＋ 记一条</button>' +
         "</div>" +
-        '<div class="cklist">' + (rows || '<div class="ckempty">本周还没记录。读完一章，把真正用上的一条记下来。</div>') + "</div>";
+        '<div class="cklist">' + (rows || '<div class="ckempty">本周还没记录。</div>') + "</div>";
       host._after = after;
     },
     submit: function (hostId) {
@@ -954,7 +852,6 @@
   };
   window.SOP_CHECKIN = CHECKIN;
 
-  /* 供各页显式调用：把金句卡片塞进空白欢迎区 */
   window.sopMountWelcomeQuote = function (hostIdOrEl, ctrl) {
     var host = typeof hostIdOrEl === "string" ? document.getElementById(hostIdOrEl) : hostIdOrEl;
     if (!host) return null;

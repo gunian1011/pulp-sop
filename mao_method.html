@@ -1,17 +1,23 @@
+<!-- --- START OF FILE mao_method.html --- -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- V16.31：PWA 安装元信息（清单 + 图标），加到主屏幕后独立窗口打开 -->
 <meta name="theme-color" content="#1e3a5f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="方法论拆书">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="manifest.json?v=16.36">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<script src="version.js"></script>
+<script>
+(function () {
+  var V = (window.APP_VERSION || "0");
+  document.write('<link rel="manifest" href="manifest.json?v=' + V + '" />');
+})();
+</script>
 <title>毛泽东方法论 · 拆书知识库</title>
 <meta name="description" content="把《毛泽东选集》拆成「原话 → 历史史实 → 可迁移方法」，并能输入你遇到的困难，用对应方法论给出应对方案。">
 <style>
@@ -29,7 +35,6 @@ a{color:var(--accent);text-decoration:none}
 button{font-family:inherit}
 ::selection{background:rgba(139,30,36,.14)}
 
-/* 顶栏 */
 .top{position:sticky;top:0;z-index:20;background:rgba(245,241,232,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top-in{max-width:1120px;margin:0 auto;padding:13px 24px;display:flex;align-items:center;gap:26px;flex-wrap:wrap}
 .brand{font-family:var(--serif);font-size:21px;letter-spacing:.06em;font-weight:600}
@@ -44,7 +49,6 @@ nav button.on{color:var(--accent);border-bottom:2px solid var(--accent)}
 
 main{max-width:1120px;margin:0 auto;padding:0 24px 100px}
 
-/* 首页 */
 .hero{padding:58px 0 30px;border-bottom:1px solid var(--line)}
 .hero h1{font-family:var(--serif);font-size:clamp(28px,4.4vw,46px);line-height:1.28;margin:0 0 16px;font-weight:600;letter-spacing:.02em}
 .hero h1 em{font-style:normal;color:var(--accent)}
@@ -72,7 +76,6 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(139,30,36,.0
 .aside h4{font-size:13px;letter-spacing:.16em;color:var(--ink2);font-weight:500;margin:0 0 12px}
 .aside ol{margin:0;padding-left:18px;color:var(--ink2);font-size:14px;line-height:1.9}
 
-/* 今日金句条 */
 .qstrip{border:1px solid var(--line);background:var(--card);padding:16px 20px;margin-top:28px;display:flex;gap:16px;align-items:flex-start}
 .qstrip .qm{font-family:var(--serif);font-size:12px;letter-spacing:.2em;color:var(--accent);white-space:nowrap;padding-top:3px}
 .qstrip .qt{font-family:var(--serif);font-size:15.5px;line-height:1.9;color:#2a2723;flex:1}
@@ -80,7 +83,6 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(139,30,36,.0
 .qstrip .qb{background:none;border:1px solid var(--line);color:var(--ink2);font-size:12.5px;padding:4px 10px;cursor:pointer;border-radius:2px;white-space:nowrap}
 .qstrip .qb:hover{border-color:var(--accent);color:var(--accent)}
 
-/* 进度 */
 .prog{border:1px solid var(--line);background:var(--card);padding:20px 22px;margin-top:26px}
 .prog-h{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink2);flex-wrap:wrap}
 .prog-h .t{font-family:var(--serif);color:var(--ink);font-size:16px}
@@ -102,34 +104,22 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(139,30,36,.0
 .prog .stop{background:none;border:1px solid var(--line);color:var(--ink2);font-size:12px;padding:3px 10px;cursor:pointer;border-radius:2px;margin-left:auto}
 .prog .stop:hover{border-color:var(--accent);color:var(--accent)}
 
-/* ===== 结果：编辑排版 ===== */
 .result{margin-top:44px}
-.result-empty{color:var(--ink2);font-size:14px;border-top:1px solid var(--line);padding-top:18px}
 .answer{max-width:760px}
-
-/* 结论带 */
 .verdict{background:var(--ink);color:#f3ede2;padding:34px 38px 30px;margin-bottom:46px;position:relative}
 @media(max-width:640px){.verdict{padding:26px 22px}}
 .verdict .vk{font-size:11px;letter-spacing:.3em;color:#b9ac95;margin-bottom:14px}
 .verdict .vline{font-family:var(--serif);font-size:clamp(20px,2.9vw,30px);line-height:1.62;letter-spacing:.03em;color:#fff;margin:0}
 .verdict .vmeth{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
 .verdict .vmeth span{font-size:12px;border:1px solid rgba(255,255,255,.28);color:#e6dcc9;padding:3px 10px;letter-spacing:.06em}
-
-/* 主要矛盾 */
 .lead{padding-left:0;margin-bottom:42px}
 .kicker{font-size:11.5px;letter-spacing:.3em;color:var(--accent);margin-bottom:12px}
 .lead .big{font-family:var(--serif);font-size:clamp(20px,2.5vw,25px);line-height:1.78;letter-spacing:.02em;margin:0;color:#1f1c18}
-.lead .big:first-letter{}
-
-/* 态势：三行，不用四宫格 */
 .swot{border-top:1px solid var(--line);margin-bottom:46px}
 .swot .r{display:grid;grid-template-columns:104px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid var(--line2)}
 @media(max-width:600px){.swot .r{grid-template-columns:1fr;gap:4px}}
 .swot .l{font-size:12px;letter-spacing:.16em;color:var(--ink2);padding-top:4px}
 .swot .v{font-size:15.5px;line-height:1.85;color:#2c2925;margin:0}
-
-/* 方法 */
-.mhead{margin-bottom:20px}
 .mblock{border-top:1px solid var(--line);padding:30px 0 8px}
 .mblock .no{font-family:var(--serif);font-size:12px;letter-spacing:.26em;color:var(--accent)}
 .mblock h3{font-family:var(--serif);font-size:clamp(22px,2.9vw,28px);margin:8px 0 18px;font-weight:600;letter-spacing:.03em;line-height:1.35}
@@ -138,17 +128,12 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(139,30,36,.0
 .qi .src{display:block;font-family:var(--sans);font-size:12px;color:var(--ink2);margin-top:8px;letter-spacing:.06em}
 .qi .src .ok{color:#2e7d4f;border:1px solid #bcd8c6;font-size:10.5px;padding:0 5px;margin-left:6px;letter-spacing:.08em}
 .why{font-size:16px;line-height:1.95;color:#2c2925;margin:18px 0 0;max-width:66ch}
-.why b{font-weight:600;border-bottom:1px solid rgba(139,30,36,.35)}
-
-/* 动作时间线 */
 .acts{list-style:none;margin:26px 0 0;padding:0;counter-reset:act}
 .acts li{position:relative;padding:0 0 26px 44px;border-left:1px solid var(--line);margin-left:9px}
 .acts li:last-child{border-left:0;padding-bottom:4px}
-.acts li:before{counter-increment:act;content:counter(act,decimal-leading-zero);position:absolute;left:-13px;top:0;width:26px;height:26px;background:var(--paper);border:1px solid var(--accent);color:var(--accent);font-family:var(--serif);font-size:11.5px;display:flex;align-items:center;justify-content:center;letter-spacing:0}
+.acts li:before{counter-increment:act;content:counter(act,decimal-leading-zero);position:absolute;left:-13px;top:0;width:26px;height:26px;background:var(--paper);border:1px solid var(--accent);color:var(--accent);font-family:var(--serif);font-size:11.5px;display:flex;align-items:center;justify-content:center}
 .acts .when{font-size:11.5px;letter-spacing:.2em;color:var(--accent);display:block;margin-bottom:5px}
 .acts p{margin:0;font-size:16px;line-height:1.92;color:#2c2925}
-
-/* 反制 / 别做 */
 .counter li,.avoid li{font-size:15.5px;line-height:1.9;margin-bottom:10px}
 .counter{list-style:none;padding:0;margin:0}
 .counter li{padding-left:24px;position:relative;color:#2c2925}
@@ -156,20 +141,15 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(139,30,36,.0
 .avoid{list-style:none;padding:22px 24px;margin:0;background:#f9f1ef;border:1px solid #e4cfcb}
 .avoid li{padding-left:20px;position:relative;color:#5d3a37}
 .avoid li:before{content:"×";position:absolute;left:2px;color:var(--accent);font-size:15px}
-
-/* 结果里的节标题 */
 .sec{margin:46px 0 18px}
 .sec-h{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
 .sec-h span{font-family:var(--serif);font-size:12px;color:var(--accent);letter-spacing:.24em}
 .sec-h h3{font-family:var(--serif);font-size:22px;margin:0;font-weight:600;letter-spacing:.03em}
 .sec-sub{font-size:13.5px;color:var(--ink2);margin:0 0 22px;max-width:62ch}
-
-/* 落款 */
 .sig{border-top:1px solid var(--line);margin-top:52px;padding-top:16px;font-size:12px;color:#8c8477;letter-spacing:.05em;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
 .sig button{background:none;border:1px solid var(--line);color:var(--ink2);font-size:12px;padding:4px 10px;cursor:pointer;border-radius:2px}
 .sig button:hover{border-color:var(--accent);color:var(--accent)}
 
-/* 通用列表 */
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:30px 0 22px}
 .search{flex:1;min-width:200px;padding:10px 16px;border:1px solid var(--line);background:var(--card);font-family:inherit;font-size:14.5px;outline:none}
 .search:focus{border-color:var(--accent)}
@@ -181,7 +161,6 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(139,30,36,.0
 .card p{margin:0;font-size:13.8px;color:var(--ink2);line-height:1.7}
 .card .q{margin-top:10px;font-family:var(--serif);font-size:13.5px;color:#3a3630;border-top:1px dashed var(--line);padding-top:10px}
 
-/* 详情层 */
 .overlay{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(24,22,18,.45);z-index:50;display:none;overflow-y:auto;padding:40px 20px}
 .overlay.on{display:block}
 .sheet{max-width:820px;margin:0 auto;background:var(--card);padding:44px 52px;position:relative;border-top:3px solid var(--accent)}
@@ -224,7 +203,6 @@ textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(139,30,36,.0
 @keyframes s{to{transform:rotate(360deg)}}
 footer{max-width:1120px;margin:0 auto;padding:26px 24px 60px;border-top:1px solid var(--line);color:var(--ink2);font-size:12.5px;letter-spacing:.05em}
 
-/* ===== 设置面板 ===== */
 .setwrap{max-width:720px;margin:0 auto}
 .setrow{margin-bottom:22px}
 .setrow label{display:block;font-size:12px;letter-spacing:.16em;color:var(--ink2);margin-bottom:7px}
@@ -244,10 +222,11 @@ footer{max-width:1120px;margin:0 auto;padding:26px 24px 60px;border-top:1px soli
 .keybox .inp{flex:1}
 .mini{background:none;border:1px solid var(--line);color:var(--ink2);font-size:12.5px;padding:8px 12px;cursor:pointer;border-radius:2px;white-space:nowrap}
 .mini:hover{border-color:var(--accent);color:var(--accent)}
+.mini.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-size:13.5px;padding:9px 16px}
+.mini.pri:hover{background:#761419;color:#fff}
 .status{font-size:12.5px;color:var(--ink2);margin-top:10px;display:flex;gap:8px;align-items:center}
 .status .ok{color:#2e7d4f}
 
-/* 密码弹窗 / 金句弹窗 */
 .modal{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(24,22,18,.5);z-index:70;display:none;align-items:center;justify-content:center;padding:20px}
 .modal.on{display:flex}
 .mbox{background:var(--card);max-width:460px;width:100%;padding:32px 34px;border-top:3px solid var(--accent);position:relative}
@@ -255,24 +234,8 @@ footer{max-width:1120px;margin:0 auto;padding:26px 24px 60px;border-top:1px soli
 .mbox p{font-size:13.5px;color:var(--ink2);margin:0 0 16px;line-height:1.8}
 .mbox .err{color:var(--accent);font-size:12.5px;margin-top:8px;min-height:18px}
 .mbox .acts2{display:flex;gap:10px;margin-top:16px;justify-content:flex-end}
-
-/* 金句弹窗 */
-.qcard{background:var(--card);max-width:540px;width:100%;padding:46px 46px 30px;border-top:3px solid var(--accent);position:relative}
-@media(max-width:560px){.qcard{padding:32px 24px 24px}}
-.qcard .qk{font-size:11px;letter-spacing:.3em;color:var(--accent);margin-bottom:20px}
-.qcard .qtext{font-family:var(--serif);font-size:clamp(19px,2.4vw,23px);line-height:1.95;margin:0 0 18px;color:#1f1c18;letter-spacing:.02em}
-.qcard .qsrc{font-size:12px;color:var(--ink2);letter-spacing:.06em;margin-bottom:28px}
-.qcard .qacts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.qcard .qcheck{font-size:12px;color:#8c8477;margin-top:18px;display:flex;gap:6px;align-items:center;cursor:pointer}
-.qcard .qclose{position:absolute;right:14px;top:8px;background:none;border:0;font-size:24px;color:var(--ink2);cursor:pointer;line-height:1}
-
-/* 诊断空态 */
 .dempty{border-top:1px solid var(--line);padding-top:18px;color:var(--ink2);font-size:14px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
-
-.mini.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-size:13.5px;padding:9px 16px}
-.mini.pri:hover{background:#761419;color:#fff}
-
 </style>
 </head>
 <body>
@@ -286,14 +249,14 @@ footer{max-width:1120px;margin:0 auto;padding:26px 24px 60px;border-top:1px soli
       <button data-view="articles">文章库</button>
       <button data-view="guide">导读</button>
       <button data-view="settings">设置</button>
-      <button class="gbtn" id="gbtn">模型 · 未配置</button>
+      <button class="gbtn" id="gbtn">🔑 AI配置</button>
     </nav>
   </div>
 </header>
 <main id="app"></main>
 <noscript>
   <div style="max-width:720px;margin:60px auto;padding:20px 24px;border:1px solid #e0d8c8;background:#fffdf8;font-size:14px;line-height:1.9">
-    这个页面需要 JavaScript 才能运行。请用 <b>Chrome</b> 或 <b>Edge</b> 打开；iPhone 的「文件」预览不执行脚本，需要改用支持网页的浏览器打开。
+    这个页面需要 JavaScript 才能运行。请用 <b>Chrome</b> 或 <b>Edge</b> 打开。
   </div>
 </noscript>
 <footer>
@@ -302,87 +265,65 @@ footer{max-width:1120px;margin:0 auto;padding:26px 24px 60px;border-top:1px soli
   本库只做方法拆解，不做政治评价。
 </footer>
 <script>
-/* 脚本没跑起来时别留白屏：把原因写到页面上，并提示换浏览器 */
 window.addEventListener("error", function (e) {
   var a = document.getElementById("app");
   if (!a || a.dataset.ready) return;
   var msg = String((e && e.message) || "未知错误").replace(/[<>&]/g, function (c) {
     return { "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c];
   });
-  /* 知识库还没到位时出的错：给知识库相关的原因与处理办法，不要只说「换浏览器」 */
   var kbWait = a.dataset.kbwait === "1";
   a.innerHTML = "<div style='max-width:720px;margin:60px auto;padding:20px 24px;border:1px solid #e0d8c8;background:#fffdf8;font-size:14px;line-height:1.9'>" +
     (kbWait
-      ? "<b>知识库加载期间出错。</b><br>原因：" + msg + "<br>" +
-        "请确认 <b>mao_kb.json</b>、<b>mao_kb.js</b> 和 mao_method.html 放在同一目录（https 部署时要一起上传），然后刷新页面。"
-      : "<b>页面脚本没有跑起来。</b><br>原因：" + msg + "<br>" +
-        "请换 <b>Chrome</b> 或 <b>Edge</b> 打开这个文件；Safari 对本地文件（file://）的限制更多。") + "</div>";
+      ? "<b>知识库加载期间出错。</b><br>原因：" + msg + "<br>请确认 <b>mao_kb.json</b>、<b>mao_kb.js</b> 和 mao_method.html 放在同一目录。"
+      : "<b>页面脚本没有跑起来。</b><br>原因：" + msg) + "</div>";
 });
 </script>
-<script src="version.js"></script>
-<!-- V16.29：AI 统一调度模块必须在方法论 AI 模块之前引入（通道 / 各供应商 Key / 角色绑定都由它管） -->
-<script src="ai_router.js?v=16.36"></script>
-<script src="mao_method_ai.js?v=16.36"></script>
 <script>
-/* 知识库数据已拆到同目录 mao_kb.js（原第 309 行 1.59 兆字符内嵌 JSON，内容完整未删减）
-   —— 拆分目的：本页首屏只解析结构与样式，1.6M 字知识库改为按需异步加载，首屏更快出来
-   —— 加载入口在页面末尾的 bootKB()：先出骨架，再挂 <script src="./mao_kb.js">，加载完才 init() */
+(function () {
+  var V = (window.APP_VERSION || "0");
+  document.write('<script src="ai_router.js?v=' + V + '"><\/script>');
+  document.write('<script src="mao_method_ai.js?v=' + V + '"><\/script>');
+})();
+</script>
+<script>
 window.__MAO_KB_URL = "./mao_kb.js";
-/* V16.26 提速：知识库同时提供 JSON 版（mao_kb.json），优先走 fetch + JSON.parse。
-   原因：① JSON.parse 比解析同样体积的 JS 对象字面量快得多；② 旧代码给 script 加了 ?t=时间戳，
-   每次打开都是新地址，浏览器缓存永远命中不了，等于每次都重新下 4MB —— 这才是「方法论加载太慢」的真凶。
-   现在按版本号取文件并写进 Cache Storage，第二次打开直接从缓存读，离线也能用。 */
 window.__MAO_KB_JSON = "./mao_kb.json";
 </script>
 <script>
-/* 毛泽东方法论 · 拆书知识库 v2
-   单文件可运行：数据在 window.KB，Key 用 WebCrypto 加密存本地 */
 (function () {
 "use strict";
-/* ===== 知识库就绪保护（V16.22 核心修复） =====
-   —— mao_kb.js 是异步挂载的：脚本还没到位时 KB 为 null，任何读它字段的代码都会抛
-      "Uncaught TypeError: Cannot read properties of null (reading 'methods')"
-   —— 所有读取入口统一走 kb()（未就绪时返回空壳对象，绝不返回 null）或先过 kbReady() 判断
-   —— mao_kb.js 到位后由 setKB() 把数据写进这个闭包变量，并用 ensureInit() 补跑初始化 */
 var KB_EMPTY = { meta: { title: "", articles: 0, chars: 0, methods: 0, cases: 0 }, methods: [], articles: [], cases: [] };
-let KB = window.KB || null;   /* 知识库改为按需异步加载：mao_kb.js 到位后再赋值；就绪前保持 null */
-var kbState = KB ? "ready" : "loading";   /* loading 加载中 | ready 就绪 | error 加载失败 */
-var kbErrText = "";                        /* 加载失败时的具体原因，直接显示给用户 */
-function kb() { return KB || KB_EMPTY; }   /* 唯一的安全读取入口 */
+let KB = window.KB || null;
+var kbState = KB ? "ready" : "loading";
+var kbErrText = "";
+function kb() { return KB || KB_EMPTY; }
 function kbReady() {
   var d = KB;
   return !!d && Array.isArray(d.methods) && Array.isArray(d.articles) && Array.isArray(d.cases);
 }
 function setKB(d) {
   if (!d || !Array.isArray(d.methods) || !Array.isArray(d.articles)) return false;
-  KB = d;                     /* 关键：写回闭包变量，后续所有功能才读得到真实数据 */
-  kbState = "ready";
-  kbErrText = "";
-  if (window.MK) window.MK.KB = KB;   /* 调试出口同步一份 */
-  buildQuotes();                      /* 知识库到位：补建「今日一句」词库 */
+  KB = d; kbState = "ready"; kbErrText = "";
+  if (window.MK) window.MK.KB = KB;
+  buildQuotes();
   return true;
 }
-/* V16.28 拆分：AI 能力已移到根目录 mao_method_ai.js（页面前部引入）
-   —— 这里把知识库读取入口交给它，避免 AI 模块直接耦合 KB 变量 */
 setKbApi({ kb: kb, kbReady: kbReady });
 
-/* ===== 页面壳自用环境值（AI 模块 mao_method_ai.js 内部另有一份同值定义，互不影响） ===== */
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fileProtocol = location.protocol === "file:";
-const HOSTED = /\.github\.io$/i.test(location.hostname);   // 公网静态托管：没有本机 /api/proxy
-const PROXY = (fileProtocol || HOSTED) ? "" : location.origin;   // 走本机服务打开时可借用服务端的 Key
+const HOSTED = /\.github\.io$/i.test(location.hostname);
+const PROXY = (fileProtocol || HOSTED) ? "" : location.origin;
 const isSafari = /^((?!chrome|chromium|edg\/|android).)*safari/i.test(navigator.userAgent || "");
 
-
-/* ================= 进度 ================= */
 const STAGES = [
   ["读懂处境", ["\"read\""]],
   ["核对方法卡", ["\"methods\""]],
   ["排出动作", ["\"plan\""]],
   ["预演反制", ["\"counter\"", "\"avoid\""]],
-  ["收成一句话", ["\"line\""]],
+  ["收成一句话", ["\"line\""]]
 ];
 let progTimer = null, t0 = 0;
 function progHTML() {
@@ -427,7 +368,6 @@ function progDone() {
   $$("#psteps li").forEach(li => li.className = "done");
 }
 
-/* ================= 结果渲染（编辑排版） ================= */
 function renderResult(d, meta) {
   const ml = (d.methods || []).map((x, i) => `
     <div class="mblock">
@@ -439,35 +379,25 @@ function renderResult(d, meta) {
     </div>`).join("");
 
   const acts = (d.plan || []).map(p => `<li><span class="when">${esc(p.title)}</span><p>${esc(p.action)}</p></li>`).join("");
-
   const r = d.read || {};
   const swot = [["敌 友", r.friends], ["力量对比", r.balance], ["它想拖你进", r.trap]]
     .filter(x => x[1]).map(x => `<div class="r"><div class="l">${x[0]}</div><p class="v">${esc(x[1])}</p></div>`).join("");
-
   const counter = (d.counter || []).map(x => `<li>${esc(x)}</li>`).join("");
   const avoid = (d.avoid || []).map(x => `<li>${esc(x)}</li>`).join("");
-
   const chips = (d.methods || []).map(x => `<span>${esc(x.name)}</span>`).join("");
 
   return `<article class="answer" id="answer">
     ${d.line ? `<div class="verdict"><div class="vk">一 句 话</div><p class="vline">${esc(d.line)}</p><div class="vmeth">${chips}</div></div>` : ""}
-
     ${r.main ? `<section class="lead"><div class="kicker">主 要 矛 盾</div><p class="big">${esc(r.main)}</p></section>` : ""}
-
     ${swot ? `<section class="swot">${swot}</section>` : ""}
-
     <section>
       <div class="sec-h"><span>壹</span><h3>对得上的方法</h3></div>
       <p class="sec-sub">每条都附原文原话，并标了出处；引语是程序回原文逐字比对过的。</p>
       ${ml}
     </section>
-
     ${acts ? `<section><div class="sec-h"><span>贰</span><h3>具体怎么做</h3></div><ol class="acts">${acts}</ol></section>` : ""}
-
     ${counter ? `<section><div class="sec-h"><span>叁</span><h3>对方会怎么破，你怎么接</h3></div><ul class="counter">${counter}</ul></section>` : ""}
-
     ${avoid ? `<section><div class="sec-h"><span>肆</span><h3>现在绝对不要做</h3></div><ul class="avoid">${avoid}</ul></section>` : ""}
-
     <div class="sig">
       <span>${esc(meta.model)} · 用时 ${meta.sec}s · ${meta.chars} 字</span>
       <button id="copyall">复制全文</button>
@@ -496,13 +426,12 @@ function plainText(d) {
     L.push("为什么对得上：" + m.why);
     L.push("");
   });
-  (d.plan || []).forEach((p, i) => L.push(`【${p.title}】${p.action}`));
+  (d.plan || []).forEach(p => L.push(`【${p.title}】${p.action}`));
   if (d.counter?.length) { L.push("【对方会怎么破】"); d.counter.forEach(x => L.push("· " + x)); }
   if (d.avoid?.length) { L.push("【现在别做】"); d.avoid.forEach(x => L.push("× " + x)); }
   return L.join("\n");
 }
 
-/* ================= 示例（?demo=1 时用来看排版） ================= */
 const DEMO = {
   read: {
     main: "客户被挖走的根本原因不是价格，而是头部用渠道和品牌把“怕选错”的客户先截走了，你的主要矛盾是：在客户决策的早期环节里没有存在感。",
@@ -511,29 +440,20 @@ const DEMO = {
     trap: "对方想把你拖进降价和拼渠道的战场，你越跟价，越消耗现金流和团队信心，最后被拖死。"
   },
   methods: [
-    { id: "s-nidani", name: "你打你的，我打我的", why: "对方有钱有人有渠道，价格战你跟不起；团队有人提议降价硬拼，这正是接对方的招。你要做的是不跟价，把战场拉到头部不设防的地方：老客户的深度服务、细分场景的定制、决策链短的中小客户。" },
-    { id: "k-diaocha", name: "没有调查，没有发言权", why: "客户被一个个挖走，但你们未必清楚到底为什么走。是价格、是功能、是关系、还是对方给了账期或服务承诺？不摸清这三个具体问题，降价和转定制都是拍脑袋。" },
-    { id: "s-jizhong", name: "集中优势兵力，各个歼灭敌人", why: "十几个人经不起同时降价、转定制、拓渠道三条线开打。选一个最可能赢的点——比如把现有老客户里最认可你们的那批人服务到转介绍——把资源压上去，其余方向只做维持。" }
+    { id: "s-nidani", name: "你打你的，我打我的", why: "对方有钱有人有渠道，价格战你跟不起；你要做的是不跟价，把战场拉到头部不设防的地方。" },
+    { id: "k-diaocha", name: "没有调查，没有发言权", why: "先摸清客户为什么走，再决定改哪里。" },
+    { id: "s-jizhong", name: "集中优势兵力，各个歼灭敌人", why: "选一个最可能赢的点把资源压上去。" }
   ],
   plan: [
-    { title: "24小时内", action: "老板亲自给最近三个月流失的5个客户逐个打电话，只问三个问题：当初为什么选我们、后来为什么换、如果对方哪一点没做到你会回来。不许销售代打，不许只问关系好的。" },
-    { title: "这周", action: "把流失原因归成三类（价格/功能/关系），算出每类占几个；同时列出还没被挖走、但最近询价变少的老客户名单，挑出10个由老板或最懂产品的人一对一上门，带一个具体的小改进方案去，不谈降价。" },
-    { title: "长期", action: "选定一个头部看不上、你们又最熟的细分场景，用三个月把它做透，形成可复制的案例和话术；其余产品线只维持不扩张，不跟价、不铺渠道。" }
+    { title: "24小时内", action: "老板亲自给最近三个月流失的5个客户逐个打电话。" },
+    { title: "这周", action: "归类流失原因，挑出10个老客户一对一上门。" },
+    { title: "长期", action: "选定一个细分场景用三个月做透。" }
   ],
-  counter: [
-    "对方跟进降价：不接，改口径——“我们不做最低价，我们保证你换不掉”。",
-    "对方挖你的人：先把核心三人的分成和客户归属写清楚，比加薪更管用。",
-    "老客户被请去参观总部：提前给他们一个只有你能给的承诺，比如“改一版不要钱”。"
-  ],
-  avoid: [
-    "不要开全员会宣布“跟他们拼了”，会把恐慌变成行动纲领。",
-    "不要同时启动降价、定制、渠道三条线，十几个人一条都做不成。",
-    "不要用“我们更懂客户”这种自我安慰，要拿出具体客户的原话当证据。"
-  ],
+  counter: ["对方跟进降价：不接，改口径。", "对方挖你的人：先把核心分成写清楚。"],
+  avoid: ["不要开全员会宣布拼价格。", "不要同时启动三条战线。"],
   line: "不跟价，先摸清客户为什么走，再把一个点做透。"
 };
 
-/* 每日一句只用「手挑过」的那批：能脱离上下文单独读，且点进去有完整方法卡 */
 const QUOTE_IDS = [
   "k-diaocha", "k-zhuyao", "k-liangdian", "k-xiongzhong", "k-shijian",
   "s-nidani", "s-shangshi", "s-zou", "s-busi", "s-tongchou", "s-ziligengsheng", "s-nongcun",
@@ -543,9 +463,6 @@ const QUOTE_IDS = [
   "m-yugong", "m-jianku", "m-yidangshi"
 ];
 const QUOTE_BLACK = /帝国主义|美帝|蒋|国民党|日本|朝鲜|侵略|地主|资本家|革命|阶级|反动|苏维埃|军阀/;
-/* 今日一句词库：改成惰性构建（原先是立即执行 IIFE，脚本一加载就去读知识库的方法数组，
-   KB 还没到位时直接抛 null 异常，整个页面脚本就此中断）
-   —— mao_kb.js 到位后由 setKB() 调 buildQuotes() 补建；没到位时 pickQuote() 用内置兜底金句 */
 const QUOTES = [];
 function buildQuotes() {
   if (!kbReady()) return QUOTES;
@@ -565,7 +482,7 @@ function buildQuotes() {
   return QUOTES;
 }
 function pickQuote() {
-  if (!QUOTES.length) buildQuotes();   /* 知识库刚到位时按需补建一次 */
+  if (!QUOTES.length) buildQuotes();
   const pool = QUOTES.length ? QUOTES : [{ t: "没有调查，没有发言权。", src: "《反对本本主义》1930", kind: "m", id: "k-diaocha" }];
   const last = localStorage.getItem(LS_LOCK);
   let q = pool[0];
@@ -592,14 +509,14 @@ function bindQuoteStrip() {
     bindQuoteStrip();
   };
 }
-/* ================= Key 解锁弹窗 ================= */
-function askPassword(reason) {
+
+function askPassword() {
   return new Promise(resolve => {
     const m = document.createElement("div");
     m.className = "modal on"; m.id = "pwmodal";
     m.innerHTML = `<div class="mbox">
       <h4>${hasSeal() ? "解锁本地 Key" : "设置本地密码"}</h4>
-      <p>${hasSeal() ? "Key 用 AES-GCM 加密存在这台浏览器里，需要密码才能解开。密码不会被保存。" : "Key 会用你这个密码加密（AES-GCM / PBKDF2 15 万次）后存在本机。忘记密码只能重新填一次 Key。"}</p>
+      <p>${hasSeal() ? "Key 加密存在本机，需要密码解开。" : "Key 将加密存在本机。"}</p>
       <input class="inp" id="pw1" type="password" placeholder="${hasSeal() ? "输入密码" : "设一个密码，至少 4 位"}" autocomplete="off">
       ${hasSeal() ? "" : `<input class="inp" id="pw2" type="password" placeholder="再输一次" autocomplete="off" style="margin-top:8px">`}
       <div class="err" id="pwerr"></div>
@@ -617,9 +534,7 @@ function askPassword(reason) {
       if (hasSeal()) {
         try { const k = await openSeal(a); memoryKey = k; done(k); }
         catch { $("#pwerr").textContent = "密码不对"; }
-      } else {
-        done({ newPw: a });
-      }
+      } else { done({ newPw: a }); }
     };
     $("#pwok").onclick = go;
     $("#pw1").onkeydown = e => { if (e.key === "Enter") go(); };
@@ -627,7 +542,6 @@ function askPassword(reason) {
   });
 }
 
-/* ================= 视图 ================= */
 const state = { view: "diagnose", cat: "全部", q: "", vol: "全部", busy: false, result: null, meta: null };
 const EXAMPLES = [
   "有个人不按常理出牌，故意搅乱节奏，我一急就自乱阵脚",
@@ -635,17 +549,13 @@ const EXAMPLES = [
   "团队里没人说真话，开会一团和气，出了问题互相推",
   "公司比我们大十倍，正面竞争完全打不过",
   "坚持了两年没看到结果，不知道还要不要继续",
-  "合作方一直画饼拖延，我还在等他兑现",
+  "合作方一直画饼拖延，我还在等他兑现"
 ];
 
 function viewDiagnose() {
-  const p = P(CFG.provider);
-  /* V16.29：标签跟着实际调度走 —— 统一配置显示通道 + 角色模型，独立配置才显示本页服务商 */
   const label = (!CFG.useOwn && window.AIRouter)
-    ? `统一 · ${AIRouter.roleModel("method")} · ${AIRouter.statusText("method")}`
-    : memoryKey ? `${p.name} · ${CFG.model || p.model || "未填模型"} · 已解锁`
-    : CFG.proxy ? `本机服务 · ${p.name.replace(/\s.*/, "")}`
-    : (hasSeal() ? "Key 已加密保存，待解锁" : "还没配置模型");
+    ? `${AIRouter.roleModel("method")} · ${AIRouter.statusText("method")}`
+    : memoryKey ? `独立备用 · ${CFG.model || P(CFG.provider).model}` : "还没配置模型";
   return `
   <section class="hero">
     <h1>把你的困难，<br>放进<em>毛泽东的方法</em>里</h1>
@@ -661,12 +571,13 @@ function viewDiagnose() {
   <section class="diagnose">
     <div>
       <div class="say">说清楚你遇到的事</div>
-      <textarea id="situation" placeholder="越具体越好：谁、在什么场景、他做了什么、你现在的处境和顾虑是什么。&#10;例如：我带的项目组里有个老员工，每次开会都当面答应，会后按自己的一套做，还在群里阴阳怪气。我一纠正他，他就说我外行。我既怕冲突，又怕项目黄掉。"></textarea>
-      <p style="font-size:12px;color:#a49c8c;margin:8px 0 0">输入的内容会发给你在「设置」里选的那家模型服务商；涉及真人姓名、公司机密，请先替换或打码。</p>
+      <textarea id="situation" placeholder="越具体越好：谁、在什么场景、他做了什么、你现在的处境和顾虑是什么。"></textarea>
+      <p style="font-size:12px;color:#a49c8c;margin:8px 0 0">使用当前选定的方法论模型与通道；涉及真名或公司机密请先打码。</p>
       <div class="row">
         <button class="btn" id="go">开始拆解</button>
         <button class="btn ghost" id="clear">清空</button>
         <span id="hint" style="font-size:12.5px;color:#8c8477">${esc(label)}</span>
+        <button class="mini" id="diagAiCfgBtn" type="button">⚙️ 改模型/中转</button>
       </div>
       <div class="chips" id="chips">${EXAMPLES.map(e => `<button class="chip">${esc(e)}</button>`).join("")}</div>
     </div>
@@ -688,21 +599,21 @@ function bindDiagnose() {
   $$("#chips .chip").forEach(c => c.onclick = () => { ta.value = c.textContent; ta.focus(); });
   $("#clear").onclick = () => { ta.value = ""; state.result = null; $("#result").innerHTML = `<div class="dempty">还没有拆解。</div>`; };
   $("#go").onclick = runAnalyze;
+  const cb = $("#diagAiCfgBtn");
+  if (cb) cb.onclick = () => { if (window.AIRouter) AIRouter.openCenter("role"); else goSettings(); };
   bindQuoteStrip();
 }
 
 async function ensureKey() {
   if (memoryKey) return true;
-  /* V16.29：默认走统一配置 —— Key 存在「AI 总控 → ② 供应商 Key」里，本页不用也不该再问一遍 */
   if (!CFG.useOwn && window.AIRouter) {
     const r = AIRouter.resolve("method");
     if (AIRouter.keyOf(r.provId)) return true;
-    toast("台账「🔑 AI 总控 → ② 供应商 Key」里还没给 " + (r.prov ? r.prov.name : r.model) + " 填 Key，填完回来就能拆解");
+    toast(`还没填 ${r.prov ? r.prov.name : r.model} 的 Key，已打开 AI 配置中心`);
+    AIRouter.openCenter("prov");
     return false;
   }
-  if (CFG.proxy) return true;   // 代理模式：用服务器上已有的 Key
-  if (!hasSeal()) { toast("先去「设置」里选模型、填 Key。"); goSettings(); return false; }
-  if (!hasSubtle) { toast("当前页面不是安全环境（需 https 页面），无法解密 Key。可改用「先这么用（不保存）」。"); return false; }
+  if (!hasSeal()) { toast("先去「设置」里填 Key。"); goSettings(); return false; }
   const v = await askPassword();
   return !!v && !!memoryKey;
 }
@@ -743,9 +654,8 @@ async function runAnalyze() {
     if (e.name === "AbortError") { $("#result").innerHTML = `<div class="notice">已停止。</div>`; }
     else {
       $("#result").innerHTML = `<div class="notice">拆解失败：${esc(e.message)}
-        <br><span style="font-size:13px">常见原因：Key 不对／模型名不对／这家不允许网页直连／余额用完。去设置里点「测试一次」能看具体是哪种。</span>
-        <br><button class="mini" id="goset" style="margin-top:10px">打开设置</button></div>`;
-      const g = $("#goset"); if (g) g.onclick = goSettings;
+        <br><button class="mini" id="goset" style="margin-top:10px">打开 AI 配置中心</button></div>`;
+      const g = $("#goset"); if (g) g.onclick = () => { if (window.AIRouter) AIRouter.openCenter("chan"); else goSettings(); };
     }
   } finally {
     state.busy = false; progStop();
@@ -754,7 +664,6 @@ async function runAnalyze() {
   }
 }
 
-/* --- 方法论 --- */
 function viewMethods() {
   const cats = ["全部", ...Array.from(new Set(kb().methods.map(m => m.cat)))];
   const list = kb().methods.filter(m => (state.cat === "全部" || m.cat === state.cat) &&
@@ -784,7 +693,6 @@ function bindMethods() {
   $$("[data-m]").forEach(c => c.onclick = () => openMethod(c.dataset.m));
 }
 
-/* --- 战例 --- */
 function viewCases() {
   const mById = Object.fromEntries(kb().methods.map(m => [m.id, m]));
   return `
@@ -808,7 +716,6 @@ function viewCases() {
 }
 function bindCases() { $$("[data-m]").forEach(b => b.onclick = () => openMethod(b.dataset.m)); }
 
-/* --- 文章 --- */
 function viewArticles() {
   const vols = ["全部", "第一卷", "第二卷", "第三卷", "第四卷", "第五卷"];
   const list = kb().articles.filter(a => (state.vol === "全部" || a.volume === state.vol) &&
@@ -816,7 +723,7 @@ function viewArticles() {
   return `
   <section style="padding-top:42px">
     <div class="sec-h"><span>文章库</span><h3>${kb().meta.articles} 篇原文拆解</h3></div>
-    <div class="tools"><input class="search" id="aq" placeholder="搜篇名、主旨、标签，例如：持久战 / 主要矛盾 / 统一战线" value="${esc(state.q)}"></div>
+    <div class="tools"><input class="search" id="aq" placeholder="搜篇名、主旨、标签" value="${esc(state.q)}"></div>
     <div class="vol-tabs" id="vols">${vols.map(v => `<button class="${v === state.vol ? "on" : ""}" data-v="${v}">${v}</button>`).join("")}</div>
     <div class="art-list">
       ${list.map(a => `<div class="art" data-a="${a.id}">
@@ -835,196 +742,149 @@ function bindArticles() {
   $$("[data-a]").forEach(c => c.onclick = () => openArticle(c.dataset.a));
 }
 
-/* --- 导读 --- */
 function viewGuide() {
   return `
   <section style="padding-top:42px;max-width:800px">
     <div class="sec-h"><span>导读</span><h3>怎么读这套书</h3></div>
     <div class="sec">
-      <p>《毛泽东选集》1—4卷是1951—1960年编定的选本，收1925—1949年的文章、讲话、电报，第五卷收1949—1957年。它不是一部理论专著，而是一个人在二十多年里、面对具体生死问题写下的判断记录。真正的价值不在结论本身，而在于：他在信息不全、力量悬殊、时间紧迫的条件下，怎么定性质、怎么选主攻方向、怎么把资源集中到一个点上。</p>
-      <p>所以这套书最好的读法，不是从头到尾通读，而是当成一本“决策案例集”：先看当时的困境，再看他的判断，最后看这个判断在不在今天的你身上成立。</p>
+      <p>《毛泽东选集》1—4卷是1951—1960年编定的选本，收1925—1949年的文章、讲话、电报，第五卷收1949—1957年。它不是一部理论专著，而是一个人在二十多年里、面对具体生死问题写下的判断记录。</p>
     </div>
     <div class="sec">
       <div class="sec-h" style="margin-bottom:8px"><span>一</span><h3 style="font-size:18px">三种读法</h3></div>
-      <p><strong>按方法读</strong>：先看「方法论」${kb().meta.methods} 张卡片，每张都标了原文原话和适用边界，缺哪一块就补哪一块。</p>
-      <p><strong>按战例读</strong>：四渡赤水、延安撤退、辽沈、淮海、平津、重庆谈判——每个战例都是一次完整的决策，看他在压力下怎么取舍。</p>
-      <p><strong>按时间读</strong>：从 1925 到 1957，能看到同一套方法在不同力量对比下怎么变形。</p>
+      <p><strong>按方法读</strong>：先看「方法论」${kb().meta.methods} 张卡片。</p>
+      <p><strong>按战例读</strong>：每个战例都是一次完整的决策。</p>
+      <p><strong>按时间读</strong>：从 1925 到 1957，看方法在不同力量对比下怎么变形。</p>
     </div>
     <div class="sec">
       <div class="sec-h" style="margin-bottom:8px"><span>二</span><h3 style="font-size:18px">这套方法的边界（必读）</h3></div>
-      <p>这套方法论诞生于战争和革命，它的前提是：存在明确的对手、资源极度稀缺、时间以生死计。把它搬到日常，有三条必须警惕：</p>
       <ul>
-        <li><strong>不能把所有人都当对手。</strong>“分清敌友”在职场里最容易用坏——把同事、家人、合作方都当成敌我矛盾，最后四面树敌。绝大多数日常冲突是“人民内部矛盾”，该用说服、协商、调整利益，而不是斗争。</li>
-        <li><strong>不能把“集中优势兵力”用成孤注一掷。</strong>它成立的前提是你能承受这一仗失败的代价。日常决策里，先算清“输了会怎样”，再决定要不要压上全部资源。</li>
-        <li><strong>不能把“持久”当成拖延的借口。</strong>持久战的另一半是“战役速决”——每一仗都要有明确的、短期内可验证的结果。</li>
+        <li><strong>不能把所有人都当对手。</strong>绝大多数日常冲突是人民内部矛盾。</li>
+        <li><strong>不能把“集中优势兵力”用成孤注一掷。</strong>先算清输了会怎样。</li>
+        <li><strong>不能把“持久”当成拖延的借口。</strong>每一仗都要有短期内可验证的结果。</li>
       </ul>
-    </div>
-    <div class="sec">
-      <div class="sec-h" style="margin-bottom:8px"><span>三</span><h3 style="font-size:18px">本库的取舍</h3></div>
-      <p>只做“方法”的拆解，不做政治评价。库内原话均从原文逐字抽取并用程序校验；少数流传很广但不见于《选集》原文的说法（如“存人失地，人地皆存”），单独标注为“流传概括”；另有少量引文出自《选集》以外，标注为“库外引文”，不与库内原文混用。</p>
-      <p style="color:#8c8477;font-size:13.5px">文本依据：中文马克思主义文库《毛泽东选集》1—5卷电子全文（gb18030 编码，2026-11-06 抓取），共 ${kb().meta.articles} 篇、${(kb().meta.chars / 10000).toFixed(0)} 万字（按去空白字符计）。</p>
     </div>
   </section>`;
 }
 
-/* --- 设置 --- */
 function lsOK() { try { localStorage.setItem("__t", "1"); localStorage.removeItem("__t"); return true; } catch { return false; } }
 function viewSettings() {
   const cur = P(CFG.provider);
   const sealed = hasSeal();
-  const checks = [
-    ["安全环境", window.isSecureContext],
-    ["本地存储", lsOK()],
-    ["浏览器加密接口", hasSubtle],
-  ];
-  const bad = checks.filter(c => !c[1]).length;
+  const r = window.AIRouter ? AIRouter.resolve("method") : null;
+  const routeTxt = window.AIRouter ? AIRouter.statusText("method") : "ai_router.js 未加载";
+  const hasK = !!(r && window.AIRouter && AIRouter.keyOf(r.provId));
 
   return `<section style="padding-top:40px">
     <div class="setwrap">
-      <div class="sec-h"><span>设置</span><h3>AI 模型与通道</h3></div>
+      <div class="sec-h"><span>设置</span><h3>方法论 AI 模型与中转</h3></div>
 
-      <p class="sec-sub">默认不用在这里配任何东西：<br>
-      ① 换模型 → 上面「统一配置」下拉直接选，等价于在台账「🔑 AI 总控 → ③ 角色 → 方法论」里改；<br>
-      ② 通道与各供应商 Key → 只在台账「🔑 AI 总控」填一次（① 通道填 Cloudflare Worker 地址，② 给智谱等供应商填 Key）。<br>
-      想用本页这份老配置（换服务商、自己填 Key）就勾上「改用本页独立配置」——它只作备用，请求同样经统一通道转发，不会再去直连智谱。<br>
-      Key 只存在你这台电脑的浏览器里，只随请求发给你选的那家模型服务商。</p>
-
-      ${isSafari && fileProtocol ? `<div class="notice" style="margin:14px 0 0">检测到你用 <b>Safari</b> 直接打开本地文件。Safari 对 file:// 的跨域请求限制更严，AI 拆解可能连不上（浏览、搜索不受影响）。要用 AI 诊断，建议改用 <b>Chrome</b> 或 <b>Edge</b> 打开。</div>` : ""}
-
-      ${bad ? `<div class="status" style="flex-wrap:wrap;gap:14px;border:1px solid var(--line);padding:10px 14px;background:#fffdf8">
-        ${checks.map(c => `<span style="color:${c[1] ? "#2e7d4f" : "var(--accent)"}">${c[1] ? "●" : "✕"} ${esc(c[0])}</span>`).join("")}
-      </div>` : ""}
-
-      ${(function () {
-        var L = ledgerAiCfg();
-        /* V16.29：通道状态统一由 ai_router.js 给，不再读旧代理字段 */
-        var chTxt = window.AIRouter ? AIRouter.statusText("method") : "直连";
-        var keyTxt = window.AIRouter ? (AIRouter.keyOf((AIRouter.resolve("method") || {}).provId) ? "已配置" : "还没填") : (L.key ? "已读取" : "台账里没填");
-        return `<div class="setrow" style="border:1px solid var(--line);background:#fffdf8;padding:12px 14px">
-        <label>AI 已由「造纸工艺台账」统一接管</label>
-        <p class="hint" style="margin-top:6px">当前生效模型：<b>${esc(L.mod || "台账里还没配")}</b>　Key：${keyTxt}　通道：${esc(chTxt)}</p>
-        <p class="hint">本页不再单独保存模型和 Key：要换模型、填 Key、配通道，去台账首页的「🔑 AI 总控」改一次，三个页面同时生效。</p>
-      </div>`;
-      })()}
-
-      <!-- V16.29：统一调度 —— 默认走 ai_router.js（台账「AI 总控」）；本页只选模型 + 看通道 -->
-      <div class="setrow" style="border:1px solid var(--line);background:#fffdf8;padding:12px 14px">
-        <label>统一配置（推荐）：只选模型，通道与 Key 由台账「🔑 AI 总控」统一管</label>
-        <p class="hint" style="margin-top:6px">当前通道：<b>${esc(window.AIRouter ? AIRouter.statusText("method") : "ai_router.js 未加载")}</b>　当前模型：<b>${esc(window.AIRouter ? AIRouter.roleModel("method") : (CFG.model || "未配置"))}</b></p>
-        <select class="inp" id="mmModSel" style="margin-top:8px">
+      <div class="setrow" style="border:1px solid var(--line);background:#fffdf8;padding:16px">
+        <label>统一配置中心（推荐：方法论专属模型 + 独立中转）</label>
+        <p class="hint" style="margin-top:6px">
+          当前方法论模型：<b>${esc(r ? r.model : "未配置")}</b>（所属平台：${esc(r && r.prov ? r.prov.name : "—")}）<br>
+          实际走的中转：<b>${esc(routeTxt)}</b>　｜　Key 状态：<b style="color:${hasK ? "#2e7d4f" : "#b91c1c"}">${hasK ? "已填就绪 ✓" : "还没填 Key"}</b>
+        </p>
+        <select class="inp" id="mmModSel" style="margin-top:10px">
           ${window.AIRouter ? AIRouter.modelOptionsHtml(AIRouter.roleModel("method")) : ""}
         </select>
-        <p class="hint">换模型 = 改「AI 总控 → ③ 角色 → 方法论」，改一次全站生效。智谱这类不支持浏览器直连的供应商会自动经 Cloudflare Worker 的 <code>?url=</code> 转发，不会再出现跨域原始英文报错；通道没填时会直接提示去填。</p>
-        <label style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13.5px">
-          <input type="checkbox" id="mmUseOwn" ${CFG.useOwn ? "checked" : ""}>
-          <span>改用本页独立配置（备用选项，不推荐）</span>
-        </label>
-      </div>
-
-      <div id="mmOwnBox" style="${CFG.useOwn ? "" : "display:none"}">
-      <div class="setrow" style="margin-top:26px">
-        <label>第一步 · 选服务商（带“有免费”的都不用先充钱）</label>
-        <div class="ptab" id="ptab">
-          ${PROVIDERS.map(p => `<button class="popt ${p.id === CFG.provider ? "on" : ""}" data-p="${p.id}">
-            <b>${esc(p.name)}<span class="ft ${p.free ? "" : "paid"}">${p.free ? "有免费" : "付费"}</span></b>
-            <small>${esc(p.note)}</small>
-          </button>`).join("")}
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="mmOpenCenter" type="button">🔑 打开完整 AI 配置中心（设通道 / Key）</button>
+          <button class="mini" id="mmQuickTest" type="button">🔍 测试方法论连通</button>
         </div>
-        <p class="hint">${esc(cur.note)} ${cur.keyUrl ? `· <a href="${esc(cur.keyUrl)}" target="_blank" rel="noopener">去这家拿 Key →</a>` : ""}</p>
-        ${keyGuideHTML(cur)}
+        <div id="mmTestOut" style="font-size:13.5px;margin-top:10px;line-height:1.7"></div>
+        <p class="hint">修改上面下拉框只切换「毛泽东方法论」用的模型，不会影响造纸台账 AI 识图和经典精读的模型。</p>
       </div>
 
-      <div class="setrow" id="baserow" style="${CFG.provider === "custom" ? "" : "display:none"}">
-        <label>接口地址</label>
-        <input class="inp" id="baseurl" placeholder="https://xxx/v1/chat/completions" value="${esc(CFG.base || "")}">
-      </div>
-
-      <div class="setrow">
-        <label>第二步 · 模型（不确定就留空）</label>
-        <input class="inp" id="model" list="modellist" placeholder="${esc(cur.model || "留空用默认")}" value="${esc(CFG.model || "")}">
-        <datalist id="modellist">${(cur.models || []).map(m => `<option value="${esc(m)}">`).join("")}</datalist>
-        <p class="hint">留空 = 用 ${esc(cur.model || "空")}${CFG.provider === "ark" ? "；豆包必须填控制台的推理接入点 ID（ep- 开头）" : ""}</p>
-      </div>
-
-      <div class="setrow">
-        <label>第三步 · 填 Key</label>
-        ${sealed ? `<div class="status"><span class="ok">●</span> 已加密保存 ${memoryKey ? "（本次已解锁）" : "（下次打开要输密码）"}<button class="mini" id="resetkey" style="margin-left:auto">重新填</button></div>`
-      : `<div class="keybox"><input class="inp" id="apikey" type="password" placeholder="整段粘贴 Key，例如 sk-..." autocomplete="off"></div>
-         <div class="row" style="margin-top:10px">
-           <button class="mini pri" id="saveinmem">先这么用（不保存）</button>
-           <button class="mini" id="savekey" ${hasSubtle ? "" : "disabled"}>加密保存</button>
-         </div>`}
-        <p class="hint">「先这么用」= 只放在内存里，关掉页面就没了，不用设密码，最省事；「加密保存」= 存到本机，下次只需输密码。两者都不会把 Key 存到任何服务器。</p>
-        <div class="status" id="keystat"></div>
-      </div>
-
-      <div class="setrow">
-        <button class="btn" id="test">测试一次</button>
-        <button class="mini" id="proxytest" style="margin-left:10px">检测通道</button>
-        <div id="testout" style="font-size:13.5px;margin-top:12px;line-height:1.8"></div>
-      </div>
-
-      <div class="setrow">
-        <details class="rawbox" style="border-top:1px solid var(--line);padding-top:14px">
-          <summary>还是不行？点开看常见原因</summary>
-          <ol style="font-size:13.5px;color:var(--ink2);line-height:1.95;padding-left:20px">
-            <li><b>Key 复制不全</b>：很多人只复制了半截。去后台点「复制」，别手选。</li>
-            <li><b>选错服务商</b>：在智谱拿的 Key 填到 DeepSeek 里，一定报 401。</li>
-            <li><b>豆包的模型名</b>：不是 <code>doubao-pro</code>，是控制台「推理接入点」的 <code>ep-xxxxx</code>。</li>
-            <li><b>免费额度要开通</b>：智谱/混元/硅基都要先在后台开通对应模型，否则报 404 或无权限。</li>
-            <li><b>浏览器拦了</b>：广告拦截插件、公司网络、或者页面不是 https，都可能被拦。换个浏览器试。</li>
-            <li><b>想最省事</b>：选智谱 GLM-4-Flash，这个模型免费，不用充值。</li>
-          </ol>
-        </details>
-      </div>
-      </div>
+      <details style="border:1px solid var(--line);background:#fffdf8;padding:12px 14px;margin-top:16px">
+        <summary style="cursor:pointer;font-size:13px;color:var(--ink2)">备用选项：本页独立加密配置（一般不需要展开）</summary>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13.5px">
+          <input type="checkbox" id="mmUseOwn" ${CFG.useOwn ? "checked" : ""}>
+          <span>启用本页独立配置（不走统一配置中心里的模型和 Key）</span>
+        </label>
+        <div id="mmOwnBox" style="${CFG.useOwn ? "margin-top:14px" : "display:none"}">
+          <div class="setrow">
+            <label>服务商</label>
+            <div class="ptab" id="ptab">
+              ${PROVIDERS.map(p => `<button class="popt ${p.id === CFG.provider ? "on" : ""}" data-p="${p.id}">
+                <b>${esc(p.name)}</b><small>${esc(p.note)}</small>
+              </button>`).join("")}
+            </div>
+            ${keyGuideHTML(cur)}
+          </div>
+          <div class="setrow" id="baserow" style="${CFG.provider === "custom" ? "" : "display:none"}">
+            <label>接口地址</label>
+            <input class="inp" id="baseurl" placeholder="https://xxx/v1/chat/completions" value="${esc(CFG.base || "")}">
+          </div>
+          <div class="setrow">
+            <label>模型 ID</label>
+            <input class="inp" id="model" list="modellist" placeholder="${esc(cur.model || "留空用默认")}" value="${esc(CFG.model || "")}">
+            <datalist id="modellist">${(cur.models || []).map(m => `<option value="${esc(m)}">`).join("")}</datalist>
+          </div>
+          <div class="setrow">
+            <label>独立 Key</label>
+            ${sealed ? `<div class="status"><span class="ok">●</span> 已加密保存 ${memoryKey ? "（已解锁）" : "（待解锁）"}<button class="mini" id="resetkey" style="margin-left:auto">重新填</button></div>`
+              : `<div class="keybox"><input class="inp" id="apikey" type="password" placeholder="粘贴 Key..." autocomplete="off"></div>
+                 <div class="row" style="margin-top:10px">
+                   <button class="mini pri" id="saveinmem">先这么用</button>
+                   <button class="mini" id="savekey" ${hasSubtle ? "" : "disabled"}>加密保存</button>
+                 </div>`}
+          </div>
+          <div class="setrow">
+            <button class="btn" id="test">测试一次</button>
+            <button class="mini" id="proxytest" style="margin-left:10px">检测通道</button>
+            <div id="testout" style="font-size:13.5px;margin-top:12px;line-height:1.8"></div>
+          </div>
+        </div>
+      </details>
     </div>
   </section>`;
 }
 function bindSettings() {
-  /* V16.29：统一配置 —— 上面只选模型，开关决定是否用本页备用配置 */
   const msel = $("#mmModSel");
   if (msel) msel.onchange = () => {
+    if (msel.value === "__custom__") { if (window.AIRouter) AIRouter.openCenter("role"); return; }
     if (window.AIRouter) { AIRouter.setRoleModel("method", msel.value); AIRouter.save(); }
     toast("方法论模型已切换：" + msel.value);
     render();
+  };
+  const oc = $("#mmOpenCenter");
+  if (oc) oc.onclick = () => { if (window.AIRouter) AIRouter.openCenter("chan"); };
+  const qt = $("#mmQuickTest");
+  if (qt) qt.onclick = async () => {
+    const out = $("#mmTestOut");
+    if (!window.AIRouter) { out.textContent = "ai_router.js 未加载"; return; }
+    out.innerHTML = `<span style="color:#8c8477">⏳ 正在测试（${esc(AIRouter.roleModel("method"))} · ${esc(AIRouter.statusText("method"))}）…</span>`;
+    const r = await AIRouter.test("method");
+    if (r.ok) out.innerHTML = `<span style="color:#2e7d4f">● 通了（${r.ms} ms · ${esc(r.via)}）</span>`;
+    else out.innerHTML = `<span style="color:var(--accent)">✕ 没通：${esc(r.msg)}</span>${r.hint ? `<br><span style="color:var(--ink2)">💡 ${esc(r.hint)}</span>` : ""}`;
   };
   const ownBox = $("#mmUseOwn");
   if (ownBox) ownBox.onchange = () => {
     CFG.useOwn = !!ownBox.checked;
     saveCfg();
     if (window.AIRouter) AIRouter.setMethodUseOwn(CFG.useOwn);
-    toast(CFG.useOwn ? "已切到本页独立配置（备用）" : "已切回统一配置（台账 AI 总控）");
     render();
   };
   $$("#ptab .popt").forEach(b => b.onclick = () => { CFG.provider = b.dataset.p; CFG.model = ""; saveCfg(); render(); });
   const bu = $("#baseurl"); if (bu) bu.oninput = () => { CFG.base = bu.value.trim(); saveCfg(); };
   const mi = $("#model"); if (mi) mi.oninput = () => { CFG.model = mi.value.trim(); saveCfg(); };
-  const px = $("#proxy"); if (px) px.onchange = () => { CFG.proxy = px.checked; saveCfg(); };
 
   const inmem = $("#saveinmem");
   if (inmem) inmem.onclick = () => {
     const v = ($("#apikey")?.value || "").trim();
     if (!v) return toast("先把 Key 粘进来");
-    memoryKey = v;
-    toast("已装进内存，本次可用；关掉页面就没了");
-    render();
+    memoryKey = v; toast("已装进内存"); render();
   };
   const sk = $("#savekey");
   if (sk) sk.onclick = async () => {
     const v = ($("#apikey")?.value || "").trim();
     if (!v) return toast("先把 Key 粘进来");
-    if (!hasSubtle) return toast("这个浏览器/环境下不给加密，改用「先这么用」或代理模式");
     try {
       const r = await askPassword();
       if (!r || !r.newPw) return;
       await sealKey(v, r.newPw);
-      memoryKey = v;
-      toast("已加密保存");
-      render();
-    } catch (e) {
-      toast("保存失败：" + e.message + "（可改用「先这么用」）");
-    }
+      memoryKey = v; toast("已加密保存"); render();
+    } catch (e) { toast("保存失败：" + e.message); }
   };
   const rs = $("#resetkey");
   if (rs) rs.onclick = () => { if (confirm("删掉已保存的 Key？")) { try { localStorage.removeItem(LS_SEAL); } catch { } memoryKey = ""; render(); } };
@@ -1032,57 +892,24 @@ function bindSettings() {
   const pt = $("#proxytest");
   if (pt) pt.onclick = async () => {
     const out = $("#testout");
-    const px = window.AIRouter ? AIRouter.channelUrl("cf") : pxFor(endpoint().url);
-    out.innerHTML = `<span style="color:#8c8477">正在检查统一通道 ${esc(px || "（未配置）")} …</span>`;
+    out.innerHTML = `<span style="color:#8c8477">正在检测通道…</span>`;
     const r = await probeProxy();
-    out.innerHTML = `<span style="color:${r.ok ? "#2e7d4f" : "var(--accent)"}">${r.ok ? "● 通道可用" : "✕ 通道有问题"}</span><br>
-      <span style="color:var(--ink2)">${esc(r.msg)}</span>`;
+    out.innerHTML = `<span style="color:${r.ok ? "#2e7d4f" : "var(--accent)"}">${r.ok ? "● 可用" : "✕ 有问题"}</span><br><span>${esc(r.msg)}</span>`;
   };
-
   const tb = $("#test");
   if (tb) tb.onclick = async () => {
     const out = $("#testout");
-    out.innerHTML = `<span style="color:#8c8477">正在连 ${esc((!CFG.useOwn && window.AIRouter) ? (AIRouter.roleModel("method") + " · " + AIRouter.statusText("method")) : P(CFG.provider).name)} …</span>`;
+    out.innerHTML = `<span style="color:#8c8477">正在测试…</span>`;
     try {
-      const typed = ($("#apikey")?.value || "").trim();
-      if (typed) memoryKey = typed;
-      if (CFG.useOwn || !window.AIRouter) {
-        if (!memoryKey && !CFG.proxy) throw new Error("还没有 Key：去设置里填一个，或点「先这么用」");
-      }
       const t = Date.now();
       const r = await callLLM({ messages: [{ role: "user", content: "只回复两个字：可用" }], max_tokens: 12, temperature: 0 });
-      out.innerHTML = `<span style="color:#2e7d4f">● 通了</span> · ${((Date.now() - t) / 1000).toFixed(1)} 秒 · 模型回「${esc(r.trim().slice(0, 20))}」<br>
-        <span style="color:#8c8477">${typed ? "这次会话已经可以直接用了" : ""}</span>`;
-      if (typed) render();
+      out.innerHTML = `<span style="color:#2e7d4f">● 通了</span> · ${((Date.now() - t) / 1000).toFixed(1)} 秒 · ${esc(r.trim().slice(0, 20))}`;
     } catch (e) {
-      out.innerHTML = `<span style="color:var(--accent)">✕ 没通</span><br>
-        <span style="color:var(--ink2)">${esc(humanErr(e.message))}</span><br>
-        <span style="color:#8c8477;font-size:12px">原始信息：${esc(String(e.message).slice(0, 160))}</span><br>
-        <button class="mini" id="copydiag" style="margin-top:10px">复制诊断信息</button>`;
-      const cd = $("#copydiag");
-      if (cd) cd.onclick = () => {
-        const info = [
-          "=== 毛泽东方法论 诊断 ===",
-          "时间：" + new Date().toLocaleString(),
-          "页面：" + location.href,
-          "协议：" + location.protocol + "  secure=" + window.isSecureContext,
-          "浏览器：" + navigator.userAgent,
-          "localStorage：" + lsOK(),
-          "crypto.subtle：" + hasSubtle,
-          "服务商：" + P(CFG.provider).name + " (" + P(CFG.provider).base + ")",
-          "模型：" + (CFG.model || P(CFG.provider).model),
-          "代理：" + CFG.proxy + (fileProtocol ? " → " + PROXY : ""),
-          "已存Key：" + hasSeal() + "  内存Key：" + (memoryKey ? "有" : "无"),
-          "错误：" + e.message
-        ].join("\n");
-        copyText(info).then(() => { cd.textContent = "已复制"; })
-          .catch(() => { cd.textContent = "复制失败，请截图"; });
-      };
+      out.innerHTML = `<span style="color:var(--accent)">✕ 没通：${esc(e.message)}</span>`;
     }
   };
 }
 
-/* ================= 详情层 ================= */
 function sheet(html) {
   let o = $("#overlay");
   if (!o) { o = document.createElement("div"); o.id = "overlay"; o.className = "overlay"; document.body.appendChild(o); }
@@ -1093,7 +920,6 @@ function sheet(html) {
   document.addEventListener("keydown", escClose);
 }
 function escClose(e) { if (e.key === "Escape") closeSheet(); }
-// Safari 从 file:// 打开时 history.replaceState 会抛 SecurityError，退回改 location.hash
 function setHash(h) {
   try { history.replaceState(null, "", h); }
   catch { try { location.hash = String(h).replace(/^#/, ""); } catch { } }
@@ -1104,7 +930,6 @@ function closeSheet() {
   if (/^#(m|a)\//.test(location.hash)) setHash("#" + state.view);
 }
 function openMethod(id) {
-  /* 就绪保护：深链接 #m/xxx 或刚点开页面时，知识库可能还没到 */
   if (!kbReady()) { toast("知识库还在加载中，稍等一下再点。"); return; }
   const m = kb().methods.find(x => x.id === id);
   if (!m) return;
@@ -1116,7 +941,7 @@ function openMethod(id) {
     <div class="meta">${esc(m.cat)} · ${esc(m.src)}</div>
     <p style="font-size:17px;font-family:var(--serif)">${esc(m.hook)}</p>
     <h5>原文原话${m.quote_verified ? `<span class="badge">逐字校验</span>` : ``}</h5>
-    ${m.quote ? `<div class="quote">${esc(m.quote)}</div>` : `<p style="color:#8c8477">（此条为后人概括的工作方法，未见《选集》原文，故不引原话。）</p>`}
+    ${m.quote ? `<div class="quote">${esc(m.quote)}</div>` : `<p style="color:#8c8477">（此条为后人概括的工作方法，未见《选集》原文。）</p>`}
     ${m.quote_note ? `<p style="font-size:13px;color:#8c8477">${esc(m.quote_note)}</p>` : ""}
     ${art ? `<a class="src-link" href="#" data-src="${art.id}">出自《${esc(art.title.replace(/（.*?）/g, ""))}》 →</a>` : ""}
     <h5>照着做</h5>
@@ -1130,7 +955,6 @@ function openMethod(id) {
   $$("[data-case]").forEach(b => b.onclick = () => { closeSheet(); state.view = "cases"; render(); window.scrollTo(0, 0); });
 }
 function openArticle(id) {
-  /* 就绪保护：同 openMethod，未就绪先提示再看 */
   if (!kbReady()) { toast("知识库还在加载中，稍等一下再点。"); return; }
   const a = kb().articles.find(x => x.id === id);
   if (!a) return;
@@ -1155,28 +979,23 @@ function openArticle(id) {
   $$("[data-m]").forEach(b => b.onclick = () => openMethod(b.dataset.m));
 }
 
-/* ================= 路由 ================= */
 function toast(msg) {
   let t = $("#toast");
   if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
   t.textContent = msg;
-  t.style.cssText = "position:fixed;left:50%;bottom:36px;transform:translateX(-50%);background:#1b1a18;color:#f3ede2;font-size:13.5px;padding:10px 18px;z-index:90;border-radius:2px;opacity:0;transition:opacity .2s";
+  t.style.cssText = "position:fixed;left:50%;bottom:36px;transform:translateX(-50%);background:#1b1a18;color:#f3ede2;font-size:13.5px;padding:10px 18px;z-index:9600;border-radius:2px;opacity:0;transition:opacity .2s";
   requestAnimationFrame(() => t.style.opacity = "1");
   clearTimeout(t._h);
   t._h = setTimeout(() => { t.style.opacity = "0"; }, 2600);
 }
-// Safari 从 file:// 打开时 navigator.clipboard 可能不可用，退回 execCommand
+window.toast = toast;
 function copyText(t) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    return navigator.clipboard.writeText(t);
-  }
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
   return new Promise((ok, no) => {
     try {
-      const ta = document.createElement("textarea");
-      ta.value = t;
+      const ta = document.createElement("textarea"); ta.value = t;
       ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
-      document.body.appendChild(ta);
-      ta.select();
+      document.body.appendChild(ta); ta.select();
       const r = document.execCommand("copy");
       document.body.removeChild(ta);
       r ? ok() : no(new Error("copy failed"));
@@ -1196,22 +1015,19 @@ function render() {
   $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.view === state.view));
   const gb = $("#gbtn");
   if (gb) {
-    /* V16.29：角标先说清「走的是统一配置还是本页备用配置」，再报通道与模型 */
     if (!CFG.useOwn && window.AIRouter) {
       const r = AIRouter.resolve("method");
       const hasKey = !!AIRouter.keyOf(r.provId);
-      gb.textContent = `统一 · ${r.model || "未选模型"} · ${AIRouter.statusText("method")}${hasKey ? "" : " · 缺 Key"}`;
+      gb.textContent = `🔑 ${r.model || "未选模型"} · ${AIRouter.statusText("method")}${hasKey ? "" : " · 缺Key"}`;
       gb.classList.toggle("live", hasKey);
     } else {
       const p0 = P(CFG.provider);
       const mdl = CFG.model || p0.model || "未填";
-      gb.textContent = `本页独立 · ${p0.name.replace(/\s.*/, "")} · ${mdl}${memoryKey ? "" : (hasSeal() ? " · 待解锁" : " · 缺 Key")}`;
-      gb.classList.toggle("live", !!memoryKey || CFG.proxy);
+      gb.textContent = `独立 · ${mdl}${memoryKey ? "" : " · 缺Key"}`;
+      gb.classList.toggle("live", !!memoryKey);
     }
   }
   const app = $("#app");
-  /* 就绪保护：知识库没到位时，除「设置」外的视图统一显示加载中/失败面板，
-     绝不带着空 KB 去渲染（那才会打出 Cannot read properties of null） */
   if (!kbReady() && state.view !== "settings") {
     app.dataset.kbwait = "1";
     app.innerHTML = kbStatusHTML();
@@ -1229,12 +1045,10 @@ function render() {
   if (d) (d[0] === "m" ? openMethod : openArticle)(decodeURIComponent(d[1]));
 }
 
-/* ================= 启动 ================= */
 function bindShell() {
-  /* 页面外壳（导航按钮 / 模型按钮）不依赖知识库：启动就绑好，KB 没到位也能切视图 */
   $$("nav button").forEach(b => b.onclick = () => { state.view = b.dataset.view; state.q = ""; setHash("#" + state.view); render(); window.scrollTo(0, 0); });
   const g = $("#gbtn");
-  if (g) g.onclick = () => { if (memoryKey) toast("已解锁，可以拆解"); else goSettings(); };
+  if (g) g.onclick = () => { if (window.AIRouter) AIRouter.openCenter("chan"); else goSettings(); };
 }
 function init() {
   state.view = parseHash().view;
@@ -1252,95 +1066,22 @@ function init() {
     const v = parseHash().view;
     if (v !== state.view) { state.view = v; render(); }
   });
-  if (state.view === "diagnose") { /* 今日一句在页面上，不弹窗 */ }
 }
 
-/* ========= 台账 / 精读页 AI 配置桥（设置 → 模型 支持云同步） =========
-   ── 数据通道：与 index.html、reader.html 共用 localStorage 的 sop_gai_cfg（台账云同步会把它一起加密上传）
-   ── 打开本页时自动套用台账已配好的模型 / 接口 / Key（Key 只在内存里用，不落明文）
-   ── 本页改模型后反向写回 sop_gai_cfg，并置 sop_mem_dirty 标记，台账下次启动自动同步上云 */
-(function maoAiBridge() {
-  function sharedCfg() { try { return JSON.parse(localStorage.getItem("sop_gai_cfg") || "{}"); } catch { return {}; } }
-  function pickKey(s) {
-    var k = String(s.key || "").trim();
-    if (k) return k;
-    var ks = s.keys || {};
-    for (var b in ks) { if (ks[b]) return String(ks[b]).trim(); }
-    return "";
-  }
-  function mapIn(s) {
-    var mod = String(s.mod || "").trim();
-    var url = String(s.url || "").trim().replace(/\/+$/, "");
-    var out = { provider: "custom", base: url ? url + "/chat/completions" : "", model: mod, key: pickKey(s), proxy: "" };
-    if (/^deepseek/i.test(mod)) { out.provider = "deepseek"; out.base = ""; }
-    else if (/^glm/i.test(mod)) { out.provider = "zhipu"; out.base = ""; }
-    else if (/^hunyuan/i.test(mod)) { out.provider = "hunyuan"; out.base = ""; }
-    else if (/^Qwen\//i.test(mod)) { out.provider = "silicon"; out.base = ""; }
-    return out;
-  }
-  /* 拉取台账配置：只在本页还没配过时套用，绝不抢用户手改的设置 */
-  function applyFromLedger(silent) {
-    var s = sharedCfg();
-    var m = mapIn(s);
-    if (!m.model) { if (!silent) toast("台账里还没保存过模型配置"); return false; }
-    if (!CFG.model && !CFG.base) {
-      CFG.provider = m.provider; CFG.base = m.base; CFG.model = m.model;
-      saveCfg();
-    }
-    if (!memoryKey && m.key) memoryKey = m.key;
-    try { readLedgerPx(); } catch (e) {}
-    if (!silent) toast(memoryKey ? "☁️ 已套用台账云端 AI 配置（含 Key 与代理）" : "☁️ 已套用台账云端模型配置（Key 需在设置里填）");
-    return true;
-  }
-  applyFromLedger(true);
+if (window.AIRouter) AIRouter.on(() => { try { render(); } catch (e) {} });
 
-  /* 反向写回：本页保存设置时同步到 sop_gai_cfg，交给台账云同步带上云端 */
-  var origSave = saveCfg;
-  saveCfg = function () {
-    origSave();
-    try {
-      var s = sharedCfg();
-      if (CFG.model) s.mod = CFG.model;
-      if (CFG.base) s.url = String(CFG.base).replace(/\/chat\/completions\/?$/, "");
-      if (memoryKey) { s.key = memoryKey; s.keys = s.keys || {}; s.keys["mao"] = memoryKey; }
-      s.savedAt = Date.now();
-      localStorage.setItem("sop_gai_cfg", JSON.stringify(s));
-      try { localStorage.setItem("sop_mem_dirty", "1"); } catch (e) {}
-    } catch (e) {}
-  };
+/* 本页也注册一次 Service Worker，保证直接从方法论页入口进入时同样支持 PWA 离线 */
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  try { navigator.serviceWorker.register("./sw.js", { scope: "./", updateViaCache: "none" }).catch(() => {}); } catch (e) {}
+}
 
-  /* 角标：显示/刷新与台账的配置同步状态 */
-  function chip() {
-    if (document.getElementById("maoAiSyncChip")) return;
-    var d = document.createElement("div");
-    d.id = "maoAiSyncChip";
-    d.style.cssText = "position:fixed;right:10px;bottom:10px;z-index:9999;background:#0f766e;color:#fff;font-size:11.5px;" +
-      "padding:5px 9px;border-radius:14px;cursor:pointer;box-shadow:0 3px 10px rgba(15,23,42,.28);user-select:none";
-    d.textContent = "☁️ AI 配置与台账同步";
-    d.title = "点一下：重新套用台账/精读页保存的模型、Key 与代理";
-    d.onclick = function () { applyFromLedger(false); render && render(); };
-    document.body.appendChild(d);
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(chip, 300); });
-  else setTimeout(chip, 300);
-})();
-
-// 暴露一点给调试/单测
 window.MK = { KB: KB, CFG, callLLM, buildPrompt, parseJSON, validate, QUOTES, sealKey, openSeal, kbReady: kbReady, setKB: setKB, retryKB: retryKB };
 
-/* ========== 知识库按需加载（加载提速） ==========
-   页面骨架（样式 / 设置 / 导航）先出来，4MB 知识库异步挂载，加载完成后再 init()
-   —— 未就绪：视图区显示「知识库加载中」，读 KB 的入口一律走 kb() / kbReady()
-   —— 加载失败：显示明确原因 +「重新加载知识库」按钮，绝不静默空白 */
 function kbStatusHTML() {
   var err = kbState === "error";
   var title = err ? "知识库没加载成功" : "知识库加载中…";
-  var body = err
-    ? `${esc(kbErrText || "mao_kb.js 没能加载。")}`
-    : "正在读取知识库（首次约 1.5MB，装好后本机离线缓存，下次打开基本秒开）。方法论、战例、文章库、关键词检索都要等它到位才能用。";
-  var hint = err
-    ? "排查顺序：① mao_kb.json / mao_kb.js 是否和 mao_method.html 放在同一目录；② 用 https 部署时确认这两个文件都已上传（约 1.5MB / 4MB，容易漏传）；③ 浏览器插件或公司网络是否拦截了这个文件。"
-    : "如果长时间停在这里，点下面的按钮重试一次；还是不行，就检查 mao_kb.js 是否在同一目录。";
+  var body = err ? `${esc(kbErrText || "mao_kb.js 没能加载。")}` : "正在读取知识库（首次约 1.5MB，装好后本机离线缓存）。";
+  var hint = err ? "请确认 mao_kb.json / mao_kb.js 与 mao_method.html 在同一目录。" : "请稍候片刻…";
   return `<section style="max-width:680px;margin:52px auto;padding:0 18px">
     <div style="border:1px solid #e0d8c8;background:#fffdf8;padding:20px 22px">
       <h2 style="font-size:19px;margin:0 0 10px;color:${err ? "#8c2f28" : "#1b1a18"}">${title}</h2>
@@ -1350,58 +1091,36 @@ function kbStatusHTML() {
     </div>
   </section>`;
 }
-function bindKbStatus() {
-  const b = $("#kbRetry");
-  if (b) b.onclick = () => retryKB();
-}
+function bindKbStatus() { const b = $("#kbRetry"); if (b) b.onclick = () => retryKB(); }
 
-var kbScript = null, kbTimer = null;   /* 当前加载中的 script 与超时计时器 */
-var __inited = false;
-function ensureInit() {
-  if (__inited) return;
-  __inited = true;
-  init();
-}
+var kbScript = null, kbTimer = null, __inited = false;
+function ensureInit() { if (__inited) return; __inited = true; init(); }
 function kbFail(text) {
-  kbState = "error";
-  kbErrText = text;
+  kbState = "error"; kbErrText = text;
   if (kbTimer) { clearTimeout(kbTimer); kbTimer = null; }
-  render();     /* 立刻把失败原因渲染出来，不留白屏 */
+  render();
 }
 function injectKB() {
   var url = window.__MAO_KB_URL || "./mao_kb.js";
   var sep = url.indexOf("?") >= 0 ? "&" : "?";
   var s = document.createElement("script");
-  /* V16.26：不再用 ?t=时间戳（它会让缓存永久失效）。改按版本号取，改版才换文件 */
   s.src = url + sep + "v=" + (window.APP_VERSION || "0");
   s.async = false;
   s.onload = function () {
     if (kbTimer) { clearTimeout(kbTimer); kbTimer = null; }
-    var raw = window.KB;   /* 注意：这里不要直接写 window.kb().methods，避免被下面的批量替换误改 */
-    if (raw && Array.isArray(raw.methods)) {
-      setKB(raw);
-      ensureInit();     /* 数据到位：正式渲染（含深链接、示例数据） */
-      return;
-    }
-    kbFail("mao_kb.js 下载完成，但里面的 window.KB 是空的：文件可能被截断或不完整。请重新复制一份完整的 mao_kb.js，再点「重新加载知识库」。");
+    var raw = window.KB;
+    if (raw && Array.isArray(raw.methods)) { setKB(raw); ensureInit(); return; }
+    kbFail("mao_kb.js 下载完成，但内容为空。");
   };
-  s.onerror = function () {
-    kbFail("mao_kb.js 加载失败：网络中断、文件缺失，或请求被拦截。请确认它和 mao_method.html 在同一目录；https 部署时要一起上传。");
-  };
-  kbTimer = setTimeout(function () {
-    if (!kbReady()) kbFail("mao_kb.js 加载超时（20 秒没有响应）：文件较大或网络较慢，也可能被浏览器拦截。可以点「重新加载知识库」再试一次。");
-  }, 20000);
+  s.onerror = function () { kbFail("mao_kb.js 加载失败。"); };
+  kbTimer = setTimeout(function () { if (!kbReady()) kbFail("mao_kb.js 加载超时。"); }, 20000);
   kbScript = s;
   document.head.appendChild(s);
 }
-/* ---------- V16.26：JSON 通道（fetch + Cache Storage），慢网 / 重复打开都能明显提速 ---------- */
 function kbVerQ() { return "?v=" + (window.APP_VERSION || "0"); }
 function kbCacheName() { return "sop-kb-" + (window.APP_VERSION || "0"); }
 async function kbCacheOpen() {
-  try {
-    if (!window.caches || location.protocol === "file:") return null;
-    return await caches.open(kbCacheName());
-  } catch (e) { return null; }
+  try { if (!window.caches || location.protocol === "file:") return null; return await caches.open(kbCacheName()); } catch (e) { return null; }
 }
 async function loadKBFromJson() {
   var url = (window.__MAO_KB_JSON || "./mao_kb.json") + kbVerQ();
@@ -1420,45 +1139,32 @@ async function loadKBFromJson() {
   if (c) { try { c.put(url, resp.clone()); } catch (e) { } }
   return await resp.json();
 }
-/* 统一入口：先 JSON，失败回退原来的 script 方式（file:// 双击打开走回退那条） */
 function loadKB() {
-  kbState = "loading";
-  kbErrText = "";
+  kbState = "loading"; kbErrText = "";
   if (kbTimer) { clearTimeout(kbTimer); kbTimer = null; }
-  kbTimer = setTimeout(function () {
-    if (!kbReady()) kbFail("知识库加载超时（20 秒没有响应）：文件较大或网络较慢，也可能被浏览器拦截。可以点「重新加载知识库」再试一次。");
-  }, 20000);
+  kbTimer = setTimeout(function () { if (!kbReady()) kbFail("知识库加载超时。"); }, 20000);
   loadKBFromJson().then(function (data) {
     if (kbTimer) { clearTimeout(kbTimer); kbTimer = null; }
     if (setKB(data)) { ensureInit(); return; }
     throw new Error("知识库结构不完整");
   }).catch(function () {
     if (kbTimer) { clearTimeout(kbTimer); kbTimer = null; }
-    injectKB();     /* JSON 不通：退回脚本通道，由它自己报错 */
+    injectKB();
   });
 }
 function retryKB() {
   if (kbScript && kbScript.parentNode) { try { kbScript.parentNode.removeChild(kbScript); } catch (e) { } }
-  kbScript = null;
-  render();
-  loadKB();
+  kbScript = null; render(); loadKB();
 }
 function bootKB() {
   state.view = parseHash().view;
   var raw0 = window.KB;
-  if (raw0 && Array.isArray(raw0.methods)) {   /* 已提前内嵌或加载过：直接进入 */
-    setKB(raw0);
-    ensureInit();
-    return;
-  }
-  bindShell();     /* 先把导航绑好：KB 没到位也能切视图（切过去显示加载中） */
-  render();        /* 立刻出「知识库加载中」骨架，不再白屏 */
-  loadKB();        /* V16.26：走 JSON + 缓存通道 */
+  if (raw0 && Array.isArray(raw0.methods)) { setKB(raw0); ensureInit(); return; }
+  bindShell(); render(); loadKB();
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { bootKB(); });
 else bootKB();
 })();
-
 </script>
 </body>
 </html>

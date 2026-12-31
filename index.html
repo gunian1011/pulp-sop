@@ -3,17 +3,15 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<!-- V16.31：PWA 安装元信息 —— 加到主屏幕后以独立窗口打开，不再新开浏览器标签 -->
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="造纸台账" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="theme-color" content="#1e3a5f" />
-<link rel="manifest" href="manifest.json?v=16.36" />
+<link rel="manifest" href="manifest.json?v=16.37" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <title>造纸工艺智能云台账</title>
-<!-- 版本唯一源：所有脚本/样式的 ?v= 都由 APP_VERSION 注入，改版本只改 version.js 一处 -->
 <script src="version.js"></script>
 <script>
 (function () {
@@ -29,7 +27,7 @@
 
 <aside class="sb" id="sb">
   <div class="sbh">
-    <div><h2>造纸工艺台账 <button class="ver-btn" id="verBtn" onclick="openVer()">V16.36 ▾</button></h2><p>AI识图 · 双记忆本 · 经典精读 · 双云备份</p></div>
+    <div><h2>造纸工艺台账 <button class="ver-btn" id="verBtn" onclick="openVer()">V16.37 ▾</button></h2><p>AI识图 · 双记忆本 · 经典精读 · 双云备份</p></div>
     <button class="sbc" onclick="togSb(0)">✕</button>
   </div>
   <div class="sbctrl"><input class="si" id="qSearch" placeholder="搜索品名、客户、定量、化工..." oninput="rSb()" /></div>
@@ -49,9 +47,9 @@
     <div class="tbl"><button class="btn" id="bTogSb" onclick="togSb()">☰ 目录</button><strong id="stTxt">加载中...</strong></div>
     <div class="tba">
       <button class="btn ai" onclick="openGai()">🤖 AI识图</button>
+      <button class="btn p" onclick="openAiCfg('chan')" title="独立 AI 配置中心：通道 / 密钥 / 各页面模型">🔑 AI配置</button>
       <button class="btn p" id="bCl" onclick="openCl()">☁️ 云同步</button>
       <button class="btn a" onclick="openQi()">📥 导入</button>
-      <!-- V16.35：浏览器菜单里找不到安装入口时的补救通道，脚本判断设备后再显示 -->
       <button class="btn" id="btnInstall" style="display:none" onclick="sopInstallApp()">📲 安装为应用</button>
       <button class="btn" id="btnPwaInfo" style="display:none;padding:0 7px;opacity:.75" title="安装诊断" onclick="sopPwaDiag()">ⓘ</button>
       <button class="btn p" onclick="window.print()">🖨️ 打印</button>
@@ -66,17 +64,6 @@
       </div>
     </div>
   </div>
-  <!-- V16.35：安装诊断面板 —— 默认收起，点工具条上的 ⓘ 才展开，不抢版面 -->
-  <div id="pwaDiag" style="display:none;margin:0 0 6px;padding:8px 10px;border:1px dashed #94a3b8;border-radius:8px;background:#f8fafc;font-size:12px;line-height:1.75;color:#475569">
-    <div id="pwaDiagLine">诊断：点右侧「ⓘ」开始检测</div>
-    <div id="pwaHelp" style="display:none;margin-top:6px;padding-top:6px;border-top:1px solid #e2e8f0">
-      <div style="font-weight:600;color:#334155">在手机上装成独立窗口：</div>
-      <div>1. Chrome / Edge 安卓：点右上角「⋮」菜单 →「安装应用」或「添加到手机 / 添加到主屏幕」→ 确认添加</div>
-      <div>2. iPhone / iPad：用 Safari 打开本页 → 点底部「分享」→「添加到主屏幕」→ 添加</div>
-      <div>3. 小米 / 华为 / vivo / OPPO / 荣耀 / 夸克 / UC 等自带浏览器：不支持装成独立窗口，请改用 Chrome 打开本页</div>
-      <div style="color:#94a3b8">装好后从桌面图标进入，就是没有地址栏的独立窗口，也不会再多开浏览器标签</div>
-    </div>
-  </div>
   <div class="vt">
     <div class="vtg">
       <button class="vtb on" id="t1" onclick="swV('process')">📋 标准工艺单</button>
@@ -88,94 +75,11 @@
   <div class="ws" id="ws"></div>
 </main>
 
-<div class="mbk hidden" id="verM"><div class="md" style="max-width:700px"><div class="mdh"><h3>📜 版本升级历史与功能说明（当前 <span id="verTitleNum">V16.18</span>）</h3><button class="mdc" onclick="cls('verM')">✕</button></div><div class="mdb" id="verBody"></div></div></div>
+<div class="mbk hidden" id="verM"><div class="md" style="max-width:700px"><div class="mdh"><h3>📜 版本升级历史与功能说明（当前 <span id="verTitleNum">V16.37</span>）</h3><button class="mdc" onclick="cls('verM')">✕</button></div><div class="mdb" id="verBody"></div></div></div>
 
 <div class="mbk hidden" id="gaiM"><div class="md" style="max-width:860px">
-  <div class="mdh" style="background:linear-gradient(90deg,#1e3a5f,#0284c7)"><h3>🤖 AI 配置与全能识图中心</h3><button class="mdc" onclick="cls('gaiM')">✕</button></div>
+  <div class="mdh" style="background:linear-gradient(90deg,#1e3a5f,#0284c7)"><h3>🤖 AI 全能识图中心</h3><button class="mdc" onclick="cls('gaiM')">✕</button></div>
   <div class="mdb" id="gaiBody">
-    <div class="cbx">
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-        <button class="btn p" id="pvBtnGem" onclick="setProvQuick('gemini')">✨ Google Gemini</button>
-        <button class="btn pm" id="pvBtnGpt" onclick="setProvQuick('chatgpt')">🤖 ChatGPT / OpenAI 官方</button>
-        <button class="btn a" id="pvBtnOai" onclick="setProvQuick('openai')">🇨🇳 国内主流接口 (DeepSeek/GLM/千问)</button>
-      </div>
-      <div class="fg">
-        <div class="fgr"><label>当前平台</label><select id="gProv" onchange="togGaiP(true)"><option value="gemini">Google Gemini 官方</option><option value="chatgpt">ChatGPT / OpenAI 官方 (api.openai.com)</option><option value="openai">国内接口 / 兼容中转</option></select></div>
-        <div class="fgr"><label>模型选择（选模型自动填平台与官方地址）</label><select id="gModSel" onchange="onModSelChg(this.value)">
-          <optgroup label="--- 🤖 ChatGPT / OpenAI 官方（付费）---">
-            <option value="gpt-4o">gpt-4o (经典主力·识图稳快) · 付费</option>
-            <option value="gpt-4o-mini">gpt-4o-mini (超快低价·支持识图) · 付费</option>
-            <option value="gpt-4.1">gpt-4.1 (高精度·支持识图) · 付费</option>
-            <option value="gpt-4.1-mini">gpt-4.1-mini (轻量高性价比) · 付费</option>
-            <option value="gpt-5-mini">gpt-5-mini (GPT-5 轻量) · 付费</option>
-            <option value="gpt-5.2">gpt-5.2 (GPT-5.2 深度) · 付费</option>
-            <option value="gpt-6-luna">gpt-6-luna (GPT-6 轻量) · 付费</option>
-            <option value="gpt-6.1-terra">gpt-6.1-terra (GPT-6 视觉识图·推荐) · 付费</option>
-            <option value="gpt-6.2-sol">gpt-6.2-sol (GPT-6.2 均衡主力) · 付费</option>
-            <option value="gpt-6.2-astra">gpt-6.2-astra (GPT-6.2 旗舰深度) · 付费</option>
-          </optgroup>
-          <optgroup label="--- ✨ Google Gemini 官方（免费）---">
-            <option value="gemini-3.8-flash">gemini-3.8-flash (推荐·识图稳快) · 免费</option>
-            <option value="gemini-4-hydrogen">gemini-4-hydrogen (Gemini4·备用档) · 免费</option>
-            <option value="gemini-2.5-flash">gemini-2.5-flash (稳定经典版) · 免费</option>
-            <option value="gemini-3-flash-preview">gemini-3-flash-preview (备用) · 免费</option>
-            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (轻量备用) · 免费</option>
-          </optgroup>
-          <optgroup label="--- 🌀 Meta Muse（api.meta.ai · 需额度）---">
-            <option value="muse-spark-1.3">muse-spark-1.3 (Muse主力·识图+1M长文) · 需额度</option>
-            <option value="muse-wonder-1.0">muse-wonder-1.0 (Muse旗舰·深度推理+识图) · 需额度</option>
-            <option value="muse-ember-1.1">muse-ember-1.1 (Muse轻量高速) · 需额度</option>
-            <option value="muse-spark">muse-spark (muse2api/中转兼容名) · 需额度</option>
-          </optgroup>
-          <optgroup label="--- 🇨🇳 DeepSeek（qnaigc 网关 · 按量计费）---">
-            <option value="deepseek-flash">deepseek-flash (V4.1 Flash·支持识图) · 付费</option>
-            <option value="deepseek-v4-pro">deepseek-v4-pro (V4 Pro·深度推理/仅文本) · 付费</option>
-          </optgroup>
-          <optgroup label="--- 🇨🇳 智谱 GLM 官方（部分免费）---">
-            <option value="glm-5.4">glm-5.4 (智谱旗舰·支持识图) · 付费</option>
-            <option value="glm-5.3-flash">glm-5.3-flash (多模态·高速高性价比) · 付费</option>
-            <option value="glm-5v-turbo">glm-5v-turbo (视觉专精) · 付费</option>
-            <option value="glm-4.7-flash">glm-4.7-flash (轻量高速) · 免费</option>
-            <option value="glm-4v-plus">glm-4v-plus (兼容旧版视觉) · 付费</option>
-          </optgroup>
-          <optgroup label="--- 🇨🇳 阿里百炼 / 通义千问（按量计费）---">
-            <option value="qwen4-max">qwen4-max (Qwen4旗舰·支持识图) · 按量计费</option>
-            <option value="qwen3.7-plus">qwen3.7-plus (均衡主力·支持识图) · 按量计费</option>
-            <option value="qwen3.8-flash">qwen3.8-flash (极速轻量) · 按量计费</option>
-            <option value="qwen-vl-max">qwen-vl-max (兼容视觉) · 按量计费</option>
-          </optgroup>
-          <optgroup label="--- 🇨🇳 Kimi / 硅基流动（按量计费）---">
-            <option value="kimi-k3.1-pro">kimi-k3.1-pro (Kimi旗舰·支持识图) · 按量计费</option>
-            <option value="kimi-k3">kimi-k3 (K3多模态·支持识图) · 按量计费</option>
-            <option value="Qwen/Qwen2.5-VL-72B-Instruct">硅基流动: Qwen2.5-VL-72B (视觉) · 按量计费</option>
-            <option value="deepseek-ai/DeepSeek-V3">硅基流动: DeepSeek-V3 (文本) · 按量计费</option>
-          </optgroup>
-        </select></div>
-        <div class="fgr"><label>当前使用模型 ID</label><input id="gMod" value="gemini-3.8-flash" /></div>
-        <div class="fgr"><label>API Key (仅存本机，不传云端)</label><input type="password" id="gKey" name="sop_g_key" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="AIza... 或 sk-..." /></div>
-        <div class="fgr full hidden" id="gUrlB">
-          <label style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px">
-            <span>国内/兼容接口 Base URL（点击快捷填入）</span>
-            <span style="display:flex;gap:4px;flex-wrap:wrap">
-              <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="setUrlPreset('https://api.qnaigc.com/v1','deepseek-flash')">DeepSeek</button>
-              <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="setUrlPreset('https://open.bigmodel.cn/api/paas/v4','glm-5.4')">智谱GLM</button>
-              <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="setUrlPreset('https://dashscope.aliyuncs.com/compatible-mode/v1','qwen4-max')">阿里百炼</button>
-              <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="setUrlPreset('https://api.moonshot.cn/v1','kimi-k3.1-pro')">Kimi</button>
-              <button type="button" class="btn" style="padding:1px 6px;font-size:11px" onclick="setUrlPreset('https://api.siliconflow.cn/v1','Qwen/Qwen2.5-VL-72B-Instruct')">硅基流动</button>
-            </span>
-          </label>
-          <input id="gUrl" placeholder="https://api.qnaigc.com/v1" />
-        </div>
-      </div>
-      <button class="btn p" style="margin-top:6px" onclick="svGai()">💾 保存 API 配置</button>
-      <div id="gZpNote" class="mb w" style="margin-top:8px;font-size:12px;line-height:1.6">
-        <strong>🌐 代理与计费速览：</strong>智谱 <code>open.bigmodel.cn</code> 与 Meta Muse <code>api.meta.ai</code> 都不适合浏览器直连（不带 CORS 放行头，换 Key 没用），配一个「<strong>通用 AI 代理</strong>」即可覆盖 Gemini / ChatGPT / Muse / 智谱 / DeepSeek 全部供应商；代理不通会自动回退直连。模型名末尾的「· 免费 / · 付费 / · 按量计费 / · 需额度」表示计费方式。DeepSeek 已统一走 <code>api.qnaigc.com/v1</code> 网关。
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
-          <button type="button" class="btn w" style="padding:3px 9px" onclick="openZpGuide()">📖 通用代理部署指引</button>
-          <button type="button" class="btn p" style="padding:3px 9px" onclick="openAiCfg()">🔑 填代理 / 换模型</button>
-        </div>
-      </div>
-    </div>
     <div class="uz" id="gDropZone" onclick="$('gImgIn').click()">
       <div><strong>点击选图、拖入图片到这里，或按 Ctrl+V 粘贴截图</strong>（支持多图，自动高清压缩防超时）</div>
       <input type="file" id="gImgIn" accept="image/*" multiple class="hidden" onchange="addGaiImgs(event)" />
@@ -357,49 +261,40 @@
 
 <div class="mbk hidden" id="orM"><div class="md" style="max-width:880px"><div class="mdh"><h3>原图对照</h3><button class="mdc" onclick="cls('orM')">✕</button></div><div class="mdb" style="text-align:center"><img id="orF" style="max-width:100%" /></div></div></div>
 
-<!-- 脚本加载：顺序与原版完全一致，?v= 由 APP_VERSION 统一注入（改版本只改 version.js 一处，不会再漏改）
-     用解析期 document.write 注入，保证同步、按顺序执行，行为等同原来的静态 <script> 标签 -->
 <script>
 (function () {
   var V = (window.APP_VERSION || "0");
-  var files = ["mao_quotes.js", "sop_boot.js", "ai_router.js", "app.js", "kb_mem.js", "ai_core.js", "ai_scan.js", "ai_chat.js", "reader_bridge.js"];
+  var files = [
+    "mao_quotes.js",
+    "sop_boot.js",
+    "ai_router.js",
+    "app.js",
+    "cloud_sync.js",
+    "pwa_ui.js",
+    "kb_mem.js",
+    "ai_core.js",
+    "ai_scan.js",
+    "ai_chat.js",
+    "reader_bridge.js"
+  ];
   for (var i = 0; i < files.length; i++) {
     document.write('<script src="' + files[i] + '?v=' + V + '"><\/script>');
   }
 })();
 </script>
 <script>
-/* 顶部与目录栏的吸顶行为（V16.24）
-   ── 目录栏头部（标题 + 版本按钮）：固定不动，不再随滚动收起或位移（V16.22 的收起动画已取消）
-   ── 顶部工具栏 .tb：手机端吸顶并跟随滚动方向，向下滚收起、向上滚与浏览器工具栏一起回来
-   ── 桌面端结构与滚动容器不同，一律不接管，保持原样 */
 (function () {
   var sbh = document.querySelector("#sb .sbh");
   var sb = document.getElementById("sb");
   var list = document.getElementById("sList");
 
-  /* 版本标签跟随 version.js 的唯一版本源 */
   var vb = document.getElementById("verBtn");
   if (vb && window.SOP_VERSION_LABEL) vb.textContent = window.SOP_VERSION_LABEL + " ▾";
 
   var MQ = window.matchMedia("(max-width:900px)");
-
-  /* 目录栏：清掉可能残留的收起状态，头部永远完整显示 */
   if (sbh) sbh.classList.remove("sbh-hide");
 
-  /* 兜底：手机上偶尔会出现「侧栏内容比屏幕高、列表被压扁得几乎看不见」的布局，
-     这时原来的列表内滚动没得滚，头部反而整套滚走。判断到这种情况就改由整个侧栏滚动
-     （.sbh 靠 sticky 继续钉在顶部），正常布局下不加任何样式，行为保持原样 */
-  /* V16.25 关键修复：这里原来是 new MutationObserver(ensureScroll).observe(sb,{attributes:['class']})
-     —— 观察的正是它自己会去改的那个 class。加/去 selfscroll 会改变侧栏与列表实际高度，判断条件随之
-     反向翻转，于是「加上→条件不成立→去掉→条件又成立→再加上」在微任务队列里无限往复，
-     每次还要读 scrollHeight 强制同步布局，主线程被彻底占死。
-     手机上表现就是：页面看着正常，但点哪都没反应，几秒后浏览器弹「当前页面无响应」，
-     并不是网络或数据加载慢。下面改成显式触发 + 幂等判断 + rAF 合并 + 自激熔断。 */
-  var selfScrl = false;
-  var lastFlip = 0;
-  var selfScrlLock = false;
-
+  var selfScrl = false, lastFlip = 0, selfScrlLock = false;
   function wantSelfScroll() {
     if (!sb || !MQ.matches || sb.classList.contains("col")) return false;
     if (selfScrlLock) return selfScrl;
@@ -407,29 +302,22 @@
     var squashed = !!(list && list.clientHeight < 80 && list.scrollHeight > 120);
     return taller && squashed;
   }
-
   function applySelfScroll() {
     var want = wantSelfScroll();
-    if (want === selfScrl) return;          /* 状态没变就什么都不做，天然幂等 */
+    if (want === selfScrl) return;
     var now = Date.now();
-    if (now - lastFlip < 800) {             /* 800ms 内反向翻转，说明是布局自激，立即熔断 */
-      selfScrlLock = true;
-      return;
-    }
-    lastFlip = now;
-    selfScrl = want;
+    if (now - lastFlip < 800) { selfScrlLock = true; return; }
+    lastFlip = now; selfScrl = want;
     if (sb) sb.classList.toggle("sb-selfscroll", want);
   }
-
   var esPending = false;
   function ensureScroll() {
-    if (esPending) return;                  /* 同一帧内多次触发只跑一次 */
+    if (esPending) return;
     esPending = true;
     var run = function () { esPending = false; applySelfScroll(); };
     if (window.requestAnimationFrame) window.requestAnimationFrame(run);
     else setTimeout(run, 60);
   }
-
   function resetSelfScroll() { selfScrlLock = false; lastFlip = 0; }
 
   if (sb) {
@@ -442,38 +330,22 @@
   window.addEventListener("orientationchange", function () { resetSelfScroll(); setTimeout(ensureScroll, 260); });
   window.addEventListener("pageshow", function () { resetSelfScroll(); ensureScroll(); });
 
-  /* 抽屉开合是本兜底唯一的真实触发源，就在点击后显式判断，不再被动观察 class */
   document.addEventListener("click", function (e) {
     var t = e.target;
     while (t && t.nodeType === 1) {
       if (t.id === "bTogSb" || t.id === "sbMask") {
-        resetSelfScroll();
-        setTimeout(ensureScroll, 220);
-        setTimeout(ensureScroll, 560);
-        return;
+        resetSelfScroll(); setTimeout(ensureScroll, 220); setTimeout(ensureScroll, 560); return;
       }
       t = t.parentNode;
     }
   }, true);
-
   ensureScroll();
 
-  /* ---- 顶部工具栏：方向感知（只接管手机端） ---- */
   var tbHide = document.body.classList.contains("tb-hide");
   var lastY = window.pageYOffset || document.documentElement.scrollTop || 0;
-  var ticking = false;
-  var HIDE_AT = 18;   /* 向下滚超过 18px 才收起，挡住手指抖动 */
-  var SHOW_AT = 8;    /* 向上滚超过 8px 立刻回来 */
-  var TOP_KEEP = 26;  /* 距顶部 26px 以内始终显示 */
-
-  function curY() {
-    return window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-  }
-  function setHide(v) {
-    if (v === tbHide) return;
-    tbHide = v;
-    document.body.classList.toggle("tb-hide", v);
-  }
+  var ticking = false, HIDE_AT = 18, SHOW_AT = 8, TOP_KEEP = 26;
+  function curY() { return window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0; }
+  function setHide(v) { if (v === tbHide) return; tbHide = v; document.body.classList.toggle("tb-hide", v); }
   function tick() {
     ticking = false;
     if (!MQ.matches) { setHide(false); return; }

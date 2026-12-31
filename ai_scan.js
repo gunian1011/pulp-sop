@@ -1,13 +1,26 @@
-/* ai_scan.js - AI 全能识图、工艺单智能匹配、跨天制浆/纸机合并与岗位分析 */
+// --- START OF FILE ai_scan.js ---
+/* ai_scan.js - V16.37 AI 全能识图、工艺单智能匹配、跨天制浆/纸机合并与岗位分析 */
 
 function openGai(){
+  /* 隐藏任何残留的旧版内联配置块，仅保留独立精简栏 */
   const oldCbx=$("gaiBody")?.querySelector(":scope > .cbx");
   if(oldCbx) oldCbx.classList.add("hidden");
   if($("gaiBody")&&!$("gaiCfgStrip")){
     const stripDiv=document.createElement("div");
     stripDiv.id="gaiCfgStrip"; stripDiv.className="fpb"; stripDiv.style.justifyContent="space-between";
-    stripDiv.innerHTML=`<span>当前全局 AI：<span id="gaiCurModTxt">加载中...</span></span><button class="btn p" style="padding:4px 10px" onclick="openAiCfg()">🔑 切换模型 / 测速 / 代理</button>`;
+    stripDiv.innerHTML=`
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:200px">
+        <span style="font-size:12px">识图模型：</span>
+        <select id="gaiQuickMod" class="si" style="width:auto;min-height:30px;padding:3px 7px;font-size:12px" onchange="onGaiQuickMod(this.value)"></select>
+        <span id="gaiCurModTxt" style="font-size:12px"></span>
+      </div>
+      <button class="btn p" style="padding:4px 10px" onclick="openAiCfg('chan')">🔑 AI 配置中心</button>`;
     $("gaiBody").prepend(stripDiv);
+  }
+  const qSel=$("gaiQuickMod");
+  if(qSel&&window.AIRouter){
+    qSel.innerHTML=AIRouter.modelOptionsHtml(AIRouter.roleModel("image"));
+    qSel.value=AIRouter.roleModel("image");
   }
   refreshAiBadges();
   const tg=$("gProdTarget");
@@ -21,6 +34,16 @@ function openGai(){
   if(!gImgs.length)$("gUpProg").classList.add("hidden");
   rGaiImgs(); $("gaiM").classList.remove("hidden");
 }
+
+function onGaiQuickMod(v){
+  if(!window.AIRouter) return;
+  if(v==="__custom__"){ openAiCfg("role"); return; }
+  AIRouter.setRoleModel("image", v);
+  AIRouter.save();
+  refreshAiBadges();
+  toast(`✅ 识图模型已切换为 ${v}（自动走对应中转）`);
+}
+
 function addGaiImgs(e){readImgsProg(e.target.files,gImgs,"gUpProg","gUpBar","gUpTxt",rGaiImgs);e.target.value="";}
 function rGaiImgs(){$("gImgPrev").innerHTML=gImgs.map((u,i)=>`<div style="position:relative"><img src="${u}" style="max-height:92px;border:1px solid #cbd5e1;border-radius:4px" /><button onclick="event.stopPropagation();gImgs.splice(${i},1);rGaiImgs()" style="position:absolute;top:2px;right:2px;background:#dc2626;color:#fff;border:none;border-radius:3px;padding:0 4px;cursor:pointer">✕</button></div>`).join("");}
 
@@ -289,7 +312,7 @@ async function prodAiBatchAnalysis(list,tm){
     setRunProg(88,`4/4 已入库 ${t.recs.length} 个班次，正在综合分析《${sheet.title}》...`);
     let newCards=[];
     try{
-      const {key}=getActiveAiCfg();
+      const {key}=getActiveAiCfg("scan");
       if(key){
         const brief={
           title:sheet.title,specs:sheet.specs,
@@ -342,7 +365,7 @@ async function runGai(){
   const t0=Date.now();
 
   try{
-    const {mod}=getActiveAiCfg(), td=todayStr(), tm=nowStr(), statusCb=(pct,msg)=>setRunProg(pct,msg);
+    const {mod}=getActiveAiCfg("image"), td=todayStr(), tm=nowStr(), statusCb=(pct,msg)=>setRunProg(pct,msg);
     if(md==="ask"){
       const cur=all.find(x=>x.id===actId)||null;
       setRunProg(25,"1/2 正在分析诊断...");
@@ -355,7 +378,7 @@ async function runGai(){
     }
 
     setRunProg(12,"1/4 正在高清预处理图片...");
-    addLog(lb,`加载 ${gImgs.length} 张图片，全局模型：${mod}`);
+    addLog(lb,`加载 ${gImgs.length} 张图片，识图模型：${mod}（${window.AIRouter?AIRouter.statusText("image"):""}）`);
 
     if(md==="sop"){
       const p=`这是造纸工业厂内工艺标准数字化归档任务。你是资深造纸总工。请完整读取图片中的表格、重点标注与手写内容(多张图合并为同一份工艺单)，并做工程解析。
@@ -477,7 +500,7 @@ async function reanalyzeSheet(){
   const s=all.find(x=>x.id===actId); if(!s) return;
   const tm=nowStr(), btn=$("reanaBtn"); if(btn){btn.disabled=1;btn.textContent="⏳ 更新分析中...";}
   try{
-    const {key}=getActiveAiCfg();
+    const {key}=getActiveAiCfg("scan");
     let newCards=[];
     if(key){
       const clean={title:s.title,category:s.category,date:s.date,specs:s.specs,lines:s.lines,ratios:s.ratios,notices:s.notices,paperMachine:s.paperMachine,productionRecords:(s.productionRecords||[]).slice(0,4)};
@@ -504,7 +527,7 @@ function openRole(){
   const mBody=$("roleM").querySelector(".mdb");
   if(mBody&&!$("roleCfgStrip")){
     const st=document.createElement("div"); st.id="roleCfgStrip"; st.className="fpb"; st.style.justifyContent="space-between";
-    st.innerHTML=`<span id="roleCurModTxt" style="font-size:12px"></span><button class="btn p" style="padding:3px 9px" onclick="openAiCfg()">🔑 切换模型</button>`;
+    st.innerHTML=`<span id="roleCurModTxt" style="font-size:12px"></span><button class="btn p" style="padding:3px 9px" onclick="openAiCfg('role')">🔑 AI 配置中心</button>`;
     mBody.prepend(st);
   }
   refreshAiBadges(); runRoleLocal(); $("roleM").classList.remove("hidden");
@@ -526,8 +549,8 @@ async function runRoleAi(){
   const s=all.find(x=>x.id===$("roleSheetSel").value); if(!s)return;
   const lb="roleLogBox", btn=$("roleAiBtn"); btn.disabled=1; $(lb).innerHTML="";
   try{
-    const {mod}=getActiveAiCfg();
-    addLog(lb,`汇总《${s.title}》工艺与最近生产记录（全局模型：${mod}）...`);
+    const {mod}=getActiveAiCfg("scan");
+    addLog(lb,`汇总《${s.title}》工艺与最近生产记录（模型：${mod}）...`);
     const clean={title:s.title,category:s.category,specs:s.specs,lines:s.lines,ratios:s.ratios,notices:s.notices,paperMachine:s.paperMachine,latestProd:(s.productionRecords||[]).slice(0,2)};
     const p=`你是造纸厂长。根据工艺单和生产记录拆解车间各岗位重点与防错方向。严格输出纯JSON对象:{"cards":[{"type":"engine","title":"1. 碎浆配浆岗","items":[]},{"type":"control","title":"2. 磨浆盘磨岗","items":[]},{"type":"linkage","title":"3. 湿部化工岗","items":[]},{"type":"field","title":"4. 网部压榨干燥涂布岗","items":[]},{"type":"risk","title":"5. 物检复卷与班长统筹岗","items":[]}]}。数据：${JSON.stringify(clean)}`;
     const txt=await callGai(p,[],{role:"scan",expectJson:true,think:"LOW"});

@@ -1,151 +1,140 @@
-/* ai_router.js — V16.29 全项目唯一的 AI 配置与调度模块
+// --- START OF FILE ai_router.js ---
+/* ai_router.js — V16.37 全项目独立 AI 配置中心与多中转路由调度引擎
    ----------------------------------------------------------------------------
-   把「通道 / 供应商 / 模型 / 角色」四层彻底分开：
-   页面只声明「我是谁（角色）+ 要发什么（消息）」，中转地址、各供应商 Key、代理字段
-   一律收在这一个文件里，页面代码不再直接出现。
+   彻底解耦四层：
+   1) 中转通道层 (channels):
+      - supabase : Supabase 中转函数地址（可选填 anon key）
+      - cf       : Cloudflare Worker 代理地址
+      - local    : 本地反代地址
+      - globalMode: "per_provider"(各供应商走各自指定中转) | "supabase"(一键全走Supabase) | "cf"(一键全走Cloudflare) | "local"(一键全走本地)
+      - allowFallback: 主通道失败时是否自动尝试其它已配置中转/直连（智谱/Muse 绝不走浏览器直连）
+   2) 供应商层 (providers):
+      - gemini / openai / zhipu / deepseek / qwen / kimi / siliconflow / custom
+      - 每个供应商独立保存：key / route(走哪个中转) / base(可选自定义接口地址)
+   3) 模型层 (MODELS):
+      - 全站统一模型清单（含计费标注），自动映射对应供应商与通道
+   4) 页面角色层 (roles):
+      - image(AI识图) / scan(岗位与复盘) / ledger(台账顾问) / reader(经典精读) / method(方法论)
+      - 每个场景独立选模型，互不覆盖！
 
-   一、通道层 CHANNELS
-      cf        Cloudflare Worker（主通道，必填）→ 请求形如 https://xxx.workers.dev/?url=<编码后的上游地址>
-      supabase  Supabase 备用通道（可选，留空自动跳过）
-      local     本机反代（可选，留空自动跳过）
-      direct    直连（最后兜底，只有浏览器直连安全的供应商才允许）
-
-   二、供应商层 PROVIDERS
-      gemini / openai / zhipu / deepseek / qwen / kimi / siliconflow
-      每个标注：是否允许浏览器直连（direct）、默认通道（chan）、备用通道（bak）、Key 归属（keyId）
-
-   三、模型层 MODELS
-      模型 ID → 所属供应商 → 首选通道 → 备用通道 → Key 归属；未登记的模型按前缀自动推断
-
-   四、角色层 ROLES
-      image 识图 / reader 经典精读 / method 方法论 / ledger 台账对话 / scan AI 扫描
-      每个角色绑定一个模型，台账「AI 总控」里随时可换
-
-   对外只有一个调用入口：
-      AIRouter.call({ role:"ledger", prompt:"...", imgs:[], stream:true, onDelta:fn })
-   失败按「主通道 → 备用通道 → 直连」依次自动重试；不支持直连的供应商（尤其智谱
-   open.bigmodel.cn，实测不带 CORS 放行头）一律经 Worker 的 ?url= 形式转发；
-   通道地址没填时抛中文提示，不静默失败、不冒原始英文报错。
-
-   存储：sop_ai_router_v2  —— 本模块自己的配置
-         sop_gai_cfg / mk.settings.v1 —— 只做只读迁移，原件保留不动，可随时回滚
+   同时内置跨页面独立「🔑 AI 配置中心」弹窗 UI（AIRouter.openCenter()）：
+   index.html / reader.html / mao_method.html 三页均可直接唤起同一个配置中心，数据共用 localStorage 并支持 AES 云同步。
    ---------------------------------------------------------------------------- */
 
 /* eslint-disable no-var */
 (function (g) {
   "use strict";
 
-  var VER = "16.29";
-  var LS_CFG = "sop_ai_router_v2";        /* 本模块配置 */
-  var LS_GAI = "sop_gai_cfg";             /* 台账旧配置（迁移源，保留可回滚） */
-  var LS_METHOD = "mk.settings.v1";       /* 方法论页旧配置（迁移源，保留可回滚） */
+  var VER = "16.37";
+  var LS_CFG = "sop_ai_router_v2";
+  var LS_GAI = "sop_gai_cfg";
+  var LS_METHOD = "mk.settings.v1";
 
-  /* ============================ 一、通道层 ============================ */
-  /* main:true 表示主通道；url 空则跳过；direct 不是地址，只是「允许直连」的开关语义 */
+  /* ============================ 一、通道定义 ============================ */
   var CHANNELS = {
-    cf: { id: "cf", name: "Cloudflare Worker", main: true, tip: "必填；只填根域名会自动拼成 ?url= 转发" },
-    supabase: { id: "supabase", name: "Supabase 备用", main: false, tip: "可选，留空即跳过" },
-    local: { id: "local", name: "本机反代", main: false, tip: "可选，留空即跳过" },
-    direct: { id: "direct", name: "直连", main: false, tip: "只有允许直连的供应商才会用到" }
+    supabase: { id: "supabase", name: "Supabase 中转", short: "Supabase", tip: "国内连通性通常较好，需部署 Edge Function (ai-proxy)" },
+    cf:       { id: "cf",       name: "Cloudflare 代理", short: "Cloudflare", tip: "边缘加速+流式稳，可代理智谱解决跨域" },
+    local:    { id: "local",    name: "本地代理", short: "本地代理", tip: "本机/局域网自建反代服务" },
+    direct:   { id: "direct",   name: "浏览器直连", short: "直连", tip: "仅支持已放行 CORS 的接口（如 Gemini/OpenAI）" }
   };
 
-  /* ========================= 二、供应商层 ========================= */
-  /* direct: 是否允许浏览器直连（true = 官方接口带 CORS 放行头，可直连兜底）
-     chan:   默认通道顺序；bak: 备用通道；keyId: Key 归属（按供应商分开存） */
+  /* ============================ 二、供应商定义 ============================ */
   var PROVIDERS = {
     gemini: {
       id: "gemini", name: "Google Gemini", base: "https://generativelanguage.googleapis.com",
-      kind: "gemini", direct: true, chan: ["cf", "supabase", "local", "direct"], bak: [],
-      keyId: "gemini", host: "generativelanguage.googleapis.com", keyHint: "AIza...", free: true
+      kind: "gemini", direct: true, defRoute: "supabase",
+      keyHint: "AIza...", free: true, note: "识图推荐，免费档稳定"
     },
     openai: {
       id: "openai", name: "ChatGPT / OpenAI（含 Meta Muse）", base: "https://api.openai.com/v1",
-      kind: "openai", direct: true, chan: ["cf", "supabase", "local", "direct"], bak: [],
-      keyId: "openai", host: "api.openai.com", keyHint: "sk-..."
+      kind: "openai", direct: true, defRoute: "supabase",
+      keyHint: "sk-...", free: false, note: "识图/推理主力"
     },
     zhipu: {
       id: "zhipu", name: "智谱 GLM", base: "https://open.bigmodel.cn/api/paas/v4",
-      kind: "openai", direct: false, chan: ["cf", "supabase", "local"], bak: [],
-      keyId: "zhipu", host: "open.bigmodel.cn", keyHint: "32位.随机串"
+      kind: "openai", direct: false, defRoute: "cf",
+      keyHint: "32位.随机串", free: true, note: "无CORS放行头，必须走中转代理"
     },
     deepseek: {
       id: "deepseek", name: "DeepSeek（qnaigc 网关）", base: "https://api.qnaigc.com/v1",
-      kind: "openai", direct: false, chan: ["cf", "supabase", "local"], bak: [],
-      keyId: "deepseek", host: "api.qnaigc.com", keyHint: "sk-..."
+      kind: "openai", direct: false, defRoute: "cf",
+      keyHint: "sk-...", free: false, note: "默认走 qnaigc 聚合网关"
     },
     qwen: {
       id: "qwen", name: "阿里百炼 / 通义千问", base: "https://dashscope.aliyuncs.com/compatible-mode/v1",
-      kind: "openai", direct: false, chan: ["cf", "supabase", "local"], bak: [],
-      keyId: "qwen", host: "dashscope.aliyuncs.com", keyHint: "sk-..."
+      kind: "openai", direct: false, defRoute: "cf",
+      keyHint: "sk-...", free: false, note: "按量计费"
     },
     kimi: {
       id: "kimi", name: "Kimi（月之暗面）", base: "https://api.moonshot.cn/v1",
-      kind: "openai", direct: false, chan: ["cf", "supabase", "local"], bak: [],
-      keyId: "kimi", host: "api.moonshot.cn", keyHint: "sk-..."
+      kind: "openai", direct: false, defRoute: "cf",
+      keyHint: "sk-...", free: false, note: "长文与多模态"
     },
     siliconflow: {
       id: "siliconflow", name: "硅基流动", base: "https://api.siliconflow.cn/v1",
-      kind: "openai", direct: false, chan: ["cf", "supabase", "local"], bak: [],
-      keyId: "siliconflow", host: "api.siliconflow.cn", keyHint: "sk-..."
+      kind: "openai", direct: false, defRoute: "cf",
+      keyHint: "sk-...", free: true, note: "聚合开源模型"
+    },
+    custom: {
+      id: "custom", name: "自定义 OpenAI 兼容网关", base: "",
+      kind: "openai", direct: true, defRoute: "direct",
+      keyHint: "sk-...", free: false, note: "自有 one-api / new-api 可直接走此项"
     }
   };
 
-  /* =========================== 三、模型层 ===========================
-     每一行：{id 模型 ID, prov 供应商, base 自定义接口地址(可选), key Key 归属(可选),
-              chan 首选通道(可选), bak 备用通道(可选), direct 是否可直连(可选)}
-     未登记的模型（手填的自定义模型 ID）由 inferModel() 按前缀推断 */
+  /* ============================ 三、模型清单 ============================ */
   var MODELS = [
-    /* ChatGPT / OpenAI 官方 */
-    { id: "gpt-4o", prov: "openai" },
-    { id: "gpt-4o-mini", prov: "openai" },
-    { id: "gpt-4.1", prov: "openai" },
-    { id: "gpt-4.1-mini", prov: "openai" },
-    { id: "gpt-5-mini", prov: "openai" },
-    { id: "gpt-5.2", prov: "openai" },
-    { id: "gpt-6-luna", prov: "openai" },
-    { id: "gpt-6.1-terra", prov: "openai" },
-    { id: "gpt-6.2-sol", prov: "openai" },
-    { id: "gpt-6.2-astra", prov: "openai" },
-    /* Google Gemini 官方 */
-    { id: "gemini-3.8-flash", prov: "gemini" },
-    { id: "gemini-4-hydrogen", prov: "gemini" },
-    { id: "gemini-2.5-flash", prov: "gemini" },
-    { id: "gemini-3-flash-preview", prov: "gemini" },
-    { id: "gemini-3.5-flash-lite", prov: "gemini" },
-    /* Meta Muse（走 openai 兼容，接口在 api.meta.ai，浏览器直连常被拦 → 不排直连） */
-    { id: "muse-spark-1.3", prov: "openai", base: "https://api.meta.ai/v1", direct: false },
-    { id: "muse-wonder-1.0", prov: "openai", base: "https://api.meta.ai/v1", direct: false },
-    { id: "muse-ember-1.1", prov: "openai", base: "https://api.meta.ai/v1", direct: false },
-    { id: "muse-spark", prov: "openai", base: "https://api.meta.ai/v1", direct: false },
-    /* DeepSeek（qnaigc 聚合网关，OpenAI 兼容） */
-    { id: "deepseek-flash", prov: "deepseek" },
-    { id: "deepseek-v4-pro", prov: "deepseek" },
-    /* 智谱 GLM 官方 */
-    { id: "glm-5.4", prov: "zhipu" },
-    { id: "glm-5.3-flash", prov: "zhipu" },
-    { id: "glm-5v-turbo", prov: "zhipu" },
-    { id: "glm-4.7-flash", prov: "zhipu" },
-    { id: "glm-4v-plus", prov: "zhipu" },
-    /* 阿里百炼 / 通义千问 */
-    { id: "qwen4-max", prov: "qwen" },
-    { id: "qwen3.7-plus", prov: "qwen" },
-    { id: "qwen3.8-flash", prov: "qwen" },
-    { id: "qwen-vl-max", prov: "qwen" },
-    /* Kimi */
-    { id: "kimi-k3.1-pro", prov: "kimi" },
-    { id: "kimi-k3", prov: "kimi" },
-    /* 硅基流动 */
-    { id: "Qwen/Qwen2.5-VL-72B-Instruct", prov: "siliconflow" },
-    { id: "deepseek-ai/DeepSeek-V3", prov: "siliconflow" }
+    /* ChatGPT / OpenAI */
+    { id: "gpt-4o", prov: "openai", label: "gpt-4o (经典主力·识图稳快) · 付费" },
+    { id: "gpt-4o-mini", prov: "openai", label: "gpt-4o-mini (超快低价·支持识图) · 付费" },
+    { id: "gpt-4.1", prov: "openai", label: "gpt-4.1 (高精度·支持识图) · 付费" },
+    { id: "gpt-4.1-mini", prov: "openai", label: "gpt-4.1-mini (轻量高性价比) · 付费" },
+    { id: "gpt-5-mini", prov: "openai", label: "gpt-5-mini (GPT-5 轻量) · 付费" },
+    { id: "gpt-5.2", prov: "openai", label: "gpt-5.2 (GPT-5.2 深度) · 付费" },
+    { id: "gpt-6-luna", prov: "openai", label: "gpt-6-luna (GPT-6 轻量) · 付费" },
+    { id: "gpt-6.1-terra", prov: "openai", label: "gpt-6.1-terra (GPT-6 视觉识图·推荐) · 付费" },
+    { id: "gpt-6.2-sol", prov: "openai", label: "gpt-6.2-sol (GPT-6.2 均衡主力) · 付费" },
+    { id: "gpt-6.2-astra", prov: "openai", label: "gpt-6.2-astra (GPT-6.2 旗舰深度) · 付费" },
+    /* Google Gemini */
+    { id: "gemini-3.8-flash", prov: "gemini", label: "gemini-3.8-flash (推荐·识图稳快) · 免费" },
+    { id: "gemini-4-hydrogen", prov: "gemini", label: "gemini-4-hydrogen (Gemini4·备用档) · 免费" },
+    { id: "gemini-2.5-flash", prov: "gemini", label: "gemini-2.5-flash (稳定经典版) · 免费" },
+    { id: "gemini-3-flash-preview", prov: "gemini", label: "gemini-3-flash-preview (备用) · 免费" },
+    { id: "gemini-3.5-flash-lite", prov: "gemini", label: "gemini-3.5-flash-lite (轻量备用) · 免费" },
+    /* Meta Muse */
+    { id: "muse-spark-1.3", prov: "openai", base: "https://api.meta.ai/v1", direct: false, label: "muse-spark-1.3 (Muse主力·识图+1M长文) · 需额度" },
+    { id: "muse-wonder-1.0", prov: "openai", base: "https://api.meta.ai/v1", direct: false, label: "muse-wonder-1.0 (Muse旗舰·深度推理+识图) · 需额度" },
+    { id: "muse-ember-1.1", prov: "openai", base: "https://api.meta.ai/v1", direct: false, label: "muse-ember-1.1 (Muse轻量高速) · 需额度" },
+    { id: "muse-spark", prov: "openai", base: "https://api.meta.ai/v1", direct: false, label: "muse-spark (muse2api/中转兼容名) · 需额度" },
+    /* DeepSeek */
+    { id: "deepseek-flash", prov: "deepseek", label: "deepseek-flash (V4.1 Flash·支持识图) · 付费" },
+    { id: "deepseek-v4-pro", prov: "deepseek", label: "deepseek-v4-pro (V4 Pro·深度推理/仅文本) · 付费" },
+    /* 智谱 GLM */
+    { id: "glm-5.4", prov: "zhipu", label: "glm-5.4 (智谱旗舰·支持识图) · 付费" },
+    { id: "glm-5.3-flash", prov: "zhipu", label: "glm-5.3-flash (多模态·高速高性价比) · 付费" },
+    { id: "glm-5v-turbo", prov: "zhipu", label: "glm-5v-turbo (视觉专精) · 付费" },
+    { id: "glm-4.7-flash", prov: "zhipu", label: "glm-4.7-flash (轻量高速) · 免费" },
+    { id: "glm-4-flash", prov: "zhipu", label: "glm-4-flash (经典免费文本) · 免费" },
+    { id: "glm-4v-plus", prov: "zhipu", label: "glm-4v-plus (兼容旧版视觉) · 付费" },
+    /* 阿里百炼 */
+    { id: "qwen4-max", prov: "qwen", label: "qwen4-max (Qwen4旗舰·支持识图) · 按量计费" },
+    { id: "qwen3.7-plus", prov: "qwen", label: "qwen3.7-plus (均衡主力·支持识图) · 按量计费" },
+    { id: "qwen3.8-flash", prov: "qwen", label: "qwen3.8-flash (极速轻量) · 按量计费" },
+    { id: "qwen-vl-max", prov: "qwen", label: "qwen-vl-max (兼容视觉) · 按量计费" },
+    /* Kimi & 硅基 */
+    { id: "kimi-k3.1-pro", prov: "kimi", label: "kimi-k3.1-pro (Kimi旗舰·支持识图) · 按量计费" },
+    { id: "kimi-k3", prov: "kimi", label: "kimi-k3 (K3多模态·支持识图) · 按量计费" },
+    { id: "Qwen/Qwen2.5-VL-72B-Instruct", prov: "siliconflow", label: "硅基流动: Qwen2.5-VL-72B (视觉) · 按量计费" },
+    { id: "deepseek-ai/DeepSeek-V3", prov: "siliconflow", label: "硅基流动: DeepSeek-V3 (文本) · 按量计费" }
   ];
 
-  /* =========================== 四、角色层 =========================== */
+  /* ============================ 四、页面角色定义 ============================ */
   var ROLES = {
-    image: { id: "image", name: "识图", tip: "图片识别，Gemini / ChatGPT 最稳", def: "gemini-3.8-flash" },
-    reader: { id: "reader", name: "经典精读", tip: "阅读页逐段精讲", def: "gemini-3.8-flash" },
-    method: { id: "method", name: "方法论", tip: "方法论页拆解，默认智谱", def: "glm-5.4" },
-    ledger: { id: "ledger", name: "台账对话", tip: "台账 AI 顾问对话", def: "gemini-3.8-flash" },
-    scan: { id: "scan", name: "AI 扫描", tip: "表单 / 批量识别", def: "gemini-3.8-flash" }
+    image:  { id: "image",  name: "🤖 AI 识图",       tip: "识别工艺单、手写记录、拍照诊纸病", def: "gemini-3.8-flash" },
+    scan:   { id: "scan",   name: "👷 岗位与复盘分析", tip: "岗位职责分析、跨班次复盘、AI更新分析", def: "gemini-3.8-flash" },
+    ledger: { id: "ledger", name: "💬 台账 AI 顾问",   tip: "台账右侧/全屏 AI 顾问对话、造纸学习提炼", def: "gemini-3.8-flash" },
+    reader: { id: "reader", name: "📖 经典精读助手",   tip: "资治通鉴 / 道德经 / 毛选精读解读", def: "gemini-3.8-flash" },
+    method: { id: "method", name: "🧠 毛泽东方法论",   tip: "方法论页困难拆解（如智谱 GLM）", def: "glm-5.4" }
   };
 
   var SAFETY = [
@@ -155,7 +144,7 @@
     { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_NONE" }
   ];
 
-  /* ============================ 基础工具 ============================ */
+  /* ============================ 工具函数 ============================ */
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -173,40 +162,86 @@
     return isFinite(n) ? n : def;
   }
 
-  /* ============================ 配置读写 ============================ */
+  /* ============================ 配置结构 & 读写 ============================ */
   var _cfg = null;
 
   function blankCfg() {
+    var providers = {};
     var keys = {};
-    Object.keys(PROVIDERS).forEach(function (pid) { keys[pid] = ""; });
+    Object.keys(PROVIDERS).forEach(function (pid) {
+      var p = PROVIDERS[pid];
+      providers[pid] = { key: "", route: p.defRoute || "cf", base: "" };
+      keys[pid] = "";
+    });
     var roles = {};
     Object.keys(ROLES).forEach(function (rid) { roles[rid] = ROLES[rid].def; });
     return {
-      v: 2,
-      channels: { cf: "", supabase: "", local: "" },
-      keys: keys,
+      v: 3,
+      channels: { supabase: "", supabaseKey: "", cf: "", local: "" },
+      globalMode: "per_provider",   /* per_provider | supabase | cf | local */
+      allowFallback: true,
+      providers: providers,
+      keys: keys,                   /* 兼容旧字段镜像 */
       roles: roles,
-      method: { useOwn: false },              /* 方法论页：false=用统一配置，true=用本页独立配置（备用） */
-      snapshots: { gai: null, method: null }, /* 迁移前的旧配置快照，供回滚 */
+      method: { useOwn: false },
+      snapshots: { gai: null, method: null },
       migrated: { gai: false, method: false },
       savedAt: 0
     };
   }
 
+  function normRouteId(r, def) {
+    return (r === "supabase" || r === "cf" || r === "local" || r === "direct") ? r : (def || "cf");
+  }
+
+  function hydrateCfg(raw) {
+    var base = blankCfg();
+    if (!raw || typeof raw !== "object") return base;
+    if (raw.channels) {
+      ["supabase", "supabaseKey", "cf", "local"].forEach(function (k) {
+        if (raw.channels[k] != null) base.channels[k] = trim(raw.channels[k]);
+      });
+    }
+    if (raw.globalMode === "per_provider" || raw.globalMode === "supabase" || raw.globalMode === "cf" || raw.globalMode === "local") {
+      base.globalMode = raw.globalMode;
+    }
+    if (raw.allowFallback !== undefined) base.allowFallback = !!raw.allowFallback;
+
+    /* 兼容 V16.29(v:2) 扁平 keys 与 V16.37(v:3) providers 结构 */
+    Object.keys(PROVIDERS).forEach(function (pid) {
+      var pDef = PROVIDERS[pid];
+      var pv = (raw.providers && raw.providers[pid]) || {};
+      var oldKey = (raw.keys && raw.keys[pid]) != null ? raw.keys[pid] : "";
+      var k = trim(pv.key != null ? pv.key : oldKey);
+      base.providers[pid] = {
+        key: k,
+        route: normRouteId(pv.route, pDef.defRoute),
+        base: trim(pv.base || "")
+      };
+      base.keys[pid] = k;
+    });
+
+    if (raw.roles) {
+      Object.keys(ROLES).forEach(function (rid) {
+        if (trim(raw.roles[rid])) base.roles[rid] = trim(raw.roles[rid]);
+      });
+    }
+    if (raw.method) base.method.useOwn = !!raw.method.useOwn;
+    if (raw.snapshots) {
+      base.snapshots.gai = raw.snapshots.gai || null;
+      base.snapshots.method = raw.snapshots.method || null;
+    }
+    if (raw.migrated) {
+      base.migrated.gai = !!raw.migrated.gai;
+      base.migrated.method = !!raw.migrated.method;
+    }
+    base.savedAt = Number(raw.savedAt || 0);
+    return base;
+  }
+
   function cfg() {
     if (_cfg) return _cfg;
-    var base = blankCfg();
-    var raw = readJson(LS_CFG);
-    if (raw && typeof raw === "object") {
-      if (raw.channels) Object.keys(base.channels).forEach(function (k) { if (raw.channels[k] != null) base.channels[k] = String(raw.channels[k]); });
-      if (raw.keys) Object.keys(base.keys).forEach(function (k) { if (raw.keys[k] != null) base.keys[k] = String(raw.keys[k]); });
-      if (raw.roles) Object.keys(base.roles).forEach(function (k) { if (trim(raw.roles[k])) base.roles[k] = trim(raw.roles[k]); });
-      if (raw.method) base.method.useOwn = !!raw.method.useOwn;
-      if (raw.snapshots) { base.snapshots.gai = raw.snapshots.gai || null; base.snapshots.method = raw.snapshots.method || null; }
-      if (raw.migrated) { base.migrated.gai = !!raw.migrated.gai; base.migrated.method = !!raw.migrated.method; }
-      base.savedAt = Number(raw.savedAt || 0);
-    }
-    _cfg = base;
+    _cfg = hydrateCfg(readJson(LS_CFG));
     return _cfg;
   }
 
@@ -214,44 +249,44 @@
 
   function save(opt) {
     var c = cfg();
+    Object.keys(PROVIDERS).forEach(function (pid) {
+      c.keys[pid] = trim(c.providers[pid] && c.providers[pid].key);
+    });
     c.savedAt = Date.now();
     writeRaw(LS_CFG, c);
-    mirrorLegacy();                                  /* 兼容旧页面读取的 sop_gai_cfg 字段 */
+    mirrorLegacy();
+    try { localStorage.setItem("sop_mem_dirty", "1"); } catch (e) {}
     if (!opt || opt.silent !== true) notify();
     return c;
   }
 
   function notify() {
     _listeners.forEach(function (fn) { try { fn(cfg()); } catch (e) { } });
-    /* 页面上的角标顺手刷新（存在才刷，避免耦合） */
     try { if (typeof g.refreshAiBadges === "function") g.refreshAiBadges(); } catch (e) { }
     try { if (typeof g.renderRdLpxBar === "function") g.renderRdLpxBar(); } catch (e) { }
-    try { if (typeof g.renderAcChanLine === "function") g.renderAcChanLine(); } catch (e) { }
+    try { if (typeof g.renderAiMsgs === "function") g.renderAiMsgs(); } catch (e) { }
+    try { if (typeof g.refreshAiCfgEncCache === "function") g.refreshAiCfgEncCache(); } catch (e) { }
     refreshPanel();
   }
 
-  /* 把统一配置回写一份兼容字段到 sop_gai_cfg：
-     旧页面（精读页、方法论页旧分支、云同步）仍然读 aiProxy / mod / key / keys，这里保持它们同步，
-     保证「统一配置一改，旧读取路径也跟着变」，同时原件（含旧字段）一直留着，随时可回滚。 */
   function mirrorLegacy() {
     try {
       var c = readJson(LS_GAI);
       if (!c || typeof c !== "object") c = {};
-      var cf = trim(cfg().channels.cf);
-      if (cf) c.aiProxy = cf;
       var md = modelOf(cfg().roles.ledger);
       if (md) {
         c.mod = md.id;
         c.prov = md.prov === "gemini" ? "gemini" : (md.prov === "openai" ? "chatgpt" : "openai");
-        var base = trim(md.base || (PROVIDERS[md.prov] || {}).base);
-        if (base) c.url = base;
-        var k = trim(cfg().keys[md.key]);
+        var bUrl = trim(cfg().providers[md.prov] && cfg().providers[md.prov].base) || trim(md.base || (PROVIDERS[md.prov] || {}).base);
+        if (bUrl) c.url = bUrl;
+        var k = trim(keyOf(md.key));
         if (k) {
           c.key = k;
           c.keys = c.keys || {};
           c.keys[bucketOf(md)] = k;
         }
       }
+      c.aiProxy = trim(cfg().channels.cf || cfg().channels.supabase || "");
       writeRaw(LS_GAI, c);
     } catch (e) { }
   }
@@ -267,7 +302,7 @@
     return (PROVIDERS[md.prov] || {}).host || md.prov;
   }
 
-  /* ============================ 模型解析 ============================ */
+  /* ============================ 模型与供应商推断 ============================ */
   function inferModel(id) {
     var m = trim(id);
     if (/^(gpt-|o[134]-)/i.test(m)) return { id: m, prov: "openai", key: "openai" };
@@ -278,7 +313,7 @@
     if (/^qwen/i.test(m) && !/^Qwen\//.test(m)) return { id: m, prov: "qwen", key: "qwen" };
     if (/^(kimi-|moonshot-)/i.test(m)) return { id: m, prov: "kimi", key: "kimi" };
     if (/^(Qwen\/|deepseek-ai\/|Pro\/)/.test(m)) return { id: m, prov: "siliconflow", key: "siliconflow" };
-    return { id: m, prov: "openai", key: "openai" };
+    return { id: m, prov: "custom", key: "custom" };
   }
 
   function modelOf(id) {
@@ -286,19 +321,16 @@
     var hit = null;
     for (var i = 0; i < MODELS.length; i++) { if (MODELS[i].id === m) { hit = MODELS[i]; break; } }
     var base = hit || inferModel(m);
-    var p = PROVIDERS[base.prov] || PROVIDERS.openai;
+    var p = PROVIDERS[base.prov] || PROVIDERS.custom;
     return {
       id: m,
       prov: base.prov,
       base: base.base || "",
-      key: base.key || p.keyId,
-      chan: base.chan || p.chan,
-      bak: base.bak || p.bak,
+      key: base.key || p.id,
       direct: base.direct !== undefined ? base.direct : p.direct
     };
   }
 
-  /* 旧配置的 prov / url → 现在的供应商 id */
   function guessProv(url) {
     var u = trim(url);
     if (!u) return "";
@@ -310,16 +342,16 @@
     if (/dashscope\.aliyuncs\.com/i.test(u)) return "qwen";
     if (/moonshot\.cn/i.test(u)) return "kimi";
     if (/siliconflow\.cn/i.test(u)) return "siliconflow";
-    return "";
+    return "custom";
   }
 
   function guessProvByLegacy(prov, url) {
     var byUrl = guessProv(url);
-    if (byUrl) return byUrl;
+    if (byUrl && byUrl !== "custom") return byUrl;
     var p = trim(prov);
     if (p === "gemini") return "gemini";
     if (p === "chatgpt") return "openai";
-    return "openai";
+    return byUrl || "openai";
   }
 
   function normRole(r) {
@@ -333,33 +365,36 @@
     return "ledger";
   }
 
-  /* 解析角色 → 供应商 / 模型 / Key / 接口地址 / 通道顺序 */
+  /* ============================ 解析角色与通道链 ============================ */
   function resolve(role, ov) {
     ov = ov || {};
     var rid = normRole(role);
     var modelId = trim(ov.mod) || trim(cfg().roles[rid]) || ROLES[rid].def;
     var md = modelOf(modelId);
-    var p = PROVIDERS[md.prov] || PROVIDERS.openai;
-    var base = trim(ov.url) || trim(md.base) || trim(p.base);
-    var key = trim(ov.key) || trim(cfg().keys[md.key]) || "";
+    var provId = (ov.prov && PROVIDERS[ov.prov]) ? ov.prov : md.prov;
+    var p = PROVIDERS[provId] || PROVIDERS.custom;
+    var pCfg = cfg().providers[provId] || { key: "", route: p.defRoute, base: "" };
+    var base = trim(ov.url) || trim(pCfg.base) || trim(md.base) || trim(p.base);
+    var key = trim(ov.key) || trim(pCfg.key) || "";
+    var isMeta = /meta\.ai|muse\.ai/i.test(base);
+    var allowDirect = (md.direct !== false && p.direct !== false && !isMeta && !/bigmodel\.cn/i.test(base));
+    var preferredRoute = (cfg().globalMode !== "per_provider") ? cfg().globalMode : normRouteId(pCfg.route, p.defRoute);
+
     return {
       role: rid,
       model: modelId,
-      provId: md.prov,
+      provId: provId,
       prov: p,
       base: base.replace(/\/+$/, ""),
       key: key,
       kind: p.kind,
-      chan: md.chan,
-      bak: md.bak,
-      allowDirect: md.direct !== false && p.direct !== false,
+      preferredRoute: preferredRoute,
+      allowDirect: allowDirect,
       target: ""
     };
   }
 
-  /* ============================ 通道拼装 ============================ */
-  /* 5 种写法都认：根域名 / ?url= / ?url={url} / {url} / {path} / 路径式
-     根域名统一拼成 ?url=<编码后的上游地址>，与 worker_zhipu.js 的约定一致 */
+  /* 拼装中转请求 URL */
   function applyProxy(target, pxRaw) {
     var px = trim(pxRaw);
     if (!px) return target;
@@ -382,16 +417,25 @@
     return applyProxy(target, px);
   }
 
-  /* 该请求可走的通道顺序：主通道 → 备用通道 → 直连（仅允许直连的供应商） */
+  /* 按「首选通道 → 备用通道 → 直连(仅允许直连的供应商)」生成可用路线链 */
   function chainOf(res) {
+    var c = cfg();
+    var pref = res.preferredRoute;
+    var order = [pref];
+    if (c.allowFallback) {
+      ["supabase", "cf", "local", "direct"].forEach(function (id) {
+        if (order.indexOf(id) < 0) order.push(id);
+      });
+    }
     var out = [], seen = {};
-    (res.chan || []).concat(res.bak || []).forEach(function (id) {
+    order.forEach(function (id) {
       if (!id || seen[id]) return;
       if (id === "direct") {
         if (res.allowDirect) { out.push({ id: "direct", url: "" }); seen.direct = 1; }
         return;
       }
-      if (trim(cfg().channels[id])) { out.push({ id: id, url: trim(cfg().channels[id]) }); seen[id] = 1; }
+      var u = trim(c.channels[id]);
+      if (u) { out.push({ id: id, url: u }); seen[id] = 1; }
     });
     return out;
   }
@@ -408,15 +452,13 @@
     return base + "/chat/completions";
   }
 
-  /* ============================ 请求体组装 ============================ */
+  /* ============================ 请求体与请求头 ============================ */
   function geminiContents(req) {
-    var contents = [];
     if (req.messages && req.messages.length) {
-      req.messages.forEach(function (m) {
+      return req.messages.map(function (m) {
         var role = (m && (m.role === "assistant" || m.role === "model")) ? "model" : "user";
-        contents.push({ role: role, parts: [{ text: String((m && m.content) == null ? "" : m.content) }] });
+        return { role: role, parts: [{ text: String((m && m.content) == null ? "" : m.content) }] };
       });
-      return contents;
     }
     var parts = [];
     if (req.prompt) parts.push({ text: String(req.prompt) });
@@ -424,8 +466,7 @@
       var mm = String(u || "").match(/^data:([^;]+);base64,(.+)$/);
       if (mm) parts.push({ inlineData: { mimeType: mm[1], data: mm[2] } });
     });
-    contents.push({ role: "user", parts: parts });
-    return contents;
+    return [{ role: "user", parts: parts }];
   }
 
   function openaiContent(req) {
@@ -446,7 +487,6 @@
     return [{ role: "user", content: openaiContent(req) }];
   }
 
-  /* lvl 是降级级别：400 时依次去掉 responseMimeType / thinkingConfig / safetySettings 再试 */
   function bodyOf(res, req, lvl) {
     var model = res.model;
     if (res.kind === "gemini") {
@@ -478,8 +518,17 @@
     return p;
   }
 
-  function headersOf(res) {
+  function headersOf(res, rt) {
     var h = { "Content-Type": "application/json" };
+    if (rt && rt.id === "supabase") {
+      var sbk = trim(cfg().channels.supabaseKey);
+      if (sbk) {
+        h["apikey"] = sbk;
+        h["Authorization"] = "Bearer " + sbk;
+        if (res.kind !== "gemini") h["x-upstream-authorization"] = "Bearer " + res.key;
+        return h;
+      }
+    }
     if (res.kind !== "gemini") h["Authorization"] = "Bearer " + res.key;
     return h;
   }
@@ -488,12 +537,10 @@
   function badBodyErr(raw) {
     var t = String(raw || "").trim();
     var why = /supabase/i.test(t)
-      ? "这个地址回的是 Supabase 的纯文本，它不是 AI 中转"
-      : (/^<(!doctype|html)/i.test(t) ? "返回的是网页 HTML，说明通道地址指错了地方" : "返回内容不是 JSON");
+      ? "地址指向了 Supabase 根路径或纯文本接口，不是 Edge Function 中转（正确格式：https://xxx.supabase.co/functions/v1/ai-proxy）"
+      : (/^<(!doctype|html)/i.test(t) ? "返回的是网页 HTML，说明通道地址指错了地方" : "返回内容不是合法 JSON");
     var e = new Error("接口返回异常：" + why);
-    e.ko = "proxy";
-    e.status = 200;
-    e.raw = t.slice(0, 600);
+    e.ko = "proxy"; e.status = 200; e.raw = t.slice(0, 600);
     return e;
   }
 
@@ -547,7 +594,6 @@
     var ct = "";
     try { ct = String((resp.headers && resp.headers.get && resp.headers.get("content-type")) || ""); } catch (e) { }
     if (ct && ct.indexOf("event-stream") < 0) {
-      /* 有的网关不管 stream 直接回整段 JSON，这里兜住 */
       return resp.text().then(function (t) { return readJsonResp(t, res); });
     }
     var reader = (resp.body && typeof resp.body.getReader === "function") ? resp.body.getReader() : null;
@@ -571,9 +617,7 @@
       });
     }
 
-    if (!reader) {
-      return resp.text().then(function (all) { feed(all, true); return full; });
-    }
+    if (!reader) return resp.text().then(function (all) { feed(all, true); return full; });
     return (function pump() {
       return reader.read().then(function (r) {
         if (r.done) return full;
@@ -583,18 +627,19 @@
     })();
   }
 
-  /* ============================ 错误与诊断 ============================ */
+  /* ============================ 错误与中文诊断 ============================ */
   function keyErr(res) {
     var e = new Error("还没填 " + res.prov.name + " 的 API Key");
     e.ko = "key";
-    e.hint = "去「台账 → AI 总控 → 各供应商 Key」把 " + res.prov.name + " 的 Key 填上（" + ROLES[res.role].name + " 当前用 " + res.model + "）";
+    e.hint = "点【🔑 AI配置 → 🔑 供应商与密钥】填入 " + res.prov.name + " 的 Key（" + ROLES[res.role].name + " 当前使用 " + res.model + "）";
     return e;
   }
 
   function noChannelErr(res) {
-    var e = new Error("没有可用的中转通道：" + res.prov.name + " 不支持浏览器直连");
+    var pref = CHANNELS[res.preferredRoute] ? CHANNELS[res.preferredRoute].name : "中转通道";
+    var e = new Error(res.prov.name + " 指定的「" + pref + "」地址还没填，且该接口不支持浏览器直连");
     e.ko = "channel";
-    e.hint = "去「台账 → AI 总控 → ① 通道」把 Cloudflare Worker 地址填上（形如 https://xxx.workers.dev，只填根域名会自动拼成 ?url= 转发）；" + res.prov.name + " 官方接口不带跨域放行头，浏览器直连必被拦";
+    e.hint = "打开【🔑 AI配置 → ① 中转通道】填写 " + pref + " 地址，或在「② 供应商与密钥」改走其它已配好的中转";
     return e;
   }
 
@@ -605,72 +650,65 @@
       msg = (j && j.error && (j.error.message || j.error.status)) || (j && j.message) || "";
     } catch (e) { msg = String(text || "").slice(0, 200); }
     var e2 = new Error("HTTP " + status + (msg ? "：" + msg : ""));
-    e2.status = status;
-    e2.raw = String(text || "").slice(0, 1500);
-    e2.model = res.model;
-    e2.provName = res.prov.name;
+    e2.status = status; e2.raw = String(text || "").slice(0, 1500);
+    e2.model = res.model; e2.provName = res.prov.name;
     return e2;
   }
 
-  /* 失败该不该换下一条通道：没连上、通道自己拒绝/转发失败都换；业务错误直接报 */
   function switchable(e, rt) {
     if (!e || e.name === "AbortError") return false;
     var st = Number(e.status || 0);
-    if (e.ko === "channel") return true;
-    if (!st) return true;                                   /* 跨域 / 断网 / 通道挂掉 */
-    if (rt.id !== "direct" && (st === 403 || st === 404 || st === 405 || st === 407)) return true;  /* 通道不转发这个主机 */
-    if (rt.id !== "direct" && st >= 500) return true;        /* 通道转发失败 */
+    if (e.ko === "channel" || e.ko === "proxy") return true;
+    if (!st) return true;
+    if (rt.id !== "direct" && (st === 403 || st === 404 || st === 405 || st === 407)) return true;
+    if (rt.id !== "direct" && st >= 500) return true;
     return false;
   }
 
-  /* 统一中文诊断：每类一句结论 + 一个动作，绝不把原始英文错误丢给用户 */
   function diagnose(e, res, chain) {
     var E = (e instanceof Error) ? e : new Error(String(e || "未知错误"));
     if (E.ko === "channel" || E.ko === "key" || E.ko === "proxy") return E;
     var st = Number(E.status || 0);
     var txt = String((E.message || "") + " " + (E.raw || "")).slice(0, 3000);
-    var via = (chain || []).map(function (r) { return r.id === "direct" ? "直连" : CHANNELS[r.id].name; }).join(" → ");
-    var set = function (ko, msg, hint) {
-      E.ko = ko;
-      if (msg) E.message = msg;
-      if (hint) E.hint = hint;
-      return E;
-    };
+    var via = (chain || []).map(function (r) { return CHANNELS[r.id] ? CHANNELS[r.id].short : r.id; }).join(" → ");
+    var set = function (ko, msg, hint) { E.ko = ko; if (msg) E.message = msg; if (hint) E.hint = hint; return E; };
 
     if (E.name === "AbortError") return set("timeout", "已取消本次请求", "");
     if (E.ko === "timeout" || /超时/.test(String(E.message || "")))
-      return set("timeout", "请求超时", "减少图片张数 / 正文长度，或换更快模型（gemini-3.8-flash / glm-5.3-flash）");
+      return set("timeout", "请求超时", "减少图片张数 / 正文长度，或换更快模型");
 
     if (!st) {
       if (!res.allowDirect)
-        return set("channel", "通道没通：" + res.prov.name + " 不支持浏览器直连（已试：" + (via || "无通道") + "）",
-          "确认「AI 总控」里的 Cloudflare Worker 地址能在浏览器直接打开（应返回 {ok:true,worker:...}），再点「测试通道」");
-      return set("net", "请求没到服务端（已试：" + (via || "直连") + "）",
-        "检查网络；Gemini / ChatGPT 可直连，其余供应商必须经通道转发");
+        return set("channel", "中转通道没通：" + res.prov.name + " 不允许浏览器直连（已试：" + (via || "无可用通道") + "）",
+          "请打开【🔑 AI配置 → ① 中转通道】点击「🧪 测试」，确认你的 Cloudflare / Supabase 代理已部署并放行跨域");
+      return set("net", "请求未能到达服务端（已试：" + (via || "直连") + "）",
+        "检查网络环境或中转地址是否正确；可尝试切换到另一条中转通道");
     }
 
+    if (st === 401 && /Invalid JWT|missing.*authorization/i.test(txt))
+      return set("proxy", "Supabase 网关拦截了 JWT（未关闭 Verify JWT）",
+        "去 Supabase 控制台关闭 ai-proxy 的 Enforce JWT Verification，或在【① 中转通道】填入 Supabase anon key");
     if (st === 401 || /身份验证失败|令牌已过期|unauthor|invalid.*api.*key|authentication|invalid token/i.test(txt))
       return set("key", "Key 无效或已过期（" + res.prov.name + "）",
-        "去平台重新复制 Key，粘到「AI 总控 → 各供应商 Key」；注意别把别家的 Key 填到这家");
+        "到【🔑 AI配置 → ② 供应商与密钥】检查 " + res.prov.name + " 的 Key 是否粘贴完整");
     if (st === 402 || /1113|1302|1303|余额|欠费|额度不足|insufficient|quota|balance|arrears|billing/i.test(txt))
-      return set("balance", "余额或额度不足（" + res.prov.name + "）", "充值，或换免费档（Gemini 全系 / glm-4.7-flash）");
+      return set("balance", "余额或额度不足（" + res.prov.name + "）", "充值或切换免费模型（Gemini 全系 / glm-4.7-flash）");
     if (st === 404 || /1211|1213|模型不存在|invalid.*model|model.*not.*(exist|found)|no such model/i.test(txt))
-      return set("model", "模型「" + res.model + "」在这家不可用",
-        "到「AI 总控 → ③ 角色 → 模型」换一个，或直接手填网关支持的模型 ID（识图可用 glm-5v-turbo / glm-5.4 / gemini-3.8-flash）");
+      return set("model", "模型「" + res.model + "」不可用", "到【🔑 AI配置 → ③ 页面模型分配】更换其它模型 ID");
     if (st === 403 || /country|region|territory|地区|not available in your/i.test(txt))
-      return set("region", "出口地区受限（" + res.prov.name + "）", "换通道节点，或改用国内模型（智谱 / 千问 / DeepSeek）");
-    if (st === 429) return set("rate", "触发频率或额度限制（429）", "等 10 秒再试，或换一个模型");
-    if (st >= 500) return set("server", "上游服务临时异常（" + st + "）", "稍后重试；反复出现说明通道转发失败，检查 Worker 是否可访问");
+      return set("region", "出口地区受限（" + res.prov.name + "）", "切换到另一条中转通道，或改用国内模型（智谱/千问/DeepSeek）");
+    if (st === 429) return set("rate", "触发频率或额度限制（429）", "等 10 秒再试，或切换备用模型");
+    if (st >= 500) return set("server", "服务端或代理转发异常（" + st + "）", "稍后重试或用【🧪 测试】检查通道状态");
 
-    return set("api", String(E.message || "请求失败").replace(/^Error:\s*/, ""), "换模型或稍后重试");
+    return set("api", String(E.message || "请求失败").replace(/^Error:\s*/, ""), "检查模型 ID、Key 与中转地址");
   }
 
-  /* ==================== 通道短期记忆（5 分钟） ==================== */
+  /* ============================ 请求调度内核 ============================ */
   var MEMO_TTL = 5 * 60 * 1000;
   var _memo = {};
 
   function memoKey(res) {
-    return (res.provId || "") + "|" + (res.model || "") + "|" + trim(cfg().channels.cf) + "|" + trim(cfg().channels.supabase);
+    return (res.provId || "") + "|" + (res.preferredRoute || "") + "|" + trim(cfg().channels[res.preferredRoute] || "");
   }
   function memoGet(k) {
     var m = _memo[k];
@@ -680,20 +718,16 @@
   }
   function memoWin(k, via) {
     if (!k) return;
-    var old = _memo[k] || {};
-    _memo[k] = { via: via, ts: Date.now(), fail: 0, failVia: old.failVia || "" };
+    _memo[k] = { via: via, ts: Date.now(), fail: 0 };
   }
   function memoFail(k, via) {
     if (!k) return;
     var m = _memo[k] || { via: "", ts: 0, fail: 0 };
-    m.fail = (m.fail || 0) + 1;
-    m.failVia = via;
-    m.ts = Date.now();
+    m.fail = (m.fail || 0) + 1; m.failVia = via; m.ts = Date.now();
     if (m.fail >= 2) delete _memo[k];
     else _memo[k] = m;
   }
 
-  /* ============================ 执行内核 ============================ */
   function attempt(res, req, rt) {
     var ep = viaChannel(res.target, rt.id);
     if (!ep) return Promise.reject(noChannelErr(res));
@@ -703,16 +737,13 @@
       var body = bodyOf(res, req, lvl);
       return fetch(ep, {
         method: "POST",
-        headers: headersOf(res),
+        headers: headersOf(res, rt),
         body: JSON.stringify(body),
         signal: req.signal
       }).catch(function (err) {
         if (err && err.name === "AbortError") throw err;
-        /* 浏览器只给一句 Failed to fetch，这里换成能看懂的中文 */
-        var e2 = new Error("请求没有收到任何响应（通道不可达，或被浏览器跨域拦截）");
-        e2.status = 0;
-        e2.ep = ep;
-        e2.raw = String((err && err.message) || "");
+        var e2 = new Error("中转或网络不可达（" + (CHANNELS[rt.id] ? CHANNELS[rt.id].short : rt.id) + "）");
+        e2.status = 0; e2.ep = ep; e2.raw = String((err && err.message) || "");
         throw e2;
       }).then(function (resp) {
         if (resp.status === 400 && lvl < 2) { lvl++; return go(); }
@@ -730,17 +761,17 @@
   function run(res, req) {
     var chain = chainOf(res);
     if (!chain.length) return Promise.reject(diagnose(noChannelErr(res), res, []));
-    /* noRetry：测试连通时只走第一条，直接暴露真实失败原因，不换通道重试 */
     if (req.noRetry) chain = chain.slice(0, 1);
-    /* 记忆里「直连更通」就先直连，避免反复撞坏通道 */
-    var mk = memoKey(res), memo = memoGet(mk);
-    if (memo && memo.via === "direct") {
-      var dIdx = -1;
-      chain.forEach(function (r, i) { if (r.id === "direct") dIdx = i; });
-      if (dIdx > 0) { var d = chain.splice(dIdx, 1)[0]; chain.unshift(d); }
-    }
-    var lastErr = null;
 
+    /* 若 5 分钟内记忆了某条备用通道成功且首选刚连败，优先复用已通通道；否则始终尊重用户指定的首选通道 */
+    var mk = memoKey(res), memo = memoGet(mk);
+    if (memo && memo.via && memo.via !== chain[0].id && memo.fail === 0) {
+      var idx = -1;
+      chain.forEach(function (r, i) { if (r.id === memo.via) idx = i; });
+      if (idx > 0) { var pick = chain.splice(idx, 1)[0]; chain.unshift(pick); }
+    }
+
+    var lastErr = null;
     function step(i) {
       if (i >= chain.length) return Promise.reject(diagnose(lastErr || new Error("请求失败"), res, chain));
       var rt = chain[i];
@@ -759,14 +790,6 @@
     return step(0);
   }
 
-  /* ============================ 对外调用入口 ============================ */
-  /* 唯一入口：
-     AIRouter.call({ role:"ledger" | "reader" | "method" | "image" | "scan",
-                     prompt:"文本" 或 messages:[{role,content}],
-                     imgs:[dataURL], stream:true, onDelta:fn, expectJson:true,
-                     think:"LOW"|"MEDIUM", temperature, maxTokens, signal,
-                     override:{ mod, url, key }  ← 只给测试用，页面业务不用传 })
-     返回 Promise<string>（流式时也返回完整文本，过程中用 onDelta 拿增量） */
   function call(req) {
     req = req || {};
     var res;
@@ -781,27 +804,27 @@
     return run(res, req);
   }
 
-  /* 备用入口：方法论页「独立配置」用。
-     已有自己的接口地址与 Key，但同样必须经通道转发，不允许直连智谱。 */
   function callRaw(req) {
     req = req || {};
     var url = trim(req.url);
     if (!url) {
-      var e = new Error("接口地址为空：请在方法论页「设置 → 独立配置」填好接口地址，或切回统一配置");
+      var e = new Error("接口地址为空");
       e.ko = "config";
       return Promise.reject(e);
     }
     var pid = (req.prov && PROVIDERS[req.prov]) ? req.prov : (guessProv(url) || "openai");
     var p = PROVIDERS[pid] || PROVIDERS.openai;
+    var pCfg = cfg().providers[pid] || {};
+    var pref = (cfg().globalMode !== "per_provider") ? cfg().globalMode : normRouteId(pCfg.route, p.defRoute);
     var res = {
       role: "method", model: trim(req.model) || "custom", provId: pid, prov: p,
       base: url, key: trim(req.key), kind: p.kind,
-      chan: p.chan, bak: p.bak,
+      preferredRoute: pref,
       allowDirect: p.direct === true && pid !== "zhipu",
       target: /\/chat\/completions$/i.test(url) ? url : url.replace(/\/+$/, "") + "/chat/completions"
     };
     if (!res.key) {
-      var e2 = new Error("本页独立配置还没有 Key：先在下方填 Key 或解锁已保存的 Key");
+      var e2 = new Error("独立配置还没有 Key");
       e2.ko = "key";
       return Promise.reject(e2);
     }
@@ -809,8 +832,7 @@
     return run(res, req);
   }
 
-  /* ============================ 迁移与回滚 ============================ */
-  /* 把旧 localStorage 导进统一配置：旧字段、旧 Key 一个都不丢；原件一直留着 */
+  /* ============================ 迁移与云同步进出口 ============================ */
   function migrate() {
     var c = cfg();
     var changed = false;
@@ -818,24 +840,27 @@
     if (!c.migrated.gai) {
       var lg = readJson(LS_GAI);
       if (lg && typeof lg === "object" && Object.keys(lg).length) {
-        c.snapshots.gai = lg;                                      /* 回滚快照 */
-        var cfUrl = trim(lg.aiProxy) || trim(lg.aiProxyZhipu);      /* 通用代理优先，其次智谱专用 */
-        if (!trim(c.channels.cf) && cfUrl) c.channels.cf = cfUrl;
+        c.snapshots.gai = lg;
+        var px = trim(lg.aiProxy) || trim(lg.aiProxyZhipu);
+        if (px) {
+          if (/supabase\.co/i.test(px) && !trim(c.channels.supabase)) c.channels.supabase = px;
+          else if (!trim(c.channels.cf)) c.channels.cf = px;
+        }
         var ks = lg.keys || {};
         Object.keys(ks).forEach(function (b) {
-          /* 旧桶名有两种：gemini / chatgpt 这类短名，或 open.bigmodel.cn 这类主机名 */
-          var pid = "";
-          if (b === "gemini") pid = "gemini";
-          else if (b === "chatgpt") pid = "openai";
-          else pid = guessProv(b);
-          if (pid && !trim(c.keys[pid]) && trim(ks[b])) c.keys[pid] = trim(ks[b]);
+          var pid = (b === "gemini") ? "gemini" : (b === "chatgpt" ? "openai" : guessProv(b));
+          if (pid && PROVIDERS[pid] && !trim(c.providers[pid].key) && trim(ks[b])) {
+            c.providers[pid].key = trim(ks[b]);
+          }
         });
-        var legProvId = guessProvByLegacy(lg.prov, lg.url);
-        if (!trim(c.keys[legProvId]) && trim(lg.key)) c.keys[legProvId] = trim(lg.key);
+        var legPid = guessProvByLegacy(lg.prov, lg.url);
+        if (legPid && PROVIDERS[legPid] && !trim(c.providers[legPid].key) && trim(lg.key)) {
+          c.providers[legPid].key = trim(lg.key);
+        }
         var md = trim(lg.mod);
         if (md) {
-          ["image", "reader", "ledger", "scan"].forEach(function (r) { c.roles[r] = md; });
-          if (/^glm-/i.test(md)) c.roles.method = md;                 /* 方法论继续用智谱 */
+          if (/^glm-/i.test(md)) c.roles.method = md;
+          else ["image", "scan", "ledger", "reader"].forEach(function (r) { c.roles[r] = md; });
         }
         changed = true;
       }
@@ -846,7 +871,7 @@
       var lm = readJson(LS_METHOD);
       if (lm && typeof lm === "object" && Object.keys(lm).length) {
         c.snapshots.method = lm;
-        c.method.useOwn = false;                                     /* 默认走统一配置，本页旧配置留作备用 */
+        c.method.useOwn = false;
         changed = true;
       }
       c.migrated.method = true; changed = true;
@@ -856,230 +881,196 @@
     return c;
   }
 
-  /* 回滚：按快照把 sop_gai_cfg 原样写回，再把统一配置退回「未迁移」状态重新推导 */
-  function rollback() {
+  function exportSyncData() {
     var c = cfg();
-    if (c.snapshots && c.snapshots.gai) writeRaw(LS_GAI, c.snapshots.gai);
-    var base = blankCfg();
-    base.snapshots = c.snapshots || base.snapshots;
-    base.savedAt = Date.now();
-    _cfg = base;
-    writeRaw(LS_CFG, base);
-    return migrate();
+    return {
+      v: 3,
+      channels: c.channels,
+      globalMode: c.globalMode,
+      allowFallback: c.allowFallback,
+      providers: c.providers,
+      roles: c.roles,
+      method: c.method,
+      savedAt: c.savedAt || Date.now()
+    };
   }
 
-  /* 台账旧面板保存后同步进来：通道 / Key / 模型三类一次对齐 */
+  function importSyncData(rem) {
+    if (!rem || typeof rem !== "object") return false;
+    var loc = cfg();
+    if (rem.channels) {
+      ["supabase", "supabaseKey", "cf", "local"].forEach(function (k) {
+        if (trim(rem.channels[k])) loc.channels[k] = trim(rem.channels[k]);
+      });
+    }
+    if (rem.globalMode) loc.globalMode = rem.globalMode;
+    if (rem.allowFallback !== undefined) loc.allowFallback = !!rem.allowFallback;
+    if (rem.providers) {
+      Object.keys(PROVIDERS).forEach(function (pid) {
+        var rp = rem.providers[pid];
+        if (!rp || typeof rp !== "object") return;
+        if (trim(rp.key)) loc.providers[pid].key = trim(rp.key);
+        if (rp.route) loc.providers[pid].route = normRouteId(rp.route, PROVIDERS[pid].defRoute);
+        if (trim(rp.base)) loc.providers[pid].base = trim(rp.base);
+      });
+    }
+    if (rem.roles) {
+      Object.keys(ROLES).forEach(function (rid) {
+        if (trim(rem.roles[rid])) loc.roles[rid] = trim(rem.roles[rid]);
+      });
+    }
+    if (rem.method && rem.method.useOwn !== undefined) loc.method.useOwn = !!rem.method.useOwn;
+    save({ silent: false });
+    return true;
+  }
+
   function applyLegacyCfg(lc) {
     lc = lc || {};
     var c = cfg();
     var cf = trim(lc.aiProxy) || trim(lc.aiProxyZhipu);
-    if (cf) c.channels.cf = cf;
+    if (cf) {
+      if (/supabase\.co/i.test(cf)) c.channels.supabase = cf;
+      else c.channels.cf = cf;
+    }
     var pid = guessProvByLegacy(lc.prov, lc.url);
-    if (trim(lc.key)) c.keys[pid] = trim(lc.key);
-    var md = trim(lc.mod);
-    if (md) ["image", "reader", "ledger", "scan"].forEach(function (r) { c.roles[r] = md; });
+    if (pid && PROVIDERS[pid] && trim(lc.key)) c.providers[pid].key = trim(lc.key);
     save({ silent: true });
     return c;
   }
 
-  /* 给旧页面（台账/精读页的模型弹窗）用的兼容结构，字段名与 sop_gai_cfg 一致 */
   function legacyUiCfg(role) {
     var res = resolve(role || "ledger");
+    var rt = chainOf(res)[0];
     return {
       prov: res.provId === "gemini" ? "gemini" : (res.provId === "openai" ? "chatgpt" : "openai"),
       provId: res.provId,
       mod: res.model,
       url: res.base || "",
       key: res.key,
-      aiProxy: trim(cfg().channels.cf),
+      aiProxy: rt && rt.id !== "direct" ? rt.url : "",
       aiProxyZhipu: "",
       aiProxyOff: false,
-      bucket: res.prov.keyId
+      bucket: res.provId
     };
   }
 
-  /* ============================ 状态文案 ============================ */
+  /* ============================ 状态描述 ============================ */
   function statusText(role) {
     var res = resolve(role);
     var chain = chainOf(res);
-    if (!chain.length) return "未配置通道（" + res.prov.name + " 需经通道）";
-    return chain.map(function (r) { return r.id === "direct" ? "直连" : CHANNELS[r.id].name; }).join(" → ");
-  }
-
-  function statusHtml() {
-    var c = cfg();
-    var rows = [];
-    Object.keys(ROLES).forEach(function (rid) {
-      var res = resolve(rid);
-      var miss = res.key ? "" : ' <span style="color:#b45309">（缺 ' + esc(res.prov.name) + ' 的 Key）</span>';
-      rows.push(esc(ROLES[rid].name) + " → <strong>" + esc(res.model) + "</strong> ｜ 通道：" + esc(statusText(rid)) + miss);
-    });
-    var head = trim(c.channels.cf) ? ""
-      : '<div style="color:#991b1b;margin-bottom:4px">⚠ 还没填 Cloudflare Worker 通道地址：智谱等不支持浏览器直连的供应商会直接提示「没有可用的中转通道」，Gemini / ChatGPT 仍可直连。</div>';
-    return head + rows.join("<br>");
-  }
-
-  /* ============================ 总控面板 ============================ */
-  function roleOptions(cur) {
-    if (typeof g.buildModelOptionsHtml === "function") return g.buildModelOptionsHtml(cur);
-    var byProv = {}, out = "";
-    MODELS.forEach(function (m) { (byProv[m.prov] = byProv[m.prov] || []).push(m.id); });
-    Object.keys(byProv).forEach(function (pid) {
-      out += '<optgroup label="' + esc((PROVIDERS[pid] || {}).name || pid) + '">' +
-        byProv[pid].map(function (id) {
-          return '<option value="' + esc(id) + '"' + (id === cur ? " selected" : "") + '>' + esc(id) + "</option>";
-        }).join("") + "</optgroup>";
-    });
-    return out + '<option value="">自定义模型...</option>';
-  }
-
-  function panelHtml() {
-    var c = cfg(), h = [];
-    h.push('<div style="background:#f0f9ff;border:1px solid #bae6fd;color:#075985;border-radius:6px;padding:9px 11px;font-size:12px;line-height:1.7;margin-bottom:8px">');
-    h.push('<strong>AI 总控（全项目唯一配置）</strong><br>通道 / 供应商 Key / 角色模型 三层分开管；页面只声明角色，不再各存一份中转地址与 Key。');
-    h.push("</div>");
-
-    h.push('<div style="font-size:12.5px;font-weight:700;margin:8px 0 4px">① 通道（所有中转统一由它承担）</div>');
-    h.push('<div class="fg">');
-    h.push('<div class="fgr full"><label>Cloudflare Worker 主通道（必填；只填根域名会自动拼成 <code>?url=&lt;上游地址&gt;</code> 转发）</label>' +
-      '<input id="air_cf" placeholder="https://xxx.workers.dev" value="' + esc(c.channels.cf) + '" /></div>');
-    h.push('<div class="fgr full"><label style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>通道自检（不用 Key，只验证 Worker 是否可访问）</span><button type="button" class="btn" id="air_probe_btn" style="padding:2px 8px;font-size:11.5px">🧪 测通道</button></label><div id="air_probe_out" style="font-size:11.5px;color:#475569;margin-top:2px"></div></div>');
-    h.push('<div class="fgr"><label>Supabase 备用通道（可选，留空即跳过）</label><input id="air_supabase" placeholder="留空不用" value="' + esc(c.channels.supabase) + '" /></div>');
-    h.push('<div class="fgr"><label>本机反代（可选，留空即跳过）</label><input id="air_local" placeholder="留空不用" value="' + esc(c.channels.local) + '" /></div>');
-    h.push("</div>");
-
-    h.push('<div style="font-size:12.5px;font-weight:700;margin:12px 0 4px">② 各供应商 Key（按供应商分别存，不再一个 Key 通用）</div>');
-    h.push('<div class="fg">');
-    Object.keys(PROVIDERS).forEach(function (pid) {
-      var p = PROVIDERS[pid];
-      var tag = p.direct ? '<span style="color:#047857">可直连</span>' : '<span style="color:#b45309">需经通道</span>';
-      h.push('<div class="fgr"><label>' + esc(p.name) + " · " + tag + "</label>" +
-        '<input id="air_key_' + pid + '" type="password" placeholder="' + esc(p.keyHint) + '" value="' + esc(c.keys[pid] || "") + '" /></div>');
-    });
-    h.push("</div>");
-
-    h.push('<div style="font-size:12.5px;font-weight:700;margin:12px 0 4px">③ 角色 → 模型（页面只声明角色，这里决定它用哪个模型）</div>');
-    h.push('<div class="fg">');
-    Object.keys(ROLES).forEach(function (rid) {
-      var r = ROLES[rid];
-      h.push('<div class="fgr"><label>' + esc(r.name) + ' <span style="color:#64748b;font-weight:400">· ' + esc(r.tip) + "</span></label>" +
-        '<select id="air_role_' + rid + '">' + roleOptions(c.roles[rid] || r.def) + "</select></div>");
-    });
-    h.push("</div>");
-
-    h.push('<div id="air_stat" style="font-size:11.5px;color:#475569;margin-top:8px;line-height:1.7">' + statusHtml() + "</div>");
-    return h.join("");
-  }
-
-  function el(root, id) {
-    if (!root) return null;
-    if (root.getElementById) return root.getElementById(id);
-    return root.querySelector ? root.querySelector("#" + id) : null;
-  }
-
-  function refreshPanel(root) {
-    var box = el(root || document, "air_stat");
-    if (box) box.innerHTML = statusHtml();
-  }
-
-  function bindPanel(root) {
-    var r = root || document;
-    ["cf", "supabase", "local"].forEach(function (id) {
-      var x = el(r, "air_" + id);
-      if (!x) return;
-      x.oninput = function () { setChannel(id, x.value); };
-    });
-    Object.keys(PROVIDERS).forEach(function (pid) {
-      var x = el(r, "air_key_" + pid);
-      if (!x) return;
-      x.oninput = function () { setKey(pid, x.value); };
-    });
-    Object.keys(ROLES).forEach(function (rid) {
-      var x = el(r, "air_role_" + rid);
-      if (!x) return;
-      x.onchange = function () { setRoleModel(rid, x.value); };
-    });
-    var pb = el(r, "air_probe_btn");
-    if (pb) pb.onclick = function () { probeChannel(r); };
-    refreshPanel(r);
-  }
-
-  /* ============================ 通道自检 ============================
-     只验证「Cloudflare Worker 能不能访问、是不是我们那个 Worker、白名单里有没有智谱」，
-     不消耗额度、不需要 Key。漏填通道时给中文提示，不抛英文报错。 */
-  function probeChannel(root) {
-    var box = el(root || document, "air_probe_out");
-    function out(html) { if (box) box.innerHTML = html; }
-    var px = trim(cfg().channels.cf);
-    if (!px) {
-      out("还没填 Cloudflare Worker 地址：智谱 open.bigmodel.cn 不返回跨域放行头，浏览器直连必定失败，必须先填这个通道。");
-      return Promise.resolve({ ok: false, msg: "未填通道" });
+    if (!chain.length) {
+      var prefName = CHANNELS[res.preferredRoute] ? CHANNELS[res.preferredRoute].short : "中转";
+      return "未填 " + prefName + "（" + res.prov.name + " 需中转）";
     }
-    var base = String(px).split("?")[0].replace(/\/+$/, "");
-    out("⏳ 正在访问通道 " + esc(base) + " …");
-    return fetch(base + "/?probe=" + Date.now(), { method: "GET" })
-      .then(function (r) { return r.text(); })
-      .then(function (txt) {
-        var j = null;
-        try { j = JSON.parse(txt); } catch (e) { j = null; }
-        if (j && j.worker) {
-          var allow = Array.isArray(j.allow) ? j.allow : [];
-          var hasZp = allow.some(function (d) { return /bigmodel/i.test(String(d)); });
-          out("✅ 通道可用：" + esc(String(j.worker)) + " " + esc(String(j.version || "")) +
-            " ｜ 白名单 " + allow.length + " 个域名" +
-            (hasZp ? "（含 bigmodel.cn）" : " ⚠ 不含 bigmodel.cn，智谱请求会被拒，请用最新的 worker_zhipu.js 重新部署"));
-          return { ok: true, msg: "通道可用" };
-        }
-        if (/supabase/i.test(txt)) {
-          out("❌ 这个地址回的是 Supabase 的纯文本，不是 AI 中转，请换成 Cloudflare Worker 地址");
-          return { ok: false, msg: "不是 Worker" };
-        }
-        out("❌ 通道返回的不是 Worker 自检数据（" + esc(String(txt).replace(/\s+/g, " ").slice(0, 60)) + "），多半地址填错或 Worker 没部署成功");
-        return { ok: false, msg: "自检失败" };
+    var first = chain[0];
+    var label = CHANNELS[first.id] ? CHANNELS[first.id].short : first.id;
+    if (cfg().globalMode !== "per_provider") label = "全站→" + label;
+    return label + (chain.length > 1 ? " (有备用)" : "");
+  }
+
+  function routeBadgeHtml(role) {
+    var res = resolve(role);
+    var chain = chainOf(res);
+    var hasK = !!res.key;
+    var chOk = chain.length > 0;
+    return '<span style="display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap">'
+      + '<strong>' + esc(res.model) + '</strong>'
+      + '<span style="font-size:11px;padding:1px 6px;border-radius:10px;' + (chOk ? 'background:#e0f2fe;color:#0369a1' : 'background:#fee2e2;color:#b91c1c') + '">🌐 ' + esc(statusText(role)) + '</span>'
+      + '<span style="font-size:11px;padding:1px 6px;border-radius:10px;' + (hasK ? 'background:#dcfce7;color:#15803d' : 'background:#fee2e2;color:#b91c1c') + '">' + (hasK ? 'Key✓' : '未填Key') + '</span>'
+      + '</span>';
+  }
+
+  /* ============================ 通道测试 & 连通测试 ============================ */
+  function probeChannelUrl(id, root) {
+    var c = cfg();
+    var px = trim(c.channels[id]);
+    var outEl = el(root || document, "aic_probe_" + id);
+    function show(html) { if (outEl) outEl.innerHTML = html; }
+    if (!px) {
+      show('<span style="color:#b45309">⚠ 请先填写 ' + esc(CHANNELS[id].name) + ' 地址</span>');
+      return Promise.resolve({ ok: false });
+    }
+    var base = px.split("?")[0].replace(/\/+$/, "");
+    var hd = {};
+    if (id === "supabase" && trim(c.channels.supabaseKey)) {
+      hd["apikey"] = trim(c.channels.supabaseKey);
+      hd["Authorization"] = "Bearer " + trim(c.channels.supabaseKey);
+    }
+    var t0 = Date.now();
+    show('<span style="color:#0369a1">⏳ 正在检测 ' + esc(base) + ' …</span>');
+
+    /* 第1步：GET ?probe=1；若不是自建 probe 接口，第2步发送一次轻量智谱 CORS OPTIONS/POST 探测 */
+    return fetch(base + "/?probe=" + Date.now(), { method: "GET", headers: hd })
+      .then(function (r) {
+        return r.text().then(function (txt) {
+          var ms = Date.now() - t0;
+          var j = null; try { j = JSON.parse(txt); } catch (e) {}
+          if (j && (j.worker || j.ok === true)) {
+            var allow = Array.isArray(j.allow) ? j.allow : [];
+            var hasZp = !allow.length || allow.some(function (d) { return /bigmodel/i.test(String(d)); });
+            show('<span style="color:#15803d">✅ 通道可用（' + ms + ' ms · ' + esc(String(j.worker || "proxy")) + '）' + (hasZp ? ' · 已放行智谱/Gemini/OpenAI' : ' · ⚠ 白名单未包含 bigmodel.cn') + '</span>');
+            return { ok: true, ms: ms };
+          }
+          if (/supabase/i.test(txt) && !/functions\/v1/i.test(base)) {
+            show('<span style="color:#b91c1c">❌ 这是 Supabase 项目根地址，不能直接当中转。正确格式应为：<code>https://项目ID.supabase.co/functions/v1/ai-proxy</code></span>');
+            return { ok: false };
+          }
+          /* 某些中转不响应 GET ?probe=1，直接用 POST 测试是否带 CORS 转发能力 */
+          var zpEp = applyProxy("https://open.bigmodel.cn/api/paas/v4/chat/completions", px);
+          var t1 = Date.now();
+          return fetch(zpEp, {
+            method: "POST",
+            headers: Object.assign({ "Content-Type": "application/json" }, hd),
+            body: JSON.stringify({ model: "glm-4.7-flash", messages: [{ role: "user", content: "hi" }], max_tokens: 1 })
+          }).then(function (r2) {
+            return r2.text().then(function (t2) {
+              var ms2 = Date.now() - t1;
+              if (/^[\[{]/.test(t2.trim())) {
+                show('<span style="color:#15803d">✅ 通道支持 POST 转发与跨域（' + ms2 + ' ms · HTTP ' + r2.status + '）</span>');
+                return { ok: true, ms: ms2 };
+              }
+              show('<span style="color:#b91c1c">❌ 返回异常（HTTP ' + r2.status + '）：' + esc(t2.slice(0, 80)) + '</span>');
+              return { ok: false };
+            });
+          });
+        });
       })
-      .catch(function () {
-        out("❌ 连不上这个通道：检查地址是否写错、Worker 是否已部署、网络是否拦截");
-        return { ok: false, msg: "连不上" };
+      .catch(function (err) {
+        show('<span style="color:#b91c1c">❌ 无法连接或被跨域拦截：' + esc((err && err.message) || "网络不可达") + '</span>');
+        return { ok: false };
       });
   }
 
-  /* ============================ 配置写入接口 ============================ */
-  function setChannel(id, url) {
-    if (!CHANNELS[id] || id === "direct") return cfg();
-    cfg().channels[id] = trim(url);
-    save({ silent: true });
-    return cfg();
-  }
-  function channelUrl(id) { return trim(cfg().channels[id]); }
-
-  function setKey(pid, k) {
-    if (!PROVIDERS[pid]) return cfg();
-    cfg().keys[pid] = trim(k);
-    save({ silent: true });
-    return cfg();
-  }
-  function keyOf(pid) { return trim(cfg().keys[pid]); }
-
-  function setRoleModel(rid, mid) {
-    if (!ROLES[rid]) return cfg();
-    cfg().roles[rid] = trim(mid) || ROLES[rid].def;
-    save({ silent: true });
-    return cfg();
-  }
-  function roleModel(rid) { return resolve(rid).model; }
-
-  function methodUseOwn() { return !!cfg().method.useOwn; }
-  function setMethodUseOwn(b) {
-    cfg().method.useOwn = !!b;
-    save({ silent: true });
-    return cfg().method.useOwn;
+  function testProvider(pid, root) {
+    var box = el(root || document, "aic_ptest_" + pid);
+    function show(html) { if (box) box.innerHTML = html; }
+    var p = PROVIDERS[pid];
+    var pCfg = cfg().providers[pid] || {};
+    if (!trim(pCfg.key)) {
+      show('<span style="color:#b45309">请先填入 API Key 再测</span>');
+      return Promise.resolve({ ok: false });
+    }
+    /* 找该供应商下的第一个推荐模型来做真实连通测速 */
+    var mod = "";
+    for (var i = 0; i < MODELS.length; i++) {
+      if (MODELS[i].prov === pid) { mod = MODELS[i].id; break; }
+    }
+    if (!mod) mod = pid === "custom" ? "gpt-4o-mini" : "gpt-4o";
+    var t0 = Date.now();
+    show('<span style="color:#0369a1">⏳ 正在测试 ' + esc(p.name) + '（模型 ' + esc(mod) + '）…</span>');
+    return call({
+      role: "ledger", prompt: "请只回复两个字母：OK", maxTokens: 16, temperature: 0, noRetry: true,
+      override: { prov: pid, mod: mod, url: pCfg.base, key: pCfg.key }
+    }).then(function (ans) {
+      var ms = Date.now() - t0;
+      show('<span style="color:#15803d">✅ 通！' + ms + ' ms ｜ 回复：' + esc(String(ans || "OK").slice(0, 20)) + '</span>');
+      return { ok: true, ms: ms };
+    }).catch(function (e) {
+      show('<span style="color:#b91c1c">❌ ' + esc(e.message || "连接失败") + (e.hint ? '<br><span style="color:#64748b">💡 ' + esc(e.hint) + '</span>' : '') + '</span>');
+      return { ok: false };
+    });
   }
 
-  function on(fn) {
-    if (typeof fn === "function") _listeners.push(fn);
-  }
-
-  /* ============================ 连通性自测 ============================ */
   function test(role) {
     var rid = normRole(role);
     var t0 = Date.now();
@@ -1093,56 +1084,455 @@
       });
   }
 
-  /* 模型下拉（方法论页等「只选模型」的地方复用）：按供应商分组，付费/免费标注原样保留 */
+  /* ============================ 独立「🔑 AI 配置中心」弹窗 UI（全站通用） ============================ */
+  function injectCenterCss() {
+    if (document.getElementById("aicCss")) return;
+    var css = ''
+      + '#aiCenterM{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:9500;display:flex;align-items:center;justify-content:center;padding:10px;overscroll-behavior:contain}'
+      + '#aiCenterM.hidden{display:none!important}'
+      + '.aic-md{background:#fff;color:#0f172a;width:min(860px,100%);max-height:92dvh;border-radius:11px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.35);font-family:"Microsoft YaHei","PingFang SC",sans-serif}'
+      + '.aic-hd{padding:11px 15px;background:linear-gradient(90deg,#1e3a5f,#0284c7);color:#fff;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}'
+      + '.aic-hd h3{font-size:15px;margin:0;font-weight:700}'
+      + '.aic-cls{background:rgba(255,255,255,.22);border:none;color:#fff;width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:15px;font-weight:700}'
+      + '.aic-tabs{display:flex;gap:5px;padding:8px 12px;background:#f8fafc;border-bottom:1px solid #cbd5e1;overflow-x:auto;flex-shrink:0}'
+      + '.aic-tab{padding:6px 12px;border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:7px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}'
+      + '.aic-tab.on{background:#1e3a5f;color:#fff;border-color:#1e3a5f}'
+      + '.aic-bd{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:13px 15px;display:flex;flex-direction:column;gap:10px}'
+      + '.aic-box{border:1px solid #cbd5e1;border-radius:9px;padding:11px 13px;background:#f8fafc}'
+      + '.aic-box.hi{border-color:#93c5fd;background:#f0f9ff}'
+      + '.aic-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}'
+      + '.aic-row{display:flex;flex-direction:column;gap:4px}.aic-row.full{grid-column:1/-1}'
+      + '.aic-row label{font-size:12px;font-weight:700;color:#1e3a5f;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}'
+      + '.aic-inp{width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;background:#fff;color:#0f172a;outline:none;font-family:inherit}'
+      + '.aic-inp:focus{border-color:#0284c7}'
+      + '.aic-pcard{border:1px solid #cbd5e1;border-radius:9px;padding:10px 12px;background:#fff;display:flex;flex-direction:column;gap:7px}'
+      + '.aic-phead{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px dashed #e2e8f0;padding-bottom:6px}'
+      + '.aic-badge{font-size:11px;padding:1px 7px;border-radius:10px;font-weight:700}'
+      + '.aic-badge.ok{background:#dcfce7;color:#15803d}.aic-badge.wn{background:#fef3c7;color:#92400e}'
+      + '.aic-btn{padding:6px 11px;border-radius:6px;border:1px solid #94a3b8;background:#fff;color:#0f172a;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}'
+      + '.aic-btn.p{background:#1e3a5f;color:#fff;border-color:#1e3a5f}'
+      + '.aic-btn.a{background:#0284c7;color:#fff;border-color:#0284c7}'
+      + '.aic-btn.pm{background:#0f766e;color:#fff;border-color:#0f766e}'
+      + '.aic-ft{padding:9px 15px;border-top:1px solid #cbd5e1;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0}'
+      + '@media(max-width:640px){.aic-grid{grid-template-columns:1fr}.aic-md{max-height:94dvh}}';
+    var s = document.createElement("style"); s.id = "aicCss"; s.textContent = css;
+    document.head.appendChild(s);
+  }
+
+  var _activeTab = "chan";
+
   function modelOptionsHtml(current) {
     var cur = trim(current);
-    var out = [];
-    var seen = {};
-    Object.keys(PROVIDERS).forEach(function (pid) {
-      var p = PROVIDERS[pid];
-      var list = MODELS.filter(function (m) { return m.prov === pid; });
+    var out = [], seen = {};
+    var groups = [
+      { prov: "gemini", title: "--- ✨ Google Gemini 官方（免费）---" },
+      { prov: "openai", title: "--- 🤖 ChatGPT / OpenAI / Meta Muse ---" },
+      { prov: "zhipu",  title: "--- 🇨🇳 智谱 GLM（部分免费·需代理）---" },
+      { prov: "deepseek", title: "--- 🇨🇳 DeepSeek（qnaigc 网关）---" },
+      { prov: "qwen",   title: "--- 🇨🇳 阿里百炼 / 通义千问 ---" },
+      { prov: "kimi",   title: "--- 🇨🇳 Kimi（月之暗面）---" },
+      { prov: "siliconflow", title: "--- 🇨🇳 硅基流动 ---" }
+    ];
+    groups.forEach(function (gr) {
+      var list = MODELS.filter(function (m) { return m.prov === gr.prov; });
       if (!list.length) return;
-      out.push('<optgroup label="' + esc(p.name) + '">');
+      out.push('<optgroup label="' + esc(gr.title) + '">');
       list.forEach(function (m) {
         seen[m.id] = 1;
-        out.push('<option value="' + esc(m.id) + '"' + (m.id === cur ? " selected" : "") + '>' +
-          esc(m.id) + '</option>');
+        out.push('<option value="' + esc(m.id) + '"' + (m.id === cur ? " selected" : "") + '>' + esc(m.label || m.id) + "</option>");
       });
-      out.push('</optgroup>');
+      out.push("</optgroup>");
     });
-    if (cur && !seen[cur]) out.push('<option value="' + esc(cur) + '" selected>' + esc(cur) + '（当前自定义）</option>');
+    if (cur && !seen[cur]) out.push('<option value="' + esc(cur) + '" selected>' + esc(cur) + '（自定义模型）</option>');
+    out.push('<option value="__custom__">✏️ 手动输入其它模型 ID...</option>');
     return out.join("");
   }
 
+  function renderCenterBody(root) {
+    var c = cfg();
+    var bd = el(root, "aicBody");
+    if (!bd) return;
 
-  /* ============================ 对外暴露 ============================ */
+    ["chan", "prov", "role", "guide"].forEach(function (t) {
+      var btn = el(root, "aicTab_" + t);
+      if (btn) btn.className = "aic-tab" + (_activeTab === t ? " on" : "");
+    });
+
+    if (_activeTab === "chan") {
+      bd.innerHTML = ''
+        + '<div class="aic-box hi">'
+        + '  <div style="font-size:13px;font-weight:700;color:#0369a1;margin-bottom:6px">🎛️ 全站中转调度总开关</div>'
+        + '  <div class="aic-grid">'
+        + '    <div class="aic-row full">'
+        + '      <label>路由策略（决定发请求时走哪条中转）</label>'
+        + '      <select class="aic-inp" id="aic_globalMode">'
+        + '        <option value="per_provider"' + (c.globalMode === "per_provider" ? " selected" : "") + '>🎯 按供应商分别走指定中转（如 Gemini/GPT→Supabase，智谱→Cloudflare）</option>'
+        + '        <option value="supabase"' + (c.globalMode === "supabase" ? " selected" : "") + '>⚡ 一键全部统一走 Supabase 中转（含智谱）</option>'
+        + '        <option value="cf"' + (c.globalMode === "cf" ? " selected" : "") + '>⚡ 一键全部统一走 Cloudflare 代理（含 Gemini/GPT/智谱）</option>'
+        + '        <option value="local"' + (c.globalMode === "local" ? " selected" : "") + '>🏠 一键全部统一走本地代理</option>'
+        + '      </select>'
+        + '    </div>'
+        + '  </div>'
+        + '  <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-top:8px;cursor:pointer">'
+        + '    <input type="checkbox" id="aic_fallback"' + (c.allowFallback ? " checked" : "") + ' />'
+        + '    <span>首选通道失败时自动回退备用通道（智谱/Muse 绝不走浏览器直连，防止跨域错误）</span>'
+        + '  </label>'
+        + '</div>'
+
+        + '<div class="aic-box">'
+        + '  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">'
+        + '    <strong style="font-size:13px;color:#0f766e">1️⃣ Supabase 中转地址（推荐国内直连）</strong>'
+        + '    <button type="button" class="aic-btn a" id="aic_probe_btn_supabase">🧪 测试 Supabase</button>'
+        + '  </div>'
+        + '  <div class="aic-grid">'
+        + '    <div class="aic-row full"><label>Edge Function 地址（注意是 functions/v1/xxx，不是项目根地址）</label>'
+        + '      <input class="aic-inp" id="aic_ch_supabase" placeholder="https://你的项目ID.supabase.co/functions/v1/ai-proxy" value="' + esc(c.channels.supabase) + '" />'
+        + '    </div>'
+        + '    <div class="aic-row full"><label>Supabase anon key（若 Edge Function 关闭了 JWT 验证可留空；未关闭则填这里）</label>'
+        + '      <input class="aic-inp" type="password" id="aic_ch_supabaseKey" placeholder="留空或填 eyJ..." value="' + esc(c.channels.supabaseKey) + '" />'
+        + '    </div>'
+        + '  </div>'
+        + '  <div id="aic_probe_supabase" style="font-size:12px;margin-top:5px"></div>'
+        + '</div>'
+
+        + '<div class="aic-box">'
+        + '  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">'
+        + '    <strong style="font-size:13px;color:#b45309">2️⃣ Cloudflare Worker 代理地址（解决智谱跨域）</strong>'
+        + '    <button type="button" class="aic-btn a" id="aic_probe_btn_cf">🧪 测试 Cloudflare</button>'
+        + '  </div>'
+        + '  <div class="aic-row"><label>Worker 根域名或 ?url= 模板（只填根域名会自动补 ?url=）</label>'
+        + '    <input class="aic-inp" id="aic_ch_cf" placeholder="https://glm-proxy.你的账号.workers.dev" value="' + esc(c.channels.cf) + '" />'
+        + '  </div>'
+        + '  <div id="aic_probe_cf" style="font-size:12px;margin-top:5px"></div>'
+        + '</div>'
+
+        + '<div class="aic-box">'
+        + '  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">'
+        + '    <strong style="font-size:13px;color:#334155">3️⃣ 本地代理地址（可选，局域网 / 本机反代）</strong>'
+        + '    <button type="button" class="aic-btn a" id="aic_probe_btn_local">🧪 测试本地代理</button>'
+        + '  </div>'
+        + '  <div class="aic-row">'
+        + '    <input class="aic-inp" id="aic_ch_local" placeholder="http://127.0.0.1:8787" value="' + esc(c.channels.local) + '" />'
+        + '  </div>'
+        + '  <div id="aic_probe_local" style="font-size:12px;margin-top:5px"></div>'
+        + '</div>';
+    }
+
+    if (_activeTab === "prov") {
+      var cards = Object.keys(PROVIDERS).map(function (pid) {
+        var p = PROVIDERS[pid], pv = c.providers[pid] || { key: "", route: p.defRoute, base: "" };
+        var rOpts = [
+          { id: "supabase", name: "走 Supabase 中转" },
+          { id: "cf",       name: "走 Cloudflare 代理" },
+          { id: "local",    name: "走 本地代理" },
+          { id: "direct",   name: p.direct ? "浏览器直连" : "浏览器直连（此平台会被跨域拦，不建议）" }
+        ].map(function (o) {
+          return '<option value="' + o.id + '"' + (pv.route === o.id ? " selected" : "") + '>' + esc(o.name) + '</option>';
+        }).join("");
+        return '<div class="aic-pcard">'
+          + '  <div class="aic-phead">'
+          + '    <div><strong>' + esc(p.name) + '</strong> <span class="aic-badge ' + (p.direct ? "ok" : "wn") + '">' + (p.direct ? "支持直连/中转" : "必须中转防跨域") + '</span>'
+          + '      <div style="font-size:11.5px;color:#64748b">' + esc(p.note) + '</div></div>'
+          + '    <button type="button" class="aic-btn a" data-ptest="' + pid + '">🔍 测此平台</button>'
+          + '  </div>'
+          + '  <div class="aic-grid">'
+          + '    <div class="aic-row"><label>API Key <button type="button" class="aic-btn" style="padding:1px 6px;font-size:11px" data-eye="' + pid + '">👁️ 显示</button></label>'
+          + '      <input class="aic-inp" type="password" id="aic_pk_' + pid + '" autocomplete="new-password" placeholder="' + esc(p.keyHint) + '" value="' + esc(pv.key) + '" /></div>'
+          + '    <div class="aic-row"><label>该平台默认走哪条中转</label>'
+          + '      <select class="aic-inp" id="aic_pr_' + pid + '">' + rOpts + '</select></div>'
+          + '    <div class="aic-row full"><label>自定义 Base URL（留空用官方地址：<code>' + esc(p.base || "需手填") + '</code>）</label>'
+          + '      <input class="aic-inp" id="aic_pb_' + pid + '" placeholder="' + esc(p.base || "https://你的网关/v1") + '" value="' + esc(pv.base) + '" /></div>'
+          + '  </div>'
+          + '  <div id="aic_ptest_' + pid + '" style="font-size:12px"></div>'
+          + '</div>';
+      }).join("");
+      bd.innerHTML = '<div class="aic-box hi" style="font-size:12px;color:#0369a1">这里分别为每个 AI 平台保存密钥和独立中转路线。' + (c.globalMode !== "per_provider" ? '（当前总开关设为「全站统一走 ' + esc(CHANNELS[c.globalMode].short) + '」，如需按平台分开请在【① 中转通道】切回第一项）' : '') + '</div>' + cards;
+    }
+
+    if (_activeTab === "role") {
+      var rows = Object.keys(ROLES).map(function (rid) {
+        var r = ROLES[rid], curMod = c.roles[rid] || r.def;
+        return '<div class="aic-pcard">'
+          + '  <div class="aic-phead">'
+          + '    <div><strong>' + esc(r.name) + '</strong><div style="font-size:11.5px;color:#64748b">' + esc(r.tip) + '</div></div>'
+          + '    <button type="button" class="aic-btn a" data-rtest="' + rid + '">⚡ 测此场景</button>'
+          + '  </div>'
+          + '  <div class="aic-grid">'
+          + '    <div class="aic-row"><label>选择模型</label><select class="aic-inp" id="aic_rmsel_' + rid + '">' + modelOptionsHtml(curMod) + '</select></div>'
+          + '    <div class="aic-row"><label>实际生效模型 ID（可直接手改）</label><input class="aic-inp" id="aic_rm_' + rid + '" value="' + esc(curMod) + '" /></div>'
+          + '  </div>'
+          + '  <div id="aic_rstat_' + rid + '" style="font-size:12px">实际路线：' + routeBadgeHtml(rid) + '</div>'
+          + '  <div id="aic_rtest_' + rid + '" style="font-size:12px"></div>'
+          + '</div>';
+      }).join("");
+      bd.innerHTML = '<div class="aic-box hi" style="font-size:12px;color:#0369a1">每个页面/场景独立绑定模型，使用时直接调用各自绑定的模型与中转，再也不用手动来回切换！</div>' + rows;
+    }
+
+    if (_activeTab === "guide") {
+      bd.innerHTML = ''
+        + '<div class="aic-box hi">'
+        + '  <strong style="color:#0369a1">🤔 Supabase vs Cloudflare 怎么选？</strong>'
+        + '  <ul style="font-size:12.5px;line-height:1.75;padding-left:18px;margin:6px 0 0">'
+        + '    <li><strong>方案 A（分流，默认配置）</strong>：Gemini / ChatGPT 走你已有的 <strong>Supabase</strong>；智谱 GLM 走 <strong>Cloudflare</strong>。</li>'
+        + '    <li><strong>方案 B（全部统一走 Supabase）</strong>：把下面 <code>supabase_ai_proxy.ts</code> 部署到 Supabase Edge Function（记得关掉 Verify JWT），它同时支持 <strong>Gemini + ChatGPT + 智谱（自带跨域放行头）</strong>，国内免梯直连很稳，一个中转管全部！</li>'
+        + '    <li><strong>方案 C（全部统一走 Cloudflare）</strong>：把下面 <code>worker_zhipu.js</code> 部署到 Cloudflare Worker，同样支持全部模型与智谱跨域，流式速度极快。</li>'
+        + '  </ul>'
+        + '</div>'
+        + '<div class="aic-box">'
+        + '  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">'
+        + '    <strong>1) Supabase Edge Function 通用代理 (supabase_ai_proxy.ts)</strong>'
+        + '    <button type="button" class="aic-btn p" id="aic_cp_sb">📋 复制代码</button>'
+        + '  </div>'
+        + '  <div style="font-size:12px;color:#475569;margin:5px 0;line-height:1.65">Supabase 控制台 → Edge Functions → Deploy new function (如命名为 <code>ai-proxy</code>) → 粘贴代码并关闭 <strong>Enforce JWT Verification</strong> → 把地址 <code>https://项目ID.supabase.co/functions/v1/ai-proxy</code> 填进「① 中转通道」。</div>'
+        + '  <pre id="aic_code_sb" style="max-height:150px;overflow:auto;background:#0f172a;color:#e2e8f0;padding:8px;border-radius:6px;font-size:11px;white-space:pre-wrap">点击上方按钮复制或查看项目根目录 supabase_ai_proxy.ts</pre>'
+        + '</div>'
+        + '<div class="aic-box">'
+        + '  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">'
+        + '    <strong>2) Cloudflare Worker 通用代理 (worker_zhipu.js)</strong>'
+        + '    <button type="button" class="aic-btn p" id="aic_cp_cf">📋 复制代码</button>'
+        + '  </div>'
+        + '  <div style="font-size:12px;color:#475569;margin:5px 0;line-height:1.65">Cloudflare → Workers &amp; Pages → Create Worker → Edit code 粘贴 → Deploy → 把 <code>https://xxx.workers.dev</code> 填进「① 中转通道」。</div>'
+        + '  <pre id="aic_code_cf" style="max-height:150px;overflow:auto;background:#0f172a;color:#e2e8f0;padding:8px;border-radius:6px;font-size:11px;white-space:pre-wrap">点击上方按钮复制或查看项目根目录 worker_zhipu.js</pre>'
+        + '</div>';
+      loadFileTextInto("./supabase_ai_proxy.ts", el(root, "aic_code_sb"));
+      loadFileTextInto("./worker_zhipu.js", el(root, "aic_code_cf"));
+    }
+
+    bindCenterEvents(root);
+  }
+
+  var _fileTxtCache = {};
+  function loadFileTextInto(url, preEl) {
+    if (!preEl) return;
+    if (_fileTxtCache[url]) { preEl.textContent = _fileTxtCache[url]; return; }
+    fetch(url + "?t=" + Date.now()).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+      if (t) { _fileTxtCache[url] = t; preEl.textContent = t; }
+    }).catch(function () {});
+  }
+
+  function copyFromPre(preEl, okMsg) {
+    var txt = (preEl && preEl.textContent) || "";
+    if (!txt || txt.length < 40) return alert("未能自动读取本地脚本，请在项目根目录手动打开对应文件复制");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toastSafe(okMsg); }).catch(function () { fallbackCopy(txt, okMsg); });
+    } else fallbackCopy(txt, okMsg);
+  }
+  function fallbackCopy(txt, okMsg) {
+    var ta = document.createElement("textarea"); ta.value = txt; ta.style.cssText = "position:fixed;left:-9999px";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toastSafe(okMsg); } catch (e) { alert("复制失败，请手动选中代码复制"); }
+    ta.remove();
+  }
+  function toastSafe(msg) {
+    if (typeof g.toast === "function") { try { g.toast(msg); return; } catch (e) {} }
+    alert(msg);
+  }
+
+  function bindCenterEvents(root) {
+    var c = cfg();
+    if (_activeTab === "chan") {
+      var gm = el(root, "aic_globalMode");
+      if (gm) gm.onchange = function () { c.globalMode = gm.value; save({ silent: false }); };
+      var fb = el(root, "aic_fallback");
+      if (fb) fb.onchange = function () { c.allowFallback = !!fb.checked; save({ silent: false }); };
+      ["supabase", "supabaseKey", "cf", "local"].forEach(function (k) {
+        var inp = el(root, "aic_ch_" + k);
+        if (inp) inp.oninput = function () { c.channels[k] = trim(inp.value); save({ silent: true }); };
+      });
+      ["supabase", "cf", "local"].forEach(function (id) {
+        var pb = el(root, "aic_probe_btn_" + id);
+        if (pb) pb.onclick = function () { save({ silent: true }); probeChannelUrl(id, root); };
+      });
+    }
+    if (_activeTab === "prov") {
+      Object.keys(PROVIDERS).forEach(function (pid) {
+        var ki = el(root, "aic_pk_" + pid), ri = el(root, "aic_pr_" + pid), bi = el(root, "aic_pb_" + pid);
+        if (ki) ki.oninput = function () { c.providers[pid].key = trim(ki.value); save({ silent: true }); };
+        if (ri) ri.onchange = function () { c.providers[pid].route = ri.value; save({ silent: false }); };
+        if (bi) bi.oninput = function () { c.providers[pid].base = trim(bi.value); save({ silent: true }); };
+      });
+      root.querySelectorAll("[data-eye]").forEach(function (b) {
+        b.onclick = function () {
+          var inp = el(root, "aic_pk_" + b.getAttribute("data-eye"));
+          if (!inp) return;
+          var show = inp.type === "password";
+          inp.type = show ? "text" : "password";
+          b.textContent = show ? "🙈 隐藏" : "👁️ 显示";
+        };
+      });
+      root.querySelectorAll("[data-ptest]").forEach(function (b) {
+        b.onclick = function () { save({ silent: true }); testProvider(b.getAttribute("data-ptest"), root); };
+      });
+    }
+    if (_activeTab === "role") {
+      Object.keys(ROLES).forEach(function (rid) {
+        var sel = el(root, "aic_rmsel_" + rid), inp = el(root, "aic_rm_" + rid), st = el(root, "aic_rstat_" + rid);
+        function upd() { if (st) st.innerHTML = "实际路线：" + routeBadgeHtml(rid); }
+        if (sel) sel.onchange = function () {
+          if (sel.value === "__custom__") { if (inp) inp.focus(); return; }
+          c.roles[rid] = sel.value;
+          if (inp) inp.value = sel.value;
+          save({ silent: false }); upd();
+        };
+        if (inp) inp.oninput = function () {
+          var v = trim(inp.value);
+          if (v) { c.roles[rid] = v; save({ silent: true }); upd(); }
+        };
+      });
+      root.querySelectorAll("[data-rtest]").forEach(function (b) {
+        b.onclick = function () {
+          var rid = b.getAttribute("data-rtest"), box = el(root, "aic_rtest_" + rid);
+          if (box) box.innerHTML = '<span style="color:#0369a1">⏳ 测试中…</span>';
+          save({ silent: true });
+          test(rid).then(function (r) {
+            if (!box) return;
+            if (r.ok) box.innerHTML = '<span style="color:#15803d">✅ 通！' + r.ms + ' ms ｜ 路线：' + esc(r.via) + '</span>';
+            else box.innerHTML = '<span style="color:#b91c1c">❌ ' + esc(r.msg) + (r.hint ? '<br><span style="color:#64748b">💡 ' + esc(r.hint) + '</span>' : '') + '</span>';
+          });
+        };
+      });
+    }
+    if (_activeTab === "guide") {
+      var cb1 = el(root, "aic_cp_sb"), cb2 = el(root, "aic_cp_cf");
+      if (cb1) cb1.onclick = function () { copyFromPre(el(root, "aic_code_sb"), "✅ 已复制 supabase_ai_proxy.ts"); };
+      if (cb2) cb2.onclick = function () { copyFromPre(el(root, "aic_code_cf"), "✅ 已复制 worker_zhipu.js"); };
+    }
+  }
+
+  function openCenter(tab) {
+    injectCenterCss();
+    if (tab) _activeTab = tab;
+    var m = document.getElementById("aiCenterM");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "aiCenterM";
+      m.className = "hidden";
+      m.innerHTML = ''
+        + '<div class="aic-md">'
+        + '  <div class="aic-hd">'
+        + '    <h3>🔑 AI 配置中心（通道独立 · 按供应商分流 · 按页面选模型）</h3>'
+        + '    <button type="button" class="aic-cls" id="aicCloseBtn">✕</button>'
+        + '  </div>'
+        + '  <div class="aic-tabs">'
+        + '    <button type="button" class="aic-tab" id="aicTab_chan" data-tab="chan">① 中转通道</button>'
+        + '    <button type="button" class="aic-tab" id="aicTab_prov" data-tab="prov">② 供应商与密钥</button>'
+        + '    <button type="button" class="aic-tab" id="aicTab_role" data-tab="role">③ 页面模型分配</button>'
+        + '    <button type="button" class="aic-tab" id="aicTab_guide" data-tab="guide">📖 代理部署指引</button>'
+        + '  </div>'
+        + '  <div class="aic-bd" id="aicBody"></div>'
+        + '  <div class="aic-ft">'
+        + '    <span style="font-size:11.5px;color:#64748b">配置全站共用，已支持 AES 云同步</span>'
+        + '    <div style="display:flex;gap:7px">'
+        + '      <button type="button" class="aic-btn" id="aicCancelBtn">关闭</button>'
+        + '      <button type="button" class="aic-btn p" id="aicSaveBtn">💾 保存并同步云端</button>'
+        + '    </div>'
+        + '  </div>'
+        + '</div>';
+      document.body.appendChild(m);
+      m.addEventListener("click", function (e) { if (e.target === m) closeCenter(); });
+      el(m, "aicCloseBtn").onclick = closeCenter;
+      el(m, "aicCancelBtn").onclick = closeCenter;
+      el(m, "aicSaveBtn").onclick = function () {
+        save({ silent: false });
+        try { if (typeof g.autoP === "function") g.autoP(); } catch (e) {}
+        closeCenter();
+        toastSafe("✅ AI 配置已保存（全站即时生效）");
+      };
+      m.querySelectorAll("[data-tab]").forEach(function (b) {
+        b.onclick = function () {
+          save({ silent: true });
+          _activeTab = b.getAttribute("data-tab");
+          renderCenterBody(m);
+        };
+      });
+    }
+    m.classList.remove("hidden");
+    renderCenterBody(m);
+  }
+
+  function closeCenter() {
+    var m = document.getElementById("aiCenterM");
+    if (m) m.classList.add("hidden");
+  }
+
+  /* ============================ 兼容旧 panelHtml / bindPanel ============================ */
+  function panelHtml() {
+    return '<div class="cbx" style="border-color:#0284c7;background:#f0f9ff">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">'
+      + '<strong>🔑 AI 配置已升级为独立三层配置中心</strong>'
+      + '<button type="button" class="btn a" onclick="AIRouter.openCenter(\'chan\')">⚙️ 打开配置中心</button>'
+      + '</div>'
+      + '<div id="air_stat" style="font-size:12px;line-height:1.8">' + statusHtml() + '</div>'
+      + '</div>';
+  }
+  function statusHtml() {
+    var rows = Object.keys(ROLES).map(function (rid) {
+      return esc(ROLES[rid].name) + "：" + routeBadgeHtml(rid);
+    });
+    return rows.join("<br>");
+  }
+  function el(root, id) {
+    if (!root) return null;
+    if (root.getElementById) return root.getElementById(id);
+    return root.querySelector ? root.querySelector("#" + id) : null;
+  }
+  function refreshPanel(root) {
+    var box = el(root || document, "air_stat");
+    if (box) box.innerHTML = statusHtml();
+  }
+  function bindPanel(root) { refreshPanel(root); }
+
+  /* ============================ 存取快捷方法 ============================ */
+  function setChannel(id, url) {
+    if (id === "supabase" || id === "supabaseKey" || id === "cf" || id === "local") {
+      cfg().channels[id] = trim(url); save({ silent: true });
+    }
+    return cfg();
+  }
+  function channelUrl(id) { return trim(cfg().channels[id]); }
+
+  function setKey(pid, k) {
+    if (PROVIDERS[pid]) { cfg().providers[pid].key = trim(k); save({ silent: true }); }
+    return cfg();
+  }
+  function keyOf(pid) {
+    var p = cfg().providers[pid];
+    return p ? trim(p.key) : "";
+  }
+
+  function setRoleModel(rid, mid) {
+    var r = normRole(rid);
+    cfg().roles[r] = trim(mid) || ROLES[r].def;
+    save({ silent: true });
+    return cfg();
+  }
+  function roleModel(rid) { return resolve(rid).model; }
+
+  function methodUseOwn() { return !!cfg().method.useOwn; }
+  function setMethodUseOwn(b) { cfg().method.useOwn = !!b; save({ silent: true }); return cfg().method.useOwn; }
+  function on(fn) { if (typeof fn === "function") _listeners.push(fn); }
+
   var API = {
     version: VER,
-    /* 四层数据（只读参考） */
     CHANNELS: CHANNELS, PROVIDERS: PROVIDERS, MODELS: MODELS, ROLES: ROLES,
-    /* 配置 */
-    config: cfg, save: save, migrate: migrate, rollback: rollback,
+    config: cfg, save: save, migrate: migrate,
+    exportSyncData: exportSyncData, importSyncData: importSyncData,
     setChannel: setChannel, channelUrl: channelUrl,
     setKey: setKey, keyOf: keyOf,
     setRoleModel: setRoleModel, roleModel: roleModel,
     methodUseOwn: methodUseOwn, setMethodUseOwn: setMethodUseOwn,
-    /* 解析与状态 */
     resolve: resolve, modelOf: modelOf, statusText: statusText, statusHtml: statusHtml,
-    chainOf: chainOf, proxyUrl: applyProxy,
+    routeBadgeHtml: routeBadgeHtml, chainOf: chainOf, proxyUrl: applyProxy,
     legacyUiCfg: legacyUiCfg, applyLegacyCfg: applyLegacyCfg,
     keyIdForLegacy: guessProvByLegacy, guessProv: guessProv,
-    /* 面板 */
     panelHtml: panelHtml, bindPanel: bindPanel, refreshPanel: refreshPanel,
     modelOptionsHtml: modelOptionsHtml,
-    /* 请求 */
-    call: call, callRaw: callRaw, test: test, probeChannel: probeChannel,
-    /* 迁移快照 */
+    openCenter: openCenter, closeCenter: closeCenter,
+    call: call, callRaw: callRaw, test: test, probeChannelUrl: probeChannelUrl,
     snapshot: function () { return cfg().snapshots; },
     on: on
   };
 
   g.AIRouter = API;
-
-  /* 启动即尝试迁移（幂等；旧配置原样保留，随时可回滚） */
   try { migrate(); } catch (e) { }
 })(typeof window !== "undefined" ? window : self);
