@@ -1,6 +1,14 @@
 /* ai_chat.js - AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
 
 const VERSION_LOGS=[
+  {v:"V16.33",d:"2026-12-31",items:[
+    "修掉手机端「Supabase 拉取失败：getAiSyncOpt is not defined」：ai_chat.js 不再裸调 ai_core.js 的顶层函数，改走 sopAiSyncOpt() 安全取值，函数缺失时按默认值（同步开启、无 PIN）处理，行为与原来一致，也不会再抛 ReferenceError 打断整条云同步链",
+    "同类跨文件裸调用一并加固：被包装的 rWs / mkBundle / applyBundle / openCl、AI 配置读取 getActiveAiCfg、图片预处理 prepImgForAi 都先判存在再用，缺模块时退化为最小可用行为",
+    "新增启动版本一致性自检：页面加载后点名检查 getAiSyncOpt / AIRouter / ensureDB / initDB 等关键入口，缺失时页面顶部给中文提示「部分脚本版本不一致，请下拉刷新；仍不行就清除本站数据后重开」，不抛英文报错、不挡操作、可手动关闭",
+    "Service Worker 更新可靠性提升：HTML 文档网络优先（绕开 HTTP 缓存）失败回退缓存，JS / CSS 先给缓存同时后台更新，装好即 skipWaiting 并在 activate 时 clients.claim 接管已开页面；页面收到 controllerchange 自动刷新一次（同版本仅一次，不循环），尽量不出现新旧文件混搭",
+    "sw.js 注册改用 updateViaCache:\"none\"，浏览器每次都真正向服务器确认 sw.js 是否更新；mao_kb.json 与分片请求不进 SW 缓存",
+    "版本号升到 16.33，三页 manifest / 脚本引用同步；打包同时给出全量包与仅含改动文件的增量包"
+  ]},
   {v:"V16.32",d:"2026-12-31",items:[
     "应用图标换成「造」字纸卷图：原图是深蓝圆角方块 + 米白「造」字与纸带，外围带白底和投影，不能直接当图标用",
     "自动探测原图方块边界（147,147 到 876,876，边长 730）与圆角半径（约 155px，按左上角圆弧逐行拟合），不靠目测硬裁；底色取方块内部出现最多的深蓝 #111F39",
@@ -122,6 +130,23 @@ function saveChatToMem(idx){
   if(typeof quickSaveMem==="function") quickSaveMem(m.qRef||"AI顾问建议","AI顾问笔记",txt);
 }
 
+/* ============ V16.33 跨文件函数安全取值 ============
+   getAiSyncOpt 定义在 ai_core.js 顶层，本文件却直接调用了它。
+   手机上曾出现「Supabase 拉取失败：getAiSyncOpt is not defined」——
+   旧 Service Worker 把旧 ai_core.js 缓存住，而带新 ?v= 的 ai_chat.js 从网络取了新版，
+   于是调用方找不到被调用的函数，一个 ReferenceError 就把整条云同步链打断。
+   这里统一走 sopAiSyncOpt()：函数存在就用真值，不存在按默认值处理（同步开启、无 PIN），
+   与原行为一致，也绝不会再抛 ReferenceError。 */
+function sopAiSyncOpt(){
+  try{
+    if(typeof getAiSyncOpt==="function"){
+      var o=getAiSyncOpt();
+      if(o&&typeof o==="object") return {enabled:!!o.enabled, pin:o.pin||""};
+    }
+  }catch(_){}
+  return {enabled:true, pin:""};
+}
+
 /* ============ 钩子：统一云同步 AI Key + 更多菜单 + 整页滚动切换 ============ */
 (function hookGlobalAiAndSync(){
   const origRws=window.rWs, origMk=window.mkBundle, origApply=window.applyBundle, origOpenCl=window.openCl;
@@ -130,19 +155,21 @@ function saveChatToMem(idx){
     document.documentElement.classList.toggle("in-chat",ic);
     document.body.classList.toggle("in-chat",ic);
     if(!ic) window.scrollTo(0,0);
-    return origRws();
+    /* V16.33：被包装的原函数若因新旧文件混搭而缺失，不要抛 ReferenceError */
+    return (typeof origRws==="function")?origRws():undefined;
   };
   const mm=$("moreMenu");
   if(mm&&!$("moreAiCfgBtn")){
     const b=document.createElement("button");
     b.id="moreAiCfgBtn"; b.textContent="🔑 全局AI模型与Key设置";
-    b.onclick=()=>openAiCfg();
+    b.onclick=function(){ if(typeof openAiCfg==="function") openAiCfg(); };
     mm.insertBefore(b,mm.children[1]||null);
   }
   window.mkBundle=function(sheets,src){
-    const bd=origMk(sheets,src);
-    if(getAiSyncOpt().enabled){
-      const pin=getAiSyncOpt().pin, enc=localStorage.getItem("sop_gai_cfg_enc");
+    /* V16.33：原 mkBundle 不存在时退化成最小可用结构，别让整条打包链崩掉 */
+    const bd=(typeof origMk==="function")?origMk(sheets,src):{sheets:sheets||[]};
+    if(sopAiSyncOpt().enabled){
+      const pin=sopAiSyncOpt().pin, enc=localStorage.getItem("sop_gai_cfg_enc");
       if(pin&&enc){try{bd.aiCfgEnc=JSON.parse(enc);}catch(_){}}
       else{
         const cfg=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
@@ -152,29 +179,65 @@ function saveChatToMem(idx){
     return bd;
   };
   window.applyBundle=async function(data,syncPlugins){
-    const res=await origApply(data,syncPlugins);
-    if(data&&data.__bundle&&getAiSyncOpt().enabled){
+    const res=(typeof origApply==="function")?await origApply(data,syncPlugins):undefined;
+    if(data&&data.__bundle&&sopAiSyncOpt().enabled){
       if(data.aiCfgEnc){
-        let pin=getAiSyncOpt().pin;
+        let pin=sopAiSyncOpt().pin;
         if(!pin){
           pin=prompt("检测到云端有加密的 AI Key 备份，请输入解密口令（点取消可跳过）：")||"";
           if(pin) localStorage.setItem("sop_ai_sync_pin",pin);
         }
         if(pin){
-          try{const dec=await decAiCfg(data.aiCfgEnc,pin);mergeAiCfg(dec);}
+          try{
+            if(typeof decAiCfg!=="function"||typeof mergeAiCfg!=="function") throw new Error("ai_core 未就绪");
+            const dec=await decAiCfg(data.aiCfgEnc,pin);
+            mergeAiCfg(dec);
+          }
           catch(e){toast("⚠ AI Key 解密口令有误，可在【☁️ 云同步】重设口令",1);}
         }
-      }else if(data.aiCfg) mergeAiCfg(data.aiCfg);
+      }else if(data.aiCfg&&typeof mergeAiCfg==="function") mergeAiCfg(data.aiCfg);
     }
     return res;
   };
-  window.openCl=function(){origOpenCl();renderClAiSyncBox();};
+  window.openCl=function(){
+    if(typeof origOpenCl==="function") origOpenCl();
+    if(typeof renderClAiSyncBox==="function") renderClAiSyncBox();
+  };
 })();
+
+/* V16.33：取当前 AI 配置同样做安全取值 —— ai_core.js 缺 getActiveAiCfg（旧缓存）时，
+   给一份可展示的兜底配置，页面照常渲染，不会白屏在「AI 总工」视图上 */
+function safeActiveAiCfg(){
+  try{
+    if(typeof getActiveAiCfg==="function"){
+      var c=getActiveAiCfg();
+      if(c&&typeof c==="object") return c;
+    }
+  }catch(_){}
+  return {mod:"未就绪", key:"", bucket:"ai", url:"", prov:""};
+}
+
+/* V16.33：结构解析 / 结构渲染也走安全取值 —— parseStruct 与 aiStructHtml 都定义在 ai_core.js，
+   旧缓存里没有它们时退回纯文本展示，不至于整个会话视图渲染直接崩掉 */
+function safeParseStruct(text){
+  try{
+    if(typeof parseStruct==="function"){
+      var st=parseStruct(text);
+      if(st&&typeof st==="object") return st;
+    }
+  }catch(_){}
+  return {raw:String(text==null?"":text), conclusion:"", sections:[], craft:[], production:[]};
+}
+function safeStructHtml(struct){
+  try{ if(typeof aiStructHtml==="function") return aiStructHtml(struct); }catch(_){}
+  var r=(struct&&struct.raw)?String(struct.raw):"";
+  return `<div style="white-space:pre-wrap">${esc(r)}</div>`;
+}
 
 function renderChatView(){
   document.documentElement.classList.add("in-chat");
   document.body.classList.add("in-chat");
-  const cs=ensureChat(), cur=cs.find(x=>x.id===curChatId)||cs[0], ac=getActiveAiCfg();
+  const cs=ensureChat(), cur=cs.find(x=>x.id===curChatId)||cs[0], ac=safeActiveAiCfg();
   if(chatSheetId&&!all.some(x=>x.id===chatSheetId)) chatSheetId="";
   const bindS=chatSheetId?all.find(x=>x.id===chatSheetId):null, adoptTarget=bindS||all.find(x=>x.id===actId)||null;
 
@@ -184,7 +247,7 @@ function renderChatView(){
 
   let msgHtml=cur.msgs.length?cur.msgs.map((m,i)=>{
     if(m.role==="user") return `<div class="cmsg-row user"><div class="cmsg-meta">👨‍🔧 我${m.sheetTitle?` · 📎${esc(m.sheetTitle)}`:""}${m.imgCount?` · 📷${m.imgCount}`:""}</div><div class="cmsg user"><div>${esc(m.text)}</div>${(m.imgs&&m.imgs.length)?`<div class="cmsg-imgs">${m.imgs.map(u=>`<img src="${u}" />`).join("")}</div>`:""}</div></div>`;
-    const body=m.struct?`${aiStructHtml(m.struct)}<span class="ai-tag">· 已结构化${m.ms?` · ${(m.ms/1000).toFixed(1)}s`:""}</span>`:`<div style="white-space:pre-wrap">${esc(m.text)}</div>`;
+    const body=m.struct?`${safeStructHtml(m.struct)}<span class="ai-tag">· 已结构化${m.ms?` · ${(m.ms/1000).toFixed(1)}s`:""}</span>`:`<div style="white-space:pre-wrap">${esc(m.text)}</div>`;
     return `<div class="cmsg-row ai"><div class="cmsg-meta">🤖 AI 总工</div><div class="cmsg ai">${body}<div class="cmsg-act"><button class="btn" style="padding:3px 7px" onclick="copyChatMsg(${i})">📋 复制</button><button class="btn pu" style="padding:3px 7px" onclick="saveChatToMem(${i})">🧠 存记忆</button>${m.adopted?`<span class="bok">✅ 已写入《${esc(m.adoptedTo)}》</span>`:(m.dismissed?"":`${adoptTarget?`<button class="btn pm" style="padding:3px 7px" onclick="adoptChat(${i})">✅ 写入《${esc(adoptTarget.title)}》</button>`:""}<button class="btn" style="padding:3px 7px" onclick="dismissChat(${i})">🙈</button>`)}</div></div></div>`;
   }).join(""):`<div style="text-align:center;padding:28px 14px;color:#64748b"><h3 style="color:var(--p);margin-bottom:6px">💬 AI 造纸工艺顾问</h3><p style="font-size:12.5px;line-height:1.7">可选中上方工艺单提问，点 <strong>⚙️ 选项</strong> 切换全局模型（支持 Gemini / ChatGPT / Meta Muse / 国内接口）或开启上下文。</p></div>`;
 
@@ -205,7 +268,7 @@ function renderChatView(){
           <select class="chat-sess-sel" onchange="selChatSess(this.value)">${sessOpts}</select>
           <button class="btn a" style="padding:4px 8px" onclick="newChatSess()" title="新建对话">+新</button>
           <button class="btn" style="padding:4px 8px" onclick="togChatOpt()">⚙️ 选项</button>
-          <button class="btn p" id="chatAiModBtn" style="padding:4px 8px;font-size:11.5px" onclick="openAiCfg()">🤖 ${esc(ac.mod)}${ac.key?"":" (未填Key)"}</button>
+          <button class="btn p" id="chatAiModBtn" style="padding:4px 8px;font-size:11.5px" onclick="typeof openAiCfg==='function'&&openAiCfg()">🤖 ${esc(ac.mod)}${ac.key?"":" (未填Key)"}</button>
         </div>
         <div class="chat-top-grp grow">
           <select class="chat-sheet-sel" onchange="onChatSheetChange(this.value)">${sheetOpts}</select>
@@ -240,11 +303,12 @@ function renderChatView(){
 async function sendChat(){
   if(chatBusy)return;
   const q=$("chatInput").value.trim(); if(!q&&!chatImgs.length)return toast("请输入问题或附图",1);
-  const {key,bucket}=getActiveAiCfg();
-  if(!key){openAiCfg();return alert(`请先配置 ${bucket} 的 API Key！`);}
+  const {key,bucket}=safeActiveAiCfg();
+  if(!key){if(typeof openAiCfg==="function") openAiCfg();return alert(`请先配置 ${bucket} 的 API Key！`);}
   const cs=ensureChat(), cur=cs.find(x=>x.id===curChatId)||cs[0], s=chatSheetId?all.find(x=>x.id===chatSheetId):null;
   if(cur.msgs.length===0&&q) cur.title=q.slice(0,14);
-  const thumbs=await Promise.all(chatImgs.slice(0,3).map(u=>prepImgForAi(u,480,0.7)));
+  /* V16.33：prepImgForAi 缺失时退回原图地址，不整段失败 */
+  const thumbs=await Promise.all(chatImgs.slice(0,3).map(u=>(typeof prepImgForAi==="function")?prepImgForAi(u,480,0.7):u));
   cur.msgs.push({role:"user",text:q||"（分析附图）",sheetTitle:s?.title||"",imgCount:chatImgs.length,imgs:thumbs});
   cur.updatedAt=Date.now(); svChats(cs); chatBusy=true; rWs();
 
@@ -265,7 +329,7 @@ async function sendChat(){
 【要求】1 禁止 markdown、星号、井号与列表连字符；2 无依据的表格项可留空数组；3 只输出纯 JSON。${ctxStr}${histCtx}\n【本次问题】：${q}`;
     const ans=await callGai(prompt,chatImgs,{role:"ledger",expectJson:true,think:"LOW"});
     chatImgs=[];
-    const st=parseStruct(ans);
+    const st=safeParseStruct(ans);
     cur.msgs.push({role:"ai",text:st.conclusion||cleanTxt(st.raw).slice(0,300),struct:st,qRef:q.slice(0,18),ms:Date.now()-t0});
     cur.updatedAt=Date.now(); svChats(cs); autoP();
   }catch(e){
@@ -276,7 +340,7 @@ async function sendChat(){
 async function adoptChat(idx){
   const cs=ensureChat(), cur=cs.find(x=>x.id===curChatId)||cs[0], s=(chatSheetId?all.find(x=>x.id===chatSheetId):null)||all.find(x=>x.id===actId), m=cur.msgs[idx];
   if(!s||!m)return;
-  const tm=nowStr(), st=m.struct||parseStruct(m.text);
+  const tm=nowStr(), st=m.struct||safeParseStruct(m.text);
   const secs=(st.sections&&st.sections.length)?st.sections:[{type:"field",title:m.qRef||"工艺建议",items:cleanTxt(m.text).split("\n")}];
   const cards=secs.map(c=>({type:c.type||"field",title:`💬 AI顾问：${cleanTxt(c.title)||m.qRef||"工艺建议"}`,createdAt:tm,items:(c.items||[]).map(x=>cleanTxt(x)).filter(Boolean)}));
   if(st.conclusion) cards.unshift({type:"field",title:`💬 AI顾问结论：${m.qRef||"本次提问"}`,createdAt:tm,items:[cleanTxt(st.conclusion)]});

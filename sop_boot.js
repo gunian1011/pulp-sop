@@ -615,7 +615,93 @@
     if (!("serviceWorker" in navigator)) return;
     if (location.protocol === "file:") return; /* 本地双击打开 file:// 不支持 SW，直接跳过 */
     try {
-      navigator.serviceWorker.register("./sw.js?v=" + VERSION, { scope: "./" }).catch(function () {});
+      /* V16.33：
+         ── updateViaCache:"none" 让浏览器每次都真的去问服务器要 sw.js，
+            不再拿 HTTP 缓存里的旧 sw.js，减少「新页面配旧缓存」的新旧混搭
+         ── 新 SW 装好后由 sw.js 自己 skipWaiting + clients.claim 立刻接管 */
+      navigator.serviceWorker.register("./sw.js?v=" + VERSION, { scope: "./", updateViaCache: "none" })
+        .catch(function () {});
+      /* 控制权换人 = 缓存已经换成新版本，这一页跑的脚本可能还是旧的，
+         自动刷新一次拿齐新文件；同一版本只刷一次，绝不循环 */
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        try {
+          if (sessionStorage.getItem(SW_RELOAD_KEY) === VERSION) return;
+          var ae = document.activeElement;
+          if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(String(ae.tagName || ""))) return; /* 正在填表就别打断 */
+          sessionStorage.setItem(SW_RELOAD_KEY, VERSION);
+          location.reload();
+        } catch (e) {}
+      });
+    } catch (e) {}
+  }
+
+  /* ================= 5.1 启动版本一致性自检（V16.33） =================
+     Service Worker 更新时最容易出现的不是「全旧」，而是「半新半旧」：
+     调用方（如 ai_chat.js）是新的，被它调用的函数（如 ai_core.js 的 getAiSyncOpt）还是旧的，
+     于是抛英文 ReferenceError，把整条云同步链打断。
+     这里在页面加载完后点名检查关键全局入口，缺了就顶部给一句中文提示，
+     不抛英文错、不挡任何操作（提示条自己可关闭，其余按钮照常可点）。 */
+  var SW_RELOAD_KEY = "sop_sw_reload_at"; /* 记录「已经因为换 SW 自动刷新过」的版本号 */
+
+  /* 每项：need = 依赖哪个脚本（本页没引就不查），label = 中文名，alive = 存活判断 */
+  var SOP_ENTRY = [
+    { need: "ai_core.js",   label: "AI 同步开关 getAiSyncOpt", alive: function () { return typeof getAiSyncOpt === "function"; } },
+    { need: "ai_router.js", label: "AI 总控 AIRouter",          alive: function () { return typeof AIRouter !== "undefined" && !!AIRouter; } },
+    { need: "app.js",       label: "本地库 ensureDB",           alive: function () { return typeof ensureDB === "function"; } },
+    { need: "app.js",       label: "本地库 initDB",             alive: function () { return typeof initDB === "function"; } }
+  ];
+
+  /* 本页是否引用了某个脚本（?v= 参数不影响判断） */
+  function hasScript(name) {
+    try {
+      var ss = document.getElementsByTagName("script");
+      for (var i = 0; i < ss.length; i++) {
+        if (String(ss[i].getAttribute("src") || "").indexOf(name) >= 0) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  /* 顶部中文提示条：只在确实缺入口时出现，可手动关掉 */
+  function showVerWarn(miss) {
+    try {
+      if (document.getElementById("sopVerWarn")) return;
+      var bar = document.createElement("div");
+      bar.id = "sopVerWarn";
+      bar.setAttribute("style",
+        "position:fixed;left:0;right:0;top:0;z-index:99998;background:#b45309;color:#fff;"
+        + "font:12.5px/1.55 inherit;padding:8px 36px 8px 12px;text-align:left;"
+        + "box-shadow:0 2px 10px rgba(15,23,42,.28)");
+      bar.appendChild(document.createTextNode("⚠ 部分脚本版本不一致，请下拉刷新；仍不行就清除本站数据后重开"));
+      if (miss.length) {
+        var sp = document.createElement("span");
+        sp.setAttribute("style", "opacity:.85");
+        sp.textContent = "（缺：" + miss.join("、") + "）";
+        bar.appendChild(sp);
+      }
+      var x = document.createElement("button");
+      x.type = "button";
+      x.textContent = "✕";
+      x.setAttribute("style",
+        "position:absolute;right:6px;top:6px;width:24px;height:24px;border:none;border-radius:6px;"
+        + "background:rgba(255,255,255,.2);color:#fff;font-size:13px;line-height:1;cursor:pointer");
+      x.onclick = function () { if (bar.parentNode) bar.parentNode.removeChild(bar); };
+      bar.appendChild(x);
+      document.body.appendChild(bar);
+    } catch (e) {}
+  }
+
+  function checkScriptVersion() {
+    try {
+      var miss = [];
+      for (var i = 0; i < SOP_ENTRY.length; i++) {
+        var it = SOP_ENTRY[i];
+        if (!hasScript(it.need)) continue;   /* 本页根本没引这个脚本，就不是它的问题 */
+        var ok = false;
+        try { ok = !!it.alive(); } catch (e) { ok = false; }
+        if (!ok) miss.push(it.label);
+      }
+      if (miss.length) showVerWarn(miss);
     } catch (e) {}
   }
 
@@ -625,6 +711,10 @@
     mountFooter();
     watchAutofill();
     registerSW();
+    /* 等本轮同步脚本都执行完再点名，避免抢在 app.js / ai_core.js 之前误报 */
+    try { setTimeout(checkScriptVersion, 600); } catch (e) {}
+    if (document.readyState === "complete") setTimeout(checkScriptVersion, 800);
+    else window.addEventListener("load", function () { setTimeout(checkScriptVersion, 300); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
