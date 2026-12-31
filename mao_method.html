@@ -612,6 +612,51 @@ function ledgerAiCfg() {
   return { prov: prov, mod: mod, ep: ep, key: key, name: mod || prov || "未配置" };
 }
 
+/* ================= V16.27：代理体检 & 非 JSON 响应诊断 ================= */
+function describeBadBody(raw) {
+  const txt = String(raw || "").replace(/\s+/g, " ").trim().slice(0, 80);
+  const px = pxFor(endpoint().url);
+  const head = "代理返回的内容不是 AI 接口数据（原始内容：" + (txt || "空") + "）";
+  if (/supabase/i.test(txt)) {
+    return head + " —— 你填的代理是 Supabase 项目地址，它只会回一句纯文本，不能当 AI 中转。"
+      + "请把产品包里的 worker_zhipu.js 部署到 Cloudflare Workers，再把 Worker 根地址（形如 https://xxx.workers.dev）填进台账「AI 配置 → 通用代理」。"
+      + (px ? "当前代理：" + px : "");
+  }
+  if (/<html|<!doctype/i.test(txt)) return head + " —— 这是网页 HTML，通常说明代理地址指错了地方（或该路径 404）。";
+  return head + (px ? "　当前代理：" + px : "　台账里没填代理时，智谱这类接口会被浏览器跨域拦死。");
+}
+
+/* 代理体检：直接 GET 代理根地址，看它到底是不是我们那个 Worker */
+async function probeProxy() {
+  const ep = endpoint().url;
+  const px = pxFor(ep);
+  if (!px) {
+    return { ok: false, msg: "台账「AI 配置」里没有填通用代理。智谱 open.bigmodel.cn 不返回跨域放行头，浏览器直连必定失败，必须有一个中转。" };
+  }
+  const base = String(px).split("?")[0].replace(/\/+$/, "");
+  try {
+    const r = await fetch(base + "/?probe=" + Date.now(), { method: "GET" });
+    const txt = await r.text();
+    let j = null;
+    try { j = JSON.parse(txt); } catch (e) { j = null; }
+    if (j && j.worker) {
+      const allow = Array.isArray(j.allow) ? j.allow : [];
+      const hasZp = allow.some(function (d) { return /bigmodel/i.test(String(d)); });
+      return {
+        ok: hasZp,
+        msg: "Worker 可访问：" + j.worker + " " + (j.version || "") +
+          "，白名单 " + allow.length + " 个域名" + (hasZp ? "（含 bigmodel.cn ✓）" : "（⚠ 不含 bigmodel.cn，智谱请求会被 worker 拒掉，需要更新 worker 代码）")
+      };
+    }
+    if (/supabase/i.test(txt)) {
+      return { ok: false, msg: "这个地址是 Supabase，不是 AI 中转（它回的是：" + txt.replace(/\s+/g, " ").slice(0, 40) + "）。请改用 Cloudflare Worker 地址。" };
+    }
+    return { ok: false, msg: "代理返回的不是 Worker 自检数据（" + txt.replace(/\s+/g, " ").slice(0, 60) + "）。多半地址填错或 Worker 没部署成功。" };
+  } catch (e) {
+    return { ok: false, msg: "连不上代理：" + (e && e.message ? e.message : e) + "。检查地址是否写错、Worker 是否已部署、网络是否拦截。" };
+  }
+}
+
 /* ================= 调模型（流式） ================= */
 function endpoint() {
   /* 台账配了就用台账的，完全没配才回退本页旧设置 */
@@ -668,7 +713,13 @@ async function callLLM({ messages, onDelta, signal, max_tokens = 2400, temperatu
   }
   const ct = resp.headers.get("content-type") || "";
   if (!ct.includes("event-stream")) {
-    const j = await resp.json();
+    /* V16.27：先读文本再自己解析。代理地址填错（例如填成 Supabase 项目地址）时，
+       对方会回一句纯文本「OK - Supabase…」，直接 resp.json() 只会抛
+       Unexpected token 'O'，看不出真正原因，这里换成能看懂的说明。 */
+    const rawText = await resp.text();
+    let j;
+    try { j = JSON.parse(rawText); }
+    catch (e) { throw new Error(describeBadBody(rawText)); }
     const t = j.choices?.[0]?.message?.content || "";
     if (onDelta) onDelta(t);
     return t;
@@ -1309,6 +1360,7 @@ function viewSettings() {
 
       <div class="setrow">
         <button class="btn" id="test">测试一次</button>
+        <button class="mini" id="proxytest" style="margin-left:10px">检测代理</button>
         <div id="testout" style="font-size:13.5px;margin-top:12px;line-height:1.8"></div>
       </div>
 
@@ -1360,6 +1412,16 @@ function bindSettings() {
   };
   const rs = $("#resetkey");
   if (rs) rs.onclick = () => { if (confirm("删掉已保存的 Key？")) { try { localStorage.removeItem(LS_SEAL); } catch { } memoryKey = ""; render(); } };
+
+  const pt = $("#proxytest");
+  if (pt) pt.onclick = async () => {
+    const out = $("#testout");
+    const px = pxFor(endpoint().url);
+    out.innerHTML = `<span style="color:#8c8477">正在检查代理 ${esc(px || "（未配置）")} …</span>`;
+    const r = await probeProxy();
+    out.innerHTML = `<span style="color:${r.ok ? "#2e7d4f" : "var(--accent)"}">${r.ok ? "● 代理可用" : "✕ 代理有问题"}</span><br>
+      <span style="color:var(--ink2)">${esc(r.msg)}</span>`;
+  };
 
   const tb = $("#test");
   if (tb) tb.onclick = async () => {
@@ -1516,16 +1578,25 @@ function render() {
   $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.view === state.view));
   const gb = $("#gbtn");
   if (gb) {
-    const p = P(CFG.provider);
-    const mdl = CFG.model || p.model || "未填";
-    /* V16.24：角标带上通道（通用代理 / 智谱专用代理 / 直连），一眼能看出走哪条路 */
-    const _ep = CFG.base || p.base;
-    const _px = pxFor(_ep);
-    const _via = _px ? (isZpHost(_ep) && _px === readLedgerPx().zhipu ? " · 智谱代理" : " · 代理") : " · 直连";
-    gb.textContent = memoryKey ? `已解锁 · ${p.name.replace(/\s.*/, "")} · ${mdl}${_via}`
-      : CFG.proxy ? `本机服务 · ${p.name.replace(/\s.*/, "")}`
-      : hasSeal() ? "Key 已加密 · 待解锁" : "模型 · 未配置";
-    gb.classList.toggle("live", !!memoryKey || CFG.proxy);
+    /* V16.27：角标先说清「实际在用哪套配置」——
+       台账配了就直接显示台账，避免看到本页旧设置（已解锁 · 智谱 …）误以为没接管 */
+    const L = ledgerAiCfg();
+    if (L.ep) {
+      const _px = pxFor(L.ep);
+      const _via = _px ? (isZpHost(L.ep) && _px === readLedgerPx().zhipu ? " · 智谱代理" : " · 代理") : " · 直连";
+      gb.textContent = `台账 · ${L.mod || "未填模型"}${L.key ? "" : " · 缺 Key"}${_via}`;
+      gb.classList.toggle("live", !!L.key);
+    } else {
+      const p = P(CFG.provider);
+      const mdl = CFG.model || p.model || "未填";
+      const _ep = CFG.base || p.base;
+      const _px = pxFor(_ep);
+      const _via = _px ? (isZpHost(_ep) && _px === readLedgerPx().zhipu ? " · 智谱代理" : " · 代理") : " · 直连";
+      gb.textContent = memoryKey ? `本页 · ${p.name.replace(/\s.*/, "")} · ${mdl}${_via}`
+        : CFG.proxy ? `本机服务 · ${p.name.replace(/\s.*/, "")}`
+        : hasSeal() ? "Key 已加密 · 待解锁" : "模型 · 未配置";
+      gb.classList.toggle("live", !!memoryKey || CFG.proxy);
+    }
   }
   const app = $("#app");
   /* 就绪保护：知识库没到位时，除「设置」外的视图统一显示加载中/失败面板，

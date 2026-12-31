@@ -588,7 +588,21 @@ function probeOne(ep,label){
     const t0=Date.now();
     const ctl=new AbortController(), tm=setTimeout(function(){try{ctl.abort();}catch(e){}},9000);
     fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"glm-4.7-flash",messages:[{role:"user",content:"ping"}],max_tokens:1}),signal:ctl.signal})
-      .then(function(r){clearTimeout(tm);return r.text().then(function(t){resolve({ok:true,ms:Date.now()-t0,status:r.status,snippet:String(t||"").slice(0,140),ep:ep,label:label});}).catch(function(){resolve({ok:true,ms:Date.now()-t0,status:r.status,snippet:"",ep:ep,label:label});});})
+      .then(function(r){clearTimeout(tm);return r.text().then(function(t){
+        /* V16.27：以前只要「能拿到响应」就算通过，于是把 Supabase 项目地址填成代理也会显示 ✅ 可达，
+           实际调用却报 Unexpected token 'O'（它回的是纯文本 OK - Supabase…）。现在按内容判断。 */
+        const raw=String(t||"");
+        const sniff=raw.trim();
+        const looksJson=/^[\[{]/.test(sniff)&&/"(choices|candidates|error|message|detail|code)"/.test(sniff);
+        if(!looksJson){
+          const why=/supabase/i.test(raw)
+            ? "这个地址是 Supabase，不是 AI 中转（它回的是："+sniff.slice(0,40)+"）"
+            : (/<html|<!doctype/i.test(sniff) ? "代理返回的是网页 HTML，说明地址指错了地方" : "代理返回的不是接口数据："+sniff.slice(0,60));
+          resolve({ok:false,ms:Date.now()-t0,status:r.status,snippet:why,ep:ep,label:label,notJson:true});
+          return;
+        }
+        resolve({ok:true,ms:Date.now()-t0,status:r.status,snippet:raw.slice(0,140),ep:ep,label:label});
+      }).catch(function(){resolve({ok:true,ms:Date.now()-t0,status:r.status,snippet:"",ep:ep,label:label});});})
       .catch(function(e1){clearTimeout(tm);
         const c2=new AbortController(), t2=setTimeout(function(){try{c2.abort();}catch(e){}},6000);
         fetch(ep,{method:"OPTIONS",signal:c2.signal})
@@ -688,6 +702,10 @@ function diagAiErr(e,ctx){
     return set("net",hasProxy?"代理不可达：确认代理域名能打开；只填根域名也行":"请求没到服务端：检查网络与 Base URL（是否少 /v1）"
       ,`${E.message} —— 未收到响应${tried?"（已试 "+tried+"）":""}`);
   }
+  /* 1.5) 代理地址根本不是 AI 中转：返回纯文本（典型是 Supabase 的 "OK - Supabase…"） */
+  if(/supabase/i.test(txt)||/(is not valid JSON|Unexpected token)/i.test(txt))
+    return set("proxy",hasProxy?"去 Cloudflare Workers 部署产品包里的 worker_zhipu.js，把 Worker 根地址（https://xxx.workers.dev）填进「通用代理」；Supabase 项目地址、网盘/图床地址都不能当中转":"填一个可用的通用代理（Cloudflare Worker），智谱不带 CORS 头，浏览器直连必失败"
+      ,`${E.message} —— 代理回的不是接口数据，说明这个地址不是 AI 中转`);
   /* 2) 401：Key 过期 / 不对 / 与平台不匹配 */
   if(status===401||/身份验证失败|令牌已过期|token.*(expired|invalid)|unauthor|invalid.*api.*key|authentication/i.test(txt))
     return set("key","去平台复制新 Key 粘贴保存（智谱 Key 形如 32位.随机串）",`${E.message} —— Key 无效/过期，或与当前 Base URL 不匹配`);
