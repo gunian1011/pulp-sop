@@ -358,7 +358,7 @@ function rWs(){
 
   if(cView==="chat"){ renderChatView(); return; }
   if(!s){
-    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺云台账 V${window.APP_VERSION||"16.24"}</h2><p style="color:#64748b;margin-bottom:14px">支持拖入/导入数据包、☁️ 云端同步(Supabase/Gist · 防旧盖新)、🤖 AI识图建单、📚 知识库、🧠 双记忆本、📖 经典精读。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ai" onclick="openGai()">🤖 AI识图</button><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 云同步拉取</button><button class="btn pu" onclick="openMem()">🧠 打开记忆本</button><button class="btn te" onclick="location.href='reader.html'">📖 经典精读</button></div></div>`;
+    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺云台账 V${window.APP_VERSION||"16.25"}</h2><p style="color:#64748b;margin-bottom:14px">支持拖入/导入数据包、☁️ 云端同步(Supabase/Gist · 防旧盖新)、🤖 AI识图建单、📚 知识库、🧠 双记忆本、📖 经典精读。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ai" onclick="openGai()">🤖 AI识图</button><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 云同步拉取</button><button class="btn pu" onclick="openMem()">🧠 打开记忆本</button><button class="btn te" onclick="location.href='reader.html'">📖 经典精读</button></div></div>`;
     return;
   }
 
@@ -1328,7 +1328,15 @@ function impBakFn(e){
     html.style.removeProperty('--sop-lock-y'); locked=false; window.scrollTo(0, lockY);
   }
   function sync(){ if(need()) lock(); else unlock(); }
-  var moAttr=new MutationObserver(function(){ sync(); });
+  /* V16.25：所有 observer / 点击回调统一走 rAF 合并，同一帧内只算一次，
+     避免高频 class 变化时反复 lock/unlock 造成主线程抖动 */
+  var syncPend=false;
+  function syncSoon(){
+    if(syncPend) return; syncPend=true;
+    var r=function(){ syncPend=false; sync(); };
+    if(window.requestAnimationFrame) window.requestAnimationFrame(r); else setTimeout(r,60);
+  }
+  var moAttr=new MutationObserver(function(){ syncSoon(); });
   function watch(el){ if(!el || el.__sopW) return; el.__sopW=1; moAttr.observe(el,{attributes:true,attributeFilter:['class','style']}); }
   function watchAll(){ var ls=document.querySelectorAll('.mbk,.more-menu,#sbMask'); for(var i=0;i<ls.length;i++) watch(ls[i]); }
   watchAll();
@@ -1342,7 +1350,7 @@ function impBakFn(e){
         else if(n.querySelectorAll){ var inner=n.querySelectorAll('.mbk,.more-menu'); if(inner.length){ for(var k=0;k<inner.length;k++) watch(inner[k]); added=true; } }
       }
     }
-    if(added) sync();
+    if(added) syncSoon();
   }).observe(body,{childList:true,subtree:true});
   document.addEventListener('click',function(){ setTimeout(sync,60); },true);
   window.addEventListener('resize',function(){ if(!isPhone()) unlock(); else sync(); });
@@ -1357,7 +1365,13 @@ function impBakFn(e){
   if(window.__sopBackClose) return;
   window.__sopBackClose=1;
   var stack=[], state={}, ign=0, ignAt=0;
-  var mo=new MutationObserver(function(){ scan(); });
+  var scanPend=false;
+  function scanSoon(){
+    if(scanPend) return; scanPend=true;
+    var r=function(){ scanPend=false; scan(); };
+    if(window.requestAnimationFrame) window.requestAnimationFrame(r); else setTimeout(r,60);
+  }
+  var mo=new MutationObserver(function(){ scanSoon(); });
   function isVis(el){ return !!el && !el.classList.contains('hidden'); }
   function hasEntry(id){ for(var i=0;i<stack.length;i++) if(stack[i].id===id) return true; return false; }
   function guard(){ try{ if(!(history.state&&history.state.sopGuard)) history.pushState({sopGuard:1},''); }catch(e){} }
@@ -1396,7 +1410,7 @@ function impBakFn(e){
         else if(n.querySelectorAll){ var inn=n.querySelectorAll('.mbk'); if(inn.length){ for(var k=0;k<inn.length;k++) watch(inn[k]); added=true; } }
       }
     }
-    if(added) scan();
+    if(added) scanSoon();
   }).observe(document.body,{childList:true,subtree:true});
   window.addEventListener('popstate',function(){
     if(ign>0){ ign--; return; }

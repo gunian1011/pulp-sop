@@ -586,13 +586,26 @@
   function watchAutofill() {
     hardenAutofill();
     try {
+      /* V16.25：DOM 批量插入时（渲染台账、开弹窗）原来每插一个节点就当场全量扫一次，
+         改成先攒起来、每帧统一处理一次，避免一次渲染里成百上千次重复查询 */
+      var pend = [], queued = false;
+      function flush() {
+        queued = false;
+        var l = pend; pend = [];
+        for (var i = 0; i < l.length; i++) { try { hardenAutofill(l[i]); } catch (e) {} }
+      }
+      function push(n) {
+        if (!n || n.nodeType !== 1) return;
+        pend.push(n);
+        if (queued) return;
+        queued = true;
+        if (window.requestAnimationFrame) window.requestAnimationFrame(flush);
+        else setTimeout(flush, 60);
+      }
       new MutationObserver(function (muts) {
         for (var i = 0; i < muts.length; i++) {
           var ns = muts[i].addedNodes || [];
-          for (var j = 0; j < ns.length; j++) {
-            var n = ns[j];
-            if (n.nodeType === 1) hardenAutofill(n);
-          }
+          for (var j = 0; j < ns.length; j++) push(ns[j]);
         }
       }).observe(document.body, { childList: true, subtree: true });
     } catch (e) {}

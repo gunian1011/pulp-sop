@@ -24,7 +24,7 @@
 
 <aside class="sb" id="sb">
   <div class="sbh">
-    <div><h2>造纸工艺台账 <button class="ver-btn" id="verBtn" onclick="openVer()">V16.24 ▾</button></h2><p>AI识图 · 双记忆本 · 经典精读 · 双云备份</p></div>
+    <div><h2>造纸工艺台账 <button class="ver-btn" id="verBtn" onclick="openVer()">V16.25 ▾</button></h2><p>AI识图 · 双记忆本 · 经典精读 · 双云备份</p></div>
     <button class="sbc" onclick="togSb(0)">✕</button>
   </div>
   <div class="sbctrl"><input class="si" id="qSearch" placeholder="搜索品名、客户、定量、化工..." oninput="rSb()" /></div>
@@ -371,27 +371,72 @@
   /* 兜底：手机上偶尔会出现「侧栏内容比屏幕高、列表被压扁得几乎看不见」的布局，
      这时原来的列表内滚动没得滚，头部反而整套滚走。判断到这种情况就改由整个侧栏滚动
      （.sbh 靠 sticky 继续钉在顶部），正常布局下不加任何样式，行为保持原样 */
-  function ensureScroll() {
-    if (!sb || !MQ.matches || sb.classList.contains("col")) {
-      if (sb) sb.classList.remove("sb-selfscroll");
-      return;
-    }
+  /* V16.25 关键修复：这里原来是 new MutationObserver(ensureScroll).observe(sb,{attributes:['class']})
+     —— 观察的正是它自己会去改的那个 class。加/去 selfscroll 会改变侧栏与列表实际高度，判断条件随之
+     反向翻转，于是「加上→条件不成立→去掉→条件又成立→再加上」在微任务队列里无限往复，
+     每次还要读 scrollHeight 强制同步布局，主线程被彻底占死。
+     手机上表现就是：页面看着正常，但点哪都没反应，几秒后浏览器弹「当前页面无响应」，
+     并不是网络或数据加载慢。下面改成显式触发 + 幂等判断 + rAF 合并 + 自激熔断。 */
+  var selfScrl = false;
+  var lastFlip = 0;
+  var selfScrlLock = false;
+
+  function wantSelfScroll() {
+    if (!sb || !MQ.matches || sb.classList.contains("col")) return false;
+    if (selfScrlLock) return selfScrl;
     var taller = sb.scrollHeight - sb.clientHeight > 4;
     var squashed = !!(list && list.clientHeight < 80 && list.scrollHeight > 120);
-    sb.classList.toggle("sb-selfscroll", taller && squashed);
+    return taller && squashed;
   }
+
+  function applySelfScroll() {
+    var want = wantSelfScroll();
+    if (want === selfScrl) return;          /* 状态没变就什么都不做，天然幂等 */
+    var now = Date.now();
+    if (now - lastFlip < 800) {             /* 800ms 内反向翻转，说明是布局自激，立即熔断 */
+      selfScrlLock = true;
+      return;
+    }
+    lastFlip = now;
+    selfScrl = want;
+    if (sb) sb.classList.toggle("sb-selfscroll", want);
+  }
+
+  var esPending = false;
+  function ensureScroll() {
+    if (esPending) return;                  /* 同一帧内多次触发只跑一次 */
+    esPending = true;
+    var run = function () { esPending = false; applySelfScroll(); };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(run);
+    else setTimeout(run, 60);
+  }
+
+  function resetSelfScroll() { selfScrlLock = false; lastFlip = 0; }
 
   if (sb) {
     sb.addEventListener("scroll", ensureScroll, { passive: true });
     if (list) list.addEventListener("scroll", ensureScroll, { passive: true });
-    if (window.MutationObserver) {
-      new MutationObserver(ensureScroll).observe(sb, { attributes: true, attributeFilter: ["class"] });
-    }
   }
-  if (MQ.addEventListener) MQ.addEventListener("change", ensureScroll);
-  else if (MQ.addListener) MQ.addListener(ensureScroll);
-  window.addEventListener("resize", ensureScroll);
-  window.addEventListener("orientationchange", function () { setTimeout(ensureScroll, 260); });
+  if (MQ.addEventListener) MQ.addEventListener("change", function () { resetSelfScroll(); ensureScroll(); });
+  else if (MQ.addListener) MQ.addListener(function () { resetSelfScroll(); ensureScroll(); });
+  window.addEventListener("resize", function () { resetSelfScroll(); ensureScroll(); });
+  window.addEventListener("orientationchange", function () { resetSelfScroll(); setTimeout(ensureScroll, 260); });
+  window.addEventListener("pageshow", function () { resetSelfScroll(); ensureScroll(); });
+
+  /* 抽屉开合是本兜底唯一的真实触发源，就在点击后显式判断，不再被动观察 class */
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    while (t && t.nodeType === 1) {
+      if (t.id === "bTogSb" || t.id === "sbMask") {
+        resetSelfScroll();
+        setTimeout(ensureScroll, 220);
+        setTimeout(ensureScroll, 560);
+        return;
+      }
+      t = t.parentNode;
+    }
+  }, true);
+
   ensureScroll();
 
   /* ---- 顶部工具栏：方向感知（只接管手机端） ---- */
