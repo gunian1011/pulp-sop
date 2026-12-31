@@ -1,6 +1,21 @@
 /* ai_chat.js - AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
 
 const VERSION_LOGS=[
+  {v:"V16.29",d:"2026-12-31",items:[
+    "新增根目录 ai_router.js：全项目唯一的 AI 配置与调度模块，把「通道 / 供应商 / 模型 / 角色」四层彻底解耦，页面只声明角色和消息，中转地址与 Key 不再散落在各个页面",
+    "通道层：Cloudflare Worker（?url= 转发）为主通道，Supabase 与本机反代留空即自动跳过，直连只给允许直连的供应商；请求失败按备用通道自动重试，通道没填时给明确中文提示，不静默失败、不抛原始英文报错",
+    "智谱 open.bigmodel.cn 的跨域问题彻底收口：不支持浏览器直连的供应商一律经 Worker 的 ?url= 形式转发，不会再撞上跨域拦截",
+    "Key 改为按供应商分别存储（gemini / openai / zhipu / deepseek / qwen / kimi / siliconflow），不再一个 Key 通用兼容；旧的 sop_gai_cfg 与方法论页 mk.settings.v1 自动迁移，旧字段和已填的 Key 一个不丢，随时可回滚",
+    "台账设置页升级为唯一的「AI 总控」面板：① 通道地址 → ② 各供应商 Key → ③ 角色绑定模型（识图 / 精读 / 方法论 / 台账对话 / 扫描），阅读页与方法论页不再各自保存地址和 Key",
+    "方法论页只保留模型选择与通道状态显示：默认走统一配置（可在总控或本页直接换模型），原来那套独立 AI 配置降级为「备用选项」，开关切回后请求同样经统一通道转发，不会再去直连智谱",
+    "台账对话、经典精读、AI 扫描、方法论四处调用全部改走统一入口，分别绑定 ledger / reader / scan / image / method 角色，行为与改造前等价可用",
+    "Service Worker 离线清单补上 ./ai_router.js，版本号升到 16.29"
+  ]},
+  {v:"V16.28",d:"2026-12-31",items:[
+    "方法论页的 AI 能力拆成独立文件 mao_method_ai.js：服务商清单、旧版加密 Key 兜底、检索与提示词、台账配置接管、代理体检、AI 请求与响应解析、错误文案全部搬出，页面本身只留界面与交互",
+    "拆分后接口不变：模型 / Key / 接口地址 / 通用代理 / 智谱专用代理照旧全部由台账 sop_gai_cfg 接管，方法论页不需要单独配 Key",
+    "今后维护更省事：改 AI 逻辑只动 mao_method_ai.js，改知识库内容才动 mao_kb.js / mao_kb.json，两者互不干扰"
+  ]},
   {v:"V16.27",d:"2026-12-31",items:[
     "修好「Unexpected token 'O'，OK - Supab… 不是合法 JSON」：代理地址填成了 Supabase 项目地址，它不是 AI 中转，只会回一句纯文本；现在遇到这种返回直接说明原因和处理办法，不再抛裸 JSON 报错",
     "台账「🧪 测试通用代理」改为按响应内容判断：回的不是接口数据（纯文本 / HTML / Supabase）一律判为不可用，不再出现「测试通过但实际调用失败」",
@@ -225,7 +240,7 @@ async function sendChat(){
     const prompt=`这是造纸工业工程咨询对话。你是资深造纸制浆与抄纸工艺总工。请针对提问给出专业可落地建议，严格按下列 JSON 字段输出：
 {"title":"本次主题(<=18字)","conclusion":"一句话总体结论","sections":[{"type":"engine|linkage|control|risk|field","title":"分块标题","items":["可执行建议1","建议2"]}],"craft":[{"item":"工艺参数名","value":"建议取值","note":"依据"}],"production":[{"item":"生产数据项","value":"目标或实测值","note":"调整方向"}]}
 【要求】1 禁止 markdown、星号、井号与列表连字符；2 无依据的表格项可留空数组；3 只输出纯 JSON。${ctxStr}${histCtx}\n【本次问题】：${q}`;
-    const ans=await callGai(prompt,chatImgs,{expectJson:true,think:"LOW"});
+    const ans=await callGai(prompt,chatImgs,{role:"ledger",expectJson:true,think:"LOW"});
     chatImgs=[];
     const st=parseStruct(ans);
     cur.msgs.push({role:"ai",text:st.conclusion||cleanTxt(st.raw).slice(0,300),struct:st,qRef:q.slice(0,18),ms:Date.now()-t0});

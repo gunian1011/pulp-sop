@@ -306,7 +306,7 @@ async function prodAiBatchAnalysis(list,tm){
 3. 纯文本禁止 markdown、星号、井号与列表符号。
 4. 只输出纯 JSON 对象：{"cards":[{"type":"risk","title":"⚠️ 本次各班次遇到的问题","items":[]},{"type":"linkage","title":"🔮 后续可能发生的问题预测","items":[]},{"type":"control","title":"📏 不达工艺单标准需整改的指标","items":[]}]}
 数据：${JSON.stringify(brief)}`;
-        const txt=await callGai(p,[],{expectJson:true,think:"MEDIUM"});
+        const txt=await callGai(p,[],{role:"scan",expectJson:true,think:"MEDIUM"});
         const j=parseJson(txt), arr=Array.isArray(j)?j:(Array.isArray(j.cards)?j.cards:[]);
         const types=["risk","linkage","control","engine","field"];
         newCards=arr.map(c=>({type:types.indexOf(c&&c.type)>=0?c.type:"risk",title:cleanTxt(c&&c.title),items:cleanList(c&&c.items),createdAt:tm})).filter(c=>c.items.length);
@@ -347,7 +347,7 @@ async function runGai(){
       const cur=all.find(x=>x.id===actId)||null;
       setRunProg(25,"1/2 正在分析诊断...");
       const p=`这是造纸工业厂内生产工艺分析任务。你是资深造纸工艺总工。当前参考工艺单：${cur?JSON.stringify({title:cur.title,specs:cur.specs,lines:cur.lines,ratios:cur.ratios,notices:cur.notices}):"无"}。${extraLine}\n请给出针对性的成因排查与可执行调机方案（纯文本分段）。`;
-      const ans=await callGai(p,gImgs,{expectJson:false,think:"LOW",onStatus:statusCb});
+      const ans=await callGai(p,gImgs,{role:"image",expectJson:false,think:"LOW",onStatus:statusCb});
       setRunProg(100,`✅ 诊断完成 (${((Date.now()-t0)/1000).toFixed(1)}s)`);
       const pb=$("gPreviewBox");
       pb.innerHTML=`<div style="border:1.5px solid #0284c7;background:#f8fafc;border-radius:8px;padding:10px"><strong style="color:var(--p)">🩺 AI 工艺诊断结论</strong><div style="white-space:pre-wrap;font-size:12.5px;line-height:1.65;margin-top:6px;background:#fff;padding:9px;border-radius:6px;border:1px solid #e2e8f0">${esc(cleanTxt(ans))}</div></div>`;
@@ -365,7 +365,7 @@ async function runGai(){
 3. 纯文本禁止 markdown、星号、井号、连字符列表符号。
 4. 只输出纯 JSON 对象。${extraLine}
 输出严格JSON：{"category":"","title":"","subtitle":"","date":"YYYY-MM-DD","specs":"","certTag":"","lines":[{"name":"","furnish":"","csf":"","note":"","highlight":false}],"ratios":[{"layer":"","spec":"","formula":"","actual":""}],"notices":[],"transitionAlerts":[],"paperMachine":{"enabled":true,"title":"","speed":"","customerSpecs":[{"customer":"","craft":"","indicators":"","keyPoint":""}],"layerWeights":[{"spec":"","top":"","mid":"","core":"","bot":"","spray":""}],"wetEndChem":[{"name":"","spec":"","note":""}],"wireCoating":[{"item":"","val":""}],"precautions":[]},"craftFields":[{"item":"","value":"","note":""}],"analysis":[{"type":"engine","title":"1. 配方纤维穿透与游离度验算","items":[]},{"type":"linkage","title":"2. 网部、压榨、涂布与干燥联动调控","items":[]},{"type":"control","title":"3. 湿部化工添加时机与过量风险","items":[]},{"type":"risk","title":"4. 潜在纸病预测与高危质量风险","items":[]},{"type":"field","title":"5. 车间转产清线与交接班建议","items":[]}]}`;
-      const txt=await callGai(p,gImgs,{expectJson:true,think:"MEDIUM",onStatus:statusCb});
+      const txt=await callGai(p,gImgs,{role:"image",expectJson:true,think:"MEDIUM",onStatus:statusCb});
       const parsed=parseJson(txt);
       parsed.date=normDate(parsed.date);
       parsed.category=cleanTxt(parsed.category); parsed.title=cleanTxt(parsed.title)||`工艺单 ${parsed.date}`;
@@ -406,7 +406,7 @@ async function runGai(){
         if(!imgs.length) return;
         const tag=imgs.map((_,k)=>`第${start+k+1}张`).join("、");
         try{
-          const txt=await callGai(mkProdPrompt(`本次共 ${imgs.length} 张（${tag}），请把全部图片中的表单逐块读完并全部输出`),imgs,{expectJson:true,think:"MEDIUM",onStatus:(pct,msg)=>setRunProg(pct<0?-1:18+Math.round(Math.min(1,(start+imgs.length)/gImgs.length)*62),`${tagPfx} ${msg}`)});
+          const txt=await callGai(mkProdPrompt(`本次共 ${imgs.length} 张（${tag}），请把全部图片中的表单逐块读完并全部输出`),imgs,{role:"image",expectJson:true,think:"MEDIUM",onStatus:(pct,msg)=>setRunProg(pct<0?-1:18+Math.round(Math.min(1,(start+imgs.length)/gImgs.length)*62),`${tagPfx} ${msg}`)});
           batchOut.push({txt,tag});
         }catch(e){
           if(imgs.length<=1) throw e;
@@ -482,7 +482,7 @@ async function reanalyzeSheet(){
     if(key){
       const clean={title:s.title,category:s.category,date:s.date,specs:s.specs,lines:s.lines,ratios:s.ratios,notices:s.notices,paperMachine:s.paperMachine,productionRecords:(s.productionRecords||[]).slice(0,4)};
       const p=`这是造纸工业工艺复盘分析。根据工艺单和最新生产记录做综合研判，严格输出纯JSON对象:{"cards":[{"type":"prod-cmp","title":"AI复盘：工艺与实测偏差","items":["..."]},{"type":"risk","title":"AI评估：纸病与化工风险","items":["..."]}]}。数据：${JSON.stringify(clean)}`;
-      const txt=await callGai(p,[],{expectJson:true,think:"LOW"});
+      const txt=await callGai(p,[],{role:"scan",expectJson:true,think:"LOW"});
       const j=parseJson(txt), arr=Array.isArray(j)?j:(Array.isArray(j.cards)?j.cards:[]);
       newCards=arr.map(c=>({...c,title:cleanTxt(c.title),items:cleanList(c.items),createdAt:tm}));
     }else{
@@ -530,7 +530,7 @@ async function runRoleAi(){
     addLog(lb,`汇总《${s.title}》工艺与最近生产记录（全局模型：${mod}）...`);
     const clean={title:s.title,category:s.category,specs:s.specs,lines:s.lines,ratios:s.ratios,notices:s.notices,paperMachine:s.paperMachine,latestProd:(s.productionRecords||[]).slice(0,2)};
     const p=`你是造纸厂长。根据工艺单和生产记录拆解车间各岗位重点与防错方向。严格输出纯JSON对象:{"cards":[{"type":"engine","title":"1. 碎浆配浆岗","items":[]},{"type":"control","title":"2. 磨浆盘磨岗","items":[]},{"type":"linkage","title":"3. 湿部化工岗","items":[]},{"type":"field","title":"4. 网部压榨干燥涂布岗","items":[]},{"type":"risk","title":"5. 物检复卷与班长统筹岗","items":[]}]}。数据：${JSON.stringify(clean)}`;
-    const txt=await callGai(p,[],{expectJson:true,think:"LOW"});
+    const txt=await callGai(p,[],{role:"scan",expectJson:true,think:"LOW"});
     const j=parseJson(txt); tmpRoleCards=Array.isArray(j)?j:(Array.isArray(j.cards)?j.cards:[]);
     addLog(lb,"✅ 岗位分析生成完成！");
     $("roleOut").innerHTML=tmpRoleCards.map(c=>`<div class="ac ${esc(c.type||'engine')}"><h4>${esc(c.title)}</h4><ul>${(c.items||[]).map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div>`).join("");

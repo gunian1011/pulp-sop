@@ -108,7 +108,7 @@ export default {
 
     /* 2) 根路径/自检：返回可读的 JSON，方便浏览器直接打开确认识别到的是「新版本通用代理」 */
     if (u.pathname === "/" && !u.searchParams.get("url")) {
-      return jsonResp({ ok: true, worker: "universal", version: "16.27", allow: ALLOW });
+      return jsonResp({ ok: true, worker: "universal", version: "16.29", allow: ALLOW });
     }
 
     /* 3) 解析上游目标 */

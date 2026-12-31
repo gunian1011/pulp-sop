@@ -649,7 +649,9 @@ const OFFICIAL_LIST=['https://generativelanguage.googleapis.com','https://api.op
 function isOfficialUrl(u){const x=String(u||"").trim().toLowerCase();return !x||OFFICIAL_LIST.some(o=>x.indexOf(o)===0);}
 function rdInferProv(mod){const m=String(mod||"").trim();if(/^(gpt-|o[134]-)/i.test(m))return{prov:"chatgpt",url:""};if(/^gemini-/i.test(m))return{prov:"gemini",url:""};if(/^muse-/i.test(m))return{prov:"openai",url:"https://api.meta.ai/v1"};if(/^deepseek-(?!ai\/)/i.test(m))return{prov:"openai",url:"https://api.qnaigc.com/v1"};if(/^glm-/i.test(m))return{prov:"openai",url:"https://open.bigmodel.cn/api/paas/v4"};if(/^qwen/i.test(m))return{prov:"openai",url:"https://dashscope.aliyuncs.com/compatible-mode/v1"};if(/^kimi|moonshot/i.test(m))return{prov:"openai",url:"https://api.moonshot.cn/v1"};return{prov:"openai",url:""};}
 function rdBucket(prov,url){if(prov==="gemini")return"gemini";if(prov==="chatgpt")return"chatgpt";try{return new URL(url).host||"openai";}catch(e){return"openai";}}
-function getAiCfg(){try{const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}"),prov=c.prov||"gemini",mod=(c.mod||"gemini-3.8-flash").trim(),url=(c.url||rdInferProv(mod).url||"").trim().replace(/\/$/,""),bucket=rdBucket(prov,url),key=((c.keys&&c.keys[bucket])||c.key||"").trim();return{prov,mod,url,key,aiProxy:String(c.aiProxy||"").trim(),aiProxyZhipu:String(c.aiProxyZhipu||"").trim(),aiProxyOff:!!c.aiProxyOff,bucket};}catch(e){return{prov:"gemini",mod:"gemini-3.8-flash",url:"",key:"",aiProxy:"",aiProxyZhipu:"",aiProxyOff:false,bucket:"gemini"};}}
+/* V16.29：本页配置全部来自 ai_router.js（台账「AI 总控」）；ai_router.js 没加载时才回落到旧 sop_gai_cfg 读法 */
+function rdField(id){const e=document.getElementById(id);return e&&e.value!=null?String(e.value).trim():"";}
+function getAiCfg(){if(window.AIRouter)return AIRouter.legacyUiCfg("reader");try{const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}"),prov=c.prov||"gemini",mod=(c.mod||"gemini-3.8-flash").trim(),url=(c.url||rdInferProv(mod).url||"").trim().replace(/\/$/,""),bucket=rdBucket(prov,url),key=((c.keys&&c.keys[bucket])||c.key||"").trim();return{prov,mod,url,key,aiProxy:String(c.aiProxy||"").trim(),aiProxyZhipu:String(c.aiProxyZhipu||"").trim(),aiProxyOff:!!c.aiProxyOff,bucket};}catch(e){return{prov:"gemini",mod:"gemini-3.8-flash",url:"",key:"",aiProxy:"",aiProxyZhipu:"",aiProxyOff:false,bucket:"gemini"};}}
 /* 智谱 open.bigmodel.cn 与 Meta Muse api.meta.ai 都不适合浏览器直连：
    通用代理（沿用旧键 aiProxy，旧地址自动继承）覆盖全部供应商；aiProxyZhipu 只作智谱专用覆盖；
    aiProxyOff=1 表示用户显式选了「本机网络直连」（切网络时不再清空地址）。 */
@@ -681,50 +683,8 @@ function applyProxy(ep,px,prov){
   return b+"/?url="+encodeURIComponent(ep);
 }
 /* 路由计划（最多两条，不重复）：配了代理默认代理优先，不通回退直连；记住「直连更通」就先直连 */
-function planRdRoutes(rawEp,cfg,prov){
-  const {px,src}=pickRdProxy(cfg,rawEp);
-  const proxied=px?applyProxy(rawEp,px,prov):"";
-  const hasPx=!!(proxied&&proxied!==rawEp);
-  const direct={ep:rawEp,via:"direct",src:""};
-  if(!hasPx)return[direct];
-  const pr={ep:proxied,via:"proxy",src};
-  const memo=rdMemoGet(rdRouteKey(rawEp,cfg));
-  if(memo&&memo.via==="direct")return[direct,pr];
-  return[pr,direct];
-}
 /* 该不该换下一条路由：只有完全没连上、或代理自己拒绝/转发失败才换 */
-function rdRouteSwitchable(e,rt){
-  if(!e||e.name==="AbortError")return false;
-  const st=Number(e.status||0);
-  if(!st)return true;
-  if(rt.via==="proxy"&&(st===403||st===404||st===405||st===407))return true;
-  if(rt.via==="proxy"&&st>=500)return true;
-  return false;
-}
 /* 把「连接失败」拆成能动手的几类：每类一句结论 + 一个动作 */
-function rdDiagAiErr(e,ctx){
-  const c=ctx||{},mod=c.mod||"",cfgUrl=c.url||"",ep=(e&&e.failedEp)||cfgUrl;
-  const zhipu=isZhipuHost(cfgUrl)||isZhipuHost(ep);
-  const muse=isMuseHost(cfgUrl)||isMuseHost(ep);
-  const E=(e instanceof Error)?e:new Error(String(e||"未知错误"));
-  const st=Number(E.status||0),txt=String((E.message||"")+" "+(E.raw||"")).slice(0,4000);
-  const hasPx=!!pickRdProxy(c,cfgUrl).px;
-  const tried=Array.isArray(c.routes)?c.routes.map(r=>r.via==="proxy"?"代理":"直连").join("→"):"";
-  const set=(ko,hint,msg)=>{E.ko=ko;if(hint)E.hint=hint;if(msg)E.message=msg;return E;};
-  if(E.name==="AbortError"||/超时/.test(String(E.message||"")))return set("timeout","减少正文长度或换更快模型（gemini-3.8-flash / glm-5.3-flash），也可点「🧪 测通用代理」看通道");
-  if(!st){
-    if(zhipu)return set("cors",hasPx?'代理没生效：浏览器直接打开代理地址应返回 {"ok":true,"worker":"universal"}':'智谱必须走代理：点「📖 部署指引」5 步部署 worker_zhipu.js，地址填进通用代理',`${E.message} —— 智谱不带 CORS 头，浏览器直连必被拦（换 Key 没用）`);
-    if(muse)return set("cors",hasPx?"代理不可达：确认代理域名能在浏览器直接打开（只填根域名也行）":"Meta Muse 需要代理：填好通用代理再试（api.meta.ai 直连常被拦）",`${E.message} —— api.meta.ai 没返回任何响应`);
-    return set("net",hasPx?"代理不可达：确认代理域名能打开，只填根域名也行":"请求没到服务端：检查网络与 Base URL（是否少 /v1）",`${E.message} —— 未收到响应${tried?"（已试 "+tried+"）":""}`);
-  }
-  if(st===401||/身份验证失败|令牌已过期|token.*(expired|invalid)|unauthor|invalid.*api.*key|authentication/i.test(txt))return set("key","去平台复制新 Key 粘贴保存（智谱 Key 形如 32位.随机串）",`${E.message} —— Key 无效/过期，或与当前 Base URL 不匹配`);
-  if(/1113|1302|1303|余额|欠费|额度不足|insufficient|quota|balance|arrears|billing/i.test(txt)||st===402)return set("balance","充值，或换免费档（Gemini 全系 / glm-4.7-flash）",`${E.message} —— 余额或额度不足`);
-  if(st===404||/1211|1213|模型不存在|invalid.*model|model.*not.*(exist|found)|no such model/i.test(txt))return set("model",`网关模型名可能与官方不同：可在「当前使用模型 ID」手改；智谱识图用 glm-5v-turbo / glm-5.4 / glm-4v-plus`,`${E.message} —— 模型「${mod}」不可用`);
-  if(st===403||/country|region|territory|地区|not available in your/i.test(txt))return set("region","换代理节点，或改用国内模型（qnaigc 的 DeepSeek / 百炼）");
-  if(st===429)return set("rate","等 10 秒再试，或换一个模型");
-  if(st>=500)return set("server","稍后重试；反复出现说明代理转发失败");
-  return E;
-}
 /* 精读页的通用代理部署指引（本页不加载 ai_core.js，这里自带一份，内容与台账一致） */
 function rdZpGuide(){
   let m=$("rdZpGuideM");
@@ -750,91 +710,70 @@ function rdZpGuide(){
 window.openZpGuide=window.openZpGuide||rdZpGuide;
 function readLpxStore(){try{return JSON.parse(localStorage.getItem("sop_lpx_v3")||"{}");}catch(e){return {};}}
 function renderRdLpxBar(){
-  const bar=$("rdLpxBar"),c=getAiCfg(),s=readLpxStore(),ch=rdChanOf(c),cloudOn=!!ch.px,hasCloud=!!(s.cloud&&(s.cloud.url||s.cloud.aiProxy));
-  /* 直接把「本次通道 + 是否可达」摆在状态条上，不必点开弹窗 */
-  bar.innerHTML=`<span style="font-weight:700;color:${ch.cls==="wn"?"#b45309":"#047857"}">${cloudOn?"☁️ ":"🛜 "}${esc(ch.txt)}</span><span style="flex:1"></span><button type="button" class="btn ${cloudOn?"":"te"}" style="padding:3px 8px;font-size:11.5px" onclick="rdSwitchNet('local')">🏠 本机网络</button>`+(hasCloud?`<button type="button" class="btn ${cloudOn?"am":""}" style="padding:3px 8px;font-size:11.5px" onclick="rdSwitchNet('cloud')">☁️ 云端接口</button>`:`<span style="font-size:11px;color:var(--mu)">（与台账共用）</span>`);
+  const bar=$("rdLpxBar"); if(!bar) return;
+  const c=getAiCfg();
+  /* V16.29：通道状态由 ai_router.js 统一给出，本页不再自己算代理与路由 */
+  const stat=window.AIRouter?AIRouter.statusText("reader"):"直连";
+  bar.innerHTML=`本次通道：<strong>${esc(stat)}</strong> ｜ 精读模型：<strong>${esc(c.mod)}</strong> ｜ 通道与 Key 统一在台账「&#128273; AI 总控」配置`;
 }
-function rdSwitchNet(mode){
-  let c={};try{c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");}catch(e){}
-  const s=readLpxStore();
-  if(mode==="cloud"){if(!s.cloud)return toast("台账尚未保存云端配置");c.prov=s.cloud.url&&!isOfficialUrl(s.cloud.url)?(s.cloud.prov||"openai"):(s.cloud.prov||c.prov||"gemini");c.url=s.cloud.url||"";if(s.cloud.aiProxy!==undefined)c.aiProxy=s.cloud.aiProxy;c.aiProxyOff=false;if(s.cloud.mod)c.mod=s.cloud.mod;if(s.cloud.key)c.key=s.cloud.key;}
-  /* 本机网络：只关掉代理开关，地址保留，切回云端接口时不用重填 */
-  else{const loc=s.local||{},mod=loc.mod||c.mod||"gemini-3.8-flash",inf=rdInferProv(mod);c.prov=loc.prov||inf.prov||"gemini";c.mod=mod;c.url=(c.prov==="openai"&&isOfficialUrl(loc.url||inf.url))?(loc.url||inf.url):"";if(loc.key!==undefined)c.key=loc.key;c.aiProxyOff=true;}
-  localStorage.setItem("sop_gai_cfg",JSON.stringify(c)); openRdAiCfg(); renderAiMsgs(); toast(mode==="cloud"?"☁️ 已切到云端接口":"🏠 已切到本机网络");
+function openRdAiCfg(){
+  const c=getAiCfg();
+  renderRdLpxBar();
+  const sel=$("rdModSel");
+  if(sel){
+    sel.innerHTML=RD_MOD_GROUPS.map(g=>`<optgroup label="${esc(g.label)}">${g.items.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</optgroup>`).join("")+`<option value="">自定义模型...</option>`;
+    sel.value=[...sel.options].some(o=>o.value===c.mod)?c.mod:"";
+  }
+  if($("rdMod")) $("rdMod").value=c.mod;
+  const tm=$("rdTestMsg"); if(tm){ tm.classList.add("hidden"); tm.textContent=""; }
+  const m=$("rdAiCfgM"); if(m) m.classList.remove("hidden");
+  syncScrollLock(); syncBackGuard();
 }
-function openRdAiCfg(){const c=getAiCfg();renderRdLpxBar();$("rdModSel").innerHTML=RD_MOD_GROUPS.map(g=>`<optgroup label="${esc(g.label)}">${g.items.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</optgroup>`).join("")+`<option value="">自定义模型...</option>`;$("rdProv").value=c.prov;$("rdMod").value=c.mod;$("rdUrl").value=c.url;$("rdProxy").value=c.aiProxy;if($("rdProxyZhipu"))$("rdProxyZhipu").value=c.aiProxyZhipu||"";$("rdTestMsg").classList.add("hidden");rdTogProv(false);$("rdAiCfgM").classList.remove("hidden");syncScrollLock();syncBackGuard();}
-function rdSyncKey(){const p=$("rdProv").value,u=$("rdUrl").value.trim().replace(/\/$/,""),b=rdBucket(p,u);try{const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");$("rdKey").value=(c.keys&&c.keys[b]!==undefined)?c.keys[b]:((c.prov===p&&c.key)?c.key:"");}catch(e){}}
-function rdQuickProv(p){$("rdProv").value=p;rdTogProv(true);}
-function rdPresetUrl(u,m){$("rdProv").value="openai";$("rdUrl").value=u;if(m)$("rdMod").value=m;rdTogProv(false);rdSyncKey();}
-function rdOnModSel(v){if(!v)return;$("rdMod").value=v;const inf=rdInferProv(v);$("rdProv").value=inf.prov;if(inf.url)$("rdUrl").value=inf.url;rdTogProv(false);rdSyncKey();}
-function rdTogProv(reset){const p=$("rdProv").value;$("rdUrlBox").classList.toggle("hidden",p!=="openai");if(reset){const def=p==="chatgpt"?"gpt-4o":(p==="gemini"?"gemini-3.8-flash":"deepseek-flash");$("rdMod").value=def;const inf=rdInferProv(def);if(inf.url)$("rdUrl").value=inf.url;}$("rdProxyBox").classList.toggle("hidden",p!=="openai");/* V16.24：智谱专用代理框只在当前真的用智谱时才出现 */$("rdZhipuBox")?.classList.toggle("hidden",!(isZhipuHost($("rdUrl").value.trim())||/^glm-/i.test($("rdMod").value.trim())));const cur=$("rdMod").value.trim(),sel=$("rdModSel");sel.value=[...sel.options].some(o=>o.value===cur)?cur:"";rdSyncKey();}
-function rdSaveAi(){let c={};try{c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");}catch(e){}const prov=$("rdProv").value,mod=$("rdMod").value.trim(),url=$("rdUrl").value.trim().replace(/\/$/,""),key=$("rdKey").value.trim(),aiProxy=$("rdProxy").value.trim(),aiProxyZhipu=($("rdProxyZhipu")?.value||"").trim();if(!mod)return toast("请填写模型 ID");if(isZhipuHost(url)&&!aiProxy&&!aiProxyZhipu)toast("⚠ 智谱不支持浏览器直连：通用代理与智谱专用都没填，调用必然失败");const keys=c.keys||{};keys[rdBucket(prov,url)]=key;localStorage.setItem("sop_gai_cfg",JSON.stringify({prov,mod,url,key,aiProxy,aiProxyZhipu,aiProxyOff:false,keys:keys,savedAt:Date.now()}));
-  /* 密钥只在 AES 通道里加密成 sop_gai_cfg_enc 上传，明文不出本机 */
+function rdOnModSel(v){
+  if(!v) return;
+  const mod=String(v).trim();
+  if($("rdMod")) $("rdMod").value=mod;
+  /* 等价于在台账「AI 总控 → ③ 角色」里把「经典精读」换成这个模型 */
+  if(window.AIRouter){ AIRouter.setRoleModel("reader",mod); AIRouter.save(); }
+  renderRdLpxBar();
+}
+function rdSaveAi(){
+  const mod=rdField("rdMod");
+  if(!mod) return alert("请选择模型");
+  if(window.AIRouter){ AIRouter.setRoleModel("reader",mod); AIRouter.save(); }
   try{localStorage.setItem("sop_mem_dirty","1");}catch(e){}
   if(typeof refreshAiCfgEncCache==="function"){try{refreshAiCfgEncCache();}catch(e){}}
-  cls("rdAiCfgM");renderAiMsgs();
+  cls("rdAiCfgM");
+  if(typeof renderAiMsgs==="function") renderAiMsgs();
+  renderRdLpxBar();
   toast(`✅ 已切换为 ${mod}`);
-  if(window.SOP_SYNC)setTimeout(()=>rdCloudSync(false),1200);}
+  if(window.SOP_SYNC)setTimeout(()=>rdCloudSync(false),1200);
+}
 async function rdTestAi(){
-  const m=$("rdTestMsg"),b=$("rdTestBtn"),prov=$("rdProv").value,mod=$("rdMod").value.trim(),url=$("rdUrl").value.trim().replace(/\/$/,""),key=$("rdKey").value.trim(),aiProxy=$("rdProxy").value.trim(),aiProxyZhipu=($("rdProxyZhipu")?.value||"").trim();
-  if(!key)return alert("请先填入 API Key");
-  const pk=pickRdProxy({url,aiProxy,aiProxyZhipu},url),via=pk.px?`经${pk.src==="zhipu"?"智谱专用代理":"通用代理"}`:"直连";
-  b.disabled=true;m.className="";m.style.cssText="display:block;background:#e0f2fe;color:#0369a1;padding:7px 10px;border-radius:6px";m.textContent=`⏳ 测试连接中（${via}，12s 超时）...`;
-  const t0=Date.now(),ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);
-  try{await callPlainOnce("回复 OK",{prov,mod,url,key,aiProxy,aiProxyZhipu},ctl.signal);clearTimeout(tm);
-    m.style.cssText="display:block;background:#dcfce7;color:#166534;padding:7px 10px;border-radius:6px";
-    m.innerHTML=`✅ 通！耗时 ${Date.now()-t0}ms ｜ ${esc(via)}`;}
-  catch(e){clearTimeout(tm);
-    const ko=e.ko||"",abort=e.name==="AbortError";
-    const head={cors:"跨域被拦（不是 Key 的问题）",key:"Key 无效/过期",balance:"余额或额度不足",model:"模型 ID 不可用",region:"出口地区受限",rate:"频率限制(429)",server:"服务端异常",timeout:"超时",net:"代理/网络不可达"}[ko]||(abort?"超时（12s 未返回）":"连接失败");
-    const act=(ko==="cors"||ko==="net"||abort)?`<button class="btn w" style="padding:2px 8px" onclick="rdTestProxy()">🧪 测通用代理</button>`:`<button class="btn" style="padding:2px 8px" onclick="openRdAiCfg()">🔑 改配置</button>`;
-    m.style.cssText="display:block;background:#fee2e2;color:#991b1b;padding:7px 10px;border-radius:6px";
-    m.innerHTML=`❌ ${head}：${esc(String(abort?"确认代理地址能在浏览器直接打开":(e.message||"")).slice(0,110))}<div style="margin-top:6px">${act}</div>`;}
-  finally{b.disabled=false;try{renderRdLpxBar();}catch(e){}}
+  if(!window.AIRouter) return alert("ai_router.js 未加载，无法测试");
+  const m=$("rdTestMsg"), b=$("rdTestBtn");
+  if(b) b.disabled=true;
+  if(m){
+    m.className=""; m.style.cssText="display:block;background:#e0f2fe;color:#0369a1;padding:7px 10px;border-radius:6px";
+    m.textContent="⏳ 测试连接中（经统一通道，12s 超时）...";
+  }
+  try{
+    const r=await AIRouter.test("reader");
+    if(m){
+      if(r && r.ok){
+        m.style.background="#dcfce7"; m.style.color="#166534";
+        m.textContent=`✅ 通了（${r.ms}ms）｜通道：${r.via}｜模型：${r.model}`;
+      }else{
+        m.style.background="#fee2e2"; m.style.color="#991b1b";
+        m.textContent="❌ "+((r && (r.msg||r.hint)) || "测试失败");
+      }
+    }
+  }catch(e){
+    if(m){ m.style.background="#fee2e2"; m.style.color="#991b1b"; m.style.display="block";
+      m.textContent="❌ "+((e&&e.message)||"测试失败"); }
+  }finally{ if(b) b.disabled=false; }
 }
 /* 🧪 测试通用代理：两种转发形态各测一次（?url= 与 /gemini 子路径），任一通即算可用 */
-function rdProbeOne(ep,label){
-  return new Promise(function(resolve){
-    const t0=Date.now();
-    const ctl=new AbortController(),tm=setTimeout(function(){try{ctl.abort();}catch(e){}},9000);
-    fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"glm-4.7-flash",messages:[{role:"user",content:"ping"}],max_tokens:1}),signal:ctl.signal})
-      .then(function(r0){clearTimeout(tm);return r0.text().then(function(t){resolve({ok:true,ms:Date.now()-t0,status:r0.status,snippet:String(t||"").slice(0,140),ep:ep,label:label});}).catch(function(){resolve({ok:true,ms:Date.now()-t0,status:r0.status,snippet:"",ep:ep,label:label});});})
-      .catch(function(e1){clearTimeout(tm);
-        const c2=new AbortController(),t2=setTimeout(function(){try{c2.abort();}catch(e){}},6000);
-        fetch(ep,{method:"OPTIONS",signal:c2.signal})
-          .then(function(r2){clearTimeout(t2);resolve({ok:true,ms:Date.now()-t0,status:r2.status,snippet:"OPTIONS 预检通过（POST 被上游拒绝，多为模型或 Key 问题）",ep:ep,label:label});})
-          .catch(function(){clearTimeout(t2);resolve({ok:false,ms:Date.now()-t0,status:0,snippet:String((e1&&e1.message)||e1||"无法连接").slice(0,140),ep:ep,label:label});});
-      });
-  });
-}
-async function rdProbeProxy(px){
-  if(!px) return {ok:false,ms:0,status:0,snippet:"没填代理地址"};
-  const targetZ="https://open.bigmodel.cn/api/paas/v4/chat/completions";
-  const targetG="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
-  const epZ=applyProxy(targetZ,px,"openai");
-  const epG=applyProxy(targetG,px,"gemini");
-  const r1=await rdProbeOne(epZ,"?url= 形态");
-  if(r1.ok) return r1;
-  if(epG&&epG!==epZ){
-    const r2=await rdProbeOne(epG,"/gemini 子路径形态");
-    if(r2.ok) return r2;
-  }
-  return r1;
-}
-async function rdTestProxy(){
-  const m=$("rdTestMsg"),px=($("rdProxy")?.value||"").trim();
-  if(!m)return;
-  if(!px){m.style.cssText="display:block;background:#fff7ed;color:#9a3412;padding:7px 10px;border-radius:6px";m.textContent="先把通用代理地址填进上面的输入框（只填根域名也行），再点测试";return;}
-  m.style.cssText="display:block;background:#e0f2fe;color:#0369a1;padding:7px 10px;border-radius:6px";m.textContent="⏳ 正在经代理访问上游…";
-  const r=await rdProbeProxy(px);
-  if(r.ok){
-    m.style.cssText="display:block;background:#dcfce7;color:#166534;padding:7px 10px;border-radius:6px";
-    m.innerHTML=`✅ 代理可达 · ${r.ms} ms · HTTP ${r.status} ｜ 通的是 ${esc(r.label||"默认形态")}<div style="font-size:11px;color:#475569;margin-top:3px;word-break:break-all">${esc(String(r.ep||"").slice(0,150))}</div>`;
-  }else{
-    m.style.cssText="display:block;background:#fee2e2;color:#991b1b;padding:7px 10px;border-radius:6px";
-    m.innerHTML=`❌ 不可达（${r.ms} ms）：${esc(r.snippet)}<div style="font-size:11px;margin-top:3px">检查：代理域名能否在浏览器直接打开、Worker 是否部署、是否只填了根域名（会自动补 <code>?url=</code>）</div>`;
-  }
-}
 /* ============ AI 精读（智能省流 + 结构化卡片 + 深度认知） ============ */
 function inferSecType(t){t=String(t||"");if(/深度|认知|延伸|洞察|思考|本质|规律/.test(t))return"deep";if(/原文|背景|直译|释义|核心/.test(t))return"orig";if(/造纸|车间|工艺|现场|工厂|班组/.test(t))return"paper";if(/生活|例子|职场|案例|对照|故事/.test(t))return"life";if(/怎么|行动|建议|步骤|落地|执行|提升/.test(t))return"act";if(/误区|风险|坑|注意|警惕|防/.test(t))return"warn";return"orig";}
 function cleanItemLine(s){return String(s||"").replace(/\\n/g,"\n").replace(/\\"/g,'"').replace(/\r/g,"").replace(/^[\s•·*+\-]+/,"").replace(/^\d{1,2}[.、)）]\s*/,"").replace(/#{1,6}\s*/g,"").trim();}
@@ -933,91 +872,17 @@ function buildPrompt(mode,userFollow){
   return `把《${book}·${chap}》转化为实战能力：1.orig底层逻辑 2.life生活例子 3.paper造纸/职场例子 4.act今后怎么做(3条具体动作) 5.warn误区 6.deep AI深度认知与历史现实延伸。${jsonRule}\n原文：\n"""\n${srcText}\n"""`;
 }
 
+/* V16.29：请求内核已搬到 ai_router.js（统一通道 / 失败换通道重试 / 中文诊断都在那边）
+   本函数只保留旧签名，把参数映射成「角色=reader」的统一调用，阅读页其余代码不用改 */
 async function callPlainOnce(prompt,cfgOv,extSig){
-  const ac=cfgOv||getAiCfg(); if(!ac.key)throw new Error("请点右上「🔑 换模型」填好 API Key");
-  const rawEp=ac.prov==="gemini"
-    ?`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ac.mod)}:generateContent?key=${encodeURIComponent(ac.key)}`
-    :`${ac.prov==="chatgpt"?"https://api.openai.com/v1":ac.url}/chat/completions`;
-  const body=ac.prov==="gemini"
-    ?{contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.35,maxOutputTokens:8192}}
-    :{model:ac.mod,temperature:0.35,max_tokens:4096,messages:[{role:"user",content:prompt}]};
-  const hdr={"Content-Type":"application/json"}; if(ac.prov!=="gemini")hdr["Authorization"]="Bearer "+ac.key;
-  const routes=planRdRoutes(rawEp,ac,ac.prov);
-  const mkey=rdRouteKey(rawEp,ac);
-  /* 自身超时 90 秒：不让页面一直转圈（用户手动停止仍走外部 signal） */
-  const own=!(extSig||aiAbortCtl);
-  const ownCtl=own?new AbortController():null;
-  const tm=own?setTimeout(function(){try{ownCtl.abort();}catch(e){}},90000):null;
-  const sig=extSig||(aiAbortCtl?aiAbortCtl.signal:(ownCtl?ownCtl.signal:undefined));
-  let lastErr=null;
-  try{
-    for(let i=0;i<routes.length;i++){
-      const rt=routes[i];
-      try{
-        const r=await fetch(rt.ep,{method:"POST",headers:hdr,body:JSON.stringify(body),signal:sig});
-        if(!r.ok){const t=await r.text().catch(()=>"");throw Object.assign(new Error(`HTTP ${r.status}${t?"："+String(t).slice(0,300):""}`),{status:r.status,raw:String(t).slice(0,3000)});}
-        const d=await r.json();
-        rdMemoWin(mkey,rt.via);   /* 记住走通的通道，5 分钟内优先用它 */
-        return ac.prov==="gemini"?(d.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join(""):(d.choices?.[0]?.message?.content||"");
-      }catch(e){
-        lastErr=e; e.failedVia=rt.via; e.failedEp=rt.ep;
-        rdMemoFail(mkey,rt.via);
-        const next=routes[i+1];
-        if(!next||!rdRouteSwitchable(e,rt)||e.name==="AbortError") throw rdDiagAiErr(e,Object.assign({},ac,{routes}));
-      }
-    }
-    throw rdDiagAiErr(lastErr||new Error("请求失败"),Object.assign({},ac,{routes}));
-  }finally{ if(tm) clearTimeout(tm); }
+  if(!window.AIRouter) throw new Error("ai_router.js 未加载，无法调用 AI");
+  const ov=cfgOv?{prov:cfgOv.prov,mod:cfgOv.mod,url:cfgOv.url,key:cfgOv.key}:null;
+  return AIRouter.call({role:"reader",prompt:prompt,stream:false,override:ov,signal:extSig});
 }
 async function streamAiCall(prompt,onDelta){
-  const ac=getAiCfg(); if(!ac.key)throw new Error("请点右上「🔑 换模型」填好 API Key");
+  if(!window.AIRouter) throw new Error("ai_router.js 未加载，无法调用 AI");
   aiAbortCtl=new AbortController();
-  const rawEp=ac.prov==="gemini"
-    ?`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ac.mod)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(ac.key)}`
-    :`${ac.prov==="chatgpt"?"https://api.openai.com/v1":ac.url}/chat/completions`;
-  const routes=planRdRoutes(rawEp,ac,ac.prov);
-  const mkey=rdRouteKey(rawEp,ac);
-  const sendOnce=async(useJson,ep)=>{
-    let body={}; const hdr={"Content-Type":"application/json"};
-    if(ac.prov==="gemini"){const gc={temperature:0.35,maxOutputTokens:8192};if(useJson)gc.responseMimeType="application/json";body={contents:[{parts:[{text:prompt}]}],generationConfig:gc};}
-    else{hdr["Authorization"]="Bearer "+ac.key;body={model:ac.mod,stream:true,temperature:0.35,max_tokens:4096,messages:[{role:"user",content:prompt}]};}
-    const r=await fetch(ep,{method:"POST",headers:hdr,body:JSON.stringify(body),signal:aiAbortCtl.signal});
-    if(!r.ok){const t=await r.text().catch(()=>"");throw Object.assign(new Error(`HTTP ${r.status}${t?"："+String(t).slice(0,200):""}`),{status:r.status,raw:String(t).slice(0,3000)});}
-    const reader=r.body.getReader(),dec=new TextDecoder(); let buf="",full="";
-    while(true){
-      const{done,value}=await reader.read();if(done)break;
-      buf+=dec.decode(value,{stream:true});const lines=buf.split(/\r?\n/);buf=lines.pop();
-      for(const ln of lines){
-        const t=ln.trim();if(!t.startsWith("data:"))continue;const p=t.slice(5).trim();if(!p||p==="[DONE]")continue;
-        try{const j=JSON.parse(p);const d=ac.prov==="gemini"?((j.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join("")):(j.choices?.[0]?.delta?.content||"");if(d){full+=d;onDelta(full);}}catch(e){}
-      }
-    }
-    return full;
-  };
-  let lastErr=null;
-  for(let i=0;i<routes.length;i++){
-    const rt=routes[i];
-    try{
-      try{const out0=await sendOnce(true,rt.ep);rdMemoWin(mkey,rt.via);return out0;}
-      catch(eInner){
-        if(eInner&&eInner.name==="AbortError")throw eInner;
-        /* Gemini 不支持 responseMimeType 时退成纯文本再流一次 */
-        if(eInner&&eInner.status===400&&ac.prov==="gemini"){const out1=await sendOnce(false,rt.ep);rdMemoWin(mkey,rt.via);return out1;}
-        throw eInner;
-      }
-    }catch(e){
-      lastErr=e; e.failedVia=rt.via; e.failedEp=rt.ep;
-      rdMemoFail(mkey,rt.via);
-      const next=routes[i+1];
-      if(!next||!rdRouteSwitchable(e,rt)){
-        /* 流式本身不可用时，退回一次性非流式请求（同样带路由与通道记忆）；纯网络故障则直接报诊断 */
-        if(e.name==="AbortError") throw rdDiagAiErr(e,Object.assign({},ac,{routes}));
-        if(Number(e.status||0)) return await callPlainOnce(prompt,ac);
-        throw rdDiagAiErr(e,Object.assign({},ac,{routes}));
-      }
-    }
-  }
-  throw rdDiagAiErr(lastErr||new Error("请求失败"),Object.assign({},ac,{routes}));
+  return AIRouter.call({role:"reader",prompt:prompt,stream:true,onDelta:onDelta,signal:aiAbortCtl.signal});
 }
 function abortAi(){if(aiAbortCtl){try{aiAbortCtl.abort();}catch(e){}}}
 async function executeAi(label,prompt,quoteSnap){

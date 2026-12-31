@@ -343,15 +343,15 @@ function loadBucketKey(prov,url){
   return (c.prov===prov&&(!url||c.url===url))?(c.key||""):"";
 }
 function getActiveAiCfg(){
+  /* V16.29：配置统一由 ai_router.js 提供（角色「台账对话」绑定的模型 + 主通道 + 该供应商 Key），
+     这里只做一层兼容包装，字段名与旧 sop_gai_cfg 保持一致，页面其余代码不用改；
+     ai_router.js 还没加载时（例如老旧缓存页面）退回原来的读法。 */
+  if(window.AIRouter) return AIRouter.legacyUiCfg("ledger");
   const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
   const prov=c.prov||"gemini", mod=(c.mod||"gemini-3.8-flash").trim();
   const url=(c.url||inferProviderUrl(mod).url||"https://api.qnaigc.com/v1").trim().replace(/\/$/,"");
   const key=(loadBucketKey(prov,url)||c.key||"").trim();
-  const aiProxy=String(c.aiProxy||"").trim();
-  /* 智谱专用代理：智谱不支持浏览器跨域，填了就一定走它（优先于全局代理） */
-  const aiProxyZhipu=String(c.aiProxyZhipu||"").trim();
-  /* aiProxyOff：切到「本机网络」时置 1，地址保留不清空 */
-  return {prov,mod,url,key,aiProxy,aiProxyZhipu,aiProxyOff:!!c.aiProxyOff,bucket:keyBucket(prov,url)};
+  return {prov,mod,url,key,aiProxy:String(c.aiProxy||"").trim(),aiProxyZhipu:String(c.aiProxyZhipu||"").trim(),aiProxyOff:!!c.aiProxyOff,bucket:keyBucket(prov,url)};
 }
 function applyAiProxy(targetEp,proxyStr,prov){
   const px=String(proxyStr||"").trim();
@@ -379,19 +379,10 @@ function applyAiProxy(targetEp,proxyStr,prov){
    ── 配了通用/智谱代理：默认「代理优先」，代理不通自动回退直连；
    ── 5 分钟内记住了「直连走通」，就先直连，避免反复撞代理；
    ── 没配代理：只有直连一条，智谱/Muse 会由诊断层直说必须填代理。 */
-function planAiRoutes(rawEp,cfg,prov){
-  const {px,src}=pickAiProxy(cfg,rawEp);
-  const proxied=px?applyAiProxy(rawEp,px,prov):"";
-  const hasProxy=!!(proxied&&proxied!==rawEp);
-  const direct={ep:rawEp,via:"direct",src:""};
-  if(!hasProxy) return [direct];
-  const proxyRt={ep:proxied,via:"proxy",src};
-  const memo=aiMemoGet(aiRouteKey(rawEp,cfg));
-  if(memo&&memo.via==="direct") return [direct,proxyRt];
-  return [proxyRt,direct];
-}
 function refreshAiBadges(){
-  const ac=getActiveAiCfg(), hasK=!!ac.key, ch=aiChanOf(ac);
+  const ac=getActiveAiCfg(), hasK=!!ac.key;
+  /* V16.29：通道状态改由统一调度给出（直连 / 通道名按顺序），不再用旧代理字段推算 */
+  const ch=(window.AIRouter?{cls:"ok",txt:AIRouter.statusText("ledger")}:aiChanOf(ac));
   const tag=` · <span class="${ch.cls}">🌐 ${esc(ch.txt)}</span>`;
   const gs=$("gaiCurModTxt"); if(gs) gs.innerHTML=`<strong>${esc(ac.mod)}</strong>${tag} <span class="${hasK?"bok":"bwn"}">${hasK?"Key已就绪":"未填Key"}</span>`;
   const rb=$("roleCurModTxt"); if(rb) rb.innerHTML=`当前全局AI：<strong>${esc(ac.mod)}</strong>${tag} <span class="${hasK?"bok":"bwn"}">${hasK?"就绪":"未填Key"}</span>`;
@@ -401,10 +392,12 @@ function refreshAiBadges(){
 /* 模型配置区顶部那行「本次通道」：通用代理 / 智谱专用代理 / 直连 + 是否可达 */
 function renderAcChanLine(){
   const el=$("acChanLine"); if(!el) return;
-  const ac=getActiveAiCfg(), ch=aiChanOf(ac), pk=pickAiProxy(ac,ac.url);
-  el.className="mb "+(ch.cls==="wn"?"w":"ok");
+  const ac=getActiveAiCfg();
+  const stat=window.AIRouter?AIRouter.statusText("ledger"):"直连";
+  const cf=window.AIRouter?AIRouter.channelUrl("cf"):"";
+  el.className="mb ok";
   el.style.fontSize="12px"; el.style.marginBottom="6px";
-  el.innerHTML=`本次通道：<strong>${esc(ch.txt)}</strong>${pk.px?`（${pk.src==="zhipu"?"智谱专用覆盖":"通用代理"}）`:""} ｜ 通用代理：<code>${esc(String(ac.aiProxy||"").trim()||"未填")}</code>`;
+  el.innerHTML=`本次通道：<strong>${esc(stat)}</strong> ｜ 主通道：<code>${esc(cf||"未填（智谱必需）")}</code> ｜ 当前模型：<strong>${esc(ac.mod)}</strong>`;
 }
 function openAiCfg(){
   let m=$("aiCfgM");
@@ -413,8 +406,10 @@ function openAiCfg(){
     m.innerHTML=`<div class="md" style="max-width:780px">
       <div class="mdh" style="background:linear-gradient(90deg,#1e3a5f,#0284c7)"><h3>🔑 全局 AI 模型与接口中心（全站共用 · 测试延迟 · 云端代理）</h3><button class="mdc" onclick="cls('aiCfgM')">✕</button></div>
       <div class="mdb">
-        <div class="mb ok" style="margin-bottom:2px">选好模型与 Key 保存后，<strong>全站所有 AI 功能</strong>（含阅读器）共用此配置，并随云同步自动备份！</div>
-        <div id="acChanLine" class="mb ok" style="font-size:12px;margin-bottom:6px">本次通道：读取中…</div>
+        <div class="mb ok" style="margin-bottom:2px">这里是全站唯一的 <strong>AI 总控</strong>：<strong>① 通道 → ② 各供应商 Key → ③ 角色模型</strong>。页面只声明角色，中转地址与 Key 不再分散在各页。</div>
+        ${(window.AIRouter&&AIRouter.panelHtml())||"<div class=\"mb w\" style=\"font-size:12px\">ai_router.js 未加载，请检查页面是否引入 ./ai_router.js</div>"}
+        <div id="acChanLine" class="mb ok" style="font-size:12px;margin:8px 0 6px">本次通道：读取中…</div>
+        <div style="font-size:12px;font-weight:700;color:#0f172a;margin:10px 0 2px">④ 页面快速切换（改这里等价于在 ③ 里改「台账对话 / 识图 / 精读 / 扫描」的模型）</div>
         <div class="cbx">
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
             <button class="btn p" onclick="acSetProvQuick('gemini')">✨ Google Gemini</button>
@@ -447,29 +442,10 @@ function openAiCfg(){
               </label>
               <input id="acUrl" placeholder="https://api.qnaigc.com/v1  或  https://api.meta.ai/v1  或你的中转网关/v1" />
             </div>
-            <div class="fgr full" id="acProxyB">
-              <label style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px">
-                <span>🌐 通用 AI 代理前缀（<b>Gemini / ChatGPT / Meta Muse / 智谱 / DeepSeek 及所有兼容接口都走它</b>；留空=直连）</span>
-                <span style="display:flex;gap:4px;flex-wrap:wrap">
-                  <button type="button" id="acProxyTestBtn" class="btn a" style="padding:1px 7px;font-size:11px" onclick="testAiProxy()">🧪 测试通用代理</button>
-                </span>
-              </label>
-              <input id="acProxy" placeholder="https://你的代理域名   （只填根域名也行）" />
-              <div id="acProxyRes" style="font-size:11.5px;color:#475569;margin-top:3px;line-height:1.5">支持 5 种写法：根域名 / <code>?url=</code> / <code>?url={url}</code> / <code>{url}</code> / 路径式（前缀已带 <code>/api/paas/v4</code>）。只填根域名时，Gemini 走 <code>/gemini</code>、ChatGPT 走 <code>/openai</code>、其余走 <code>?url=</code>；想让全部供应商统一同一个形态，就写成 <code>https://你的域名/?url={url}</code>。原来填在这里的地址会自动继承，不用重填。</div>
-            </div>
-            <div class="fgr full" id="acZpB">
-              <label style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px">
-                <span>🇨🇳 智谱 GLM 专用代理前缀（<b>可选覆盖</b>；留空就用上面的通用代理）</span>
-                <span style="display:flex;gap:4px;flex-wrap:wrap">
-                  <button type="button" class="btn w" style="padding:1px 7px;font-size:11px" onclick="openZpGuide()">📖 部署指引 / 复制 Worker 代码</button>
-                </span>
-              </label>
-              <input id="acProxyZhipu" placeholder="留空即可（用通用代理）；确有独立智谱 Worker 时才填" />
-              <div style="font-size:11.5px;color:#9a3412;margin-top:3px;line-height:1.55">智谱官方接口 <code>open.bigmodel.cn</code> 不带 CORS 放行头，浏览器直连必被拦（<b>不是 Key 的问题</b>）：只要上面的通用代理可用，这里留空就行。若通用代理不支持转发智谱，再点「部署指引」按 5 步把 <code>worker_zhipu.js</code> 传到 Cloudflare，把地址填这里作为覆盖。</div>
-            </div>
+            <div class="fgr full"><label style="color:#64748b">通用代理 / 智谱专用代理两个输入框已合并到上面「① 通道」：所有供应商统一由同一个 Cloudflare Worker 转发，不再分开填。</label></div>
           </div>
           <div style="font-size:11.5px;color:#64748b;margin-top:6px;line-height:1.6">
-            💡 <strong>通道：</strong>配了「通用代理」后，Gemini / ChatGPT / Meta Muse / 智谱 / DeepSeek 全部默认走它；代理不通会自动回退直连，直连不通也会回退代理，最多两条、不重复同一地址。走通的通道会记 5 分钟，避免每次都先撞坏通道。<br>
+            💡 <strong>通道：</strong>「① 通道」里那一个 Cloudflare Worker 承担全站中转；支持直连的供应商（Gemini / ChatGPT）在通道不通时会自动回退直连，智谱这类不支持直连的一律经通道转发。走通的通道会记 5 分钟，避免每次都先撞坏通道。<br>
             💡 <strong>Meta Muse：</strong>官方 Key（dev.meta.ai）选 <code>Meta Muse</code>；用开源 <code>muse2api</code> 反代则把网关地址填进 Base URL 并选 <code>muse-spark</code>。<br>
             💡 <strong>DeepSeek：</strong>Base URL 统一为 <code>https://api.qnaigc.com/v1</code>（OpenAI 兼容聚合网关），模型名若与网关不同，直接在「当前使用模型 ID」手改。<br>
             💡 <strong>计费标注：</strong>模型名末尾的「· 免费 / · 付费 / · 按量计费 / · 需额度」表示计费方式，便于一眼分辨。
@@ -487,9 +463,8 @@ function openAiCfg(){
   }
   const c=getActiveAiCfg();
   $("acModSel").innerHTML=buildModelOptionsHtml(c.mod);
-  $("acProv").value=c.prov; $("acMod").value=c.mod; $("acUrl").value=c.url; $("acProxy").value=c.aiProxy;
-  if($("acProxyRes")) $("acProxyRes").innerHTML='支持 5 种写法：根域名 / <code>?url=</code> / <code>?url={url}</code> / <code>{url}</code> / 路径式（前缀已带 <code>/api/paas/v4</code>）。只填根域名时，Gemini 走 <code>/gemini</code>、ChatGPT 走 <code>/openai</code>、其余走 <code>?url=</code>；想让全部供应商统一同一个形态，就写成 <code>https://你的域名/?url={url}</code>。原来填在这里的地址会自动继承，不用重填。';
-  if($("acProxyZhipu")) $("acProxyZhipu").value=c.aiProxyZhipu||"";
+  $("acProv").value=c.prov; $("acMod").value=c.mod; $("acUrl").value=c.url;
+  if(window.AIRouter) AIRouter.bindPanel(m);
   $("acKey").type="password"; $("acKeyEye").textContent="👁️ 查看";
   $("acTestRes").classList.add("hidden"); $("acTestRes").innerHTML="";
   acTogProv(false); m.classList.remove("hidden");
@@ -507,24 +482,24 @@ function acTogProv(resetMod){
     $("acMod").value=def; const inf=inferProviderUrl(def); if(inf.url)$("acUrl").value=inf.url;
   }
   const curUrl=$("acUrl").value.trim();
-  /* 代理框不再按「国内域名」强制隐藏：填了代理就一定走代理（智谱等接口直连必被跨域拦） */
-  $("acProxyB")?.classList.remove("hidden");   /* 通用代理对所有供应商生效，不再按平台隐藏 */
-  /* V16.24：智谱专用代理框只在「当前真的用智谱」时出现，选别的平台就收起来，
-     也不再参与请求（pickAiProxy 里本来就只对智谱主机生效） */
-  const zpOn=isZhipuHost(curUrl)||/^glm-/i.test($("acMod").value.trim());
-  $("acZpB")?.classList.toggle("hidden",!zpOn);
+  /* V16.29：通用代理 / 智谱专用代理两个输入框已合并到「AI 总控 → ① 通道」，
+     这里不再按平台显示或隐藏任何代理字段（通道顺序由 ai_router.js 统一决定） */
   const cur=$("acMod").value.trim(), sel=$("acModSel");
   sel.value=[...sel.options].some(o=>o.value===cur)?cur:"";
   acSyncKey();
 }
 async function svAiCfg(){
   const c=JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");
-  const prov=$("acProv").value, mod=$("acMod").value.trim(), key=$("acKey").value.trim(), url=$("acUrl").value.trim().replace(/\/$/,""), aiProxy=($("acProxy")?.value||"").trim(), aiProxyZhipu=($("acProxyZhipu")?.value||"").trim();
+  const prov=$("acProv").value, mod=$("acMod").value.trim(), key=$("acKey").value.trim(), url=$("acUrl").value.trim().replace(/\/$/,"");
+  /* 通道与 Key 已由「AI 总控」统一管理：这里读回主通道地址做兼容回写，不再有自己的代理输入框 */
+  const aiProxy=(window.AIRouter?AIRouter.channelUrl("cf"):"").trim(), aiProxyZhipu=String(c.aiProxyZhipu||"").trim();
   if(!mod) return alert("请填写模型 ID");
-  if(isZhipuHost(url)&&!aiProxy&&!aiProxyZhipu) toast("⚠ 智谱不支持浏览器直连：通用代理与智谱专用代理都没填，调用必然失败");
+  if(isZhipuHost(url)&&!aiProxy) toast("⚠ 智谱不支持浏览器直连：请先在上面「① 通道」填 Cloudflare Worker 地址");
   const keys=c.keys||{}; keys[keyBucket(prov,url)]=key;
   /* aiProxyOff 归零：手工保存配置即视为「走代理」；通用代理地址与 Key 一起进 AES 密文随云同步 */
   localStorage.setItem("sop_gai_cfg",JSON.stringify({prov,mod,key,url,aiProxy,aiProxyZhipu,aiProxyOff:false,keys}));
+  /* 同步进统一配置：这个 Key 记到对应供应商名下，模型落到「台账对话 / 识图 / 精读 / 扫描」四个角色 */
+  if(window.AIRouter) AIRouter.applyLegacyCfg({prov,mod,key,url});
   await refreshAiCfgEncCache();
   cls("aiCfgM"); refreshAiBadges();
   if(cView==="chat"&&typeof renderChatView==="function") renderChatView();
@@ -552,19 +527,19 @@ window.restoreAiCfgFromEnc=restoreAiCfgFromEnc;
 
 async function testAiCfg(){
   const btn=$("acTestBtn"), resBox=$("acTestRes");
-  const prov=$("acProv").value, mod=$("acMod").value.trim(), key=$("acKey").value.trim(), url=$("acUrl").value.trim().replace(/\/$/,""), aiProxy=($("acProxy")?.value||"").trim(), aiProxyZhipu=($("acProxyZhipu")?.value||"").trim();
+  const prov=$("acProv").value, mod=$("acMod").value.trim(), key=$("acKey").value.trim(), url=$("acUrl").value.trim().replace(/\/$/,"");
   if(!key) return alert("请先填入 API Key 再测试");
   if(!mod) return alert("请先填写模型 ID");
-  const pkTest=pickAiProxy({url,aiProxy,aiProxyZhipu},url);
-  const viaTxt=pkTest.px?`经${pkTest.src==="zhipu"?"智谱专用代理":"通用代理"}`:"直连";
+  /* V16.29：走哪条通道由「AI 总控 → ① 通道」统一决定，本页不再有自己的代理输入框 */
+  const viaTxt=(window.AIRouter?AIRouter.statusText("ledger"):"直连");
   btn.disabled=1; btn.textContent="⏳ 测速中...";
-  resBox.className="mb ok"; resBox.textContent=`⏳ 正在测试 ${mod}（${viaTxt}）...`;
+  resBox.className="mb ok"; resBox.textContent=`⏳ 正在测试 ${mod}（经 ${viaTxt}）...`;
   resBox.classList.remove("hidden");
   const t0=Date.now();
   try{
-    const ans=await callGai("请只回复两个字母：OK",[],{
+    const ans=await callGai("请只回复两个字母：OK",[],{role:"ledger",
       expectJson:false,think:"LOW",noRetry:true,
-      overrideCfg:{prov,mod,url,key,aiProxy,aiProxyZhipu,bucket:keyBucket(prov,url)}
+      overrideCfg:{prov,mod,url,key,bucket:keyBucket(prov,url)}
     });
     const ms=Date.now()-t0;
     resBox.className="mb ok";
@@ -573,7 +548,7 @@ async function testAiCfg(){
     const ko=e.ko||"";
     const head={cors:"跨域被拦（不是 Key 的问题）",key:"Key 无效/过期",balance:"余额或额度不足",model:"模型 ID 不可用",region:"出口地区受限",rate:"频率限制(429)",server:"服务端异常",timeout:"超时",net:"代理/网络不可达"}[ko]||"连接失败";
     const act=(ko==="cors"||ko==="net")
-      ? `<button class="btn w" style="padding:2px 8px" onclick="testAiProxy()">🧪 测通用代理</button>`
+      ? `<button class="btn w" style="padding:2px 8px" onclick="testAiProxy()">🧪 测通道</button>`
       : `<button class="btn p" style="padding:2px 8px" onclick="openAiCfg()">🔑 改配置</button>`;
     resBox.className="mb w";
     resBox.innerHTML=`❌ ${head}：${esc(String(e.message||"").slice(0,110))}<div style="margin-top:6px">${act}</div>`;
@@ -625,23 +600,25 @@ async function probeProxy(px){
   }
   return r1;
 }
-async function testAiProxy(){
-  const el=$("acProxyRes"), btn=$("acProxyTestBtn");
-  const px=($("acProxy")?.value||"").trim();
-  if(!px){ if(el){el.style.color="#9a3412";el.textContent="先把通用代理地址填进上面的输入框（只填根域名也行），再点测试";} return; }
+async async function testAiProxy(){
+  /* V16.29：通道地址来自「AI 总控 → ① 通道」，结果直接写回本弹窗的测试结果区 */
+  const el=$("acTestRes"), btn=$("acProxyTestBtn");
+  const px=(window.AIRouter?AIRouter.channelUrl("cf"):"").trim();
+  if(el) el.classList.remove("hidden");
+  if(!px){ if(el){el.className="mb w";el.style.color="#9a3412";el.textContent="还没填通道地址：在上面「① 通道」填 Cloudflare Worker 地址（只填根域名也行），再点测试";} return; }
   if(btn){btn.disabled=1;btn.textContent="⏳ 测试中...";}
   if(el){el.style.color="#0369a1";el.textContent="⏳ 正在经代理访问上游…";}
   const r=await probeProxy(px);
   if(el){
     if(r.ok){
       el.style.color="#166534";
-      el.innerHTML=`✅ 代理可达 · 耗时 <strong>${r.ms} ms</strong> · HTTP ${r.status} ｜ 通的是 ${esc(r.label||"默认形态")}<br><span style="color:#64748b">转发地址：<code>${esc(String(r.ep||"").slice(0,140))}</code></span>`;
+      el.innerHTML=`✅ 通道可达 · 耗时 <strong>${r.ms} ms</strong> · HTTP ${r.status} ｜ 通的是 ${esc(r.label||"默认形态")}<br><span style="color:#64748b">转发地址：<code>${esc(String(r.ep||"").slice(0,140))}</code></span>`;
     }else{
       el.style.color="#991b1b";
-      el.innerHTML=`❌ 不可达（${r.ms} ms）：${esc(r.snippet)}<br><span style="color:#64748b">检查：代理域名是否能在浏览器直接打开、Worker 是否已部署、是否只填了根域名（会自动补 <code>?url=</code>）</span>`;
+      el.innerHTML=`❌ 通道不可达（${r.ms} ms）：${esc(r.snippet)}<br><span style="color:#64748b">检查：代理域名是否能在浏览器直接打开、Worker 是否已部署、是否只填了根域名（会自动补 <code>?url=</code>）</span>`;
     }
   }
-  if(btn){btn.disabled=0;btn.textContent="🧪 测试通用代理";}
+  if(btn){btn.disabled=0;btn.textContent="🧪 测通道";}
   renderAcChanLine();
 }
 window.setProvQuick=p=>{openAiCfg();acSetProvQuick(p);};
@@ -658,109 +635,8 @@ function showGaiErr(e){
   b.classList.remove("hidden");
 }
 
-function buildHttpErr(status,text,prov,mod){
-  let msg="",code2="";
-  try{const j=JSON.parse(text);msg=(j&&j.error&&(j.error.message||j.error.status))||(j&&j.message)||"";if(j&&j.error&&(j.error.status||j.error.code))code2=String(j.error.status||j.error.code);}catch(e){msg=String(text||"").slice(0,400);}
-  const e2=new Error(`HTTP ${status}${code2?" "+code2:""}${msg?"："+msg:""}`);
-  e2.status=status; e2.raw=String(text||"").slice(0,3000);
-  const hints={
-    400:`请求参数或模型名(${mod})不被接受，或 API Key 无效`,
-    401:"API Key 缺失、过期或与当前平台不匹配",
-    403:/country|region|territory/i.test(msg)?"出口节点地区受限(如Cloudflare落到香港节点)，建议改用 Deno Deploy 代理或国内模型":"当前 Key 无此模型权限，或地区受限",
-    404:`模型 ID (${mod}) 不存在或接口/代理地址有误`,
-    429:`${mod} 额度或频率超限(429)，可切其他模型`,
-    500:"接口服务端临时异常，请重试",
-    502:"网关错误，请检查网络或代理地址",
-    503:"模型服务繁忙，请稍后重试",
-    504:"网关超时，请减少图片张数重试"
-  };
-  e2.hint=hints[status]||"";
-  return e2;
-}
-
 /* ============ 统一错误诊断：每类只给一句结论 + 一个动作，不再长篇 ============ */
-function diagAiErr(e,ctx){
-  const c=ctx||{}, mod=c.mod||"", cfgUrl=c.url||"";
-  const ep=(e&&e.failedEp)||cfgUrl;
-  const zhipu=isZhipuHost(cfgUrl)||isZhipuHost(ep);
-  const muse=isMuseHost(cfgUrl)||isMuseHost(ep);
-  const E=(e instanceof Error)?e:new Error(String(e||"未知错误"));
-  const status=Number(E.status||0);
-  const txt=String((E.message||"")+" "+(E.raw||"")).slice(0,4000);
-  const hasProxy=!!pickAiProxy(c,cfgUrl).px;
-  const tried=Array.isArray(c.routes)?c.routes.map(r=>r.via==="proxy"?"代理":"直连").join("→"):"";
-  const set=(ko,hint,msg)=>{E.ko=ko;if(hint)E.hint=hint;if(msg)E.message=msg;return E;};
-
-  /* 0) 超时 / 被取消：与跨域区分开 */
-  if(E.name==="AbortError"||/超时/.test(String(E.message||""))) return set("timeout","减少图片张数或换更快模型（glm-5.3-flash / gemini-3.8-flash），也可再点一次「🧪 测通用代理」看通道");
-  /* 1) status 0：浏览器根本没拿到响应（跨域被拦 / 断网 / 代理地址写错） */
-  if(!status){
-    if(zhipu) return set("cors",hasProxy?'代理没生效：浏览器直接打开代理地址应返回 {"ok":true,"worker":"universal"}':'智谱必须走代理：点「部署指引」5 步部署 worker_zhipu.js，把地址填进通用代理'
-      ,`${E.message} —— 智谱不带 CORS 头，浏览器直连必被拦（换 Key 没用）`);
-    if(muse) return set("cors",hasProxy?"代理不可达：确认代理域名能在浏览器直接打开（只填根域名也行）":"Meta Muse 需要代理：填好通用代理再试（api.meta.ai 直连常被拦）"
-      ,`${E.message} —— api.meta.ai 没返回任何响应`);
-    return set("net",hasProxy?"代理不可达：确认代理域名能打开；只填根域名也行":"请求没到服务端：检查网络与 Base URL（是否少 /v1）"
-      ,`${E.message} —— 未收到响应${tried?"（已试 "+tried+"）":""}`);
-  }
-  /* 1.5) 代理地址根本不是 AI 中转：返回纯文本（典型是 Supabase 的 "OK - Supabase…"） */
-  if(/supabase/i.test(txt)||/(is not valid JSON|Unexpected token)/i.test(txt))
-    return set("proxy",hasProxy?"去 Cloudflare Workers 部署产品包里的 worker_zhipu.js，把 Worker 根地址（https://xxx.workers.dev）填进「通用代理」；Supabase 项目地址、网盘/图床地址都不能当中转":"填一个可用的通用代理（Cloudflare Worker），智谱不带 CORS 头，浏览器直连必失败"
-      ,`${E.message} —— 代理回的不是接口数据，说明这个地址不是 AI 中转`);
-  /* 2) 401：Key 过期 / 不对 / 与平台不匹配 */
-  if(status===401||/身份验证失败|令牌已过期|token.*(expired|invalid)|unauthor|invalid.*api.*key|authentication/i.test(txt))
-    return set("key","去平台复制新 Key 粘贴保存（智谱 Key 形如 32位.随机串）",`${E.message} —— Key 无效/过期，或与当前 Base URL 不匹配`);
-  /* 3) 余额 / 额度不足 */
-  if(/1113|1302|1303|余额|欠费|额度不足|insufficient|quota|balance|arrears|billing/i.test(txt)||status===402)
-    return set("balance","充值，或换免费档（Gemini 全系 / glm-4.7-flash）",`${E.message} —— 余额或额度不足`);
-  /* 4) 模型不存在 / 无权限 */
-  if(status===404||/1211|1213|模型不存在|invalid.*model|model.*not.*(exist|found)|no such model/i.test(txt))
-    return set("model",`网关模型名可能与官方不同：可在「当前使用模型 ID」手改，智谱识图用 glm-5v-turbo / glm-5.4 / glm-4v-plus`,`${E.message} —— 模型「${mod}」不可用`);
-  /* 5) 地区受限 */
-  if(status===403||/country|region|territory|地区|not available in your/i.test(txt))
-    return set("region","换代理节点，或改用国内模型（qnaigc 的 DeepSeek / 百炼）");
-  if(status===429) return set("rate","等 10 秒再试，或换一个模型");
-  if(status>=500) return set("server","稍后重试；反复出现说明代理转发失败");
-  return E;
-}
-
 /* 该不该换下一条路由：只有「完全没连上」或「代理自己拒绝/转发失败」才换，业务错误直接抛给诊断层 */
-function routeSwitchable(e,rt){
-  if(!e||e.name==="AbortError") return false;
-  const st=Number(e.status||0);
-  if(!st) return true;                                     /* 跨域/断网/代理挂掉 */
-  if(rt.via==="proxy"&&(st===403||st===404||st===405||st===407)) return true;  /* 代理不转发这个主机 */
-  if(rt.via==="proxy"&&st>=500) return true;                /* 代理转发失败 */
-  return false;
-}
-async function postRouted(routes,headers,mkBody,prov,mod,onUp,onWait,noRetry,memoKey){
-  let lastErr=null;
-  for(let i=0;i<routes.length;i++){
-    const rt=routes[i];
-    try{
-      let out=null;
-      try{out=await postWithRetry(rt.ep,headers,mkBody(0),prov,mod,onUp,onWait,noRetry);}
-      catch(e1){
-        if(e1&&e1.status===400){
-          try{out=await postWithRetry(rt.ep,headers,mkBody(1),prov,mod,onUp,onWait,noRetry);}
-          catch(e2){
-            if(e2&&e2.status===400) out=await postWithRetry(rt.ep,headers,mkBody(2),prov,mod,onUp,onWait,noRetry);
-            else throw e2;
-          }
-        }else throw e1;
-      }
-      if(memoKey) aiMemoWin(memoKey,rt.via);     /* 记住走通的通道，5 分钟内优先用它 */
-      return out;
-    }catch(e){
-      lastErr=e||new Error("请求失败");
-      lastErr.failedVia=rt.via; lastErr.failedEp=rt.ep;
-      if(memoKey) aiMemoFail(memoKey,rt.via);
-      const next=routes[i+1];
-      if(!next||!routeSwitchable(lastErr,rt)) throw lastErr;
-    }
-  }
-  throw lastErr||new Error("请求失败");
-}
-
 /* ============ 通用代理一键入口：部署指引 + 复制 Worker 代码 ============ */
 function openZpGuide(){
   let m=$("zpGuideM");
@@ -811,117 +687,39 @@ function zpCopyFallback(code,done){
   ta.remove();
 }
 
-function postJsonXhr(url,headers,bodyObj,prov,mod,onUp,onWait){
-  return new Promise((res,rej)=>{
-    const xhr=new XMLHttpRequest(), body=JSON.stringify(bodyObj), t0=Date.now();
-    let upDone=false, recv=0, timer=null;
-    const stop=()=>{if(timer){clearInterval(timer);timer=null;}};
-    const startWait=()=>{stop();if(typeof onWait==="function")timer=setInterval(()=>onWait(((Date.now()-t0)/1000).toFixed(1),recv),500);};
-    xhr.open("POST",url,true);
-    Object.entries(headers||{}).forEach(([k,v])=>xhr.setRequestHeader(k,v));
-    xhr.timeout=120000;   /* 单次请求最多等 2 分钟，避免长时间卡住 */
-    xhr.upload.onprogress=ev=>{if(ev.lengthComputable&&typeof onUp==="function")onUp(ev.loaded,ev.total);};
-    xhr.upload.onloadend=()=>{if(!upDone){upDone=true;startWait();}};
-    xhr.onprogress=ev=>{recv=ev.loaded;};
-    xhr.onerror=()=>{stop();const e=new Error("网络请求失败（连接中断、被跨域拦截或代理不可达）");e.status=0;e.ep=url;e.isZhipu=isZhipuHost(url);
-      /* 一句话提示，不再长篇：智谱/Muse 直说必须走代理，其它只说查代理域名或 Base URL */
-      e.hint=isZhipuHost(url)?"智谱必须走代理：把 Cloudflare Worker 地址填进【通用代理】（项目根目录 worker_zhipu.js 可直接部署）"
-        :(isMuseHost(url)?"Meta Muse 建议走通用代理：填好代理地址（只填根域名也行）再试"
-        :"检查网络或 Base URL；若填了代理，先在浏览器直接打开代理域名确认可达");
-      rej(e);};
-    xhr.ontimeout=()=>{stop();const e=new Error("请求超时（120秒未返回）");e.hint="减少图片张数，或换更快模型（gemini-3.8-flash / glm-5.3-flash）";rej(e);};
-    xhr.onload=()=>{stop();const t=xhr.responseText||"";if(xhr.status>=200&&xhr.status<300)res(t);else rej(buildHttpErr(xhr.status,t,prov,mod));};
-    try{xhr.send(body);setTimeout(()=>{if(!upDone){upDone=true;startWait();}},1500);}catch(err){stop();rej(new Error("发送请求失败："+(err&&err.message||err)));}
-  });
-}
-
-async function postWithRetry(url,headers,bodyObj,prov,mod,onUp,onWait,noRetry){
-  try{return await postJsonXhr(url,headers,bodyObj,prov,mod,onUp,onWait);}
-  catch(e){
-    if(noRetry||!(e&&(e.status===0||e.status===429||e.status>=500))) throw e;
-    await new Promise(r=>setTimeout(r,2000));
-    return postJsonXhr(url,headers,bodyObj,prov,mod,onUp,onWait);
-  }
-}
-
 async function callGai(prompt,imgs,opts={}){
-  const {prov,mod,url,key,aiProxy,aiProxyZhipu,aiProxyOff,bucket}=opts.overrideCfg||getActiveAiCfg();
-  if(!key){openAiCfg();const e=new Error(`请先填入 ${bucket} 的 API Key`);e.hint="已在上方打开【全局 AI 模型与接口中心】，填入 Key 保存后重试";throw e;}
-  if(!mod) throw new Error("模型 ID 不能为空");
-
-  const rawImgs=imgs||[], prepImgs=rawImgs.length?(await prepImgsForAi(rawImgs)):[];
-  if(prepImgs.length&&/^(deepseek-v4-pro|deepseek-chat|deepseek-reasoner|glm-4-plus|qwen3\.7-max|qwen-plus|qwen-max|moonshot-v1)/i.test(mod)){
-    const e=new Error(`模型 ${mod} 为纯文本模型，不支持识别图片`);
-    e.hint="识图请点【🔑 切换模型】换用 gpt-4o / muse-spark-1.3 / deepseek-flash / glm-5.4 / qwen4-max / gemini-3.8-flash";
+  /* V16.29：请求调度统一交给 ai_router.js（通道 / 供应商 / 模型 / 角色四层都在那边），
+     这里只保留三件页面自己该干的事：准备图片、拦掉纯文本模型、给进度反馈。 */
+  const R=window.AIRouter;
+  if(!R) throw new Error("缺少 ai_router.js：页面需先引入 ./ai_router.js");
+  const role=opts.role||"image";
+  const ov=opts.overrideCfg?{mod:opts.overrideCfg.mod,url:opts.overrideCfg.url,key:opts.overrideCfg.key}:null;
+  const res=R.resolve(role,ov);
+  if(!res.key){
+    openAiCfg();
+    const e=new Error(`请先填入 ${res.prov.name} 的 API Key`);
+    e.ko="key"; e.hint="已打开【AI 总控】，「② 各供应商 Key」填好保存后重试";
     throw e;
   }
 
-  const onUp=(l,t)=>{if(typeof opts.onStatus==="function")opts.onStatus(Math.min(45,15+Math.round((t?l/t:1)*30)),`上传图片 ${(l/1024).toFixed(0)}/${(t/1024).toFixed(0)} KB...`);};
-  const onWait=(sec,recv)=>{if(typeof opts.onStatus==="function")opts.onStatus(-1,`等待 ${mod} 响应 (${sec}s${recv?`，已收 ${(recv/1024).toFixed(1)} KB`:""})...`);};
-
-  if(prov==="gemini"){
-    const parts=[{text:prompt}];
-    prepImgs.forEach(u=>{const m=u.match(/^data:([^;]+);base64,(.+)$/);if(m)parts.push({inlineData:{mimeType:m[1],data:m[2]}});});
-    const rawEp=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mod)}:generateContent?key=${encodeURIComponent(key)}`;
-    /* 路由计划：配了代理先走代理，代理不通回落直连；没配代理先直连，跨域/网络失败自动再试一次代理 */
-    const routes=planAiRoutes(rawEp,{url,aiProxy,aiProxyZhipu,aiProxyOff},prov);
-    const safetySettings=[
-      {category:"HARM_CATEGORY_HARASSMENT",threshold:"BLOCK_NONE"},
-      {category:"HARM_CATEGORY_HATE_SPEECH",threshold:"BLOCK_NONE"},
-      {category:"HARM_CATEGORY_SEXUALLY_EXPLICIT",threshold:"BLOCK_NONE"},
-      {category:"HARM_CATEGORY_DANGEROUS_CONTENT",threshold:"BLOCK_NONE"}
-    ];
-    const mkBody=(lvl=0)=>{
-      const gc={temperature:0.1,maxOutputTokens:32768};
-      if(lvl<2&&opts.expectJson) gc.responseMimeType="application/json";
-      if(lvl===0&&prepImgs.length) gc.mediaResolution="MEDIA_RESOLUTION_HIGH";
-      if(lvl===0&&/^gemini-(3|4)/i.test(mod)&&!/lite/i.test(mod)) gc.thinkingConfig={thinkingLevel:opts.think||"LOW"};
-      const b={contents:[{parts}],generationConfig:gc};
-      if(lvl<2) b.safetySettings=safetySettings;
-      return b;
-    };
-    let respText="";
-    try{respText=await postRouted(routes,{"Content-Type":"application/json"},mkBody,prov,mod,onUp,onWait,opts.noRetry,aiRouteKey(rawEp,{aiProxy,aiProxyZhipu,aiProxyOff}));}
-    catch(e0){throw diagAiErr(e0,{prov,mod,url,aiProxy,aiProxyZhipu,aiProxyOff,routes});}
-    let d; try{d=JSON.parse(respText);}catch(e){const e2=new Error("Gemini 返回体不是合法 JSON");e2.raw=respText;throw e2;}
-    const cand=d.candidates?.[0];
-    if(!cand){
-      if(d.promptFeedback?.blockReason){
-        const e2=new Error("安全策略误拦截("+d.promptFeedback.blockReason+")");
-        e2.hint="可切 gpt-4o / muse-spark-1.3 / deepseek-flash / glm-5.4 / qwen4-max，或裁剪只留表格";
-        e2.raw=respText; throw e2;
-      }
-      const e2=new Error("Gemini 未返回有效候选结果");e2.raw=respText;throw e2;
-    }
-    if(cand.finishReason==="MAX_TOKENS"){const e2=new Error("模型输出超长被截断(MAX_TOKENS)");e2.hint="请保持逐张识别或切换模型";e2.raw=respText;throw e2;}
-    return (cand.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||"").join("");
+  const rawImgs=imgs||[], prepImgs=rawImgs.length?(await prepImgsForAi(rawImgs)):[];
+  if(prepImgs.length&&/^(deepseek-v4-pro|deepseek-chat|deepseek-reasoner|glm-4-plus|qwen3\.7-max|qwen-plus|qwen-max|moonshot-v1)/i.test(res.model)){
+    const e=new Error(`模型 ${res.model} 为纯文本模型，不支持识别图片`);
+    e.ko="model";
+    e.hint="识图请到【AI 总控 → ③ 角色 → 模型】换 gpt-4o / muse-spark-1.3 / deepseek-flash / glm-5.4 / qwen4-max / gemini-3.8-flash";
+    throw e;
   }
 
-  if(prov==="openai"&&!url) throw new Error("请填写兼容接口 Base URL");
-  const rawEp=prov==="chatgpt"?"https://api.openai.com/v1/chat/completions":`${url}/chat/completions`;
-  const routes=planAiRoutes(rawEp,{url,aiProxy,aiProxyZhipu,aiProxyOff},prov);
-  const ct=prepImgs.length?[{type:"text",text:prompt},...prepImgs.map(u=>({type:"image_url",image_url:{url:u,detail:"high"}}))]:prompt;
-  const hdr={"Content-Type":"application/json","Authorization":"Bearer "+key};
-  const isReasoner=/deepseek-reasoner/i.test(mod);
-  const mkOai=(lvl=0)=>{
-    const p={model:mod,messages:[{role:"user",content:ct}]};
-    const newGpt=(prov==="chatgpt")&&isOpenAiReasoning(mod);
-    if(lvl===0){
-      if(newGpt){p.max_completion_tokens=16384;p.reasoning_effort=opts.think==="MEDIUM"?"medium":"low";}
-      else if(!isReasoner){p.temperature=0.1;p.max_tokens=16384;}
-      if(opts.expectJson&&!isReasoner) p.response_format={type:"json_object"};
-    }else if(lvl===1){
-      if(newGpt) p.max_completion_tokens=16384; else if(!isReasoner) p.temperature=0.1;
-    }
-    return p;
-  };
-  let respText="";
-  try{respText=await postRouted(routes,hdr,mkOai,prov,mod,onUp,onWait,opts.noRetry,aiRouteKey(rawEp,{aiProxy,aiProxyZhipu,aiProxyOff}));}
-  catch(e0){throw diagAiErr(e0,{prov,mod,url,aiProxy,aiProxyZhipu,aiProxyOff,routes});}
-  let d; try{d=JSON.parse(respText);}catch(e){const e2=new Error("接口返回不是合法 JSON");e2.raw=respText;throw e2;}
-  if(d.error){const e2=new Error(d.error.message||"接口返回错误");e2.raw=respText;throw e2;}
-  const mc=d.choices?.[0]?.message?.content;
-  return Array.isArray(mc)?mc.map(x=>x.text||"").join(""):String(mc||"");
+  if(typeof opts.onStatus==="function") opts.onStatus(15,`正在请求 ${res.model}（${R.statusText(role)}）...`);
+  const txt=await R.call({
+    role:role, prompt:prompt, imgs:prepImgs,
+    expectJson:!!opts.expectJson, think:opts.think, noRetry:!!opts.noRetry,
+    temperature:opts.temperature!=null?opts.temperature:0.1,
+    maxTokens:opts.maxTokens||32768,
+    signal:opts.signal, override:ov
+  });
+  if(typeof opts.onStatus==="function") opts.onStatus(95,"模型已返回，正在整理...");
+  return txt;
 }
 
 /* 启动时尝试用云端密文恢复本机 AI 配置（本机已有配置则自动跳过） */

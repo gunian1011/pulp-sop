@@ -12,6 +12,7 @@ var SHELL = [
   "./index.html",
   "./reader.html",
   "./mao_method.html",
+  "./mao_method_ai.js",
   /* 注意：mao_kb.json（4MB）故意不放进预缓存清单 —— 页面自己用 Cache Storage 存一份就够了，
      放进 install 会让 Service Worker 首次安装再下一遍同样的文件，白白多耗流量 */
   "./style.css",
@@ -20,6 +21,7 @@ var SHELL = [
   "./mao_quotes.js",
   "./app.js",
   "./kb_mem.js",
+  "./ai_router.js",
   "./ai_core.js",
   "./ai_scan.js",
   "./ai_chat.js",
