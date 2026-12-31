@@ -615,20 +615,31 @@
     if (!("serviceWorker" in navigator)) return;
     if (location.protocol === "file:") return; /* 本地双击打开 file:// 不支持 SW，直接跳过 */
     try {
-      /* V16.33：
-         ── updateViaCache:"none" 让浏览器每次都真的去问服务器要 sw.js，
-            不再拿 HTTP 缓存里的旧 sw.js，减少「新页面配旧缓存」的新旧混搭
+      /* V16.36：
+         ── 注册地址固定成 ./sw.js，不再拼 ?v= 版本号：地址里带版本号等于每换一次版本就新建一份注册，
+            配合 sw.js 里的 skipWaiting + clients.claim，独立窗口冷启动时会被新 SW 抢走控制权并触发刷新，
+            观感就是「闪过一次 / 老是刷新」。地址固定后浏览器按同一个 URL 认同一份注册，
+            版本更新交给 sw.js 内部的缓存名去控制，不再靠脚本 URL 变化来换缓存
+         ── updateViaCache:"none" 保留：每次都真的去问服务器要 sw.js，不拿 HTTP 缓存里的旧 sw.js
          ── 新 SW 装好后由 sw.js 自己 skipWaiting + clients.claim 立刻接管 */
-      navigator.serviceWorker.register("./sw.js?v=" + VERSION, { scope: "./", updateViaCache: "none" })
+      /* 记下本页「原本是不是已经被 SW 管着」：首次安装时为 null，换版本时非 null —— 刷新判断全靠它 */
+      var hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.register("./sw.js", { scope: "./", updateViaCache: "none" })
         .catch(function () {});
-      /* 控制权换人 = 缓存已经换成新版本，这一页跑的脚本可能还是旧的，
-         自动刷新一次拿齐新文件；同一版本只刷一次，绝不循环 */
+      /* 控制权换人时是否刷新，V16.36 改成两道闸：
+         ① 首次安装不刷 —— 第一次装好时 controller 从 null 变成有值同样会触发 controllerchange，
+            照着刷等于用户第一次打开独立窗口就被硬刷一次；
+         ② 同一版本只刷一次，记录改用 localStorage —— 独立窗口每次冷启动 sessionStorage 都是空的，
+            用 sessionStorage 存等于每次打开都再刷一遍。 */
       navigator.serviceWorker.addEventListener("controllerchange", function () {
         try {
-          if (sessionStorage.getItem(SW_RELOAD_KEY) === VERSION) return;
+          if (!hadController) { hadController = true; return; }   /* 首次安装：接管完不刷新 */
+          var done = "";
+          try { done = localStorage.getItem(SW_RELOAD_KEY) || ""; } catch (e) {}
+          if (done === VERSION) return;                            /* 这个版本已经刷过，绝不循环 */
           var ae = document.activeElement;
           if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(String(ae.tagName || ""))) return; /* 正在填表就别打断 */
-          sessionStorage.setItem(SW_RELOAD_KEY, VERSION);
+          try { localStorage.setItem(SW_RELOAD_KEY, VERSION); } catch (e) {}
           location.reload();
         } catch (e) {}
       });

@@ -37,9 +37,11 @@ var SHELL = [
   "./worker_zhipu.js",
   "./manifest.json",
   /* V16.31：PWA 图标也进预缓存 —— 离线时加主屏幕 / 启动画面照样有图标
-     V16.32：图标换成「造」字纸卷图，另加一份 maskable 版本（内容缩到 80%，留足裁切余量） */
+     V16.32：图标换成「造」字纸卷图，另加一份 maskable 版本（内容缩到 80%，留足裁切余量）
+     V16.35：再补一张 192 的 maskable —— 部分浏览器只按 192 判断可安装性 */
   "./icon-192.png",
   "./icon-512.png",
+  "./icon-maskable-192.png",
   "./icon-maskable-512.png",
   "./apple-touch-icon-180.png"
 ];

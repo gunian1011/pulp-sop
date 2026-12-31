@@ -1,6 +1,22 @@
 /* ai_chat.js - AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
 
 const VERSION_LOGS=[
+  {v:"V16.36",d:"2026-12-31",items:[
+    "修正 PWA 独立窗口的反复刷新：Service Worker 原来注册成 ./sw.js?v=版本号，地址一变浏览器就当成分一份全新注册，配上 sw.js 的 skipWaiting + clients.claim，独立窗口每次冷启动都被新 SW 抢走控制权并触发一次刷新，看上去就是闪过一下或老是刷新。现在注册地址固定成 ./sw.js，updateViaCache:\"none\" 与 scope:\"./\" 保留，版本更新交给 sw.js 内部的缓存名控制",
+    "首次安装不再被强刷：controllerchange 里加了「本页原本是否已被 SW 管着」的判断 —— 第一次装好时 controller 从 null 变成有值同样会触发该事件，以前会照着刷一遍，用户第一次打开独立窗口就被硬刷；现在首次安装一律不刷",
+    "「同版本只刷一次」的记录从 sessionStorage 换成 localStorage：独立窗口每次冷启动 sessionStorage 都是空的，等于每次打开都再刷一次；换成 localStorage 后真正只刷一次，正在输入框里打字时依旧不打断",
+    "manifest 的 display_override 从 [\"standalone\",\"minimal-ui\",\"browser\"] 精简为 [\"standalone\"]（browser 属于兜底项，留着只会给浏览器多一个判定变量），并补 prefer_related_applications:false，明确不引导去装原生 App",
+    "安装诊断面板（ⓘ）补两项：当前是否运行在独立窗口（standalone）、Service Worker 是否已 controller 接管这一页，远程看这两个就能判断「装没装上、是不是独立窗口」",
+    "版本号升到 16.36，三页 manifest / 脚本引用与页首徽标同步"
+  ]},
+  {v:"V16.35",d:"2026-12-31",items:[
+    "页面里加了「📲 安装为应用」按钮：安卓 Edge / Chrome 的菜单里经常找不到「安装应用 / 添加到主屏幕」，从此不必再翻菜单，点按钮直接弹系统安装框",
+    "按钮按三种状态自动切换：浏览器派发了安装事件时可点即装；已经在独立窗口里跑时显示「✅ 已安装为应用」并置灰；浏览器不给安装事件时点开就是中文分步说明（Chrome / Edge 安卓走菜单安装、iPhone 用 Safari 分享 → 添加到主屏幕、小米 / 华为 / vivo / OPPO / 荣耀 / 夸克 / UC 等自带浏览器不支持独立窗口、建议改用 Chrome）",
+    "装了 appinstalled 与 display-mode 变化监听，确认安装成功后按钮立刻切成「已安装」，不用手动刷新",
+    "工具条上加了一个不起眼的「ⓘ」诊断入口，点开才发请求，显示清单是否加载成功、离线缓存是否就绪、192 / 512 / maskable192 图标是否可访问；网络失败一律显示中文状态码，页面上不出现英文报错",
+    "补一张 192 的 maskable 图标（沿用「造」字纸卷图与 80% 留边比例），manifest 的 icons 从 3 条变 4 条，sw.js 预缓存同步加入 —— 有些浏览器只按 192 尺寸判断能不能装",
+    "版本号升到 16.35，三页 manifest / 脚本引用与页首徽标同步"
+  ]},
   {v:"V16.34",d:"2026-12-31",items:[
     "定位并修掉整页功能失效的真正根因：ai_core.js 里 testAiProxy 被写成了 async async function，重复的 async 修饰符让 node / 浏览器在解析阶段直接抛 SyntaxError，这一份 ai_core.js 整个不执行，文件里所有顶层函数（含 getAiSyncOpt / getActiveAiCfg / parseStruct / aiStructHtml / ensureDB 等）在页面上全部不存在 —— 这就是之前「缺 getAiSyncOpt」和台账列表空白的来源，不是文件版本混搭",
     "改为 async function testAiProxy，其余代码一字未动，业务逻辑与 AI 配置结构完全不变",

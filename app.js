@@ -1590,3 +1590,184 @@ function impBakFn(e){
     return res;
   };
 })();
+
+/* ================= V16.35 页面内「安装为应用」入口 =================
+   背景：安卓 Edge / Chrome 有时菜单里压根不出现「安装应用 / 添加到主屏幕」，
+        用户点了桌面上旧的网页快捷方式，还是在新标签里打开。这里在页面里
+        直接给一个按钮主动触发安装，不再依赖浏览器菜单。
+   三种状态：
+     ready     —— 捕获到 beforeinstallprompt，点按钮立刻弹系统安装框
+     installed —— 已经在独立窗口里跑（或刚装完），按钮显示「已安装」并禁用
+     manual    —— 浏览器没派发安装事件（多为国产浏览器内核），
+                  点按钮展开中文分步说明，不让人卡在英文菜单里
+   安全性：不改任何业务逻辑；诊断只在点开面板时请求，不阻塞页面加载 */
+(function () {
+  var deferred = null;   // beforeinstallprompt 事件对象，只能 prompt 一次
+  var installed = false; // 是否已经装好（appinstalled 或用户确认安装）
+
+  function gid(id) { return document.getElementById(id); }
+  function ua() { return navigator.userAgent || ""; }
+  function isMobile() { return /Android|iPhone|iPad|iPod|HarmonyOS|Mobile/i.test(ua()); }
+
+  /* 独立窗口判定：安卓 / 桌面 Chromium 走 display-mode，iOS Safari 走 navigator.standalone */
+  function isStandalone() {
+    try {
+      if (window.matchMedia) {
+        if (matchMedia("(display-mode: standalone)").matches) return true;
+        if (matchMedia("(display-mode: fullscreen)").matches) return true;
+        if (matchMedia("(display-mode: minimal-ui)").matches) return true;
+      }
+    } catch (e) { }
+    if (navigator.standalone === true) return true;
+    return false;
+  }
+  function isInstalled() { return installed || isStandalone(); }
+
+  /* 轻提示：优先用页面已有的 toast，没有就直接改提示条，不抛错 */
+  function tip(msg) {
+    try {
+      if (typeof window.toast === "function") { window.toast(msg); return; }
+    } catch (e) { }
+    var box = gid("toastBox");
+    if (box) {
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      setTimeout(function () { box.classList.add("hidden"); }, 2600);
+    }
+  }
+
+  function render() {
+    var b = gid("btnInstall"), i = gid("btnPwaInfo");
+    if (!b) return;
+    /* 桌面普通浏览器（既没安装事件也不是独立窗口）不占工具条位置 */
+    var show = isInstalled() || !!deferred || isMobile();
+    b.style.display = show ? "" : "none";
+    if (i) i.style.display = show ? "" : "none";
+    if (isInstalled()) {
+      b.textContent = "✅ 已安装为应用";
+      b.disabled = true;
+      b.style.opacity = ".6";
+      b.style.cursor = "default";
+    } else {
+      b.textContent = "📲 安装为应用";
+      b.disabled = false;
+      b.style.opacity = "";
+      b.style.cursor = "";
+    }
+  }
+
+  function showHelp() { var h = gid("pwaHelp"); if (h) h.style.display = ""; }
+
+  function showPanel(open) {
+    var p = gid("pwaDiag");
+    if (!p) return;
+    p.style.display = open ? "block" : "none";
+    if (open) refreshDiag();
+  }
+
+  /* 只取状态码；网络失败统一按 0 处理，页面上不出现英文错误 */
+  function chk(url) {
+    return fetch(url, { cache: "no-cache" }).then(function (r) { return r.status; }).catch(function () { return 0; });
+  }
+  function mark(ok) { return ok ? "✓" : "✗"; }
+
+  function refreshDiag() {
+    var line = gid("pwaDiagLine");
+    if (!line) return;
+    line.textContent = "诊断：检测中…";
+    var V = window.APP_VERSION || "";
+    var pMf = chk("manifest.json" + (V ? ("?v=" + V) : ""));
+    var p1 = chk("icon-192.png"), p2 = chk("icon-512.png"), p3 = chk("icon-maskable-192.png");
+    var pSw = Promise.resolve(null);
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+        pSw = navigator.serviceWorker.getRegistration().catch(function () { return null; });
+      }
+    } catch (e) { }
+    Promise.all([pMf, p1, p2, p3, pSw]).then(function (a) {
+      var st = a[0], i1 = a[1], i2 = a[2], i3 = a[3], reg = a[4];
+      var swOk = !!(reg && (reg.active || reg.waiting || reg.installing));
+      /* V16.36：补两项远程最想知道的 —— 到底是不是独立窗口、SW 有没有真的接管这一页 */
+      var swCtl = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+      var saNow = isStandalone();
+      var parts = [];
+      parts.push("清单 " + mark(st === 200) + (st === 200 ? "" : "（状态 " + st + "）"));
+      parts.push("离线缓存 " + mark(swOk) + (swOk ? "已就绪" : "未就绪"));
+      parts.push("SW 接管 " + mark(swCtl) + (swCtl ? "已接管" : "未接管"));
+      parts.push("独立窗口 " + mark(saNow) + (saNow ? "是" : "否（现在在浏览器标签里）"));
+      parts.push("图标 192 " + mark(i1 === 200) + " · 512 " + mark(i2 === 200) + " · maskable192 " + mark(i3 === 200));
+      var state = isInstalled() ? "已安装（当前就在独立窗口里运行）"
+        : (deferred ? "可安装（点「📲 安装为应用」直接弹安装框）"
+          : "浏览器没给安装入口（按下面步骤手动装）");
+      line.innerHTML = "状态：<b style='color:#334155'>" + state + "</b> ｜ " + parts.join(" ｜ ");
+      if (!deferred && !isInstalled()) showHelp();
+    }).catch(function () {
+      line.textContent = "诊断：检测失败，下拉刷新后可再试一次";
+    });
+  }
+
+  /* 工具条上的 ⓘ：展开 / 收起诊断面板 */
+  window.sopPwaDiag = function () {
+    var p = gid("pwaDiag");
+    if (!p) return;
+    showPanel(p.style.display === "none" || !p.style.display);
+  };
+
+  /* 工具条上的「📲 安装为应用」 */
+  window.sopInstallApp = function () {
+    if (isInstalled()) { tip("已经装好了，从桌面图标进入就是独立窗口"); return; }
+    if (deferred) {
+      var ev = deferred;
+      deferred = null;
+      try {
+        ev.prompt();
+      } catch (e) {
+        render(); showPanel(true); showHelp();
+        return;
+      }
+      try {
+        ev.userChoice.then(function (c) {
+          if (c && c.outcome === "accepted") {
+            installed = true;
+            render();
+            tip("安装已提交，稍等桌面出现图标");
+          } else {
+            render();
+            tip("已取消安装，需要时可再点一次「📲 安装为应用」");
+          }
+        }).catch(function () { render(); });
+      } catch (e) { render(); }
+      return;
+    }
+    /* 没拿到安装事件：展开面板 + 分步说明，别让人对着浏览器菜单猜 */
+    showPanel(true);
+    showHelp();
+  };
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    /* 拦下浏览器自带的横幅，改由页面按钮决定时机（不拦会一进来就弹） */
+    e.preventDefault();
+    deferred = e;
+    render();
+  });
+
+  window.addEventListener("appinstalled", function () {
+    installed = true;
+    deferred = null;
+    render();
+    tip("已安装为应用，可以从桌面图标直接打开了");
+  });
+
+  /* 独立窗口状态变化时刷新按钮文案（浏览器里装完切到应用窗口） */
+  try {
+    var mq = matchMedia("(display-mode: standalone)");
+    if (mq.addEventListener) mq.addEventListener("change", render);
+    else if (mq.addListener) mq.addListener(render);
+  } catch (e) { }
+
+  function boot() { render(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+  /* 兜底：脚本比工具条晚执行时再渲染一次（只做一次，不轮询、不观察自身） */
+  setTimeout(render, 800);
+})();
