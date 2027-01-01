@@ -1,5 +1,5 @@
 // --- START OF FILE sop_boot.js ---
-/* sop_boot.js - V17.13 全站共用引导层（台账 index.html 与精读 reader.html 都加载）
+/* sop_boot.js - V17.14 全站共用引导层（台账 index.html 与精读 reader.html 都加载）
    承担 4 件事：
    1) 页脚与标题版本号同步（来自 version.js 的唯一常量 APP_VERSION）
    2) 随机金句卡片（纯本地抽取：内嵌知识库抽句 → 记忆本摘录 → 代码内置精选集）
@@ -110,8 +110,8 @@
   var SYNC_FIELDS = ["sheets", "memories", "checkins", "aiCfgEnc", "aiRouter", "readerProgress", "readerBookmarks", "readerCfg", "wetChem", "defects", "chatSessions", "think"];
 
   /* ---- 判断力训练 think 数据块：收集 / 合并 / 写回（台账与训练页共用） ---- */
-  var THINK_ARRAY_KEYS = ["sop_think_scene_log", "sop_think_logic_log", "sop_think_express_log", "sop_think_reviews", "sop_think_dialogue_log", "sop_think_speak_log", "sop_think_review_tombstones", "sop_think_coach_log"];
-  var THINK_OBJ_KEYS = ["sop_think_lessons", "sop_think_cases", "sop_think_mistakes", "sop_think_review_sched", "sop_think_models"];
+  var THINK_ARRAY_KEYS = ["sop_think_scene_log", "sop_think_logic_log", "sop_think_express_log", "sop_think_reviews", "sop_think_dialogue_log", "sop_think_speak_log", "sop_think_review_tombstones", "sop_think_coach_log", "sop_think_week_log"];
+  var THINK_OBJ_KEYS = ["sop_think_lessons", "sop_think_cases", "sop_think_mistakes", "sop_think_review_sched", "sop_think_models", "sop_think_leadership"];
   var THINK_KEYS = THINK_ARRAY_KEYS.concat(THINK_OBJ_KEYS);
   function thinkClone(v) { try { return JSON.parse(JSON.stringify(v)); } catch (e) { return v; } }
   function thinkUid(p) { return (p || "tk") + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8); }
@@ -163,7 +163,7 @@
       Object.keys(o).forEach(function (k) {
         var v = o[k], cur = out[k];
         if (cur === undefined) { out[k] = thinkClone(v); return; }
-        if (key === "sop_think_lessons" || key === "sop_think_cases" || key === "sop_think_models") {
+        if (key === "sop_think_lessons" || key === "sop_think_cases" || key === "sop_think_models" || key === "sop_think_leadership") {
           if (String(v) > String(cur)) out[k] = v;
         } else {
           var t = (v && v.updatedAt) || 0, ct = (cur && cur.updatedAt) || 0;
