@@ -1,4 +1,4 @@
-/* cloud_sync.js - V16.40 统一云同步 (Supabase + GitHub Gist/REST)、轻量版本探测、防旧盖新合并与快照回退 */
+/* cloud_sync.js - V16.41 统一云同步 (Supabase + GitHub Gist/REST)、轻量版本探测、防旧盖新合并与快照回退 */
 
 function getCl(){return{mode:localStorage.getItem("cl_m")||"gist",token:localStorage.getItem("cl_t")||"",gistId:localStorage.getItem("cl_g")||"",url:localStorage.getItem("cl_u")||"",key:localStorage.getItem("cl_k")||"",auto:localStorage.getItem("cl_a")==="1"};}
 function hasCl(){const c=getCl();return c.mode==="gist"?!!(c.token&&c.gistId):!!c.url;}

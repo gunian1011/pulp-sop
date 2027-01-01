@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="造纸台账" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="theme-color" content="#1e3a5f" />
-<link rel="manifest" href="manifest.json?v=16.40" />
+<link rel="manifest" href="manifest.json?v=16.41" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <title>造纸工艺智能云台账</title>
@@ -27,7 +27,7 @@
 
 <aside class="sb" id="sb">
   <div class="sbh">
-    <div><h2>造纸工艺台账 <button class="ver-btn" id="verBtn" onclick="openVer()">V16.40 ▾</button></h2><p>AI识图 · 双记忆本 · 经典精读 · 双云备份</p></div>
+    <div><h2>造纸工艺台账 <button class="ver-btn" id="verBtn" onclick="openVer()">V16.41 ▾</button></h2><p>AI识图 · 双记忆本 · 经典精读 · 双云备份</p></div>
     <button class="sbc" onclick="togSb(0)">✕</button>
   </div>
   <div class="sbctrl"><input class="si" id="qSearch" placeholder="搜索品名、客户、定量、化工..." oninput="rSb()" /></div>
@@ -50,13 +50,13 @@
       <button class="btn p" onclick="openAiCfg('chan')" title="独立 AI 配置中心：通道 / 密钥 / 各页面模型">🔑 AI配置</button>
       <button class="btn p" id="bCl" onclick="openCl()">☁️ 云同步</button>
       <button class="btn a" onclick="openQi()">📥 导入</button>
+      <button class="btn p" onclick="window.print()">🖨️ 打印</button>
       <button class="btn" onclick="togMore(event)">⚙️ 更多 ▾</button>
       <div class="more-menu hidden" id="moreMenu">
         <div class="mfs"><span>🔠 字号</span><button class="fb" onclick="event.stopPropagation();chFs(-1)">A-</button><strong id="fsV">13px</strong><button class="fb" onclick="event.stopPropagation();chFs(1)">A+</button></div>
         <button onclick="edCur()">✏️ 编辑制浆标准</button>
         <button onclick="openPm()">✏️ 编辑抄纸标准</button>
         <button onclick="openRole()">👷 AI岗位分析</button>
-        <button onclick="window.print()">🖨️ 打印当前页</button>
         <button id="btnInstall" style="display:none" onclick="sopInstallApp()">📲 安装为应用</button>
         <button id="btnPwaInfo" style="display:none" onclick="sopPwaDiag()">ⓘ 安装诊断</button>
         <button id="bOrig" onclick="openOrig()">📷 查看原图对照</button>
@@ -73,16 +73,9 @@
     </div>
   </div>
   <div class="ws" id="ws"></div>
-  <nav class="bnav" id="bnav" aria-label="主导航">
-    <button data-bnav="dir" onclick="togSb()"><span>☰</span>目录</button>
-    <button data-bnav="process" onclick="swV('process')"><span>📋</span>工艺单</button>
-    <button data-bnav="production" onclick="swV('production')"><span>🏭</span>生产</button>
-    <button data-bnav="analysis" onclick="swV('analysis')"><span>🔍</span>分析</button>
-    <button data-bnav="chat" onclick="swV('chat')"><span>💬</span>AI顾问</button>
-  </nav>
 </main>
 
-<div class="mbk hidden" id="verM"><div class="md" style="max-width:700px"><div class="mdh"><h3>📜 版本升级历史与功能说明（当前 <span id="verTitleNum">V16.40</span>）</h3><button class="mdc" onclick="cls('verM')">✕</button></div><div class="mdb" id="verBody"></div></div></div>
+<div class="mbk hidden" id="verM"><div class="md" style="max-width:700px"><div class="mdh"><h3>📜 版本升级历史与功能说明（当前 <span id="verTitleNum">V16.41</span>）</h3><button class="mdc" onclick="cls('verM')">✕</button></div><div class="mdb" id="verBody"></div></div></div>
 
 <div class="mbk hidden" id="gaiM"><div class="md" style="max-width:860px">
   <div class="mdh" style="background:linear-gradient(90deg,#1e3a5f,#0284c7)"><h3>🤖 AI 全能识图中心</h3><button class="mdc" onclick="cls('gaiM')">✕</button></div>
