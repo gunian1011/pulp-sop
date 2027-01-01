@@ -1,5 +1,5 @@
 // --- START OF FILE app.js ---
-/* app.js - V16.45 台账核心（常量、IndexedDB 加固引擎、工艺单渲染、工具、编辑与导入导出） */
+/* app.js - V17.1 台账核心（常量、IndexedDB 加固引擎、工艺单渲染、工具、编辑与导入导出） */
 const $=id=>document.getElementById(id);
 const CATS=["白芯烟包","康美包","利乐包","液包原纸","本色纸杯","纸杯原纸","重包白卡","社会白卡","灰底白板","牛皮卡纸","淋膜原纸","文化用纸","试机打样","质量整改"];
 const TR=[
@@ -378,7 +378,6 @@ window.addEventListener("popstate",e=>{
   const start=()=>{try{new MutationObserver(()=>setTimeout(check,30)).observe(document.body,{attributes:true,attributeFilter:["class"],childList:true,subtree:true});}catch(e){}};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
-function setQf(m,b){qF=m;document.querySelectorAll(".qfb button").forEach(x=>x.classList.remove("on"));if(b)b.classList.add("on");rSb();}
 function chkSums(rs){const er=[];(rs||[]).forEach(r=>{const m=(r.formula||"").match(/(\d+(?:\.\d+)?)\s*%/g);if(m&&m.length){const sum=m.reduce((a,x)=>a+parseFloat(x),0);if(Math.abs(sum-100)>.01)er.push(`${r.layer}=${sum}%`);}});return er.length?{ok:0,msg:"⚠ 配比异常:"+er.join(",")}:{ok:1,msg:"✓ 各层配比均为100%"};}
 
 function deepAudit(s){
@@ -455,7 +454,7 @@ function rWs(){
 
   if(cView==="chat"){ renderChatView(); return; }
   if(!s){
-    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺云台账 V${window.APP_VERSION||"16.45"}</h2><p style="color:#64748b;margin-bottom:14px">支持拖入/导入数据包、☁️ 云端同步(Supabase/Gist)、🔑 独立 AI 配置中心、📚 知识库、🧠 双记忆本、📖 经典精读。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ai" onclick="openGai()">🤖 AI识图</button><button class="btn p" onclick="openAiCfg('chan')">🔑 AI配置中心</button><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 云同步拉取</button><button class="btn pu" onclick="openMem()">🧠 打开记忆本</button><button class="btn te" onclick="location.href='reader.html'">📖 经典精读</button></div></div>`;
+    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺云台账 V${window.APP_VERSION||"17.1"}</h2><p style="color:#64748b;margin-bottom:14px">支持拖入/导入数据包、☁️ 云端同步(Supabase/Gist)、🔑 独立 AI 配置中心、📚 知识库、🧠 双记忆本、📖 经典精读。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ai" onclick="openGai()">🤖 AI识图</button><button class="btn p" onclick="openAiCfg('chan')">🔑 AI配置中心</button><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 云同步拉取</button><button class="btn pu" onclick="openMem()">🧠 打开记忆本</button><button class="btn te" onclick="location.href='reader.html'">📖 经典精读</button></div></div>`;
     return;
   }
 

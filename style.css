@@ -318,7 +318,7 @@ html.sop-scroll-lock .mdb,html.sop-scroll-lock .sl,html.sop-scroll-lock .more-me
 #gaiCfgStrip{align-items:stretch}
 #gaiCfgStrip select{min-width:0}
 
-/* V16.40 AI顾问顶部舒展（顶部工具栏已恢复原样） */
+/* AI顾问顶部两行布局 */
 @media screen and (max-width:900px){
   .chat-top{flex-direction:column;align-items:stretch;padding:7px 8px;gap:6px}
   .chat-top-row{display:flex;align-items:center;gap:6px;width:100%;min-width:0}
@@ -334,7 +334,7 @@ html.sop-scroll-lock .mdb,html.sop-scroll-lock .sl,html.sop-scroll-lock .more-me
 .chat-mod-btn{max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:34px}
 .chat-sheet-sel{min-height:34px}
 
-/* V16.44 顶栏按钮靠右 + AI顾问选项卡高度减小 */
+/* 顶栏按钮靠右 + AI顾问选项卡高度 */
 .tba{margin-left:auto;justify-content:flex-end}
 @media screen and (max-width:900px){
   .tba{justify-content:flex-end}
@@ -344,6 +344,6 @@ html.sop-scroll-lock .mdb,html.sop-scroll-lock .sl,html.sop-scroll-lock .more-me
 .chat-top{padding:6px 10px;gap:5px}
 .chat-top-btn,.chat-mod-btn,.chat-sheet-sel{min-height:30px}
 
-/* V16.45 更多按钮与旁边等高 */
+/* 工具栏按钮等高 */
 .tba{align-items:stretch}
 .tba .btn{display:inline-flex;align-items:center;justify-content:center;line-height:1.2}

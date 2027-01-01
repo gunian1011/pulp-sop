@@ -407,75 +407,7 @@ const svMems=d=>{d.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(b.updatedAt||0)-(
   autoP();};
 let memCat="全部", memEdId=null;
 
-function openMem(){
-  let m=$("memM");
-  if(!m){
-    m=document.createElement("div"); m.id="memM"; m.className="mbk hidden";
-    m.innerHTML=`<div class="md" style="max-width:880px"><div class="mdh" style="background:linear-gradient(90deg,#5b21b6,#0369a1)"><h3>🧠 记忆本（学习内容 & 易忘红线 · 自动排版）</h3><button class="mdc" onclick="cls('memM')">✕</button></div><div class="mdb">
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-        <input id="memQ" class="si" style="flex:1;min-width:160px" placeholder="搜标题、标签、易忘点..." oninput="rMem()" />
-        <button class="btn pu" onclick="openMemEd(null)">+ 新建记忆</button>
-        <button class="btn a" onclick="$('memImpB').classList.toggle('hidden')">📥 导入JSON</button>
-        <button class="btn" onclick="dlJ(getMems(),'造纸记忆本_'+todayStr()+'.json')">📤 导出JSON</button>
-      </div>
-      <div id="memImpB" class="cbx hidden">
-        <div class="fpb" id="memDrop" style="margin-bottom:6px">
-          <button class="btn a" onclick="$('memF').click()">📂 选/拖入 .txt/.json 文件</button>
-          <input type="file" id="memF" accept=".txt,.json" class="hidden" onchange="loadTxtFile(this.files[0],'memImpT',null,impMemFromTxt);this.value=''" />
-          <button class="btn pm" onclick="impMemFromTxt()">确认导入</button>
-          <button class="btn" onclick="cpMemTpl()">📋 填入JSON模板</button>
-        </div>
-        <textarea id="memImpT" rows="4" class="si" placeholder='粘贴 JSON：[{"title":"标题","category":"易忘红线","tags":["耐折"],"pinned":true,"content":"【小标题】\n- 要点1\n⚠ 红线"}]'></textarea>
-      </div>
-      <div id="memEdB" class="cbx hidden">
-        <div class="fg">
-          <div class="fgr"><label>标题</label><input id="mmT" placeholder="例如：240g 防爆耐折必查点" /></div>
-          <div class="fgr"><label>分类</label><input id="mmC" list="mmCatsPr" placeholder="易忘红线" /><datalist id="mmCatsPr"><option value="易忘红线"></option><option value="学习笔记"></option><option value="调机口诀"></option><option value="化工要点"></option><option value="设备保养"></option><option value="交接备忘"></option></datalist></div>
-          <div class="fgr"><label>标签（空格或逗号分隔）</label><input id="mmG" placeholder="耐折 颜店 40:60" /></div>
-          <div class="fgr" style="justify-content:flex-end"><label style="display:flex;align-items:center;gap:6px;cursor:pointer;padding-top:16px"><input type="checkbox" id="mmPin" style="width:auto" /> 📌 置顶到最前</label></div>
-          <div class="fgr full">
-            <label style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-              <span>正文内容（支持自动排版）</span>
-              <span style="display:flex;gap:4px;flex-wrap:wrap">
-                <button type="button" class="btn" style="padding:2px 6px;font-size:11px" onclick="insMemFmt('【小标题】\n')">+ 小标题</button>
-                <button type="button" class="btn" style="padding:2px 6px;font-size:11px" onclick="insMemFmt('- ')">+ 列表</button>
-                <button type="button" class="btn" style="padding:2px 6px;font-size:11px" onclick="insMemFmt('⚠ ')">+ 红线</button>
-                <button type="button" class="btn a" style="padding:2px 6px;font-size:11px" onclick="$('mmB').value=autoFormatText($('mmB').value)">✨ 自动排版</button>
-              </span>
-            </label>
-            <textarea id="mmB" rows="6" placeholder="输入笔记或粘贴文本后点右上角【✨ 自动排版】..."></textarea>
-          </div>
-        </div>
-        <div style="display:flex;gap:6px;margin-top:7px"><button class="btn pu" onclick="svMemEd()">💾 保存并排版</button><button class="btn" onclick="$('memEdB').classList.add('hidden')">取消</button></div>
-      </div>
-      <div id="memCk" class="sop-ck" style="margin:8px 0"></div>
-      <div id="memCats" style="display:flex;gap:5px;flex-wrap:wrap"></div>
-      <div id="memList"></div>
-    </div></div>`;
-    document.body.appendChild(m);
-    bindDrop("memDrop",fs=>loadTxtFile(fs[0],"memImpT",null,impMemFromTxt));
-  }
-  memCat="全部"; rMem(); m.classList.remove("hidden");
-}
-function insMemFmt(prefix){const el=$("mmB");if(!el)return;const s=el.selectionStart||0,v=el.value;el.value=v.slice(0,s)+(s>0&&v[s-1]!=="\n"?"\n":"")+prefix+v.slice(s);el.focus();}
-function openMemEd(id){
-  memEdId=id; const hit=id?getMems().find(x=>x.id===id):null;
-  $("mmT").value=hit?.title||""; $("mmC").value=hit?.category||"易忘红线";
-  $("mmG").value=(hit?.tags||[]).join(" "); $("mmPin").checked=!!hit?.pinned;
-  $("mmB").value=hit?.content||""; $("memEdB").classList.remove("hidden");
-}
-function svMemEd(){
-  const title=$("mmT").value.trim(), content=$("mmB").value.trim();
-  if(!title||!content) return alert("请填写标题和内容");
-  const category=$("mmC").value.trim()||"学习笔记", tags=$("mmG").value.split(/[\s,，;；]+/).filter(Boolean), pinned=!!$("mmPin").checked;
-  const ls=getMems(), idx=memEdId?ls.findIndex(x=>x.id===memEdId):-1;
-  const rec={id:memEdId||("mem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5)),title,category,tags,pinned,content,createdAt:(idx>=0?ls[idx].createdAt:nowStr()),updatedAt:Date.now()};
-  if(idx>=0) ls[idx]=rec; else ls.unshift(rec);
-  svMems(ls); $("memEdB").classList.add("hidden"); rMem(); toast("✅ 已存入记忆本并云同步");
-}
-function togPinMem(id){svMems(getMems().map(x=>x.id===id?{...x,pinned:!x.pinned,updatedAt:Date.now()}:x));rMem();}
-function delMem(id){if(!confirm("删除这条记忆？"))return;svMems(getMems().filter(x=>x.id!==id));rMem();}
-function cpMemTpl(){$("memImpT").value=JSON.stringify([{title:"示例：易忘红线笔记",category:"易忘红线",tags:["耐折","换批"],pinned:true,content:"【操作核心】\n- 第一条要点\n- 第二条要点\n⚠ 严禁操作红线说明"}],null,2);toast("已填入记忆本 JSON 模板");}
+/* 旧版单库记忆本 UI 已移除，openMem 由 reader_bridge.js 的双库记忆本提供 */
 function importMemList(arr){
   const ls=getMems(), byId=new Map(ls.map(x=>[x.id,x])), byT=new Map(ls.map(x=>[x.title,x]));
   let cnt=0;
@@ -490,45 +422,6 @@ function importMemList(arr){
   });
   svMems([...byId.values()]); return cnt;
 }
-function impMemFromTxt(){
-  try{
-    const raw=JSON.parse(strip($("memImpT").value)), arr=Array.isArray(raw)?raw:(Array.isArray(raw?.memories)?raw.memories:[raw]);
-    const cnt=importMemList(arr); $("memImpB").classList.add("hidden"); $("memImpT").value=""; rMem();
-    toast(`✅ 已导入 ${cnt} 条记忆并排版`);
-  }catch(e){alert("导入失败："+e.message);}
-}
-function quickSaveMem(title,category,content){
-  const cnt=importMemList([{title:String(title||"记忆要点").slice(0,40),category:category||"学习笔记",content:String(content||""),pinned:false}]);
-  if(cnt) toast(`🧠 已存到记忆本《${String(title).slice(0,16)}》`);
-}
-function rMem(){
-  const ls=getMems(), q=($("memQ").value||"").trim().toLowerCase(), cs=["全部","📌置顶",...new Set(ls.map(x=>x.category||"学习笔记"))];
-  if(!cs.includes(memCat)) memCat="全部";
-  $("memCats").innerHTML=cs.map(c=>`<span class="dfp ${c===memCat?'on':''}" onclick="memCat='${esc(c)}';rMem()">${esc(c)}</span>`).join("");
-  const fl=ls.filter(x=>{
-    if(memCat==="📌置顶"&&!x.pinned) return false;
-    else if(memCat!=="全部"&&memCat!=="📌置顶"&&(x.category||"学习笔记")!==memCat) return false;
-    return !q||JSON.stringify(x).toLowerCase().includes(q);
-  });
-  /* 记忆卡片化：默认折叠，一条只露标题 / 分类 / 时间 / 字数 / 摘要，点标题或展开才看全文 */
-  $("memList").innerHTML=fl.length?fl.map(x=>{
-    const norm=Object.assign({},x,{pin:!!x.pinned,cat:x.category||"学习笔记",date:x.createdAt||""});
-    const extra=(x.tags||[]).map(t=>`<span class="mem-tag">#${esc(t)}</span>`).join("");
-    const ops=[
-      {cls:"", label:x.pinned?"取消置顶":"📌 置顶", onclick:`togPinMem('${esc(x.id)}')`},
-      {cls:"a", label:"✏️ 编辑", onclick:`openMemEd('${esc(x.id)}')`},
-      {cls:"d", label:"🗑 删除", onclick:`delMem('${esc(x.id)}')`}
-    ];
-    if(window.SOP_MEMCARD) return SOP_MEMCARD.html(norm,ops,extra);
-    /* 兜底：组件未就绪时保持旧版平铺样式，功能不中断 */
-    return `<div class="mem-card ${x.pinned?'pin':''}"><div class="mem-hd"><div><strong>${esc(x.title)}</strong> <span class="rt">${esc(x.category||"笔记")}</span></div>
-      <div style="display:flex;gap:4px;flex-wrap:wrap"><button class="btn" style="padding:2px 7px;font-size:11px" onclick="openMemEd('${esc(x.id)}')">编辑</button><button class="btn d" style="padding:2px 7px;font-size:11px" onclick="delMem('${esc(x.id)}')">删</button></div></div>
-      <div class="mem-body">${fmtRichHtml(x.content)}</div></div>`;
-  }).join(""):`<div style="text-align:center;padding:26px;color:#64748b;font-size:12.5px">记忆本暂无内容（纯框架，无预设数据）。<br>点 <strong>【+ 新建记忆】</strong>、<strong>【📥 导入JSON】</strong>，或在 AI 顾问/化工/纸病/造纸学习里点 <strong>🧠 存记忆</strong> 即可沉淀记录！</div>`;
-  /* 学以致用打卡只在阅读记忆出现，造纸记忆不显示 */
-  try{ const ck=$("memCk"); if(ck){ck.style.display="none";ck.innerHTML="";} }catch(e){}
-}
-
 /* ============ 同步与导入钩子 + 修复更多菜单定位 ============ */
 (function hookKbAndMore(){
   const origMk=window.mkBundle, origApply=window.applyBundle, origDoQi=window.doQi, origTogMore=window.togMore;

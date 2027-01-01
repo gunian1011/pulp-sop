@@ -1,5 +1,5 @@
 // --- START OF FILE pwa_ui.js ---
-/* pwa_ui.js - V16.45 移动端体验增强与 PWA 安装诊断模块
+/* pwa_ui.js - V17.1 移动端体验增强与 PWA 安装诊断模块
    ── 包含：
       1) 滚动锁 (sopScrollLock)
       2) 物理/侧滑返回键关弹窗 (sopBackClose)
@@ -158,7 +158,7 @@
   var installed = false;
 
   function gid(id) { return document.getElementById(id); }
-  function esc(s) { return s == null ? "" : String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  /* esc 使用 app.js 的全局版本 */
   function ua() { return navigator.userAgent || ""; }
   function isMobile() { return /Android|iPhone|iPad|iPod|HarmonyOS|Mobile/i.test(ua()); }
   function isStandalone() {

@@ -1,10 +1,10 @@
 // --- START OF FILE version.js ---
 /* version.js - 全站唯一版本源（单一 APP_VERSION 常量）
-   ── 改版本只改下面这一行：
-      1) index.html / reader.html / mao_method.html 里所有脚本、样式的 ?v= 缓存参数由它统一注入
+   ── 改版本时同步更新：
+      1) 本行 APP_VERSION，以及 index.html / reader.html / mao_method.html 里脚本、样式的 ?v= 缓存参数（与本行一致）
       2) 页脚版本号、版本历史弹层标题、Service Worker 缓存名 全部跟随
    ── 注意：本文件本身不带 ?v= 参数，保证浏览器每次都会重新校验，其余资源才由它驱动 */
-const APP_VERSION = "16.45";
+const APP_VERSION = "17.1";
 
 (function (g) {
   g.APP_VERSION = APP_VERSION;

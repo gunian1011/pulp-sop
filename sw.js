@@ -1,9 +1,9 @@
-/* sw.js - V16.45 纯静态 PWA 离线缓存（台账 + 精读页 + 方法论）
+/* sw.js - V17.1 纯静态 PWA 离线缓存（台账 + 精读页 + 方法论）
    ── 修复：
       1) SHELL 预缓存包含拆分出的 cloud_sync.js 与 pwa_ui.js
       2) 预缓存资源统一携带与 HTML 一致的 ?v= 参数，确保首屏即命中
       3) staleWhileRevalidate 兜底支持 ignoreSearch，消除因查询参数不一致导致的缓存失效
-      4) netFirstDoc 安全处理导航请求，彻底杜绝部分机型构造异常
+      4) cacheFirstDoc 缓存优先打开页面，减少闪屏，后台更新缓存
 */
 importScripts("./version.js");
 
@@ -86,24 +86,6 @@ self.addEventListener("message", function (e) {
 
 function timeout(ms) {
   return new Promise(function (_, rej) { setTimeout(function () { rej(new Error("timeout")); }, ms); });
-}
-
-function netFirstDoc(req) {
-  return Promise.race([fetch(buildNoCacheReq(req)), timeout(4000)]).then(function (r) {
-    if (r && r.ok) {
-      var cp = r.clone();
-      caches.open(CACHE).then(function (c) { return c.put(req, cp); }).catch(function () {});
-      return r;
-    }
-    throw new Error("bad status");
-  }).catch(function () {
-    return caches.match(req, { ignoreSearch: true }).then(function (hit) {
-      if (hit) return hit;
-      return caches.match("./index.html", { ignoreSearch: true }).then(function (h1) {
-        return h1 || caches.match("./reader.html", { ignoreSearch: true });
-      });
-    });
-  });
 }
 
 function cacheFirstDoc(req) {

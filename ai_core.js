@@ -1,5 +1,5 @@
 // --- START OF FILE ai_core.js ---
-/* ai_core.js - V16.45 全局 AI 同步桥(AES)、插件兼容、图片/数据清洗与调用引擎 */
+/* ai_core.js - V17.1 全局 AI 同步桥(AES)、插件兼容、图片/数据清洗与调用引擎 */
 
 /* ============ 全站唯一模型源（保留用于兼容旧引用；核心清单已统一至 ai_router.js） ============ */
 const AI_MODEL_GROUPS=[
@@ -53,11 +53,6 @@ const AI_MODEL_GROUPS=[
     {id:"deepseek-ai/DeepSeek-V3",name:"硅基流动: DeepSeek-V3 (文本) · 按量计费"}
   ]}
 ];
-
-function buildModelOptionsHtml(curMod){
-  if(window.AIRouter&&typeof AIRouter.modelOptionsHtml==="function") return AIRouter.modelOptionsHtml(curMod);
-  return AI_MODEL_GROUPS.map(g=>`<optgroup label="${esc(g.label)}">${g.items.map(it=>`<option value="${esc(it.id)}" ${it.id===curMod?"selected":""}>${esc(it.name)}</option>`).join("")}</optgroup>`).join("")+`<option value="">自定义模型...</option>`;
-}
 
 /* ============ AI Key 与多通道路由云端加密同步 ============ */
 const u8ToB64=u=>{let s="";for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s);};
@@ -227,6 +222,9 @@ function normPmLayers(layers){
   return res;
 }
 
+function normExtraSections(arr){
+  return (Array.isArray(arr)?arr:[]).map(x=>({title:cleanTxt(x&&x.title),headers:(Array.isArray(x&&x.headers)?x.headers:[]).map(cleanTxt),rows:(Array.isArray(x&&x.rows)?x.rows:[]).map(r=>(Array.isArray(r)?r:[r]).map(cleanTxt)).filter(r=>r.some(Boolean)),lines:cleanList(x&&x.lines)})).filter(x=>x.title||x.rows.length||x.lines.length);
+}
 function normRec(raw,tm,extra){
   const r=raw||{},cs=v=>cleanTxt(v);
   const rawDate=cs(r.dateRaw), pd=normDateStrict(rawDate)||normDateStrict(r.date), tdNow=todayStr(), date=pd||tdNow;
@@ -241,7 +239,7 @@ function normRec(raw,tm,extra){
   const labResults={pressure:cs(l.pressure),moisture:cs(l.moisture),foldCD:cs(l.foldCD),foldMD:cs(l.foldMD),bond:cs(l.bond),stiffCD:cs(l.stiffCD),stiffMD:cs(l.stiffMD),pickTop:cs(l.pickTop),pickBot:cs(l.pickBot),color:cs(l.color),shiftInsight:insight};
   const grade=cs(r.grade)||cs(r.categoryHint), label=cs(r.label)||`${date.slice(5)} ${shift}${grade?" ("+grade.slice(0,12)+")":""}`;
   const insightItems=insight?cleanList(insight.split(/\n|[；;]/)).filter(x=>x.length>1):[];
-  const extraSections=(Array.isArray(r.extraSections)?r.extraSections:[]).map(x=>({title:cs(x&&x.title),headers:(Array.isArray(x&&x.headers)?x.headers:[]).map(cs),rows:(Array.isArray(x&&x.rows)?x.rows:[]).map(row=>(Array.isArray(row)?row:[row]).map(cs)).filter(row=>row.some(Boolean)),lines:cleanList(x&&x.lines)})).filter(x=>x.title||x.rows.length||x.lines.length);
+  const extraSections=normExtraSections(r.extraSections);
   return {categoryHint:cs(r.categoryHint),label,date,dateRaw:rawDate,dateGuessed,shift,grade,pmSummary,pmLayers:normPmLayers(pmLayers),pulpLog,labResults,extraSections,insightItems,userInput:extra||"",createdAt:tm,updatedAt:Date.now()};
 }
 
@@ -301,10 +299,6 @@ function openAiCfg(tab){
   }
   alert("ai_router.js 未加载，请刷新页面后重试");
 }
-function openZpGuide(){
-  openAiCfg("guide");
-}
-
 function hideGaiErr(){const b=$("gErrBox");if(b){b.classList.add("hidden");b.innerHTML="";}}
 function showGaiErr(e){
   const b=$("gErrBox");if(!b)return;

@@ -1,5 +1,5 @@
 // --- START OF FILE ai_scan.js ---
-/* ai_scan.js - V16.45 AI 全能识图、工艺单智能匹配、跨天制浆/纸机合并与岗位分析 */
+/* ai_scan.js - V17.1 AI 全能识图、工艺单智能匹配、跨天制浆/纸机合并与岗位分析 */
 
 /* ===== 识别类型：工艺单 / 生产记录 / 拍照诊断（按钮为唯一真源，防旧缓存/插件把下拉框改成模型列表） ===== */
 const GAI_MODE_LABEL={sop:"📋 工艺单",prod:"🏭 生产记录",ask:"🩺 拍照诊断"};
@@ -549,7 +549,7 @@ async function runGai(){
         sheet.notices=cleanList(sheet.notices); sheet.transitionAlerts=cleanList(sheet.transitionAlerts);
         sheet.analysis=(Array.isArray(sheet.analysis)?sheet.analysis:[]).map(c=>({...c,type:c.type||"field",title:cleanTxt(c.title),items:cleanList(c.items),createdAt:tm}));
         const craft=Array.isArray(sheet.craftFields)?sheet.craftFields:[]; delete sheet.craftFields;
-        const normSecs=arr=>(Array.isArray(arr)?arr:[]).map(x=>({title:cleanTxt(x&&x.title),headers:(Array.isArray(x&&x.headers)?x.headers:[]).map(cleanTxt),rows:(Array.isArray(x&&x.rows)?x.rows:[]).map(r=>(Array.isArray(r)?r:[r]).map(cleanTxt)).filter(r=>r.some(Boolean)),lines:cleanList(x&&x.lines)})).filter(x=>x.title||x.rows.length||x.lines.length);
+        const normSecs=normExtraSections;
         sheet.extraSections=normSecs(sheet.extraSections);
         if(sheet.paperMachine&&typeof sheet.paperMachine==="object"){
           sheet.paperMachine.extraSections=normSecs(sheet.paperMachine.extraSections);
