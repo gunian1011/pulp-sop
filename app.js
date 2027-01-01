@@ -1,5 +1,5 @@
 // --- START OF FILE app.js ---
-/* app.js - V16.39 台账核心（常量、IndexedDB 加固引擎、工艺单渲染、工具、编辑与导入导出） */
+/* app.js - V16.40 台账核心（常量、IndexedDB 加固引擎、工艺单渲染、工具、编辑与导入导出） */
 const $=id=>document.getElementById(id);
 const CATS=["白芯烟包","康美包","利乐包","液包原纸","本色纸杯","纸杯原纸","重包白卡","社会白卡","灰底白板","牛皮卡纸","淋膜原纸","文化用纸","试机打样","质量整改"];
 const TR=[
@@ -282,6 +282,7 @@ async function boot(){
   try{ all=sortSheets(await dbAll()); }
   catch(e){ all=[]; if(!document.getElementById("dbWarnBar")) showDbWarn(e); }
   actId=all[0]?.id||null;
+  try{history.replaceState(navState(),"");}catch(e){}
   if(window.innerWidth<=900) togSb(0);
   rSb(); rWs(); runAllPlgs();
   bindDrop("gDropZone",fs=>readImgsProg(fs,gImgs,"gUpProg","gUpBar","gUpTxt",rGaiImgs));
@@ -296,7 +297,69 @@ async function boot(){
 function loadTxtFile(f,txtId,stId,cb){if(!f)return;if(stId)$(stId).textContent=`已读取：${f.name} (${(f.size/1024).toFixed(1)} KB)`;const r=new FileReader();r.onload=v=>{$(txtId).value=v.target.result;if(cb)cb();};r.readAsText(f,"UTF-8");}
 
 function togSb(f){const s=$("sb"),b=$("bTogSb"),mk=$("sbMask"),c=typeof f==="boolean"?!f:!s.classList.contains("col");s.classList.toggle("col",c);b.textContent=c?"☰ 目录":"✕ 收起";mk.classList.toggle("on",!c&&window.innerWidth<=900);}
-function swV(v,si){cView=v;if(typeof si==="number")shIdx=si;rWs();if(v!=="chat")$("ws").scrollTop=0;}
+let _navRestoring=false;
+function navState(){return {sopNav:1,view:cView,actId:actId||"",shIdx:shIdx||0};}
+function navPush(){
+  if(_navRestoring) return;
+  try{
+    const cur=history.state, nxt=navState();
+    if(cur&&cur.sopNav&&cur.view===nxt.view&&cur.actId===nxt.actId&&!cur.modal) return;
+    history.pushState(nxt,"");
+  }catch(e){}
+}
+function swV(v,si){
+  if(v===cView&&typeof si!=="number"){ /* 重复点当前页签 = 回顶部 */
+    if(v==="chat"){const b=$("chatMsgsBox");if(b)b.scrollTop=b.scrollHeight;}
+    else{$("ws").scrollTop=0;window.scrollTo(0,0);}
+    return;
+  }
+  cView=v;if(typeof si==="number")shIdx=si;rWs();if(v!=="chat"){$("ws").scrollTop=0;window.scrollTo(0,0);}navPush();
+}
+/* 点开一份工艺单：始终回到标准工艺单首页 */
+function openSheet(id){
+  actId=id; shIdx=0; cView="process";
+  if(window.innerWidth<=900)togSb(0);
+  rSb(); rWs(); $("ws").scrollTop=0; window.scrollTo(0,0); navPush();
+}
+/* 手机返回键：先关弹窗/目录，再回上一页（工艺单/生产/分析/AI顾问之间），不再直接退出 */
+window.addEventListener("popstate",e=>{
+  const openModals=[...document.querySelectorAll(".mbk:not(.hidden)")];
+  if(openModals.length){
+    openModals[openModals.length-1].classList.add("hidden");
+    try{history.pushState(navState(),"");}catch(_){}
+    return;
+  }
+  const sb=$("sb");
+  if(sb&&window.innerWidth<=900&&!sb.classList.contains("col")){
+    togSb(0); try{history.pushState(navState(),"");}catch(_){}
+    return;
+  }
+  const st=e.state;
+  _navRestoring=true;
+  try{
+    if(st&&st.sopNav){
+      if(st.actId&&all.some(x=>x.id===st.actId)) actId=st.actId;
+      shIdx=st.shIdx||0;
+      cView=["process","production","analysis","chat"].includes(st.view)?st.view:"process";
+    }else{
+      cView="process"; shIdx=0;
+    }
+    rSb(); rWs(); if(cView!=="chat"){$("ws").scrollTop=0;window.scrollTo(0,0);}
+  }finally{_navRestoring=false;}
+});
+/* 弹窗打开时记一层历史，返回键先关弹窗 */
+(function watchModalsForBack(){
+  let lastOpen="";
+  const check=()=>{
+    const open=[...document.querySelectorAll(".mbk:not(.hidden)")].map(x=>x.id).join(",");
+    if(open&&open!==lastOpen&&!_navRestoring){
+      try{const st=navState();st.modal=open.split(",").pop();history.pushState(st,"");}catch(e){}
+    }
+    lastOpen=open;
+  };
+  const start=()=>{try{new MutationObserver(()=>setTimeout(check,30)).observe(document.body,{attributes:true,attributeFilter:["class"],childList:true,subtree:true});}catch(e){}};
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+})();
 function setQf(m,b){qF=m;document.querySelectorAll(".qfb button").forEach(x=>x.classList.remove("on"));if(b)b.classList.add("on");rSb();}
 function chkSums(rs){const er=[];(rs||[]).forEach(r=>{const m=(r.formula||"").match(/(\d+(?:\.\d+)?)\s*%/g);if(m&&m.length){const sum=m.reduce((a,x)=>a+parseFloat(x),0);if(Math.abs(sum-100)>.01)er.push(`${r.layer}=${sum}%`);}});return er.length?{ok:0,msg:"⚠ 配比异常:"+er.join(",")}:{ok:1,msg:"✓ 各层配比均为100%"};}
 
@@ -352,7 +415,7 @@ function rSb(){
   });
   const el=$("sList");
   if(!ls.length){el.innerHTML=`<div style="padding:16px;text-align:center;color:#64748b;font-size:12px">《${esc(sCat)}》暂无数据<br><button class="btn a" style="margin-top:8px" onclick="openEd(null)">+ 立即新建</button></div>`;return;}
-  el.innerHTML=ls.map(s=>{const cnt=(s.productionRecords||[]).length,hp=(s.lines||[]).length>0,hm=s.paperMachine&&s.paperMachine.enabled,tb=hp&&hm?"全":(hm?"抄纸":"制浆");return `<div class="sit ${s.id===actId?'on':''}" onclick="actId='${esc(s.id)}';shIdx=0;if(window.innerWidth<=900)togSb(0);rSb();rWs()"><div class="sit-t"><span>${esc(s.title)}</span><span class="sit-c">${esc(s.category||"未分类")}</span></div><div class="sit-m"><span>${esc(s.date||"")}·${tb}${s.imageData?" 📷":""}</span><span>${cnt?`<span style="color:var(--pr);font-weight:700">●${cnt}班</span>`:""}</span></div></div>`;}).join("");
+  el.innerHTML=ls.map(s=>{const cnt=(s.productionRecords||[]).length,hp=(s.lines||[]).length>0,hm=s.paperMachine&&s.paperMachine.enabled,tb=hp&&hm?"全":(hm?"抄纸":"制浆");return `<div class="sit ${s.id===actId?'on':''}" onclick="openSheet('${esc(s.id)}')"><div class="sit-t"><span>${esc(s.title)}</span><span class="sit-c">${esc(s.category||"未分类")}</span></div><div class="sit-m"><span>${esc(s.date||"")}·${tb}${s.imageData?" 📷":""}</span><span>${cnt?`<span style="color:var(--pr);font-weight:700">●${cnt}班</span>`:""}</span></div></div>`;}).join("");
 }
 
 async function delAnaCard(idx){
@@ -369,12 +432,13 @@ function rWs(){
   $("t2").className="vtb"+(cView==="production"?" on-pr":"");
   $("t3").className="vtb"+(cView==="analysis"?" on-pm":"");
   $("t4").className="vtb"+(cView==="chat"?" on-ai":"");
+  document.querySelectorAll("#bnav button[data-bnav]").forEach(b=>b.classList.toggle("on",b.dataset.bnav===cView));
   $("bOrig").disabled=!(s&&s.imageData); $("bOrig").style.opacity=(s&&s.imageData)?"1":".45";
   $("stTxt").textContent=s?s.title:"纯框架模式";
 
   if(cView==="chat"){ renderChatView(); return; }
   if(!s){
-    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺云台账 V${window.APP_VERSION||"16.39"}</h2><p style="color:#64748b;margin-bottom:14px">支持拖入/导入数据包、☁️ 云端同步(Supabase/Gist)、🔑 独立 AI 配置中心、📚 知识库、🧠 双记忆本、📖 经典精读。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ai" onclick="openGai()">🤖 AI识图</button><button class="btn p" onclick="openAiCfg('chan')">🔑 AI配置中心</button><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 云同步拉取</button><button class="btn pu" onclick="openMem()">🧠 打开记忆本</button><button class="btn te" onclick="location.href='reader.html'">📖 经典精读</button></div></div>`;
+    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺云台账 V${window.APP_VERSION||"16.40"}</h2><p style="color:#64748b;margin-bottom:14px">支持拖入/导入数据包、☁️ 云端同步(Supabase/Gist)、🔑 独立 AI 配置中心、📚 知识库、🧠 双记忆本、📖 经典精读。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ai" onclick="openGai()">🤖 AI识图</button><button class="btn p" onclick="openAiCfg('chan')">🔑 AI配置中心</button><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 云同步拉取</button><button class="btn pu" onclick="openMem()">🧠 打开记忆本</button><button class="btn te" onclick="location.href='reader.html'">📖 经典精读</button></div></div>`;
     return;
   }
 

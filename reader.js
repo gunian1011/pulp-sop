@@ -1,5 +1,5 @@
 // --- START OF FILE reader.js ---
-/* reader.js - V16.39 经典精读核心逻辑（省流80% Token / 离线听书 / 章内搜词 / 注释弹窗 / 记忆本互通 / 统一AI调度） */
+/* reader.js - V16.40 经典精读核心逻辑（省流80% Token / 离线听书 / 章内搜词 / 注释弹窗 / 记忆本互通 / 统一AI调度） */
 const $=id=>document.getElementById(id);
 const esc=s=>s==null?"":String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 function toast(m){const t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add("hidden"),2600);}
@@ -781,7 +781,7 @@ function chgFs(d){cfg.fs=Math.max(14,Math.min(24,(cfg.fs||17)+d));saveCfg();appl
 function cycleTheme(){const arr=["warm","day","night"];cfg.theme=arr[(arr.indexOf(cfg.theme)+1)%arr.length];saveCfg();applyPrefs();}
 function togToc(f){const el=$("tocDrawer"),mk=$("mask"),on=typeof f==="boolean"?f:!el.classList.contains("open");el.classList.toggle("open",on);mk.classList.toggle("on",on);syncScrollLock();syncBackGuard();}
 
-function rdVersionText(){return (window.APP_VERSION?"V"+window.APP_VERSION:"V16.39");}
+function rdVersionText(){return (window.APP_VERSION?"V"+window.APP_VERSION:"V16.40");}
 function rdBuildSettings(){
   let p=document.getElementById("rdSetPanel");
   if(p)return p;
@@ -980,9 +980,9 @@ async function rdExportAll(){
     aiCfg:(()=>{try{return JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");}catch(e){return {};}})(),
     aiCfgEnc:localStorage.getItem("sop_gai_cfg_enc")||"",
     readerProgress:getProg(), readerBookmarks:getBms(), readerCfg:cfg,
-    author:"经典精读", exportAt:new Date().toISOString(), version:window.APP_VERSION||"16.39"
+    author:"经典精读", exportAt:new Date().toISOString(), version:window.APP_VERSION||"16.40"
   });
-  const d=new Date(),fn=`经典精读全量备份_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}_V${window.APP_VERSION||"16.39"}.json`;
+  const d=new Date(),fn=`经典精读全量备份_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}_V${window.APP_VERSION||"16.40"}.json`;
   const blob=new Blob([JSON.stringify(bundle,null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);

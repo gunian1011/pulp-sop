@@ -1,8 +1,15 @@
 // --- START OF FILE ai_chat.js ---
-/* ai_chat.js - V16.39 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
+/* ai_chat.js - V16.40 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
 
 const VERSION_LOGS=[
-  {v:"V16.39",d:"2027-01-01",items:[
+  {v:"V16.40",d:"2027-01-01",items:[
+    "点开任意工艺单直接回到标准工艺单首页；手机返回键改为先关弹窗/目录、再回上一页（工艺单/生产/分析/AI顾问之间），不再从 AI 顾问直接退出",
+    "手机端新增底部主导航（目录/工艺单/生产/分析/AI顾问），顶栏精简：安装应用与打印移入「更多」下拉；重复点当前页签回顶部",
+    "AI 顾问顶部重新排版：会话、新对话、选项一行，模型（只显示模型名）与带单选择一行，按钮加大不再挤压看不到",
+    "学以致用打卡只出现在阅读记忆，造纸页面不再显示；新增记忆支持粘贴复制文字后 AI 总结归档（自动标题/分类/要点，原文附后）",
+    "读书页面返回键放大为「← 返回」大按钮"
+  ]},
+  {v:"V16.40",d:"2027-01-01",items:[
     "修复 AI 识图工艺单只识别一份：一次上传多张图里有两份完整工艺单（各含制浆+纸机）时，改为逐份拆分识别、逐份预览勾选入库，不再合并成一份丢掉第二份；预览标注每份是否制浆+纸机完整，库里已有同名同日期的默认取消勾选防重复",
     "工艺单归类改用缩写名（如 本色纸杯 / 白芯白卡 / 液包原纸），不再出现「造纸工艺标准数字化归档」；已入库的旧工艺单打开即自动改成缩写名",
     "多份工艺单识别放宽输出上限，防止第二份被截断"
@@ -200,15 +207,15 @@ function renderChatView(){
     </div>
     <div class="chat-main">
       <div class="chat-top">
-        <div class="chat-top-grp">
-          <button class="btn chat-hist-tog" style="padding:4px 8px" onclick="togChatHist()" title="收起/展开左侧会话">◧</button>
-          <select class="chat-sess-sel" onchange="selChatSess(this.value)">${sessOpts}</select>
-          <button class="btn a" style="padding:4px 8px" onclick="newChatSess()" title="新建对话">+新</button>
-          <button class="btn" style="padding:4px 8px" onclick="togChatOpt()">⚙️ 选项</button>
-          <button class="btn p" id="chatAiModBtn" style="padding:4px 8px;font-size:11.5px" onclick="typeof openAiCfg==='function'&&openAiCfg('role')">🤖 ${esc(ac.mod)}${via?" · "+esc(via):""}${ac.key?"":" (缺Key)"}</button>
+        <div class="chat-top-row">
+          <button class="btn chat-hist-tog chat-top-btn" onclick="togChatHist()" title="收起/展开左侧会话">◧</button>
+          <select class="chat-sess-sel" onchange="selChatSess(this.value)" title="切换对话">${sessOpts}</select>
+          <button class="btn a chat-top-btn" onclick="newChatSess()" title="新建对话">＋新对话</button>
+          <button class="btn chat-top-btn" onclick="togChatOpt()">⚙️ 选项</button>
         </div>
-        <div class="chat-top-grp grow">
-          <select class="chat-sheet-sel" onchange="onChatSheetChange(this.value)">${sheetOpts}</select>
+        <div class="chat-top-row">
+          <button class="btn p chat-mod-btn" id="chatAiModBtn" title="当前模型${via?"（"+esc(via)+"）":""}，点击打开 AI 配置中心" onclick="typeof openAiCfg==='function'&&openAiCfg('role')">🤖 ${esc(ac.mod)}${ac.key?"":" · 缺Key"}</button>
+          <select class="chat-sheet-sel" onchange="onChatSheetChange(this.value)" title="带哪份工艺单提问">${sheetOpts}</select>
         </div>
       </div>
       <div class="chat-opt-drawer ${showDrawer?"":"hidden"}" id="chatOptDrawer">

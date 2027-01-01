@@ -525,8 +525,8 @@ function rMem(){
       <div style="display:flex;gap:4px;flex-wrap:wrap"><button class="btn" style="padding:2px 7px;font-size:11px" onclick="openMemEd('${esc(x.id)}')">编辑</button><button class="btn d" style="padding:2px 7px;font-size:11px" onclick="delMem('${esc(x.id)}')">删</button></div></div>
       <div class="mem-body">${fmtRichHtml(x.content)}</div></div>`;
   }).join(""):`<div style="text-align:center;padding:26px;color:#64748b;font-size:12.5px">记忆本暂无内容（纯框架，无预设数据）。<br>点 <strong>【+ 新建记忆】</strong>、<strong>【📥 导入JSON】</strong>，或在 AI 顾问/化工/纸病/造纸学习里点 <strong>🧠 存记忆</strong> 即可沉淀记录！</div>`;
-  /* 学以致用打卡：与记忆本同一存储链，随云同步 */
-  try{ if(window.SOP_CHECKIN && $("memCk")) SOP_CHECKIN.render($("memCk"), rMem); }catch(e){}
+  /* 学以致用打卡只在阅读记忆出现，造纸记忆不显示 */
+  try{ const ck=$("memCk"); if(ck){ck.style.display="none";ck.innerHTML="";} }catch(e){}
 }
 
 /* ============ 同步与导入钩子 + 修复更多菜单定位 ============ */

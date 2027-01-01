@@ -317,3 +317,31 @@ html.sop-scroll-lock .mdb,html.sop-scroll-lock .sl,html.sop-scroll-lock .more-me
 .gai-live-txt{max-height:190px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:9px 10px;font-family:Consolas,monospace;font-size:11.5px;line-height:1.55;color:#134e4a;white-space:pre-wrap;word-break:break-word}
 #gaiCfgStrip{align-items:stretch}
 #gaiCfgStrip select{min-width:0}
+
+/* V16.40 手机端交互：底部主导航 + 顶栏精简 + AI顾问顶部舒展 */
+.bnav{display:none}
+@media screen and (max-width:900px){
+  .vt{display:none}
+  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:940;background:rgba(255,255,255,.97);border-top:1px solid var(--bd);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(15,23,42,.10)}
+  .bnav button{border:none;background:transparent;border-radius:9px;padding:5px 2px 4px;font-size:11px;font-weight:700;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;min-height:48px;justify-content:center}
+  .bnav button span{font-size:17px;line-height:1.15}
+  .bnav button.on{background:#eff6ff;color:var(--p)}
+  .bnav button:active{background:#dbeafe}
+  .ws{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .ws.ws-chat{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+  .tb{padding:6px 8px;gap:5px}
+  .tba .btn{min-height:34px}
+  .chat-top{flex-direction:column;align-items:stretch;padding:7px 8px;gap:6px}
+  .chat-top-row{display:flex;align-items:center;gap:6px;width:100%;min-width:0}
+  .chat-top-btn{min-height:38px;padding:6px 11px;font-size:12.5px}
+  .chat-sess-sel{display:block;flex:1;min-width:0;max-width:none;min-height:38px;font-size:13px;padding:6px 8px}
+  .chat-mod-btn{flex:0 1 auto;min-width:0;max-width:46%;min-height:38px;padding:6px 10px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chat-sheet-sel{flex:1;min-width:0;width:auto;max-width:none;min-height:38px;font-size:13px;padding:6px 8px}
+  .chat-in{padding-bottom:6px}
+}
+@media print{.bnav{display:none!important}}
+.chat-top{flex-direction:column;align-items:stretch;gap:6px;padding:8px 11px}
+.chat-top-row{display:flex;align-items:center;gap:6px;width:100%;min-width:0}
+.chat-top-btn{min-height:34px}
+.chat-mod-btn{max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:34px}
+.chat-sheet-sel{min-height:34px}

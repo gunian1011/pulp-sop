@@ -38,9 +38,14 @@
             <div class="fg">
               <div class="fgr"><label>标题</label><input id="msNewTit" placeholder="简明标题..." /></div>
               <div class="fgr"><label>分类</label><select id="msNewCat"></select></div>
-              <div class="fgr full"><label>内容（支持分段排版）</label><textarea id="msNewBody" rows="4" placeholder="记下要点、经典金句或实战方法..."></textarea></div>
+              <div class="fgr full"><label>内容（支持分段排版）</label><textarea id="msNewBody" rows="5" placeholder="粘贴复制的文字，或记下要点、经典金句、实战方法..."></textarea></div>
             </div>
-            <button class="btn pu" style="margin-top:6px" onclick="svSplitMem()">💾 保存到当前记忆模块</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px">
+              <button class="btn" onclick="pasteSplitMem()">📋 粘贴复制的文字</button>
+              <button class="btn a" id="msAiSumBtn" onclick="aiSummarizeSplitMem()">🤖 AI总结后归档</button>
+              <button class="btn pu" onclick="svSplitMem()">💾 直接保存</button>
+            </div>
+            <div id="msAiSumSt" style="font-size:11.5px;color:#0369a1;margin-top:5px">把复制的文字粘贴到内容框，点「AI总结后归档」：自动提炼标题、分类、要点并存入当前记忆模块（原文附在总结下方）</div>
           </div>
           <input class="si" id="msSearch" placeholder="搜标题、书名、章节或正文..." oninput="rSplitMem()" />
           <div id="msCatPills" style="display:flex;flex-wrap:wrap;gap:5px"></div>
@@ -90,10 +95,57 @@
       /* 兜底：SOP_MEMCARD 未就绪时保持旧版平铺，功能不中断 */
       return `<div class="mem-card ${m.pin?"pin":""}"><div class="mem-hd"><div><strong>${esc(m.title||"未命名")}</strong></div></div><div class="mem-body">${renderRich(m.content||"")}</div></div>`;
     }).join("") : `<div style="padding:24px;text-align:center;color:#64748b;font-size:13px">${memScope==="reading"?"暂无阅读记忆，点击右上「📖 去读书」随时存进来！":"暂无造纸记忆记录"}</div>`;
-    /* 学以致用打卡区块（与阅读记忆同一存储链，随云同步） */
-    try{ if(window.SOP_CHECKIN && $("msCheckin")) SOP_CHECKIN.render($("msCheckin")); }catch(e){}
+    /* 学以致用打卡只出现在阅读记忆，造纸页面不显示 */
+    try{
+      const ck=$("msCheckin");
+      if(ck){
+        if(memScope==="reading"&&window.SOP_CHECKIN){ ck.style.display=""; SOP_CHECKIN.render(ck); }
+        else{ ck.style.display="none"; ck.innerHTML=""; }
+      }
+    }catch(e){}
   };
   window._setSplitMemCat = function(c){ memCat = c; rSplitMem(); };
+  window.pasteSplitMem = async function(){
+    try{
+      const t = await navigator.clipboard.readText();
+      if(!t || !t.trim()) return toast("剪贴板里没有文字，先复制一段再点",1);
+      $("msNewBody").value = t.trim();
+      if(!$("msNewTit").value.trim()) $("msNewTit").value = t.trim().split(/\n/)[0].slice(0,24);
+      toast("📋 已粘贴 "+t.trim().length+" 字，点「AI总结后归档」即可");
+    }catch(e){ toast("读不到剪贴板，请长按内容框手动粘贴",1); $("msNewBody").focus(); }
+  };
+  window.aiSummarizeSplitMem = async function(){
+    const raw = $("msNewBody").value.trim();
+    if(!raw) return alert("先把复制的文字粘贴到内容框，再点 AI总结");
+    const btn=$("msAiSumBtn"), st=$("msAiSumSt");
+    const cats=(memScope==="reading"?READ_CATS:PAPER_CATS).filter(c=>c!=="全部");
+    const scopeTxt=memScope==="reading"?"经典阅读笔记":"造纸工艺经验";
+    if(btn){btn.disabled=true;btn.textContent="⏳ AI总结中...";}
+    if(st) st.textContent="⏳ AI 正在提炼标题、分类与要点，请稍等...";
+    try{
+      if(typeof callGai!=="function") throw new Error("AI 模块未就绪");
+      const prompt=`把下面这段复制来的文字总结归档为一条${scopeTxt}记忆。只输出纯JSON：{"title":"简明标题(<=24字)","category":"从这些分类里选一个：${cats.join("、")}","tags":["标签1","标签2"],"summary":"【核心要点】\n- 要点1\n- 要点2\n【关键数据/原话】\n- 保留重要数字、参数、红线或金句\n【怎么用】\n- 落地做法或感悟"}\n要求：只总结原文真实内容，严禁编造；保留关键数字与专有名词；summary 用【小标题】加短横线列表排版。\n【原文】\n${raw.slice(0,12000)}`;
+      const ans=await callGai(prompt,[],{role:"ledger",expectJson:true,think:"LOW"});
+      const j=(typeof parseJson==="function")?parseJson(ans):JSON.parse(ans);
+      const title=String(j.title||$("msNewTit").value||"AI总结").trim().slice(0,40);
+      const cat=cats.includes(j.category)?j.category:$("msNewCat").value;
+      const tags=Array.isArray(j.tags)?j.tags.filter(Boolean).slice(0,5):[];
+      const summary=String(j.summary||"").trim();
+      if(!summary) throw new Error("AI 未返回总结内容");
+      const content=summary+(tags.length?"\n\n标签："+tags.map(t=>"#"+t).join(" "):"")+"\n\n【原文】\n"+raw.slice(0,4000);
+      const l=readMems();
+      l.unshift({id:"mem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),scope:memScope,title,cat,date:typeof todayStr==="function"?todayStr():new Date().toISOString().slice(0,10),pin:false,content,updatedAt:Date.now()});
+      saveMems(l);
+      $("msNewTit").value=""; $("msNewBody").value=""; $("msAddBox").classList.add("hidden");
+      memCat="全部"; rSplitMem();
+      toast("🤖 已AI总结并归档到"+(memScope==="reading"?"阅读记忆":"造纸记忆")+"《"+title.slice(0,16)+"》");
+    }catch(e){
+      if(st) st.textContent="❌ AI总结失败："+e.message+"。可改点「直接保存」，或检查 AI配置 后重试。";
+      toast("AI总结失败，未归档",1);
+    }finally{
+      if(btn){btn.disabled=false;btn.textContent="🤖 AI总结后归档";}
+    }
+  };
   window.svSplitMem = function(){
     const t = $("msNewTit").value.trim(), b = $("msNewBody").value.trim(), c = $("msNewCat").value;
     if(!t || !b) return alert("请填写标题和内容");
