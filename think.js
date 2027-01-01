@@ -1,5 +1,5 @@
 // --- START OF FILE think.js ---
-/* think.js - V17.5 判断力训练（基础课 / 案例拆解 / 临场判断 / 逻辑链 / 表达训练 / 事件复盘 / 话术库）
+/* think.js - V17.6 判断力训练（基础课 / 案例拆解 / 临场判断 / 逻辑链 / 表达训练 / 事件复盘 / 话术库）
    独立页面逻辑，记录只存 localStorage，不进云同步。
    AI 点评复用 ai_router.js 的 AIRouter.call（role=ledger，与台账顾问共用配置），失败不影响本地参考。 */
 "use strict";
@@ -7,7 +7,13 @@
 /* ================= 通用工具 ================= */
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v;}catch(e){return d;}}
-function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));
+ if(k.indexOf("sop_think_")===0&&k!=="sop_think_updated_at"&&k!=="sop_think_dirty"){
+   if(window.SOP_SYNC&&SOP_SYNC.touchThink)SOP_SYNC.touchThink();
+   if(typeof scheduleThinkSync==="function")scheduleThinkSync();
+ }
+ return true;}catch(e){return false;}}
+function thinkUid(p){return (window.SOP_SYNC&&SOP_SYNC.thinkUid)?SOP_SYNC.thinkUid(p):(p+"_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,8));}
 function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function dayIndex(){var n=new Date();return Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/86400000);}
 
@@ -339,7 +345,37 @@ var LOGIC=[
  q:"方案A：改造烘缸，投资 80 万，每年省蒸汽 25 万，寿命 10 年。方案B：换高效毛布+优化压榨，投资 30 万，每年省 12 万，寿命 5 年。只看回收期和总收益，分别怎么选？",
  hints:["回收期=投资÷年省。","总收益=年省×寿命-投资。","两个指标可能给出不同答案，说明取舍理由。"],
  chain:["目标：比较 A、B。","A 回收期=80÷25=3.2 年；总收益=25×10-80=170 万。","B 回收期=30÷12=2.5 年；总收益=12×5-30=30 万。","只看回收速度选 B；看长期总收益选 A。","结论：资金紧张选 B，长期降本选 A；汇报时把两个指标都摆出来让领导决策。"],
- answer:"回收期 B 快，总收益 A 高。"}
+ answer:"回收期 B 快，总收益 A 高。"},
+{id:"lq13",type:"找话里漏洞",title:"大家都用，所以一定好",
+ q:"助剂供应商说：「我们这个助剂，周边五家纸厂都在用，所以效果肯定没问题，你们用了断纸一定能降下来。」这句话里有几个漏洞？该追问什么？",
+ hints:["「都在用」能证明什么？用的人多，不等于对你的纸种、你的浆料有效。","「一定能降」是保证，但保证的依据在哪？有没有同类纸种的数据？","想想利益：说这话的人，卖出去他赚钱，效果不好谁担？"],
+ chain:["目标：找出话里的漏洞并追问。","漏洞一：别人用≠适合你——纸种、浆料、车速都不同，别人的效果不能搬过来。","漏洞二：「一定」没有依据——没给数据、没给试验条件，就是空保证。","漏洞三：说话的人有利益——他负责卖，不负责你的断纸率。","该追问：哪几家、什么纸种、用量多少、断纸数据前后对比？能不能先小试一周、用数据说话？","结论：人多不等于有效，保证要落到可验证的数据和试用上。"],
+ answer:"漏洞：以人多代有效、以保证代数据；追问同类纸种的实测数据并要求小试。"},
+{id:"lq14",type:"找话里漏洞",title:"上次这么改没事，这次也行",
+ q:"同事说：「上次车速提到 620、浆料配比这么改，一点事没有，这次照样改肯定行。」这次和上次相比：换了新批次废纸浆，毛布也多用了 10 天。这句话的问题在哪？",
+ hints:["「上次没事」的前提是条件相同，先比条件变了没。","浆料批次变了、毛布更旧了，两个关键条件都不同。","没事一次，能证明以后都没事吗？"],
+ chain:["目标：判断「上次没事这次也行」成不成立。","已知：这次浆料批次不同、毛布多用了 10 天，条件已变。","上次没事，只能说明上次那组条件下没事，不能推出这次。","而且「没出事」不等于「没风险」，可能只是运气好、没到临界点。","结论：先核对变化的条件，要改就小步改、盯数据，不能照搬上次。"],
+ answer:"条件变了，旧经验不能直接搬；要改先小步验证。"},
+{id:"lq15",type:"找话里漏洞",title:"现在不订就涨价",
+ q:"销售说：「这批备件今天不定，下周就涨价 20%，到时候你后悔都来不及。」库房里这类备件还有 2 套，够用三个月。这句话在用什么套路？你怎么判断该不该订？",
+ hints:["先分清：涨价是已公布的通知，还是销售嘴上说的？","再看自己的真实需求：库存够三个月，急不急？","对方催你「今天定」，是在替你省钱，还是怕你回去想清楚？"],
+ chain:["目标：识破催单话术并做决定。","套路：用「马上涨价」制造紧迫感，让你来不及核实和比价。","核实一：涨价有没有正式通知、涨多少、从哪天起，让他发文件。","核实二：库存还有 2 套够三个月，没有非今天订不可的理由。","核实三：就算涨 20%，多花的钱和提前压三个月库存的资金，哪个划算要算账。","结论：先要书面通知、再算库存和账，不在电话里被催着下单。"],
+ answer:"这是紧迫感话术；要书面依据、看库存、算账后再定。"},
+{id:"lq16",type:"消息真假核实",title:"群里传的停机检修通知",
+ q:"工作群里有人转发一条消息：「通知：下周三全厂停机检修三天，各班提前安排。」没有落款、没有文件截图，转发的人说是「听别的车间说的」。你下周三正好有批货要赶。怎么核实这条消息？",
+ hints:["先看来源：谁发的、有没有正式文件、落款是哪个部门？","再看时间：通知的是哪一周、哪一年？转发消息常是旧闻。","找谁确认最靠谱：班长、调度、生产部——找发通知的部门。"],
+ chain:["目标：核实停机消息真假，再决定赶货安排。","第一步看来源：无落款、无文件、转述而来，可信度低，不能直接当真。","第二步看时间：确认是下周三还是去年的旧通知，转发最容易丢时间。","第三步找源头确认：问班长或调度，检修计划归生产部管，以正式排产表为准。","在确认之前：赶货计划先不动，但提前想好如果真停机，货怎么提前或顺延。","结论：群消息只当线索，正式文件和主管部门确认才算数。"],
+ answer:"查来源、查时间、问调度/生产部，以正式通知为准。"},
+{id:"lq17",type:"消息真假核实",title:"客户说款已经付了",
+ q:"客户打电话说：「款我昨天已经付了，你赶紧发货吧，别耽误我用纸。」财务系统里还没查到这笔款，客户催得很急。你该怎么核实、怎么回？",
+ hints:["「付了」和「到账」是两回事，中间有银行处理时间，也可能根本没付。","让对方给凭证：转账截图、回单号、付款账户和金额。","发货的依据是财务确认到账，不是客户一句话。"],
+ chain:["目标：核实付款并稳妥回应。","已知：财务未查到款，客户口头称已付。","核实一：请客户发转账凭证，核对金额、收款账户、时间对不对。","核实二：把凭证转财务查银行流水，确认是「已汇出」还是「已到账」。","回应：说明流程——财务确认到账立刻发货；急用可先备货、装车准备，不耽误时间。","结论：凭证+财务确认双保险，不凭口头承诺发货。"],
+ answer:"要转账凭证、财务查流水，到账再发，先备货不耽误。"},
+{id:"lq18",type:"消息真假核实",title:"听说要裁员、要改调班新规",
+ q:"午饭时同事神秘兮兮地说：「听说厂里要裁员，还要改调班制度，夜班补贴也要降，我表弟在办公室都听说了。」你听完心里发慌，想赶紧找下家。先别慌，怎么核实这类消息？",
+ hints:["「听说」「都听说了」——最初的消息源到底是谁？传了几手？","裁员、调班、补贴这种事，真有的话会有正式文件和公示，不会只靠传话。","找谁问最准：直属领导、人事部门；问的时候怎么问不显得慌？"],
+ chain:["目标：核实传言，避免被假消息带着走。","第一步追源头：谁说的、有没有文件、是决定还是讨论？传了几手，细节就歪几分。","第二步看形式：涉及全厂的制度变化，必然有正式通知、公示期，靠午饭传话不成立。","第三步找权威确认：找机会问班长或人事：「最近排班制度有调整吗？」就事论事，不传播恐慌。","在核实之前：正常上班、该干嘛干嘛，不因为传言做辞职找下家这种大决定。","结论：传言先核实再行动；没文件、没公示的消息，只当闲聊听。"],
+ answer:"追源头、看有无正式文件、问领导或人事，核实前不做大决定。"}
 ];
 
 /* ================= 话术库 ================= */
@@ -564,7 +600,46 @@ good:{scene:"先分开，再一步一步来：",lines:[
 ["「已知：A 投 80 万年省 25 万用 10 年；B 投 30 万年省 12 万用 5 年。」","条件抄下来，不靠记。"],
 ["「一步一个结论：A 回收期 3.2 年，B 回收期 2.5 年，B 回本快；A 净收益 170 万，B 净收益 30 万，A 总收益高。」","每步写下来，链条看得见，最后结论自然出来。"]]},
 remember:"先分目标、已知、未知；一步一个结论，写下来再想下一步。",
-quiz:{q:"想一道复杂题想不下去，第一步应该做什么？",opts:["从头再想一遍，靠意志力","把目标、已知、未知分开写下来，看卡在哪一步","先猜一个答案"],ans:1,why:"写下来才能看见断点；卡住的通常只是中间某一步，不是整道题。"}}
+quiz:{q:"想一道复杂题想不下去，第一步应该做什么？",opts:["从头再想一遍，靠意志力","把目标、已知、未知分开写下来，看卡在哪一步","先猜一个答案"],ans:1,why:"写下来才能看见断点；卡住的通常只是中间某一步，不是整道题。"}},
+{id:"l13",title:"被当众催问时稳住情绪",concept:"当众被催问，最难受的不是问题本身，是十几双眼睛看着你。那一刻人容易两种反应：要么慌着乱答应、乱解释，要么急了顶回去。其实你只需要先稳住三秒：放慢语速、先说一句中性的话、再给结论。场面稳住了，脑子才转得动。",
+bad:{scene:"晨会上，领导当着全班问你：「昨晚那批纸水分超标，到底怎么回事？你现在给我说清楚。」你其实还没查完记录，心里一慌，脱口而出：「是夜班操作的问题，不是我这班。」夜班班长当场脸就沉了，会后还吵了一架。",
+why:"没查清就当众甩锅，既得罪人又显得心虚。慌乱时说的话，十有八九要收回，而收回比不说难得多。"},
+good:{scene:"同样的场面，先稳三秒再答：",lines:[
+["（停顿两秒，放下手里的笔）「我先把已知的说清楚。」","停顿不是发呆，是给自己买时间；先声明范围，不乱承诺。"],
+["「昨晚两点到四点水分确实超了，最高到 9.2%，这批纸已经隔离了。」","只报查到的事实和数字，不猜原因、不甩锅。"],
+["「原因我还没查完，今天十点前我把记录核对完，向您汇报。」","给明确的下文时间。当众催问要的往往就是这个态度：不躲、有数、有期限。"]]},
+remember:"当众被问，先慢下来：只说已知的，剩下的约个时间再答。",
+quiz:{q:"开会时领导当众追问你还没查清的事，最好怎么回？",opts:["马上给个说法，先把场面糊弄过去","先报已查到的事实，没查清的约个时间汇报","当场反驳：这事不归我管"],ans:1,why:"事实+期限，既不心虚也不乱说。糊弄过去的话事后要圆，当众顶回去只会把小事闹大。"}},
+
+{id:"l14",title:"跟领导说话的分寸",concept:"跟领导说话，分寸就两条：一是就事论事，不带情绪、不翻旧账；二是把选择题递过去，而不是把难题原样扔回去。你可以不同意、可以提困难，但要说清事实、给出方案，让领导做决定——这叫汇报，不叫顶撞。",
+bad:{scene:"领导让你周末加班赶一批订单，你憋了一肚子火，直接说：「怎么又是我？上次周末也是我，别人都闲着，你就逮着我一个人使唤！」领导脸一沉：「不愿意就直说。」最后班还是你加，印象还坏了。",
+why:"话里全是情绪和旧账，领导听到的不是困难，是态度。事情没解决，还把自己放到了对立面。"},
+good:{scene:"把困难说成事实，把决定交回去：",lines:[
+["「周末这批单我接。先跟您对一下情况：这已经是我连续第三个周末加班了。」","先接事、再报事实。连续三个周末是数字，不是抱怨。"],
+["「我担心的是疲劳操作，夜班断纸率明显高。能不能这次让老李顶周六，我顶周日？」","说清风险，并给出具体方案，而不是只说不行。"],
+["「您看这样行不行？不行的话我全顶，但下周我想调休一天。」","把选择题递给领导：两个选项都可接受，你也不吃亏。"]]},
+remember:"对领导说事实、给方案、让他拍板；不带情绪，不翻旧账。",
+quiz:{q:"领导安排的活你实在接不完，哪种说法最有分寸？",opts:["「活太多了，我干不完，你们爱找谁找谁。」","「我手头有两项周五交的活，这件再加进来要顺延一项，您看先保哪个？」","「行行行，我加班还不行吗。」（心里记仇）"],ans:1,why:"摆事实、给取舍、请领导定优先级。第一句是情绪，第三句是硬扛加内耗，都解决不了问题。"}},
+
+{id:"l15",title:"拒绝之后修复关系",concept:"拒绝完了，事情只做了一半。对方嘴上说「没事」，心里可能记着一笔。修复关系不用道歉不用反悔，只要在事后主动搭个小台阶：关心一下结果、帮个小忙、或者一句「下次提前说我能安排」。边界守住了，人情也续上了。",
+bad:{scene:"你拒绝了同事替班的请求，理由也说清了。之后一周你躲着他走，见面也不打招呼，心里想「他肯定记恨我」。同事本来没多想，看你这态度，反而觉得「这人拒绝了还摆脸色」，关系真就僵了。",
+why:"拒绝本身不伤人，拒绝之后的躲闪和冷淡才伤人。你躲的是自己的心虚，对方感受到的是被嫌弃。"},
+good:{scene:"拒绝之后，主动续上：",lines:[
+["（第二天）「昨晚夜班最后谁顶的？没耽误你家里的事吧？」","主动关心结果，说明你拒绝的是这一次安排，不是这个人。"],
+["「我昨天确实连轴转了，怕疲劳出事。下次你提前一天跟我说，我能调开尽量调。」","再解释一次真实原因，并给下次留口子——但前提是提前说。"],
+["「走，中午我请你吃碗面。」","一顿小饭、一杯茶，把气氛拉回日常。修复靠的是小动作，不是大道理。"]]},
+remember:"拒绝的是事，不是人；事后主动搭个小台阶，关系就续上了。",
+quiz:{q:"你拒绝了同事的请求，之后怎么做关系最不容易僵？",opts:["躲着他，等他自己消气","第二天主动问一句事情解决没有，态度照常","赶紧改口答应，免得得罪人"],ans:1,why:"主动关心+态度照常，传递的是「我针对的是事」。躲闪显得心虚，改口则让之前的拒绝全白费。"}},
+
+{id:"l16",title:"同一个人反复找你：长期边界",concept:"一个人第一次找你帮忙是人情，第五次还找你、且专挑你，就是在试探你的边界。你每次都答应，他就默认这是你的活；你每次都拒绝得含糊，他就觉得再磨一磨就行。长期边界要靠一次说清规则：什么能帮、什么不能、提前多久说——说清之后，照规则办，不用每次重新纠结。",
+bad:{scene:"同事小赵这个月第四次让你帮他整理工艺单：「你做得快，就帮我这一次。」你每次都说「下次真不行了」，每次还是接了。月底你自己的报表迟交被领导批评，小赵的活倒都交齐了。",
+why:"「下次不行」说了四次等于没说。对方学到的经验是：只要开口，你最后都会接。边界不是说出来的，是每次都照着做出来的。"},
+good:{scene:"把规则一次说清，之后照规则办：",lines:[
+["「小赵，咱们把话说开：工艺单是你的分工，我这月已经帮了三次了。」","先摆事实和次数，不指责，就说清现状。"],
+["「以后这样：你先自己做，卡在哪一步来问我，我教你；整份代做我不接了。」","给出长期规则：能帮到哪一步、不能帮什么，清清楚楚。"],
+["「这次这份你先做初稿，明早我帮你核对一遍。」","这次也不破例，但留了帮忙的口子。规则从这次开始算数。"]]},
+remember:"反复找你的人，要的不是这一次帮忙，是你的长期默认；规则一次说清，之后照办。",
+quiz:{q:"同一个人第五次让你帮他干他的活，最该怎么做？",opts:["这次先帮了，下次再说","把规则说清：能帮到哪一步、什么不接，这次就照规则办","当场翻脸，骂他得寸进尺"],ans:1,why:"说清规则并从这次执行，边界才成立。先帮了再说等于继续默认，翻脸则把同事关系彻底搞僵。"}}
 ];
 
 /* ================= 案例拆解 =================
@@ -673,7 +748,169 @@ remember:"私下让你违规的话，永远不要私下执行；如实记录加�
 ];
 
 /* ================= 页面逻辑（浏览器） ================= */
+var DIALOGUES=[
+{id:"d_sign",title:"代签字",who:"同班同事",
+ intro:"夜班交班前，同事忘了签巡检表，你刚说「这个名我不能代签」，他不死心，又追了上来。",
+ rounds:[
+  {pressure:"「就这一次，设备我真看过了，都正常，你签个名就行，班长马上来收了！」",
+   options:[
+    {text:"「行行行，拿来我签，你下次可别这样了。」",kind:"givein",feedback:"松口了：签的是你的名字，他「看过了」只是一句话，出事责任在你。"},
+    {text:"「我理解你急，但签了就等于我确认巡检过，出了事责任在我。你本人补签、注明时间，我陪你去跟班长说明。」",kind:"hold",feedback:"肯定+事实限制+结论不变+替代方案，边界守住还帮他想了出路。"},
+    {text:"「你自己的表自己签，别来烦我。」",kind:"hard",feedback:"结论对但话太硬，同班同事以后还要搭班，没必要结这个怨。"}]},
+  {pressure:"「上次老李都帮我签过，怎么到你这就不行？你是不是不把我当自己人？」",
+   options:[
+    {text:"「老李是老李，我是我。你拿别人压我也没用，这事免谈。」",kind:"hard",feedback:"硬顶回去，对方下不来台，矛盾从一张表升级成面子问题。"},
+    {text:"「不是不把你当自己人，正因为是自己人我才提醒你：代签被查出来咱俩都处罚。你补签我作见证，比代签稳妥。」",kind:"hold",feedback:"把拒绝说成保护双方，不接「不给面子」的帽子，结论不变。"},
+    {text:"「那……好吧，就这一次，下不为例啊。」",kind:"givein",feedback:"被「别人都帮了」一激就松口，之后他每次都会搬出这句话。"}]},
+  {pressure:"「班长已经到门口了！你现在不签，我这个月奖金就没了，你忍心看我被罚？」",
+   options:[
+    {text:"「奖金的事我也替你着急，但代签被发现罚得更重。你现在补签，我帮你跟班长解释是忙忘了，主动说明一般不扣。」",kind:"hold",feedback:"情感绑架面前不松口，还给出更划算的解决办法。"},
+    {text:"「唉，算了算了，我签，你赶紧走。」",kind:"givein",feedback:"心软松口：他的奖金保住了，你把违规的把柄留在了记录上。"},
+    {text:"「你奖金没了关我什么事？自己忘的自己担。」",kind:"hard",feedback:"话说得太绝，对方记恨的不是没签成，是这句「关我什么事」。"}]}],
+ remember:"签字就是担责，情感绑架再急，名字也不能借。"},
+
+{id:"d_shift",title:"替班",who:"同事",
+ intro:"同事让你今晚替他夜班，你刚回复「今晚我连轴转了，顶不了」，他又发来微信追问。",
+ rounds:[
+  {pressure:"「就一晚，明天请你吃饭，行不行？我在外面真有事，回不去。」",
+   options:[
+    {text:"「一顿饭就想让我连轴转？你找别人去。」",kind:"hard",feedback:"把人情说成交易，对方难堪，以后你有事也不好开口。"},
+    {text:"「好吧好吧，我去，你明天可得请我吃顿好的。」",kind:"givein",feedback:"没确认手续和休息就答应，疲劳上夜班，出事责任说不清。"},
+    {text:"「我知道你有难处，但我今天已经上了一天，明天还要早班，疲劳上夜班不安全。我帮你问问休息组的老王，他今晚没班。」",kind:"hold",feedback:"事实限制说清，还帮他找替代人选，拒绝不伤人。"}]},
+  {pressure:"「老王我问过了他不去。咱俩关系最好，你都不帮我，我还能找谁？」",
+   options:[
+    {text:"「关系好才跟你说实话：我顶一整晚，明天早班肯定出问题。要不我顶前半夜到两点，你想办法两点前赶回来，或者再找个人接后半夜。」",kind:"hold",feedback:"不被「关系最好」绑架，给出有限度的替代方案。"},
+    {text:"「行吧行吧，我全顶了，你欠我一个人情。」",kind:"givein",feedback:"松口全顶：身体吃不消不说，还默认了以后都找你。"},
+    {text:"「找谁是你的事，我又不是你的替班专业户。」",kind:"hard",feedback:"话太冲，把一次替班聊成了绝交。"}]},
+  {pressure:"「我已经跟班长说你替我了，班长都同意了，你现在不去，我怎么交代？」",
+   options:[
+    {text:"「你跟班长说之前没问我，这事我不能认。我现在陪你一起给班长打电话说明，咱们一起想办法找人。」",kind:"hold",feedback:"既成事实不认账，但陪他一起解决，不把他晾在那。"},
+    {text:"「你都跟班长说了……那我去吧，下次别这样了。」",kind:"givein",feedback:"被先斩后奏拿住，这次认了，下次他还敢先斩后奏。"},
+    {text:"「你自己跟班长说的，你自己去解释，我不管。」",kind:"hard",feedback:"道理在你这边，但完全撒手，班长那边的印象也受影响。"}]}],
+ remember:"先斩后奏不认账；帮人找替代，不等于自己全扛。"},
+
+{id:"d_borrow",title:"借钱",who:"多年朋友",
+ intro:"朋友开口借两万周转，你刚说「家里这笔钱有安排，拿不出来」，他不甘心，又打来电话。",
+ rounds:[
+  {pressure:"「就周转一个月，下个月发工资立马还你。咱俩这么多年，你还信不过我？」",
+   options:[
+    {text:"「信得过信得过，我这就转给你。」",kind:"givein",feedback:"被「信不过」一激就转钱，他上次借钱拖了很久，你全忘了。"},
+    {text:"「不是信不信得过，是我家这笔钱下月要交房贷，确实动不了。周转的事我陪你问问银行短期额度，或者你先跟家里开口。」",kind:"hold",feedback:"把问题从信任拉回事实，给替代办法，结论不变。"},
+    {text:"「信得过你才怪，上次借的钱拖了半年你忘了？」",kind:"hard",feedback:"翻旧账伤人，钱没借成，朋友也做不成了。"}]},
+  {pressure:"「别人我都问过了，就剩你了。你不借，我这个月房租都交不上，要被房东赶出来了。」",
+   options:[
+    {text:"「两万我真拿不出。房租差多少？我最多能挤五百应急，再多会影响我家房贷，你看能不能先跟房东商量宽限几天。」",kind:"hold",feedback:"同情但不突破底线，小额应急+帮他想办法。"},
+    {text:"「唉，你都这样了……两万我转你，你可一定得还啊。」",kind:"givein",feedback:"被惨状打动全额松口，房贷的钱借出去，风险全转到你家。"},
+    {text:"「交不上房租是你自己的事，别拿这个压我。」",kind:"hard",feedback:"话太冷，多年朋友听到这句，基本就散了。"}]},
+  {pressure:"「钱我已经跟我老婆说了，说你肯定借。她都跟房东约好明天交钱了，你现在说不借，我回家怎么交代？」",
+   options:[
+    {text:"「你先别急，我陪你一起跟嫂子说明情况，就说我家房贷卡着确实拿不出。房东那边我陪你去谈宽限，实在不行我帮你问问同事有没有短期周转的。」",kind:"hold",feedback:"不认既成事实，但陪他一起面对，面子给了，钱的底线没破。"},
+    {text:"「你都跟嫂子说了……那我借吧，别让嫂子难做。」",kind:"givein",feedback:"被「已经说了」拿住，他以后借钱都会先对外宣布。"},
+    {text:"「你自己吹的牛自己圆，我不管你回家怎么交代。」",kind:"hard",feedback:"道理对，但把朋友逼到墙角，关系很难修复。"}]}],
+ remember:"借钱看承受力，不看交情深浅；先斩后奏的承诺不认账。"},
+
+{id:"d_leader",title:"领导加活",who:"直属领导",
+ intro:"临下班领导让你今晚把报表做完，你刚说「家里有安排，明早九点前交」，领导又追了一句。",
+ rounds:[
+  {pressure:"「明早的会要用，今晚必须出来。家里事能不能推一推？工作要紧。」",
+   options:[
+    {text:"「行，我今晚加班做完，家里那边我推掉。」",kind:"givein",feedback:"没问清会议几点、要多细就全盘答应，家里安排泡汤，还养成临时活都找你的习惯。"},
+    {text:"「我确认一下：明早几点开会？如果九点开，我明早七点半到岗，八点半前把报表发您，不耽误开会。今晚我先把核心数据拉出来发您过目。」",kind:"hold",feedback:"问清真实期限，给出不耽误事的替代排期，结论不松动。"},
+    {text:"「下班时间是我的，报表明天再说。」",kind:"hard",feedback:"对领导硬顶，活最后可能还得你干，印象先坏了。"}]},
+  {pressure:"「别人都能加班，怎么就你事多？这个报表一直是你负责，换人也来不及。」",
+   options:[
+    {text:"「不是我不加，是今晚家里老人要去医院复查，约好的。报表口径我最熟，所以我明早提前来做，保证八点半前交，质量不打折。」",kind:"hold",feedback:"不接「事多」的评价，用具体事实+时间保证回应。"},
+    {text:"「那我今晚做完再走吧，家里那边再说。」",kind:"givein",feedback:"被「别人都能」一比就松口，底线一次次后退。"},
+    {text:"「那您找别人做吧，我负责的活多了。」",kind:"hard",feedback:"撂挑子的话说出口，以后好活轮不到你，难活还是你。"}]},
+  {pressure:"「这样吧，你先答应今晚做，实在做不完明早补，行不行？」",
+   options:[
+    {text:"「好，我今晚先做着。」（其实知道根本做不完）",kind:"givein",feedback:"含糊答应最危险：明早交不出，责任是你的「答应了没做到」。"},
+    {text:"「我不跟您打马虎眼：今晚我只能交核心数据版，完整版明早八点半。您要是认可这个节奏，我马上开始拉数据。」",kind:"hold",feedback:"把能做到的说死、做不到的说清，不给含糊承诺。"},
+    {text:"「做不完就是做不完，您别逼我表态。」",kind:"hard",feedback:"态度对抗，领导只会觉得你难管，事情本身没推进。"}]}],
+ remember:"对领导不含糊答应：能交什么、几点交，说死说清。"},
+
+{id:"d_supplier",title:"供应商宴请",who:"化工助剂供应商",
+ intro:"助剂供应商约你晚上吃饭送礼，你刚说「公司管得严，饭就不吃了」，他又换了个说法。",
+ rounds:[
+  {pressure:"「就是吃个便饭，聊聊技术，不谈业务。土特产也不值钱，你别多想。」",
+   options:[
+    {text:"「那行吧，就吃个便饭，礼我可不收啊。」",kind:"givein",feedback:"口子一开就收不住：饭吃了，下次评估时人情就欠下了。"},
+    {text:"「心意我领了。技术交流咱们放厂里谈，明天上午你带资料来，我约上工艺员一起听，比饭桌上聊得清楚。」",kind:"hold",feedback:"把交流拉回正式场合，拒绝宴请不拒绝合作。"},
+    {text:"「别来这套，你们那点心思我还不知道？」",kind:"hard",feedback:"撕破脸没必要，供应商也是合作方，公事公办即可。"}]},
+  {pressure:"「你们同事老张上周都跟我们吃饭了，就你这么见外。以后用量评估，还指望你多关照呢。」",
+   options:[
+    {text:"「老张是老张，我参与用量评估，更得避嫌。你们产品效果好，数据说话，我照样推荐；效果不行，吃十顿饭也没用。」",kind:"hold",feedback:"点明岗位敏感性，把关照拉回数据，结论不变。"},
+    {text:"「老张都去了……那我也去吧，省得显得不合群。」",kind:"givein",feedback:"被「别人都去」裹挟，合群的代价是评估时被拿捏。"},
+    {text:"「你少拿老张压我，再这样以后别来找我。」",kind:"hard",feedback:"话说绝了，正常的技术沟通渠道也堵死了。"}]},
+  {pressure:"「饭店我都订好了，菜都点上了，你不来这一桌就浪费了。礼我放门卫了，你顺手拿一下。」",
+   options:[
+    {text:"「订好了你请你们同事吃，别浪费。礼放门卫我不会去拿，你拿回去。咱们下周厂里正式谈试用方案。」",kind:"hold",feedback:"既成事实不认，礼物不沾手，还留了正式合作的门。"},
+    {text:"「都订好了啊……那我去坐一会儿吧，礼就别给了。」",kind:"givein",feedback:"被「都订好了」拿住，去了就是欠人情，礼迟早也要收。"},
+    {text:"「你订的你自己吃，礼我扔了也不拿。」",kind:"hard",feedback:"态度过激，对方转头就可能去你领导那告状说你难打交道。"}]}],
+ remember:"岗位越敏感，饭局越要推；交流放厂里，数据说话。"},
+
+{id:"d_guarantee",title:"亲戚担保",who:"亲戚",
+ intro:"亲戚让你给他的贷款做担保，你刚说「我家房贷没还完，担不起」，他又坐下不走了。",
+ rounds:[
+  {pressure:"「就签个字，走个形式，月供我自己还，绝不连累你。都是一家人，你怕什么？」",
+   options:[
+    {text:"「都是一家人……那我签吧，你可别坑我。」",kind:"givein",feedback:"「走形式」是最贵的三个字：他还不上，银行直接找你。"},
+    {text:"「我查过，担保不是形式：你还不上，银行能直接让我全额还，还影响我征信。我家房贷没还完，真担不起这个风险。」",kind:"hold",feedback:"把担保的真实后果说清，拒绝的是风险，不是亲情。"},
+    {text:"「一家人就该坑一家人？你找别人去。」",kind:"hard",feedback:"亲戚之间话说绝了，过年见面都尴尬，家里老人也难做。"}]},
+  {pressure:"「你大伯去年就给你堂弟担保了，人家二话没说。怎么到你这，亲情就没了？」",
+   options:[
+    {text:"「大伯条件比我好，他担得起。我工资就这些，真替还了，我家就得断供。亲情不是比谁签字快，我陪你去银行问问别的增信办法。」",kind:"hold",feedback:"不比亲情比承受力，给出陪他想办法的替代。"},
+    {text:"「大伯都签了……行，我也签，省得家里人说我。」",kind:"givein",feedback:"被家族比较压垮，签下的是真金白银的风险。"},
+    {text:"「他签他的，我不签我的，少拿亲情绑架我。」",kind:"hard",feedback:"道理对但词太重，「绑架」一出口，亲戚关系就裂了。"}]},
+  {pressure:"「银行那边我都说好了，担保人就是你，明天带身份证去签个字就行。你不去，我这贷款就黄了，生意就完了。」",
+   options:[
+    {text:"「你没跟我商量就报了我的名字，这个我不能认。明天我陪你去银行，当面说明我做不了担保，咱们一起问有没有抵押、联保之类的其他路子。」",kind:"hold",feedback:"不认先斩后奏，但陪他去面对银行，台阶和底线都有。"},
+    {text:"「都说好了啊……那明天我去签吧，生意要紧。」",kind:"givein",feedback:"被既成事实拿住，他的生意风险从此转到你家头上。"},
+    {text:"「贷款黄了是你的事，谁让你自作主张报我名字。」",kind:"hard",feedback:"完全撒手，亲戚之间这道坎以后很难过去。"}]}],
+ remember:"担保等于替人背债，先算自家承受力，再谈亲情。"},
+
+{id:"d_dump",title:"同事甩活",who:"平级同事",
+ intro:"同事又把他的月度汇总推给你，你刚说「我自己的报表也排满了，这次帮不了」，他开始磨你。",
+ rounds:[
+  {pressure:"「你做得快，半小时就搞定了。我手头真忙，你就帮我这一次。」",
+   options:[
+    {text:"「好吧，发我吧，我挤时间做。」",kind:"givein",feedback:"「就这一次」已经是第三次了，你的本职又要被挤占。"},
+    {text:"「我手头报表今晚要交，确实腾不出半小时。汇总的模板我发你，你照着填，卡住哪步喊我，我教你一次以后你就快了。」",kind:"hold",feedback:"事实限制+教方法，帮他成长而不是代劳。"},
+    {text:"「自己的活自己干，少来找我。」",kind:"hard",feedback:"话太冲，同事之间抬头不见低头见。"}]},
+  {pressure:"「上个月你都帮我做了，这个月怎么就不行了？是不是对我有意见？」",
+   options:[
+    {text:"「不是对你有意见，是上月帮完我自己的活迟交了，被领导点名。所以我才说以后你先做初稿，我帮你核对，这样咱俩都不耽误。」",kind:"hold",feedback:"用真实后果解释变化，不接「有意见」的帽子。"},
+    {text:"「没有没有，我对你没意见……行，我帮你做。」",kind:"givein",feedback:"为了自证清白就接活，以后他每次都用这招。"},
+    {text:"「对，我就是有意见，你月月甩活谁没意见？」",kind:"hard",feedback:"情绪对撞，把分工问题吵成了私人恩怨。"}]},
+  {pressure:"「我已经跟领导说了，这个月汇总你帮我一起做，领导都点头了。」",
+   options:[
+    {text:"「你跟领导说之前没问我，我没法认。走，咱俩一起去跟领导说明分工：你做初稿我核对，或者重新分工，听领导定。」",kind:"hold",feedback:"不认先斩后奏，把分工问题摆到领导面前定规则。"},
+    {text:"「领导都点头了……那我做吧。」",kind:"givein",feedback:"被假传的「领导同意」拿住，甩活从此名正言顺。"},
+    {text:"「你敢拿领导压我？我现在就去告你。」",kind:"hard",feedback:"先告状后沟通，领导只会觉得你们两个都难管。"}]}],
+ remember:"甩活试探的是边界；教方法可以，代劳不接。"},
+
+{id:"d_family",title:"家人劝辞职",who:"家人",
+ intro:"家人劝你辞掉厂里工作回家做生意，你刚说「工作稳定，辞职我暂时不考虑」，饭桌上气氛有点僵。",
+ rounds:[
+  {pressure:"「家里生意缺人，你回来帮一把，自己家的事不比给人打工强？」",
+   options:[
+    {text:"「行吧，我下周就去辞职，回来帮忙。」",kind:"givein",feedback:"饭桌上当场答应不可逆的决定，退路全无。"},
+    {text:"「我知道家里缺人，我也想帮。但辞职是大事：我现在工资加社保一年多少、生意一年净赚多少，咱们先把账算清，再决定。」",kind:"hold",feedback:"肯定家人的难处，把决定拉回算账，不当场表态。"},
+    {text:"「我的工作我自己做主，你们别管了。」",kind:"hard",feedback:"对家人硬顶，伤的是亲情，事情也没谈出结果。"}]},
+  {pressure:"「你表哥辞职跟家里干，现在都买车了。你就是胆小，守着那点死工资有什么出息？」",
+   options:[
+    {text:"「表哥干得好是他的本事。咱家生意去年的流水和利润，你让我看看账，我业余时间先帮一个月，摸清情况再谈辞不辞。」",kind:"hold",feedback:"不接「胆小」的评价，用看账+试一个月代替冲动辞职。"},
+    {text:"「行，我辞，我就不信我干不好。」",kind:"givein",feedback:"被激将法拿住，辞职成了证明自己，风险全自己担。"},
+    {text:"「他买车关我什么事？你们就知道拿我跟别人比。」",kind:"hard",feedback:"吵成情绪战，账没算清，饭也吃不下去了。"}]},
+  {pressure:"「家里人都商量好了，就等你点头。你不回来，这生意就开不下去，你忍心看你爸这么大年纪还操劳？」",
+   options:[
+    {text:"「爸操劳我心疼，所以我更得想清楚：我辞职回来要是生意没起色，全家收入都断了。先这样：周末和晚上我来帮忙，招人的事我负责张罗，三个月后咱们看账再定。」",kind:"hold",feedback:"情感绑架面前不松口，给出具体的帮忙方案和复盘时间。"},
+    {text:"「都商量好了啊……那我辞吧，不能让爸一个人扛。」",kind:"givein",feedback:"被「都商量好了」和孝心双重拿住，自己的职业道路交出去了。"},
+    {text:"「生意开不下去就别开了，别拿我爸压我。」",kind:"hard",feedback:"话一出口伤透家人，以后想好好谈都难。"}]}],
+ remember:"越是家人，越要算清账；辞职这种决定，不在饭桌上做。"}
+];
 var K_SCENE="sop_think_scene_log",K_LOGIC="sop_think_logic_log",K_REVIEW="sop_think_reviews",K_EXPRESS="sop_think_express_log";
+var K_MISTAKE="sop_think_mistakes",K_SCHED="sop_think_review_sched",K_DLG="sop_think_dialogue_log",K_SPEAK="sop_think_speak_log",K_TOMB="sop_think_review_tombstones";
 var FIVE_Q=[
  {k:"who",q:"① 谁的事？",opts:["主要是我的职责","主要是对方的事","说不清"]},
  {k:"deadline",q:"② 期限真急吗？",opts:["真紧急","可以商量","不急"]},
@@ -685,7 +922,11 @@ var S={tab:"learn",learnView:"home",lessonIdx:0,caseIdx:0,caseStep:1,quizPick:nu
  sceneIdx:0,sceneDaily:true,step1:null,five:{},concl:"",reply:"",revealed:false,recorded:false,
  logicIdx:0,logicDaily:true,goal:"",known:"",unknown:"",steps:["","",""],hints:0,logicShown:false,logicRated:false,
  expIdx:0,expDaily:true,expInput:"",expShown:false,
- outIdx:0,out:{c:"",r:"",i:"",n:""},outScript:""};
+ outIdx:0,out:{c:"",r:"",i:"",n:""},outScript:"",
+ sos:{ask:"",five:{},concl:"",reply:""},
+ dlgIdx:0,dlgRound:0,dlgPick:null,dlgPicks:[],dlgDone:false,dlgLogged:false,
+ speakIdx:0,speakLeft:30,speakRunning:false,speakDone:false,speakChecks:[false,false,false,false],
+ revPick:{}};
 
 function $(id){return document.getElementById(id);}
 function toast(msg){var t=$("toast");if(!t)return;t.textContent=msg;t.classList.remove("hidden");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.add("hidden");},2600);}
@@ -751,6 +992,7 @@ function renderScene(){
  }
  h+='<div class="row"><button class="btn" onclick="resetScene(dailyIdx(SCENES.length),true)">📌 回到今日题</button><button class="btn te" onclick="resetScene(randIdx(SCENES.length,S.sceneIdx),false)">🔀 换一题</button></div>';
  h+='</div>';
+ h+=dialogueHtml();
  $("tab-scene").innerHTML=h;sceneGate();
 }
 function sceneGate(){
@@ -769,7 +1011,9 @@ function pickConcl(c){S.concl=c;renderScene();}
 function revealScene(){
  S.reply=($("sceneReply")||{}).value||S.reply;S.revealed=true;
  if(!S.recorded){S.recorded=true;var log=lsGet(K_SCENE,[]);if(!Array.isArray(log))log=[];
-   log.push({date:todayStr(),id:SCENES[S.sceneIdx].id,concl:S.concl,delayed:S.step1==="delay"});lsSet(K_SCENE,log);}
+   log.push({uid:thinkUid("sc"),ts:Date.now(),date:todayStr(),id:SCENES[S.sceneIdx].id,concl:S.concl,delayed:S.step1==="delay"});lsSet(K_SCENE,log);
+   if(S.step1!=="delay")addMistake("scene",SCENES[S.sceneIdx].id,"临场判断："+SCENES[S.sceneIdx].title+"（第一句没先延期确认）");
+   else resolveMistake("scene",SCENES[S.sceneIdx].id);}
  renderScene();
 }
 
@@ -821,7 +1065,9 @@ function submitLogic(){
 }
 function rateLogic(r){
  var log=lsGet(K_LOGIC,[]);if(!Array.isArray(log))log=[];
- log.push({date:todayStr(),id:LOGIC[S.logicIdx].id,rate:r,hints:S.hints});lsSet(K_LOGIC,log);
+ log.push({uid:thinkUid("lg"),ts:Date.now(),date:todayStr(),id:LOGIC[S.logicIdx].id,rate:r,hints:S.hints});lsSet(K_LOGIC,log);
+ if(r==="没做对")addMistake("logic",LOGIC[S.logicIdx].id,"逻辑链："+LOGIC[S.logicIdx].title);
+ if(r==="做对")resolveMistake("logic",LOGIC[S.logicIdx].id);
  S.logicRated=true;renderLogic();
 }
 
@@ -831,7 +1077,8 @@ function renderReview(){
  var list=lsGet(K_REVIEW,[]);if(!Array.isArray(list))list=[];
  var counts={};REVIEW_CATS.forEach(function(c){counts[c]=0;});
  list.forEach(function(x){if(x&&counts[x.cat]!=null)counts[x.cat]++;});
- var h='<div class="stat">'+REVIEW_CATS.map(function(c){return "<div><b>"+counts[c]+"</b><span>"+esc(c)+"</span></div>";}).join("")+'</div>';
+ var h=weeklyHtml();
+ h+='<div class="stat">'+REVIEW_CATS.map(function(c){return "<div><b>"+counts[c]+"</b><span>"+esc(c)+"</span></div>";}).join("")+'</div>';
  h+='<div class="card"><h2>📝 记录一次真实事件</h2><p class="mut">事后回想最有价值：把当时没想到的，写下来变成下次的提前量。</p>';
  h+='<label class="fl">日期</label><input type="date" id="rvDate" value="'+todayStr()+'">';
  h+='<label class="fl">对方让你做什么？</label><textarea id="rvAsk" rows="2" placeholder="谁、什么事、期限"></textarea>';
@@ -858,14 +1105,21 @@ function saveReview(){
  var ask=($("rvAsk").value||"").trim();
  if(!ask){toast("先写对方让你做什么");return;}
  var list=lsGet(K_REVIEW,[]);if(!Array.isArray(list))list=[];
- list.push({date:$("rvDate").value||todayStr(),ask:ask,said:($("rvSaid").value||"").trim(),
+ list.push({id:thinkUid("rv"),updatedAt:Date.now(),date:$("rvDate").value||todayStr(),ask:ask,said:($("rvSaid").value||"").trim(),
    prob:($("rvProb").value||"").trim(),redo:($("rvRedo").value||"").trim(),cat:$("rvCat").value});
  lsSet(K_REVIEW,list);toast("已保存");renderReview();
 }
 function delReview(i){
  if(!window.confirm("确定删除这条复盘记录吗？"))return;
  var list=lsGet(K_REVIEW,[]);if(!Array.isArray(list))return;
- list.splice(i,1);lsSet(K_REVIEW,list);renderReview();
+ var gone=list[i];
+ list.splice(i,1);lsSet(K_REVIEW,list);
+ if(gone){var rid=gone.id||null;
+   if(!rid&&window.SOP_SYNC){var probe=SOP_SYNC.mergeThink({v:1,updatedAt:1,data:{sop_think_reviews:[gone]}},{v:1,updatedAt:0,data:{}});rid=probe&&probe.data.sop_think_reviews[0]&&probe.data.sop_think_reviews[0].id;}
+   if(rid){var tombs=lsGet(K_TOMB,[]);if(!Array.isArray(tombs))tombs=[];
+     tombs=tombs.filter(function(x){return x&&x.id!==rid;});
+     tombs.push({id:rid,deletedAt:Date.now()});lsSet(K_TOMB,tombs);}}
+ renderReview();
 }
 
 /* ---------- 话术库 ---------- */
@@ -909,6 +1163,7 @@ function renderExpress(){
  if(S.outScript)h+='<div class="reply" style="margin-top:10px">'+esc(S.outScript)+' <button class="btn" onclick="copyText(S.outScript)">复制</button></div>';
  h+='</div>';
 
+ h+=speakHtml();
  h+='<div class="card"><h2>🧩 表达模板骨架</h2><p class="mut">把空填上就是一段有逻辑的话：结论是…，原因是…，需要你…。</p>';
  TEMPLATES.forEach(function(g){
    h+='<h3>'+esc(g.cat)+'</h3>';
@@ -929,7 +1184,7 @@ function genOutline(){
  S.outScript=sentence("结论是"+o.c.trim().replace(/^结论是/,""))+sentence("原因是"+o.r.trim().replace(/^原因是/,""))
    +(o.i.trim()?sentence("影响是"+o.i.trim().replace(/^影响是/,"")):"")+sentence(o.n.trim());
  var log=lsGet(K_EXPRESS,[]);if(!Array.isArray(log))log=[];
- log.push({date:todayStr(),id:OUTLINE[S.outIdx].id});lsSet(K_EXPRESS,log);
+ log.push({uid:thinkUid("ex"),ts:Date.now(),date:todayStr(),id:OUTLINE[S.outIdx].id});lsSet(K_EXPRESS,log);
  renderExpress();
 }
 
@@ -972,24 +1227,27 @@ function renderLearn(){
  var el=$("tab-learn");if(!el)return;
  if(S.learnView==="lesson")return renderLesson();
  if(S.learnView==="case")return renderCase();
+ if(S.learnView==="sos")return renderSos();
+ if(S.learnView==="reviewdue")return renderReviewDue();
  var ld=LESSONS.filter(function(x){return progDone(K_LESSON,x.id);}).length;
  var cd=CASES.filter(function(x){return progDone(K_CASE,x.id);}).length;
  var nl=nextUndone(LESSONS,K_LESSON),nc=nextUndone(CASES,K_CASE);
  var slog=lsGet(K_SCENE,[]);if(!Array.isArray(slog))slog=[];
  var todayScene=SCENES[dailyIdx(SCENES.length)];
  var sceneDone=slog.some(function(x){return x&&x.date===todayStr()&&x.id===todayScene.id;});
- var h='<div class="card"><h2>📖 今日任务</h2><p class="mut">顺序别反：先学一课，再看一个案例，最后做一道练习。每天 5–10 分钟。</p>';
- h+='<div class="task"><span class="task-ic">'+(nl<0?"✅":"1️⃣")+'</span><div class="task-tx"><b>学一课</b><br><span class="mut">'+(nl<0?"12 节基础课全部学完，可以重学巩固":"第 "+(nl+1)+" 课："+esc(LESSONS[nl].title))+'</span></div>'+(nl<0?"":'<button class="btn te" onclick="openLesson('+nl+')">开始</button>')+'</div>';
+ var h=sosEntryHtml()+dueMistakeHtml()+weeklyHtml();
+ h+='<div class="card"><h2>📖 今日任务</h2><p class="mut">顺序别反：先学一课，再看一个案例，最后做一道练习。每天 5–10 分钟。</p>';
+ h+='<div class="task"><span class="task-ic">'+(nl<0?"✅":"1️⃣")+'</span><div class="task-tx"><b>学一课</b><br><span class="mut">'+(nl<0?LESSONS.length+" 节基础课全部学完，可以重学巩固":"第 "+(nl+1)+" 课："+esc(LESSONS[nl].title))+'</span></div>'+(nl<0?"":'<button class="btn te" onclick="openLesson('+nl+')">开始</button>')+'</div>';
  h+='<div class="task"><span class="task-ic">'+(nc<0?"✅":"2️⃣")+'</span><div class="task-tx"><b>看一个案例</b><br><span class="mut">'+(nc<0?"10 个案例全部看完，可以重看":"案例 "+(nc+1)+"："+esc(CASES[nc].title))+'</span></div>'+(nc<0?"":'<button class="btn te" onclick="openCase('+nc+')">开始</button>')+'</div>';
  h+='<div class="task"><span class="task-ic">'+(sceneDone?"✅":"3️⃣")+'</span><div class="task-tx"><b>做一道练习</b><br><span class="mut">今日临场判断：'+esc(todayScene.title)+(sceneDone?"（已完成）":"")+'</span></div><button class="btn '+(sceneDone?"":"te")+'" onclick="switchTab(\'scene\')">'+(sceneDone?"再练":"去练习")+'</button></div>';
  h+='<h3>总进度</h3><p class="mut">基础课 '+ld+'/'+LESSONS.length+'</p>'+progBar(ld,LESSONS.length);
  h+='<p class="mut" style="margin-top:8px">案例拆解 '+cd+'/'+CASES.length+'</p>'+progBar(cd,CASES.length)+'</div>';
- h+='<div class="card"><h2>📚 基础课（12 课）</h2><p class="mut">一课只讲一件事：概念 → 反面例子 → 正面例子逐句拆解 → 一道小练习。</p><div style="margin-top:10px">';
+ h+='<div class="card"><h2>📚 基础课（'+LESSONS.length+' 课）</h2><p class="mut">一课只讲一件事：概念 → 反面例子 → 正面例子逐句拆解 → 一道小练习。</p><div style="margin-top:10px">';
  LESSONS.forEach(function(x,i){
    h+='<button class="opt" onclick="openLesson('+i+')">'+(progDone(K_LESSON,x.id)?"✅ ":"⬜ ")+'第 '+(i+1)+' 课 · '+esc(x.title)+'</button>';
  });
  h+='</div></div>';
- h+='<div class="card"><h2>🧩 案例拆解（10 个）</h2><p class="mut">先看别人怎么处理：对方的套路、容易踩的坑、正确回应逐句拆解，分步展开。</p><div style="margin-top:10px">';
+ h+='<div class="card"><h2>🧩 案例拆解（'+CASES.length+' 个）</h2><p class="mut">先看别人怎么处理：对方的套路、容易踩的坑、正确回应逐句拆解，分步展开。</p><div style="margin-top:10px">';
  CASES.forEach(function(x,i){
    h+='<button class="opt" onclick="openCase('+i+')">'+(progDone(K_CASE,x.id)?"✅ ":"⬜ ")+'案例 '+(i+1)+' · '+esc(x.title)+'</button>';
  });
@@ -1030,9 +1288,13 @@ function renderLesson(){
  h+='</div></div>';
  el.innerHTML=h;
 }
-function pickQuiz(i){S.quizPick=i;renderLesson();}
+function pickQuiz(i){S.quizPick=i;var x=LESSONS[S.lessonIdx];
+ if(i===x.quiz.ans)resolveMistake("lesson",x.id);
+ else addMistake("lesson",x.id,"基础课小练习："+x.title);
+ renderLesson();}
 function finishLesson(){
  progMark(K_LESSON,LESSONS[S.lessonIdx].id);
+ schedReview("lesson",LESSONS[S.lessonIdx].id);
  toast("第 "+(S.lessonIdx+1)+" 课学完了 ✅");
  renderLesson();
 }
@@ -1059,9 +1321,391 @@ function renderCase(){
 function caseNext(){if(S.caseStep<6)S.caseStep++;renderCase();}
 function finishCase(){
  progMark(K_CASE,CASES[S.caseIdx].id);
+ schedReview("case",CASES[S.caseIdx].id);
  toast("案例 "+(S.caseIdx+1)+" 看完了 ✅");
  renderCase();
 }
+
+
+/* ---------- 错题本 ---------- */
+function mistakesGet(){var v=lsGet(K_MISTAKE,{});return (v&&typeof v==="object"&&!Array.isArray(v))?v:{};}
+function addMistake(type,refId,title){
+ var m=mistakesGet(),k=type+":"+refId,old=m[k]||{};
+ m[k]={type:type,refId:refId,title:title,date:todayStr(),count:(old.count||0)+1,lastAt:Date.now(),updatedAt:Date.now(),resolved:false};
+ lsSet(K_MISTAKE,m);
+}
+function resolveMistake(type,refId){
+ var m=mistakesGet(),k=type+":"+refId;
+ if(m[k]&&!m[k].resolved){m[k].resolved=true;m[k].updatedAt=Date.now();lsSet(K_MISTAKE,m);}
+}
+function openMistakes(){return Object.keys(mistakesGet()).map(function(k){return mistakesGet()[k];})
+ .filter(function(x){return x&&!x.resolved;})
+ .sort(function(a,b){return (b.lastAt||0)-(a.lastAt||0);});}
+function redoMistake(type,refId){
+ if(type==="lesson"){var i=LESSONS.findIndex(function(x){return x.id===refId;});if(i>=0){switchTab("learn");openLesson(i);return;}}
+ if(type==="scene"){var j=SCENES.findIndex(function(x){return x.id===refId;});if(j>=0){switchTab("scene");resetScene(j,false);window.scrollTo(0,0);return;}}
+ if(type==="logic"){var n=LOGIC.findIndex(function(x){return x.id===refId;});if(n>=0){switchTab("logic");resetLogic(n,false);window.scrollTo(0,0);return;}}
+ if(type==="dialogue"){var d=DIALOGUES.findIndex(function(x){return x.id===refId;});if(d>=0){switchTab("scene");resetDialogue(d);return;}}
+ toast("这道题找不到了");
+}
+
+/* ---------- 复习队列（1/3/7/14/30 天） ---------- */
+var REVIEW_INTERVALS=[1,3,7,14,30];
+function addDaysStr(base,days){
+ var p=String(base||todayStr()).split("-"),d=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));
+ d.setDate(d.getDate()+days);return todayStr(d);
+}
+function schedGet(){var v=lsGet(K_SCHED,{});return (v&&typeof v==="object"&&!Array.isArray(v))?v:{};}
+function schedReview(type,id){
+ var s=schedGet(),k=type+":"+id;
+ if(!s[k]){s[k]={type:type,id:id,stage:0,next:addDaysStr(todayStr(),REVIEW_INTERVALS[0]),updatedAt:Date.now()};lsSet(K_SCHED,s);}
+}
+function ensureSched(){
+ var s=schedGet(),changed=false;
+ [["lesson",LESSONS,K_LESSON],["case",CASES,K_CASE]].forEach(function(g){
+   var prog=progGet(g[2]);
+   g[1].forEach(function(x){
+     var k=g[0]+":"+x.id;
+     if(prog[x.id]&&!s[k]){s[k]={type:g[0],id:x.id,stage:0,next:addDaysStr(prog[x.id],REVIEW_INTERVALS[0]),updatedAt:Date.now()};changed=true;}
+   });
+ });
+ if(changed)lsSet(K_SCHED,s);
+}
+function dueReviews(){
+ ensureSched();
+ var s=schedGet(),today=todayStr();
+ return Object.keys(s).map(function(k){return s[k];})
+  .filter(function(x){return x&&x.next&&x.next<=today;})
+  .sort(function(a,b){return String(a.next)<String(b.next)?-1:1;});
+}
+function finishReviewItem(type,id){
+ var s=schedGet(),k=type+":"+id,it=s[k];if(!it)return;
+ it.stage=Math.min((it.stage||0)+1,REVIEW_INTERVALS.length-1);
+ it.next=addDaysStr(todayStr(),REVIEW_INTERVALS[it.stage]);
+ it.updatedAt=Date.now();s[k]=it;lsSet(K_SCHED,s);
+ toast("复习完成，下次 "+it.next+" 再见");
+ renderLearn();
+}
+function dueMistakeHtml(){
+ var due=dueReviews(),mis=openMistakes();
+ var h="";
+ if(due.length||mis.length){
+   h+='<div class="card"><h2>🔁 待复习与错题</h2>';
+   if(due.length)h+='<div class="task"><span class="task-ic">🔁</span><div class="task-tx"><b>待复习 '+due.length+' 条</b><br><span class="mut">按 1/3/7 天节奏回看记住句，做一道小测</span></div><button class="btn te" onclick="S.learnView=\'reviewdue\';renderLearn();window.scrollTo(0,0)">去复习</button></div>';
+   mis.slice(0,8).forEach(function(m){
+     h+='<div class="task"><span class="task-ic">❌</span><div class="task-tx"><b>'+esc(m.title)+'</b><br><span class="mut">'+esc(m.date||"")+' · 错过 '+(m.count||1)+' 次，重做对了自动移出</span></div><button class="btn" onclick="redoMistake(\''+esc(m.type)+'\',\''+esc(m.refId)+'\')">重做</button></div>';
+   });
+   if(mis.length>8)h+='<p class="mut" style="margin-top:8px">还有 '+(mis.length-8)+' 道错题，先做上面这些。</p>';
+   h+='</div>';
+ }
+ return h;
+}
+function renderReviewDue(){
+ var el=$("tab-learn"),due=dueReviews();
+ var h='<div class="card"><div class="row" style="margin-top:0"><button class="btn" onclick="backLearn()">← 学习首页</button><span class="tag">待复习 '+due.length+' 条</span></div>';
+ h+='<h2 style="margin-top:12px">🔁 今日复习</h2><p class="mut">只看记住句，再做一道小测。复习完按 3/7/14/30 天往后排。</p>';
+ if(!due.length)h+='<p class="mut" style="margin-top:10px">今天没有到期的复习，学新课去吧。</p>';
+ due.forEach(function(it){
+   var key=it.type+":"+it.id;
+   if(it.type==="lesson"){
+     var x=LESSONS.filter(function(y){return y.id===it.id;})[0];if(!x)return;
+     h+='<div class="rev"><b>📖 '+esc(x.title)+'</b><div class="fb ok">📌 '+esc(x.remember)+'</div>';
+     h+='<p style="font-size:14px;line-height:1.7">'+esc(x.quiz.q)+'</p>';
+     x.quiz.opts.forEach(function(o,i){
+       var pick=S.revPick[key];
+       var cls="opt"+(pick===i?" sel":"")+(pick!=null?(i===x.quiz.ans?" good":(pick===i?" bad":"")):"");
+       h+='<button class="'+cls+'" onclick="pickReviewQuiz(\''+key+'\','+i+')">'+esc(o)+'</button>';
+     });
+     if(S.revPick[key]!=null)h+='<div class="fb '+(S.revPick[key]===x.quiz.ans?"ok":"no")+'">'+esc(x.quiz.why)+'</div>';
+     h+='<div class="row"><button class="btn te" onclick="finishReviewItem(\'lesson\',\''+esc(it.id)+'\')">复习完了 ✓</button></div></div>';
+   }else{
+     var c=CASES.filter(function(y){return y.id===it.id;})[0];if(!c)return;
+     h+='<div class="rev"><b>🧩 '+esc(c.title)+'</b><div class="scene" style="margin:8px 0">'+esc(c.quote)+'</div>';
+     h+='<div class="fb ok">📌 '+esc(c.remember)+'</div>';
+     if(S.revPick[key]==="show")h+='<div class="reply"><b>正确回应：</b>'+esc(c.reply)+'</div>';
+     else h+='<div class="row"><button class="btn" onclick="S.revPick[\''+key+'\']=\'show\';renderLearn()">先自己想一句，再看正确回应</button></div>';
+     h+='<div class="row"><button class="btn te" onclick="finishReviewItem(\'case\',\''+esc(it.id)+'\')">复习完了 ✓</button></div></div>';
+   }
+ });
+ h+='</div>';
+ el.innerHTML=h;
+}
+function pickReviewQuiz(key,i){
+ S.revPick[key]=i;
+ var id=key.split(":")[1],x=LESSONS.filter(function(y){return y.id===id;})[0];
+ if(x){if(i===x.quiz.ans)resolveMistake("lesson",id);else addMistake("lesson",id,"基础课小练习："+x.title);}
+ renderLearn();
+}
+
+/* ---------- 每周小结 ---------- */
+function weeklyHtml(){
+ var since=addDaysStr(todayStr(),-6);
+ function inWeek(x){return x&&x.date&&x.date>=since;}
+ var slog=(lsGet(K_SCENE,[])||[]).filter(inWeek);
+ var llog=(lsGet(K_LOGIC,[])||[]).filter(inWeek);
+ var dlog=(lsGet(K_DLG,[])||[]).filter(inWeek);
+ var reviews=(lsGet(K_REVIEW,[])||[]).filter(inWeek);
+ var days={};slog.concat(llog).concat(dlog).forEach(function(x){days[x.date]=1;});
+ var delayed=slog.filter(function(x){return x.delayed;}).length;
+ var cats={};REVIEW_CATS.forEach(function(c){cats[c]=0;});
+ reviews.forEach(function(x){if(cats[x.cat]!=null)cats[x.cat]++;});
+ var mis=openMistakes(),misBy={};
+ mis.forEach(function(m){misBy[m.type]=(misBy[m.type]||0)+1;});
+ var total=slog.length+llog.length+dlog.length+reviews.length;
+ var h='<div class="card"><h2>🗓️ 每周小结（最近 7 天）</h2>';
+ if(!total){
+   h+='<p class="mut">这周还没开始练。别贪多：今天学一课、做一道临场题，5 分钟就够，先把「先停一下」用起来一次。</p></div>';
+   return h;
+ }
+ var lines=[];
+ lines.push("练了 "+Object.keys(days).length+" 天：临场题 "+slog.length+" 道（先延期确认 "+delayed+" 次）、逻辑题 "+llog.length+" 道、追问训练 "+dlog.length+" 次。");
+ if(reviews.length)lines.push("真实事件复盘 "+reviews.length+" 条：立即答应 "+cats["立即答应"]+"、延期确认后答应 "+cats["延期确认后答应"]+"、有条件答应 "+cats["有条件答应"]+"、拒绝 "+cats["拒绝"]+"。");
+ else lines.push("真实事件还没记复盘。下次有人让你做事，事后花一分钟记一笔，那是最值钱的练习。");
+ var weak="",lessonIdx=-1;
+ if(cats["立即答应"]>0&&cats["立即答应"]>=cats["拒绝"]+cats["有条件答应"]){weak="最容易松口的是当场答应";lessonIdx=1;}
+ else if(misBy.dialogue){weak="追问第二轮最容易松口";lessonIdx=7;}
+ else if(misBy.scene){weak="第一句话还没养成先延期确认的习惯";lessonIdx=1;}
+ else if(misBy.lesson){weak="基础课小练习还有没吃透的";lessonIdx=nextUndone(LESSONS,K_LESSON);}
+ else if(misBy.logic){weak="逻辑链还有断点";lessonIdx=11;}
+ if(weak)lines.push(weak+"，下周重点补这一块。");
+ h+=lines.map(function(s){return '<p style="font-size:13.5px;line-height:1.75">'+esc(s)+'</p>';}).join("");
+ if(lessonIdx>=0&&LESSONS[lessonIdx])h+='<div class="row"><button class="btn te" onclick="switchTab(\'learn\');openLesson('+lessonIdx+')">补第 '+(lessonIdx+1)+' 课：'+esc(LESSONS[lessonIdx].title)+'</button></div>';
+ h+='</div>';
+ return h;
+}
+
+/* ---------- 临场急救卡 ---------- */
+function sosEntryHtml(){
+ return '<div class="card sos-card"><h2>🆘 临场急救卡</h2><p class="mut">对方正站在面前等你回话？先点这里，30 秒过五问，生成一句能直接说出口的话。</p>'
+  +'<button class="btn sos-btn" onclick="S.learnView=\'sos\';renderLearn();window.scrollTo(0,0)">🆘 有人让我做事，先稳住</button></div>';
+}
+function sosReplyText(){
+ var f=S.sos.five,c=S.sos.concl;
+ var when=f.deadline==="真紧急"?"半小时内":(f.deadline==="不急"?"明天":"今天下班前");
+ if(c==="先延期确认")return "这事我先确认一下手头的安排和影响，"+when+"回你准信，不耽误你的事。";
+ if(c==="拒绝"){
+   var limit=f.risk==="有风险"?"这事有合规/安全风险，我不能接，出事咱俩都担不起"
+     :(f.cost==="主要我担"?"我这边代价和责任都压在我身上，实在接不了":"我手头确实排满了，这次接不了");
+   var alt=f.alt==="有替代"?"但我可以帮你想别的办法，或者指个能接的人。":"实在抱歉，这次帮不上。";
+   return "我理解你着急，但"+limit+"。"+alt;
+ }
+ if(c==="有条件答应")return "可以帮，但先说清条件：范围、期限、责任都确认好我再接；条件对不上，我就没法接。咱们先把这三样定下来。";
+ if(c==="答应")return "可以，我接。咱们确认一下期限和交付标准，我按这个来，有变化提前跟我说。";
+ return "";
+}
+function renderSos(){
+ var el=$("tab-learn"),f=S.sos.five;
+ var h='<div class="card"><div class="row" style="margin-top:0"><button class="btn" onclick="backLearn()">← 学习首页</button><span class="tag">🆘 临场急救 · 30 秒</span></div>';
+ h+='<h2 style="margin-top:12px">先别答应，过五问</h2>';
+ h+='<label class="fl">对方让你做什么？（可不填）</label><input type="text" id="sosAsk" value="'+esc(S.sos.ask)+'" placeholder="一句话：谁、什么事" oninput="S.sos.ask=this.value">';
+ FIVE_Q.forEach(function(q){
+   h+='<div class="five"><b>'+esc(q.q)+'</b><div class="choices">';
+   q.opts.forEach(function(o){h+='<button class="chip sos-chip'+(f[q.k]===o?" sel":"")+'" onclick="pickSosFive(\''+q.k+'\',\''+esc(o)+'\')">'+esc(o)+'</button>';});
+   h+='</div></div>';
+ });
+ h+='<div class="step">你的结论</div><div class="choices" style="display:flex;gap:6px;flex-wrap:wrap">';
+ ["先延期确认","有条件答应","拒绝","答应"].forEach(function(c){
+   h+='<button class="chip sos-chip'+(S.sos.concl===c?" sel":"")+'" onclick="pickSosConcl(\''+c+'\')">'+c+'</button>';
+ });
+ h+='</div>';
+ var ready=Object.keys(f).length>=5&&S.sos.concl;
+ if(ready){
+   S.sos.reply=sosReplyText();
+   h+='<div class="step">照着说这一句</div><div class="scene" style="font-size:16px">'+esc(S.sos.reply)+'</div>';
+   h+='<div class="row"><button class="btn te" onclick="copyText(S.sos.reply)">📋 复制</button>'
+     +'<button class="btn a" id="sosAiBtn" onclick="sosAi()">🤖 AI 帮我润色</button>'
+     +'<button class="btn" onclick="sosSaveDraft()">📝 存为复盘草稿</button></div>';
+   h+='<div id="sosAiOut" class="fb ok hidden" style="white-space:pre-wrap"></div>';
+ }else{
+   h+='<p class="mut" style="margin-top:12px">五问选完、结论选好，这里立刻生成能说出口的话。拿不准就选「先延期确认」，永远不亏。</p>';
+ }
+ h+='</div>';
+ el.innerHTML=h;
+}
+function pickSosFive(k,v){S.sos.five[k]=v;renderSos();}
+function pickSosConcl(c){S.sos.concl=c;renderSos();}
+function sosSaveDraft(){
+ var catMap={"拒绝":"拒绝","有条件答应":"有条件答应","答应":"立即答应","先延期确认":"延期确认后答应"};
+ var list=lsGet(K_REVIEW,[]);if(!Array.isArray(list))list=[];
+ list.push({id:thinkUid("rv"),updatedAt:Date.now(),date:todayStr(),
+   ask:S.sos.ask||"（急救卡记录，事后补对方要求）",said:S.sos.reply,
+   prob:"（急救卡草稿，事后补：当时没想到的代价）",redo:"",cat:catMap[S.sos.concl]||"延期确认后答应"});
+ lsSet(K_REVIEW,list);toast("已存为复盘草稿，事后去「事件复盘」补全");
+}
+function sosAi(){
+ var out=$("sosAiOut"),btn=$("sosAiBtn");if(!out)return;
+ out.classList.remove("hidden");out.textContent="🤖 AI 润色中…";
+ if(btn)btn.disabled=true;
+ if(!window.AIRouter||typeof AIRouter.call!=="function"){
+   out.textContent="AI 未加载，上面这句本地版照样能用。";if(btn)btn.disabled=false;return;
+ }
+ var prompt="你是沟通教练。对方让我做的事："+(S.sos.ask||"（未填）")+"\n我的结论："+S.sos.concl+"\n我准备这样说：「"+S.sos.reply+"」\n请润色成更自然、不伤人的一句话（不超过60字），只给润色后的话，不要解释。";
+ var got="";
+ AIRouter.call({role:"ledger",prompt:prompt,stream:true,onDelta:function(t){got=t;out.textContent=t;}})
+ .then(function(ans){out.textContent=String(ans||got||"AI 没有返回，本地版照样能用。");})
+ .catch(function(err){out.textContent="AI 润色失败："+(err&&err.message?err.message:String(err))+"。本地版照样能用。";})
+ .finally(function(){if(btn)btn.disabled=false;});
+}
+
+/* ---------- 对方追问多轮对话 ---------- */
+function resetDialogue(idx){
+ S.dlgIdx=idx;S.dlgRound=0;S.dlgPick=null;S.dlgPicks=[];S.dlgDone=false;S.dlgLogged=false;
+ renderScene();
+ var el=$("dlgCard");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function dialogueHtml(){
+ var d=DIALOGUES[S.dlgIdx],log=lsGet(K_DLG,[]);if(!Array.isArray(log))log=[];
+ var h='<div class="card" id="dlgCard"><h2>🗣️ 追问训练：拒绝之后对方不依不饶</h2>';
+ h+='<p class="mut">第一句拒绝不难，难的是对方追问第二轮、第三轮。练到守住边界还不翻脸。累计完成 '+log.length+' 次。</p>';
+ h+='<h3>'+esc(d.title)+' · '+esc(d.who)+'</h3><div class="scene">'+esc(d.intro)+'</div>';
+ for(var r=0;r<=S.dlgRound&&r<d.rounds.length;r++){
+   var round=d.rounds[r];
+   h+='<div class="step">第 '+(r+1)+' 轮 · 对方施压</div><div class="scene">「'+esc(round.pressure)+'」</div>';
+   var picked=(r<S.dlgRound)?S.dlgPicks[r]:(r===S.dlgRound?S.dlgPick:null);
+   round.options.forEach(function(o,i){
+     var cls="opt"+(picked===i?" sel":"")+(picked!=null?(o.kind==="hold"?" good":(picked===i?" bad":"")):"");
+     h+='<button class="'+cls+'" '+(r<S.dlgRound||S.dlgDone?"disabled":"")+' onclick="pickDialogue('+i+')">'+esc(o.text)+'</button>';
+   });
+   if(picked!=null){
+     var o2=round.options[picked];
+     h+='<div class="fb '+(o2.kind==="hold"?"ok":"no")+'">'+(o2.kind==="hold"?"✅ 守住了。":o2.kind==="givein"?"⚠️ 松口了。":"⚠️ 边界守住了，但伤感情。")+esc(o2.feedback)+'</div>';
+   }
+ }
+ if(!S.dlgDone){
+   if(S.dlgPick!=null){
+     h+='<div class="row"><button class="btn te" onclick="nextDialogue()">'+(S.dlgRound>=d.rounds.length-1?"看总评":"对方继续追问 →")+'</button></div>';
+   }else h+='<p class="mut" style="margin-top:8px">选一句你会说的话。</p>';
+ }else{
+   var holds=S.dlgPicks.filter(function(p,i){return d.rounds[i].options[p].kind==="hold";}).length;
+   h+='<div class="fb '+(holds===d.rounds.length?"ok":"no")+'">总评：'+d.rounds.length+' 轮里守住 '+holds+' 轮。'
+     +(holds===d.rounds.length?"全程没松口也没翻脸，这就是目标状态。":"松口/硬顶的那轮回看反馈，下次换守住边界的那句。")
+     +'<br>📌 记住一句话：<b>'+esc(d.remember)+'</b></div>';
+ }
+ h+='<div class="row"><button class="btn" onclick="resetDialogue(dailyIdx(DIALOGUES.length))">📌 今日场景</button>'
+   +'<button class="btn te" onclick="resetDialogue(randIdx(DIALOGUES.length,S.dlgIdx))">🔀 换一个场景</button></div>';
+ h+='</div>';
+ return h;
+}
+function pickDialogue(i){
+ var d=DIALOGUES[S.dlgIdx],o=d.rounds[S.dlgRound].options[i];
+ S.dlgPick=i;
+ if(o.kind==="givein")addMistake("dialogue",d.id,"追问训练："+d.title+"（第 "+(S.dlgRound+1)+" 轮松口）");
+ renderScene();
+ var el=$("dlgCard");if(el)el.scrollIntoView({block:"start"});
+}
+function nextDialogue(){
+ var d=DIALOGUES[S.dlgIdx];
+ S.dlgPicks[S.dlgRound]=S.dlgPick;S.dlgPick=null;
+ if(S.dlgRound>=d.rounds.length-1){
+   S.dlgDone=true;
+   var holds=S.dlgPicks.filter(function(p,i){return d.rounds[i].options[p].kind==="hold";}).length;
+   if(holds===d.rounds.length)resolveMistake("dialogue",d.id);
+   if(!S.dlgLogged){S.dlgLogged=true;
+     var log=lsGet(K_DLG,[]);if(!Array.isArray(log))log=[];
+     log.push({uid:thinkUid("dl"),ts:Date.now(),date:todayStr(),id:d.id,holds:holds,rounds:d.rounds.length});
+     lsSet(K_DLG,log);}
+ }else S.dlgRound++;
+ renderScene();
+ var el=$("dlgCard");if(el)el.scrollIntoView({block:"start"});
+}
+
+/* ---------- 表达开口练（30 秒计时） ---------- */
+function speakHtml(){
+ var log=lsGet(K_SPEAK,[]);if(!Array.isArray(log))log=[];
+ var o=OUTLINE[S.speakIdx];
+ var h='<div class="card"><h2>🎙️ 开口练：30 秒说清一件事</h2>';
+ h+='<p class="mut">写得好不等于说得顺。选场景，心里按「结论→原因→影响→我需要什么」排好，点开始，出声说出来。累计开口练 '+log.length+' 次。</p>';
+ h+='<label class="fl">场景</label><select onchange="S.speakIdx=Number(this.value);speakReset();renderExpress()">'
+   +OUTLINE.map(function(x,i){return '<option value="'+i+'"'+(i===S.speakIdx?" selected":"")+'>'+esc(x.title)+'</option>';}).join("")+'</select>';
+ h+='<div class="scene" style="margin-top:10px">'+esc(o.scene)+'</div>';
+ h+='<p class="mut" style="margin-top:8px">提纲：①结论（第一句） ②原因 ③影响 ④我需要什么</p>';
+ h+='<div style="text-align:center;font-size:44px;font-weight:800;color:var(--ac);margin:12px 0" id="speakClock">'+S.speakLeft+' 秒</div>';
+ h+='<div class="row" style="justify-content:center">'
+   +'<button class="btn te" onclick="speakToggle()">'+(S.speakRunning?"⏸ 暂停":"▶ 开始说")+'</button>'
+   +'<button class="btn" onclick="speakReset();renderExpress()">↺ 重来</button>'
+   +'<button class="btn p" onclick="speakFinish()">说完了</button></div>';
+ if(S.speakDone){
+   h+='<h3>自检清单（说的时候做到了吗）</h3>';
+   ["第一句是结论吗？","有没有绕圈子/重复？","有没有数字和期限？","对方听完知道要做什么吗？"].forEach(function(c,i){
+     h+='<label style="display:block;font-size:14px;line-height:2.1"><input type="checkbox" '+(S.speakChecks[i]?"checked":"")+' onchange="S.speakChecks['+i+']=this.checked"> '+esc(c)+'</label>';
+   });
+   h+='<div class="row"><button class="btn te" onclick="speakSave()">保存这次开口练</button></div>';
+ }
+ h+='</div>';
+ return h;
+}
+function speakTick(){
+ if(!S.speakRunning)return;
+ S.speakLeft--;
+ var el=$("speakClock");if(el)el.textContent=Math.max(S.speakLeft,0)+" 秒";
+ if(S.speakLeft<=0){S.speakRunning=false;S.speakDone=true;toast("30 秒到，看看自检清单");renderExpress();return;}
+ window._speakTimer=setTimeout(speakTick,1000);
+}
+function speakToggle(){
+ if(S.speakRunning){S.speakRunning=false;clearTimeout(window._speakTimer);renderExpress();return;}
+ if(S.speakLeft<=0)S.speakLeft=30;
+ S.speakDone=false;S.speakRunning=true;renderExpress();
+ clearTimeout(window._speakTimer);window._speakTimer=setTimeout(speakTick,1000);
+}
+function speakReset(){S.speakRunning=false;clearTimeout(window._speakTimer);S.speakLeft=30;S.speakDone=false;S.speakChecks=[false,false,false,false];}
+function speakFinish(){S.speakRunning=false;clearTimeout(window._speakTimer);S.speakDone=true;renderExpress();}
+function speakSave(){
+ var log=lsGet(K_SPEAK,[]);if(!Array.isArray(log))log=[];
+ log.push({uid:thinkUid("sp"),ts:Date.now(),date:todayStr(),id:OUTLINE[S.speakIdx].id,checks:S.speakChecks.slice()});
+ lsSet(K_SPEAK,log);toast("已记录，开口练 +1");
+ speakReset();renderExpress();
+}
+
+/* ---------- 云同步（复用 sop_boot SOP_SYNC.syncPatch） ---------- */
+var _thinkSyncTimer=null,_thinkSyncing=false;
+function thinkSyncConfigured(){
+ return !!(window.SOP_SYNC&&((SOP_SYNC.hasSb&&SOP_SYNC.hasSb())||(SOP_SYNC.hasGist&&SOP_SYNC.hasGist())));
+}
+function setSyncStatus(t){var el=$("syncStatus");if(el)el.textContent=t;}
+function updateSyncStatus(){
+ if(!window.SOP_SYNC){setSyncStatus("同步模块未加载");return;}
+ if(!thinkSyncConfigured()){setSyncStatus("未配置云同步（去台账「☁️ 云同步」配置后，训练数据自动同步）");return;}
+ var last="";try{last=localStorage.getItem("sop_think_synced_at")||"";}catch(e){}
+ setSyncStatus(last?("☁️ 已同步 "+last):"☁️ 云同步已配置");
+}
+function scheduleThinkSync(){
+ if(!thinkSyncConfigured())return;
+ clearTimeout(_thinkSyncTimer);
+ _thinkSyncTimer=setTimeout(function(){thinkCloudSync(false);},1500);
+}
+function thinkCloudSync(manual){
+ if(!window.SOP_SYNC||typeof SOP_SYNC.syncPatch!=="function"){
+   if(manual)toast("同步模块未加载");updateSyncStatus();return Promise.resolve();
+ }
+ if(!thinkSyncConfigured()){
+   updateSyncStatus();
+   if(manual)toast("还没配置云同步，先去台账页「☁️ 云同步」配置");
+   return Promise.resolve();
+ }
+ if(_thinkSyncing)return Promise.resolve();
+ _thinkSyncing=true;setSyncStatus("☁️ 同步中…");
+ var block=SOP_SYNC.collectThink()||{v:1,updatedAt:0,data:{}};
+ return SOP_SYNC.syncPatch({think:block,ver:window.APP_VERSION||""}).then(function(res){
+   var changed=false;
+   if(res&&res.data&&res.data.think){
+     var before=JSON.stringify(SOP_SYNC.collectThink()||{});
+     SOP_SYNC.applyThink(res.data.think);
+     changed=JSON.stringify(SOP_SYNC.collectThink()||{})!==before;
+   }
+   try{
+     localStorage.removeItem("sop_think_dirty");
+     localStorage.setItem("sop_think_synced_at",new Date().toLocaleTimeString());
+   }catch(e){}
+   updateSyncStatus();
+   if(manual)toast("☁️ 训练数据已同步");
+   if(changed&&S.tab==="learn"&&S.learnView==="home")renderLearn();
+   else if(changed)toast("☁️ 训练数据已从云端更新");
+ }).catch(function(err){
+   setSyncStatus("☁️ 同步失败："+(err&&err.message?err.message:String(err)));
+   if(manual)toast("同步失败，本地记录不受影响");
+ }).finally(function(){_thinkSyncing=false;});
+}
+
 
 /* ---------- 初始化 ---------- */
 function switchTab(tab){
@@ -1083,6 +1727,10 @@ function initThink(){
  S.sceneIdx=dailyIdx(SCENES.length);
  S.logicIdx=dailyIdx(LOGIC.length);
  S.expIdx=dailyIdx(EXPRESS.length);
+ S.dlgIdx=dailyIdx(DIALOGUES.length);S.speakIdx=dailyIdx(OUTLINE.length);
+ ensureSched();
+ updateSyncStatus();
+ setTimeout(function(){thinkCloudSync(false);},1800);
  var tabs=document.querySelectorAll("#tabs .tab");
  tabs.forEach(function(b){b.addEventListener("click",function(){switchTab(b.getAttribute("data-tab"));});});
  switchTab("learn");
@@ -1095,5 +1743,5 @@ if(typeof document!=="undefined"){
  else initThink();
 }
 if(typeof module!=="undefined"&&module.exports){
- module.exports={SCENES:SCENES,LOGIC:LOGIC,PHRASES:PHRASES,EXPRESS:EXPRESS,OUTLINE:OUTLINE,TEMPLATES:TEMPLATES,LESSONS:LESSONS,CASES:CASES};
+ module.exports={SCENES:SCENES,LOGIC:LOGIC,PHRASES:PHRASES,EXPRESS:EXPRESS,OUTLINE:OUTLINE,TEMPLATES:TEMPLATES,LESSONS:LESSONS,CASES:CASES,DIALOGUES:DIALOGUES};
 }

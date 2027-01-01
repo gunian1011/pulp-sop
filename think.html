@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="判断力训练" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<link rel="manifest" href="manifest.json?v=17.5" />
+<link rel="manifest" href="manifest.json?v=17.6" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <title>判断力训练 · 基础课与案例教学</title>
@@ -76,6 +76,10 @@ label.fl{display:block;font-size:12.5px;font-weight:700;color:var(--mu);margin:1
 .pbar{height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:5px}
 .pbar i{display:block;height:100%;background:var(--ac2);border-radius:999px;transition:width .3s}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;z-index:99;max-width:92vw;text-align:center}
+.sos-card{border:2px solid #f59e0b;background:#fffbeb}
+.sos-btn{width:100%;padding:14px;font-size:16px;background:#d97706;color:#fff;border-color:#d97706;margin-top:10px}
+.sos-chip{padding:11px 16px;font-size:14.5px}
+#syncStatus{font-size:11.5px;color:var(--mu)}
 @media(max-width:560px){.wrap{padding:10px}.chainbar{top:45px}.tab{font-size:12.5px;padding:8px 2px}}
 </style>
 </head>
@@ -83,10 +87,12 @@ label.fl{display:block;font-size:12.5px;font-weight:700;color:var(--mu);margin:1
 <header class="topbar">
   <button class="btn" onclick="location.href='index.html'" title="返回造纸台账">← 返回</button>
   <h1>🧭 判断力训练</h1>
+  <span id="syncStatus"></span>
+  <button class="btn" onclick="thinkCloudSync(true)" title="把训练数据同步到云端（与台账同一云同步）">☁️ 立即同步</button>
   <span class="ver" id="verTxt"></span>
 </header>
 <div class="wrap">
-  <p class="mut" style="margin-bottom:12px">先学，再练。每天 5–10 分钟：学一课基础、看一个案例、做一道练习，把「先停一下、想清楚再答」练成习惯。记录只存本机，不进云同步。</p>
+  <p class="mut" style="margin-bottom:12px">先学，再练。每天 5–10 分钟：学一课基础、看一个案例、做一道练习，把「先停一下、想清楚再答」练成习惯。训练数据随台账云同步一起存到云端，换手机也不丢。</p>
   <nav class="tabs" id="tabs">
     <button class="tab on" data-tab="learn">📖 学习</button>
     <button class="tab" data-tab="scene">🎯 临场判断</button>
@@ -103,7 +109,8 @@ label.fl{display:block;font-size:12.5px;font-weight:700;color:var(--mu);margin:1
   <section id="tab-phrase" class="hidden"></section>
 </div>
 <div class="toast hidden" id="toast"></div>
-<script src="ai_router.js?v=17.5"></script>
-<script src="think.js?v=17.5"></script>
+<script src="sop_boot.js?v=17.6"></script>
+<script src="ai_router.js?v=17.6"></script>
+<script src="think.js?v=17.6"></script>
 </body>
 </html>

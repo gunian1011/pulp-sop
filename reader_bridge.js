@@ -218,7 +218,7 @@
         }catch(e){}
         stateRestored = true;
       }, 120);
-      if(localStorage.getItem("sop_mem_dirty")==="1"){
+      if(localStorage.getItem("sop_mem_dirty")==="1"||localStorage.getItem("sop_think_dirty")==="1"){
         localStorage.removeItem("sop_mem_dirty");
         try{ if(typeof autoP==="function") autoP(); }catch(e){}
       }

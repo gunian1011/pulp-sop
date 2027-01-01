@@ -1,4 +1,4 @@
-/* cloud_sync.js - V17.5 统一云同步 (Supabase + GitHub Gist/REST)、轻量版本探测、防旧盖新合并与快照回退 */
+/* cloud_sync.js - V17.6 统一云同步 (Supabase + GitHub Gist/REST)、轻量版本探测、防旧盖新合并与快照回退 */
 
 function getCl(){return{mode:localStorage.getItem("cl_m")||"gist",token:localStorage.getItem("cl_t")||"",gistId:localStorage.getItem("cl_g")||"",url:localStorage.getItem("cl_u")||"",key:localStorage.getItem("cl_k")||"",auto:localStorage.getItem("cl_a")==="1"};}
 function hasCl(){const c=getCl();return c.mode==="gist"?!!(c.token&&c.gistId):!!c.url;}
@@ -109,6 +109,12 @@ function smartMergeBundles(loc,cld){
     Object.keys(loc.readerProgress||{}).forEach(k=>{if(!rp[k]||(loc.readerProgress[k].updatedAt||0)>(rp[k].updatedAt||0))rp[k]=loc.readerProgress[k];});
     merged.readerProgress=rp;
   }
+  try{
+    if(window.SOP_SYNC&&typeof SOP_SYNC.mergeThink==="function"){
+      const mt=SOP_SYNC.mergeThink(loc.think,cld.think);
+      if(mt) merged.think=mt; else delete merged.think;
+    }
+  }catch(e){}
   return merged;
 }
 
@@ -213,6 +219,7 @@ function mkBundle(sheets,src){
     readerBookmarks:JSON.parse(localStorage.getItem("sop_reader_bookmarks_v1")||"[]"),
     readerCfg:JSON.parse(localStorage.getItem("sop_reader_cfg_v1")||"{}"),
     ver:(window.APP_VERSION||"")};
+  try{ if(window.SOP_SYNC&&typeof SOP_SYNC.collectThink==="function"){ const th=SOP_SYNC.collectThink(); if(th) bd.think=th; } }catch(e){}
   try{ bd.fp=(window.SOP_SYNC&&typeof window.SOP_SYNC.fp==="function")?window.SOP_SYNC.fp(bd):""; }catch(e){ bd.fp=""; }
   return bd;
 }
@@ -248,6 +255,7 @@ async function applyBundle(data,syncPlugins=true){
       }
       if(data.readerCfg&&typeof data.readerCfg==="object"&&!localStorage.getItem("sop_reader_cfg_v1")) localStorage.setItem("sop_reader_cfg_v1",JSON.stringify(data.readerCfg));
     }catch(e){}
+    try{ if(data.think&&window.SOP_SYNC&&typeof SOP_SYNC.applyThink==="function") SOP_SYNC.applyThink(data.think); }catch(e){}
     if(data.fp){ try{ localStorage.setItem("sop_fp_base",data.fp); localStorage.setItem("sop_fp_local",data.fp); }catch(e){} }
   }
   all=sortSheets(await dbAll());
@@ -338,7 +346,7 @@ async function sbPush(si,opt={}){
   try{
     setClB("☁️ 核对版本","a");
     const bd=opt.overrideBundle||mkBundle(await dbAll(),"supabase");
-    const bdFp=bd.fp||(window.SOP_SYNC?SOP_SYNC.fp(bd):"");
+    let bdFp=bd.fp||(window.SOP_SYNC?SOP_SYNC.fp(bd):"");
     let cloudPayload=null;
     const gate=opt.force?null:await cloudProbeGate("supabase");
     if(gate&&gate.hit){
@@ -363,6 +371,7 @@ async function sbPush(si,opt={}){
       else openCloudConflictModal("supabase",cloudPayload,bd);
       return;
     }
+    try{ if(cloudPayload&&cloudPayload.think&&window.SOP_SYNC&&typeof SOP_SYNC.mergeThink==="function"){ bd.think=SOP_SYNC.mergeThink(bd.think,cloudPayload.think); bd.fp=SOP_SYNC.fp(bd); bdFp=bd.fp; } }catch(e){}
     setClB("☁️ 上传中","a");
     if(!si) await saveSyncBackup("supabase","上传前本机备份");
     if(cloudPayload){
@@ -372,7 +381,7 @@ async function sbPush(si,opt={}){
     if(!r.ok) throw new Error(`HTTP ${r.status}: ${await r.text()}`);
     _cloudPendingConflict=null;
     setCloudBase("supabase",bd);
-    localStorage.setItem("cl_ls","SB上传 "+new Date().toLocaleTimeString());
+    localStorage.setItem("cl_ls","SB上传 "+new Date().toLocaleTimeString()); try{localStorage.removeItem("sop_think_dirty");}catch(e){}
     setClB(gate&&gate.hit?"☁️ 探测命中·未拉取":"☁️ 已同步","pm"); toast(`☁️ Supabase 上传成功 (${bd.sheets.length}份)`);
     try{ SOP_SYNC.markLocal(bdFp); SOP_SYNC.settleVer("supabase"); }catch(e){}
   }catch(e){setClB(syncErrCls(e),"d");if(!si)alert(syncErrText("Supabase 上传",e));else toast(syncErrText("Supabase 自动上传",e).replace(/\s+/g," "),1);}
@@ -424,7 +433,7 @@ async function pushCl(si,opt={}){
   try{
     setClB("☁️ 核对版本","a");
     const bd=opt.overrideBundle||mkBundle(await dbAll(),c.mode);
-    const bdFp=bd.fp||(window.SOP_SYNC?SOP_SYNC.fp(bd):"");
+    let bdFp=bd.fp||(window.SOP_SYNC?SOP_SYNC.fp(bd):"");
     if(c.mode==="gist"){
       let oldContent=null, oldData=null;
       const gate=opt.force?null:await cloudProbeGate("gist");
@@ -454,6 +463,7 @@ async function pushCl(si,opt={}){
         else openCloudConflictModal("gist",oldData,bd);
         return;
       }
+      try{ if(oldData&&oldData.think&&window.SOP_SYNC&&typeof SOP_SYNC.mergeThink==="function"){ bd.think=SOP_SYNC.mergeThink(bd.think,oldData.think); bd.fp=SOP_SYNC.fp(bd); bdFp=bd.fp; } }catch(e){}
       setClB("☁️ 上传中","a");
       if(!si) await saveSyncBackup(c.mode,"上传前本机备份");
       const files={"paper_mill_sop_db.json":{content:JSON.stringify(bd)}};
@@ -465,12 +475,13 @@ async function pushCl(si,opt={}){
       setClB("☁️ 上传中","a");
       if(!si) await saveSyncBackup(c.mode,"上传前本机备份");
       const hd={"Content-Type":"application/json"};if(c.key)hd["Authorization"]="Bearer "+c.key;
+      try{ const gr=await fetch(c.url,{headers:hd}); if(gr.ok){ const oldData=await gr.json(); if(oldData&&oldData.think&&window.SOP_SYNC&&typeof SOP_SYNC.mergeThink==="function"){ bd.think=SOP_SYNC.mergeThink(bd.think,oldData.think); bd.fp=SOP_SYNC.fp(bd); bdFp=bd.fp; } } }catch(_){}
       const r=await fetch(c.url,{method:"PUT",headers:hd,body:JSON.stringify(bd)});
       if(!r.ok)throw new Error("HTTP "+r.status);
       setCloudBase("gist",bd);
     }
     _cloudPendingConflict=null;
-    localStorage.setItem("cl_ls","Gist上传 "+new Date().toLocaleTimeString());
+    localStorage.setItem("cl_ls","Gist上传 "+new Date().toLocaleTimeString()); try{localStorage.removeItem("sop_think_dirty");}catch(e){}
     setClB("☁️ 已同步","pm"); toast("☁️ Gist 已同步上传("+bd.sheets.length+"份)");
     try{ SOP_SYNC.markLocal(bdFp); SOP_SYNC.settleVer(c.mode==="gist"?"gist":"rest"); }catch(e){}
   }catch(e){setClB(syncErrCls(e),"d");if(!si)alert(syncErrText("云端上传",e));else toast(syncErrText("云端自动上传",e).replace(/\s+/g," "),1);}

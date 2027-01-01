@@ -1,5 +1,5 @@
 // --- START OF FILE sop_boot.js ---
-/* sop_boot.js - V17.5 全站共用引导层（台账 index.html 与精读 reader.html 都加载）
+/* sop_boot.js - V17.6 全站共用引导层（台账 index.html 与精读 reader.html 都加载）
    承担 4 件事：
    1) 页脚与标题版本号同步（来自 version.js 的唯一常量 APP_VERSION）
    2) 随机金句卡片（纯本地抽取：内嵌知识库抽句 → 记忆本摘录 → 代码内置精选集）
@@ -107,9 +107,121 @@
     return h1.toString(36) + "-" + h2.toString(36) + "-" + s.length.toString(36);
   }
 
-  var SYNC_FIELDS = ["sheets", "memories", "checkins", "aiCfgEnc", "aiRouter", "readerProgress", "readerBookmarks", "readerCfg", "wetChem", "defects", "chatSessions"];
+  var SYNC_FIELDS = ["sheets", "memories", "checkins", "aiCfgEnc", "aiRouter", "readerProgress", "readerBookmarks", "readerCfg", "wetChem", "defects", "chatSessions", "think"];
+
+  /* ---- 判断力训练 think 数据块：收集 / 合并 / 写回（台账与训练页共用） ---- */
+  var THINK_ARRAY_KEYS = ["sop_think_scene_log", "sop_think_logic_log", "sop_think_express_log", "sop_think_reviews", "sop_think_dialogue_log", "sop_think_speak_log", "sop_think_review_tombstones"];
+  var THINK_OBJ_KEYS = ["sop_think_lessons", "sop_think_cases", "sop_think_mistakes", "sop_think_review_sched"];
+  var THINK_KEYS = THINK_ARRAY_KEYS.concat(THINK_OBJ_KEYS);
+  function thinkClone(v) { try { return JSON.parse(JSON.stringify(v)); } catch (e) { return v; } }
+  function thinkUid(p) { return (p || "tk") + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8); }
+  function thinkEntryKey(key, x) {
+    if (!x || typeof x !== "object") return "raw:" + stableStringify(x);
+    if (x.uid) return "uid:" + x.uid;
+    if (key === "sop_think_reviews" || key === "sop_think_review_tombstones") {
+      if (x.id) return "id:" + x.id;
+      var c = {}; Object.keys(x).forEach(function (k) { if (k !== "updatedAt") c[k] = x[k]; });
+      return "lg:" + hashStr(stableStringify(c));
+    }
+    return "json:" + stableStringify(x);
+  }
+  function thinkNormReview(x) {
+    if (!x || typeof x !== "object") return x;
+    var y = thinkClone(x);
+    if (!y.id) y.id = thinkEntryKey("sop_think_reviews", y).slice(3);
+    return y;
+  }
+  function mergeThinkArray(key, a, b) {
+    var groups = {};
+    [a, b].forEach(function (arr) {
+      var counts = {};
+      (Array.isArray(arr) ? arr : []).forEach(function (x) {
+        if (key === "sop_think_reviews") x = thinkNormReview(x);
+        var k = thinkEntryKey(key, x);
+        counts[k] = (counts[k] || 0) + 1;
+        var g = groups[k] || (groups[k] = { item: x, max: 0 });
+        var t = (x && (x.updatedAt || x.ts)) || 0, gt = (g.item && (g.item.updatedAt || g.item.ts)) || 0;
+        if (t >= gt) g.item = x;
+        if (counts[k] > g.max) g.max = counts[k];
+      });
+    });
+    var out = [];
+    Object.keys(groups).forEach(function (k) {
+      for (var i = 0; i < groups[k].max; i++) out.push(thinkClone(groups[k].item));
+    });
+    out.sort(function (x, y) {
+      var dx = String((x && x.date) || ""), dy = String((y && y.date) || "");
+      if (dx !== dy) return dx < dy ? -1 : 1;
+      return (((x && (x.ts || x.updatedAt)) || 0) - ((y && (y.ts || y.updatedAt)) || 0));
+    });
+    return out;
+  }
+  function mergeThinkObj(key, a, b) {
+    var out = {};
+    [a, b].forEach(function (o) {
+      if (!o || typeof o !== "object" || Array.isArray(o)) return;
+      Object.keys(o).forEach(function (k) {
+        var v = o[k], cur = out[k];
+        if (cur === undefined) { out[k] = thinkClone(v); return; }
+        if (key === "sop_think_lessons" || key === "sop_think_cases") {
+          if (String(v) > String(cur)) out[k] = v;
+        } else {
+          var t = (v && v.updatedAt) || 0, ct = (cur && cur.updatedAt) || 0;
+          if (t >= ct) out[k] = thinkClone(v);
+        }
+      });
+    });
+    return out;
+  }
+  function mergeThink(a, b) {
+    var okA = a && typeof a === "object" && a.data && typeof a.data === "object";
+    var okB = b && typeof b === "object" && b.data && typeof b.data === "object";
+    if (!okA && !okB) return null;
+    if (!okA) return thinkClone(b);
+    if (!okB) return thinkClone(a);
+    var data = {};
+    THINK_ARRAY_KEYS.forEach(function (k) { data[k] = mergeThinkArray(k, a.data[k], b.data[k]); });
+    THINK_OBJ_KEYS.forEach(function (k) { data[k] = mergeThinkObj(k, a.data[k], b.data[k]); });
+    var tombs = {};
+    (data.sop_think_review_tombstones || []).forEach(function (t) {
+      if (t && t.id) tombs[t.id] = Math.max(tombs[t.id] || 0, t.deletedAt || 0);
+    });
+    data.sop_think_reviews = (data.sop_think_reviews || []).filter(function (x) {
+      var d = x && tombs[x.id];
+      return !(d && d >= ((x && x.updatedAt) || 0));
+    });
+    return { v: 1, updatedAt: Math.max(a.updatedAt || 0, b.updatedAt || 0), data: data };
+  }
+  function collectThink() {
+    var data = {}, has = false;
+    THINK_ARRAY_KEYS.forEach(function (k) { var v = lsJson(k, []); data[k] = Array.isArray(v) ? v : []; if (data[k].length) has = true; });
+    THINK_OBJ_KEYS.forEach(function (k) { var v = lsJson(k, {}); data[k] = (v && typeof v === "object" && !Array.isArray(v)) ? v : {}; if (Object.keys(data[k]).length) has = true; });
+    var upd = Number(ls("sop_think_updated_at", "0")) || 0;
+    if (!has && !upd) return null;
+    return { v: 1, updatedAt: upd, data: data };
+  }
+  function applyThink(block) {
+    if (!block || typeof block !== "object" || !block.data) return collectThink();
+    var merged = mergeThink(collectThink(), block);
+    if (!merged) return null;
+    THINK_KEYS.forEach(function (k) { if (merged.data[k] !== undefined) setJson(k, merged.data[k]); });
+    try { localStorage.setItem("sop_think_updated_at", String(merged.updatedAt || 0)); } catch (e) {}
+    return merged;
+  }
+  function touchThink() {
+    try {
+      localStorage.setItem("sop_think_updated_at", String(Date.now()));
+      localStorage.setItem("sop_think_dirty", "1");
+    } catch (e) {}
+  }
 
   var SOP_SYNC = {
+    THINK_KEYS: THINK_KEYS,
+    thinkUid: thinkUid,
+    collectThink: collectThink,
+    mergeThink: mergeThink,
+    applyThink: applyThink,
+    touchThink: touchThink,
     fp: function (obj) {
       var pick = {};
       SYNC_FIELDS.forEach(function (k) { if (obj && obj[k] !== undefined) pick[k] = obj[k]; });
@@ -452,6 +564,7 @@
           var baseBundle = this.cachedCloud(pb.prov, pb.ver);
           if (baseBundle || opt.fullBundle) {
             var up = Object.assign({}, baseBundle || {}, patch);
+            if (patch.think || (baseBundle && baseBundle.think)) up.think = mergeThink(patch.think, baseBundle && baseBundle.think);
             await this.push(up);
             this.markLocal(this.fp(up));
             this.markPatchBase(localFp);
@@ -489,13 +602,16 @@
           var m = SOP_SYNC.mergeArr(patch[k] || [], cloudData[k] || [], ["id"]);
           merged[k] = m.list; conflicts += m.conflict;
         });
+        if (patch.think || cloudData.think) merged.think = mergeThink(patch.think, cloudData.think);
         await this.push(merged);
         this.markLocal(this.fp(merged));
         this.markPatchBase(this.patchFpOf(pk, merged));
         await this.settleVer(knownProv);
         return { action: "merge", data: merged, conflicts: conflicts, probeHit: false, fetched: true, reason: conflicts ? "两边都有改动，已按条目更新时间合并 " + conflicts + " 处" : "两边都有改动，已合并上传" };
       }
-      await this.push(Object.assign({}, cloudData || {}, patch));
+      var upObj = Object.assign({}, cloudData || {}, patch);
+      if (patch.think || (cloudData && cloudData.think)) upObj.think = mergeThink(patch.think, cloudData && cloudData.think);
+      await this.push(upObj);
       this.markLocal(localFp);
       this.markPatchBase(localFp);
       await this.settleVer(knownProv);
