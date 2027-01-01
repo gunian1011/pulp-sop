@@ -1,5 +1,5 @@
 // --- START OF FILE ai_router.js ---
-/* ai_router.js — V16.37 全项目独立 AI 配置中心与多中转路由调度引擎
+/* ai_router.js — V16.38 全项目独立 AI 配置中心与多中转路由调度引擎
    ----------------------------------------------------------------------------
    彻底解耦四层：
    1) 中转通道层 (channels):
@@ -25,7 +25,7 @@
 (function (g) {
   "use strict";
 
-  var VER = "16.37";
+  var VER = "16.38";
   var LS_CFG = "sop_ai_router_v2";
   var LS_GAI = "sop_gai_cfg";
   var LS_METHOD = "mk.settings.v1";
@@ -587,6 +587,7 @@
       return parts.filter(function (x) { return !x.thought; }).map(function (x) { return x.text || ""; }).join("");
     }
     var d = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
+    if (Array.isArray(d)) return d.map(function (x) { return (x && x.text) || ""; }).join("");
     return d ? String(d) : "";
   }
 
@@ -594,7 +595,12 @@
     var ct = "";
     try { ct = String((resp.headers && resp.headers.get && resp.headers.get("content-type")) || ""); } catch (e) { }
     if (ct && ct.indexOf("event-stream") < 0) {
-      return resp.text().then(function (t) { return readJsonResp(t, res); });
+      /* 中转不透传流式时一次性返回 JSON：仍把全文喂给 onDelta，界面能看到已返回内容 */
+      return resp.text().then(function (t) {
+        var out = readJsonResp(t, res);
+        if (out && typeof req.onDelta === "function") req.onDelta(out);
+        return out;
+      });
     }
     var reader = (resp.body && typeof resp.body.getReader === "function") ? resp.body.getReader() : null;
     var dec = new TextDecoder();
@@ -729,11 +735,11 @@
   }
 
   function attempt(res, req, rt) {
-    var ep = viaChannel(res.target, rt.id);
-    if (!ep) return Promise.reject(noChannelErr(res));
+    if (!viaChannel(res.target, rt.id)) return Promise.reject(noChannelErr(res));
     var lvl = 0;
 
     function go() {
+      var ep = viaChannel(res.target, rt.id);
       var body = bodyOf(res, req, lvl);
       return fetch(ep, {
         method: "POST",
@@ -747,12 +753,22 @@
         throw e2;
       }).then(function (resp) {
         if (resp.status === 400 && lvl < 2) { lvl++; return go(); }
+        /* 通道/模型不支持流式：自动降级为普通请求重试一次，不让识图直接失败 */
+        if (req.stream && (resp.status === 400 || resp.status === 405 || resp.status === 501 || (resp.status === 404 && res.kind === "gemini"))) {
+          req.stream = false; res.target = endpointOf(res, false); lvl = 0; return go();
+        }
         if (!resp.ok) {
           return resp.text().catch(function () { return ""; }).then(function (t) {
             throw httpErr(resp.status, t, res);
           });
         }
-        return req.stream ? readStream(resp, res, req) : resp.text().then(function (t) { return readJsonResp(t, res); });
+        var read = req.stream ? readStream(resp, res, req) : resp.text().then(function (t) { return readJsonResp(t, res); });
+        return read.then(function (out) {
+          if (req.stream && !String(out || "").trim()) {
+            req.stream = false; res.target = endpointOf(res, false); lvl = 0; return go();
+          }
+          return out;
+        });
       });
     }
     return go();

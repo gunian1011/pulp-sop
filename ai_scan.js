@@ -1,5 +1,101 @@
 // --- START OF FILE ai_scan.js ---
-/* ai_scan.js - V16.37 AI 全能识图、工艺单智能匹配、跨天制浆/纸机合并与岗位分析 */
+/* ai_scan.js - V16.38 AI 全能识图、工艺单智能匹配、跨天制浆/纸机合并与岗位分析 */
+
+/* ===== 识别类型：工艺单 / 生产记录 / 拍照诊断（按钮为唯一真源，防旧缓存/插件把下拉框改成模型列表） ===== */
+const GAI_MODE_LABEL={sop:"📋 工艺单",prod:"🏭 生产记录",ask:"🩺 拍照诊断"};
+function getGaiMode(){
+  let saved=""; try{saved=localStorage.getItem("sop_gai_mode")||"";}catch(e){}
+  if(GAI_MODE_LABEL[saved]) return saved;
+  const sel=$("gMode");
+  if(sel&&GAI_MODE_LABEL[sel.value]) return sel.value;
+  return "sop";
+}
+function setGaiMode(md){
+  if(!GAI_MODE_LABEL[md]) md="sop";
+  const sel=$("gMode");
+  if(sel){
+    const vals=[...sel.options].map(o=>o.value).join(",");
+    if(vals!=="sop,prod,ask") sel.innerHTML='<option value="sop">📋 识别新工艺单</option><option value="prod">🏭 识别手写生产记录</option><option value="ask">🩺 拍照诊纸病 / 快速工艺分析</option>';
+    sel.value=md;
+  }
+  document.querySelectorAll("#gModeBtns .gai-mode").forEach(btn=>{
+    const on=btn.getAttribute("data-gmode")===md;
+    btn.classList.toggle("on",on); btn.setAttribute("aria-pressed",on?"true":"false");
+  });
+  const tb=$("gProdTBox"); if(tb) tb.classList.toggle("hidden",md!=="prod");
+  const rb=$("gRunB");
+  if(rb&&!rb.disabled) rb.textContent=md==="prod"?"⚡ 开始识别生产记录（先预览再入库）":(md==="ask"?"⚡ 开始拍照诊断":"⚡ 开始识别工艺单（先预览再入库）");
+  try{localStorage.setItem("sop_gai_mode",md);}catch(e){}
+  return md;
+}
+
+/* ===== 识图实时进度：心跳计时 + 流式返回内容，让用户明确知道 AI 在运行 ===== */
+let _gaiLive=null;
+function gaiElapsed(){return _gaiLive?Math.max(0,Math.round((Date.now()-_gaiLive.t0)/1000)):0;}
+function gaiLiveMeta(){
+  if(!_gaiLive) return "";
+  return _gaiLive.chars?`已收 ${_gaiLive.chars} 字 · 用时 ${gaiElapsed()}s`:`等待首字 · 已等待 ${gaiElapsed()}s`;
+}
+function startGaiLive(md,mod){
+  stopGaiLiveTimer();
+  _gaiLive={t0:Date.now(),chars:0,stage:"准备中",active:true,timer:null,abortCtl:(typeof AbortController!=="undefined"?new AbortController():null),lastPaint:0};
+  const box=$("gLiveBox"),txt=$("gLiveTxt"),title=$("gLiveTitle"),meta=$("gLiveMeta");
+  if(box) box.classList.remove("hidden");
+  if(title) title.textContent=`📡 AI 实时返回 · ${GAI_MODE_LABEL[md]||md} · ${mod}`;
+  if(txt) txt.textContent="已发送，等待模型返回第一段内容…（下方进度条和计时会持续跳动，说明正在运行）";
+  if(meta) meta.textContent=gaiLiveMeta();
+  const stopB=$("gStopB"); if(stopB) stopB.classList.remove("hidden");
+  _gaiLive.timer=setInterval(()=>{
+    if(!_gaiLive||!_gaiLive.active) return;
+    const st=$("gSt"); if(st) st.textContent=`⏳ ${_gaiLive.stage} · ${gaiElapsed()}s${_gaiLive.chars?` · 已收 ${_gaiLive.chars} 字`:""}`;
+    setRunProg(-1,`⏳ ${_gaiLive.stage}（${gaiLiveMeta()}）`);
+    const m=$("gLiveMeta"); if(m) m.textContent=gaiLiveMeta();
+  },600);
+  return _gaiLive;
+}
+function gaiLiveStage(stage){
+  if(!_gaiLive) return;
+  _gaiLive.stage=String(stage||"").replace(/^⏳\s*/,"");
+  setRunProg(-1,`⏳ ${_gaiLive.stage}（${gaiLiveMeta()}）`);
+}
+function gaiLiveDelta(full){
+  if(!_gaiLive) return;
+  const s=String(full||"");
+  if(!_gaiLive.chars&&s.length) addLog("gLogBox",`📡 模型开始返回（首字用时 ${gaiElapsed()}s）`);
+  _gaiLive.chars=s.length;
+  _gaiLive.stage="正在实时接收 AI 返回";
+  _gaiLive.lastTxt=s;
+  const paint=()=>{
+    if(!_gaiLive) return;
+    _gaiLive.lastPaint=Date.now(); _gaiLive.paintTimer=null;
+    const t=_gaiLive.lastTxt||"",txt=$("gLiveTxt"),meta=$("gLiveMeta");
+    if(txt){txt.textContent=t.length>4000?("…"+t.slice(-4000)):t;txt.scrollTop=txt.scrollHeight;}
+    if(meta) meta.textContent=gaiLiveMeta();
+  };
+  const now=Date.now();
+  if(now-_gaiLive.lastPaint<150&&s.length){
+    if(!_gaiLive.paintTimer) _gaiLive.paintTimer=setTimeout(paint,160);
+    return;
+  }
+  paint();
+}
+function stopGaiLiveTimer(){if(_gaiLive&&_gaiLive.timer){clearInterval(_gaiLive.timer);_gaiLive.timer=null;}}
+function finishGaiLive(){
+  if(_gaiLive){
+    _gaiLive.active=false;
+    if(_gaiLive.paintTimer){clearTimeout(_gaiLive.paintTimer);_gaiLive.paintTimer=null;}
+    if(_gaiLive.lastTxt){const txt=$("gLiveTxt");if(txt){txt.textContent=_gaiLive.lastTxt.length>4000?("…"+_gaiLive.lastTxt.slice(-4000)):_gaiLive.lastTxt;txt.scrollTop=txt.scrollHeight;}}
+  }
+  stopGaiLiveTimer();
+  const stopB=$("gStopB"); if(stopB) stopB.classList.add("hidden");
+  const meta=$("gLiveMeta"); if(meta&&_gaiLive) meta.textContent=gaiLiveMeta();
+}
+function stopGai(){
+  if(_gaiLive&&_gaiLive.abortCtl){
+    addLog("gLogBox","⏹ 已手动停止本次识别");
+    try{_gaiLive.abortCtl.abort();}catch(e){}
+  }
+}
 
 function openGai(){
   /* 隐藏任何残留的旧版内联配置块，仅保留独立精简栏 */
@@ -9,12 +105,12 @@ function openGai(){
     const stripDiv=document.createElement("div");
     stripDiv.id="gaiCfgStrip"; stripDiv.className="fpb"; stripDiv.style.justifyContent="space-between";
     stripDiv.innerHTML=`
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:200px">
-        <span style="font-size:12px">识图模型：</span>
-        <select id="gaiQuickMod" class="si" style="width:auto;min-height:30px;padding:3px 7px;font-size:12px" onchange="onGaiQuickMod(this.value)"></select>
-        <span id="gaiCurModTxt" style="font-size:12px"></span>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%">
+        <span style="font-size:12px;font-weight:700;color:var(--p)">识图模型</span>
+        <button class="btn p" style="padding:4px 10px" onclick="openAiCfg('chan')">🔑 AI 配置中心</button>
       </div>
-      <button class="btn p" style="padding:4px 10px" onclick="openAiCfg('chan')">🔑 AI 配置中心</button>`;
+      <select id="gaiQuickMod" class="si" style="width:100%;min-width:0;min-height:36px;padding:6px 8px;font-size:12.5px" onchange="onGaiQuickMod(this.value)"></select>
+      <span id="gaiCurModTxt" style="font-size:12px;width:100%"></span>`;
     $("gaiBody").prepend(stripDiv);
   }
   const qSel=$("gaiQuickMod");
@@ -26,9 +122,14 @@ function openGai(){
   const tg=$("gProdTarget");
   tg.innerHTML=`<option value="__auto__">🤖 AI逐条智能匹配对应工艺单（推荐）</option>`+all.map(s=>`<option value="${esc(s.id)}">[${esc(s.date||"")}] ${esc(s.title)} (${esc(s.specs||"")})</option>`).join("");
   tg.value="__auto__";
-  $("gProdTBox").classList.toggle("hidden",$("gMode").value!=="prod");
-  $("gLogBox").innerHTML=""; $("gLogBox").classList.add("hidden");
-  $("gRunProg").classList.add("hidden"); hideGaiErr();
+  setGaiMode(getGaiMode());
+  if(!(_gaiLive&&_gaiLive.active)){
+    $("gLogBox").innerHTML=""; $("gLogBox").classList.add("hidden");
+    $("gRunProg").classList.add("hidden");
+    const lb=$("gLiveBox"); if(lb) lb.classList.add("hidden");
+    const st=$("gSt"); if(st) st.textContent="";
+  }
+  hideGaiErr();
   if($("gPreviewBox")){$("gPreviewBox").classList.add("hidden");$("gPreviewBox").innerHTML="";}
   window._gaiPending=null;
   if(!gImgs.length)$("gUpProg").classList.add("hidden");
@@ -355,30 +456,36 @@ async function prodAiBatchAnalysis(list,tm){
 }
 
 async function runGai(){
-  const md=$("gMode").value, b=$("gRunB"), st=$("gSt"), lb="gLogBox";
+  const md=setGaiMode(getGaiMode()), b=$("gRunB"), st=$("gSt"), lb="gLogBox";
+  if(_gaiLive&&_gaiLive.active) return;
   if(md!=="ask"&&!gImgs.length) return alert("请先上传、拖入或粘贴图片");
   hideGaiErr();
   if($("gPreviewBox")){$("gPreviewBox").classList.add("hidden");$("gPreviewBox").innerHTML="";}
-  window._gaiPending=null; b.disabled=1; $(lb).innerHTML=""; st.textContent="分析中...";
+  window._gaiPending=null; b.disabled=1; b.textContent="⏳ AI 正在识别..."; $(lb).innerHTML=""; st.textContent="⏳ 正在启动...";
   const extra=cleanTxt($("gText")?$("gText").value:"");
   const extraLine=extra?`\n【用户补充文字信息（冲突时以本段为准）】：${extra}`:"";
   const t0=Date.now();
 
   try{
-    const {mod}=getActiveAiCfg("image"), td=todayStr(), tm=nowStr(), statusCb=(pct,msg)=>setRunProg(pct,msg);
+    const {mod}=getActiveAiCfg("image"), td=todayStr(), tm=nowStr();
+    const live=startGaiLive(md,mod);
+    const statusCb=(pct,msg)=>{gaiLiveStage(msg);};
+    const liveOpts={stream:true,onDelta:gaiLiveDelta,signal:live.abortCtl?live.abortCtl.signal:undefined,onStatus:statusCb};
+    addLog(lb,`开始${GAI_MODE_LABEL[md]}识别：${gImgs.length} 张图片，模型 ${mod}（${window.AIRouter?AIRouter.statusText("image"):""}）`);
+    gaiLiveStage(`正在提交 ${gImgs.length} 张图片给 ${mod}`);
     if(md==="ask"){
       const cur=all.find(x=>x.id===actId)||null;
-      setRunProg(25,"1/2 正在分析诊断...");
       const p=`这是造纸工业厂内生产工艺分析任务。你是资深造纸工艺总工。当前参考工艺单：${cur?JSON.stringify({title:cur.title,specs:cur.specs,lines:cur.lines,ratios:cur.ratios,notices:cur.notices}):"无"}。${extraLine}\n请给出针对性的成因排查与可执行调机方案（纯文本分段）。`;
-      const ans=await callGai(p,gImgs,{role:"image",expectJson:false,think:"LOW",onStatus:statusCb});
+      const ans=await callGai(p,gImgs,{role:"image",expectJson:false,think:"LOW",...liveOpts});
+      addLog(lb,`✅ 模型返回完成，共 ${String(ans||"").length} 字，用时 ${((Date.now()-t0)/1000).toFixed(1)}s`);
+      finishGaiLive();
       setRunProg(100,`✅ 诊断完成 (${((Date.now()-t0)/1000).toFixed(1)}s)`);
       const pb=$("gPreviewBox");
       pb.innerHTML=`<div style="border:1.5px solid #0284c7;background:#f8fafc;border-radius:8px;padding:10px"><strong style="color:var(--p)">🩺 AI 工艺诊断结论</strong><div style="white-space:pre-wrap;font-size:12.5px;line-height:1.65;margin-top:6px;background:#fff;padding:9px;border-radius:6px;border:1px solid #e2e8f0">${esc(cleanTxt(ans))}</div></div>`;
       pb.classList.remove("hidden"); st.textContent="✅ 完成"; return;
     }
 
-    setRunProg(12,"1/4 正在高清预处理图片...");
-    addLog(lb,`加载 ${gImgs.length} 张图片，识图模型：${mod}（${window.AIRouter?AIRouter.statusText("image"):""}）`);
+    gaiLiveStage("1/4 正在高清预处理图片");
 
     if(md==="sop"){
       const p=`这是造纸工业厂内工艺标准数字化归档任务。你是资深造纸总工。请完整读取图片中的表格、重点标注与手写内容(多张图合并为同一份工艺单)，并做工程解析。
@@ -388,7 +495,8 @@ async function runGai(){
 3. 纯文本禁止 markdown、星号、井号、连字符列表符号。
 4. 只输出纯 JSON 对象。${extraLine}
 输出严格JSON：{"category":"","title":"","subtitle":"","date":"YYYY-MM-DD","specs":"","certTag":"","lines":[{"name":"","furnish":"","csf":"","note":"","highlight":false}],"ratios":[{"layer":"","spec":"","formula":"","actual":""}],"notices":[],"transitionAlerts":[],"paperMachine":{"enabled":true,"title":"","speed":"","customerSpecs":[{"customer":"","craft":"","indicators":"","keyPoint":""}],"layerWeights":[{"spec":"","top":"","mid":"","core":"","bot":"","spray":""}],"wetEndChem":[{"name":"","spec":"","note":""}],"wireCoating":[{"item":"","val":""}],"precautions":[]},"craftFields":[{"item":"","value":"","note":""}],"analysis":[{"type":"engine","title":"1. 配方纤维穿透与游离度验算","items":[]},{"type":"linkage","title":"2. 网部、压榨、涂布与干燥联动调控","items":[]},{"type":"control","title":"3. 湿部化工添加时机与过量风险","items":[]},{"type":"risk","title":"4. 潜在纸病预测与高危质量风险","items":[]},{"type":"field","title":"5. 车间转产清线与交接班建议","items":[]}]}`;
-      const txt=await callGai(p,gImgs,{role:"image",expectJson:true,think:"MEDIUM",onStatus:statusCb});
+      const txt=await callGai(p,gImgs,{role:"image",expectJson:true,think:"MEDIUM",...liveOpts});
+      addLog(lb,`✅ 模型返回完成，共 ${String(txt||"").length} 字，正在解析工艺单...`); gaiLiveStage("3/4 正在解析识别结果");
       const parsed=parseJson(txt);
       parsed.date=normDate(parsed.date);
       parsed.category=cleanTxt(parsed.category); parsed.title=cleanTxt(parsed.title)||`工艺单 ${parsed.date}`;
@@ -402,6 +510,7 @@ async function runGai(){
       const rec={...parsed,id:"sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),imageData:thumb||"",userInput:extra,updatedAt:Date.now()};
       applyAiCraft(rec,craft);
       window._gaiPending={mode:"sop",rec,tm};
+      finishGaiLive();
       setRunProg(100,`4/4 ✅ 识别完成 (${((Date.now()-t0)/1000).toFixed(1)}s)，请核对后确认入库`);
       st.textContent="待确认入库"; renderGaiPreview();
     }
@@ -429,9 +538,11 @@ async function runGai(){
         if(!imgs.length) return;
         const tag=imgs.map((_,k)=>`第${start+k+1}张`).join("、");
         try{
-          const txt=await callGai(mkProdPrompt(`本次共 ${imgs.length} 张（${tag}），请把全部图片中的表单逐块读完并全部输出`),imgs,{role:"image",expectJson:true,think:"MEDIUM",onStatus:(pct,msg)=>setRunProg(pct<0?-1:18+Math.round(Math.min(1,(start+imgs.length)/gImgs.length)*62),`${tagPfx} ${msg}`)});
+          const baseTxt=batchOut.map(x=>x.txt).join("\n");
+          const txt=await callGai(mkProdPrompt(`本次共 ${imgs.length} 张（${tag}），请把全部图片中的表单逐块读完并全部输出`),imgs,{role:"image",expectJson:true,think:"MEDIUM",...liveOpts,onDelta:full=>gaiLiveDelta(baseTxt?(baseTxt+"\n"+full):full),onStatus:(pct,msg)=>gaiLiveStage(`${tagPfx} ${msg}`)});
           batchOut.push({txt,tag});
         }catch(e){
+          if(e&&e.name==="AbortError") throw e;
           if(imgs.length<=1) throw e;
           addLog(lb,`${tagPfx} 单次提交被接口拒绝（${e.message}），自动拆分重试`);
           const mid=Math.ceil(imgs.length/2);
@@ -439,9 +550,11 @@ async function runGai(){
           await sendImgs(imgs.slice(mid),start+mid,tagPfx+"·后段");
         }
       };
-      setRunProg(18,`2/4 正在同时识别 ${gImgs.length} 张图片（全部一次提交，不设张数上限）...`);
+      gaiLiveStage(`2/4 正在同时识别 ${gImgs.length} 张生产记录图片`);
       addLog(lb,`共 ${gImgs.length} 张图片，一次性全部提交识别（不设张数上限）`);
       await sendImgs(gImgs,0,"识别中");
+      gaiLiveStage("3/4 模型已返回，正在解析并匹配工艺单");
+      addLog(lb,`✅ 模型返回完成，正在解析 ${batchOut.length} 批结果...`);
       batchOut.forEach(rr=>{
         try{
           const parsed=parseJson(rr.txt);
@@ -490,10 +603,15 @@ async function runGai(){
       items.sort((a,b)=>b.rec.date.localeCompare(a.rec.date)||shiftRank(b.rec.shift)-shiftRank(a.rec.shift));
 
       window._gaiPending={mode:"prod",items,craft,tm};
+      finishGaiLive();
       setRunProg(100,`4/4 ✅ 识别 ${items.length} 条 (${((Date.now()-t0)/1000).toFixed(1)}s)，请核对后确认入库`);
       st.textContent=`待确认 (${items.length}条)`; renderGaiPreview();
     }
-  }catch(e){setRunProg(0,"❌ 识别中断");addLog(lb,"❌ 错误："+e.message);st.textContent="❌ 失败";showGaiErr(e);}finally{b.disabled=0;}
+  }catch(e){
+    finishGaiLive();
+    if(e&&e.name==="AbortError"){setRunProg(0,`⏹ 已停止（用时 ${((Date.now()-t0)/1000).toFixed(1)}s）`);st.textContent="⏹ 已停止";}
+    else{setRunProg(0,"❌ 识别中断");addLog(lb,"❌ 错误："+e.message);st.textContent="❌ 失败";showGaiErr(e);}
+  }finally{finishGaiLive();b.disabled=0;setGaiMode(md);}
 }
 
 async function reanalyzeSheet(){

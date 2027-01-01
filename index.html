@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="造纸台账" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="theme-color" content="#1e3a5f" />
-<link rel="manifest" href="manifest.json?v=16.37" />
+<link rel="manifest" href="manifest.json?v=16.38" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <title>造纸工艺智能云台账</title>
@@ -27,7 +27,7 @@
 
 <aside class="sb" id="sb">
   <div class="sbh">
-    <div><h2>造纸工艺台账 <button class="ver-btn" id="verBtn" onclick="openVer()">V16.37 ▾</button></h2><p>AI识图 · 双记忆本 · 经典精读 · 双云备份</p></div>
+    <div><h2>造纸工艺台账 <button class="ver-btn" id="verBtn" onclick="openVer()">V16.38 ▾</button></h2><p>AI识图 · 双记忆本 · 经典精读 · 双云备份</p></div>
     <button class="sbc" onclick="togSb(0)">✕</button>
   </div>
   <div class="sbctrl"><input class="si" id="qSearch" placeholder="搜索品名、客户、定量、化工..." oninput="rSb()" /></div>
@@ -75,11 +75,21 @@
   <div class="ws" id="ws"></div>
 </main>
 
-<div class="mbk hidden" id="verM"><div class="md" style="max-width:700px"><div class="mdh"><h3>📜 版本升级历史与功能说明（当前 <span id="verTitleNum">V16.37</span>）</h3><button class="mdc" onclick="cls('verM')">✕</button></div><div class="mdb" id="verBody"></div></div></div>
+<div class="mbk hidden" id="verM"><div class="md" style="max-width:700px"><div class="mdh"><h3>📜 版本升级历史与功能说明（当前 <span id="verTitleNum">V16.38</span>）</h3><button class="mdc" onclick="cls('verM')">✕</button></div><div class="mdb" id="verBody"></div></div></div>
 
 <div class="mbk hidden" id="gaiM"><div class="md" style="max-width:860px">
   <div class="mdh" style="background:linear-gradient(90deg,#1e3a5f,#0284c7)"><h3>🤖 AI 全能识图中心</h3><button class="mdc" onclick="cls('gaiM')">✕</button></div>
   <div class="mdb" id="gaiBody">
+    <div>
+      <div style="font-size:11.5px;font-weight:700;color:var(--p);margin-bottom:5px">识别类型（先选这个，再开始识别）</div>
+      <div class="gai-modes" id="gModeBtns">
+        <button type="button" class="gai-mode" data-gmode="sop" onclick="setGaiMode('sop')">📋 工艺单<span>新工艺单识别入库</span></button>
+        <button type="button" class="gai-mode" data-gmode="prod" onclick="setGaiMode('prod')">🏭 生产记录<span>手写班次记录入库</span></button>
+        <button type="button" class="gai-mode" data-gmode="ask" onclick="setGaiMode('ask')">🩺 拍照诊断<span>诊纸病 · 不改库</span></button>
+      </div>
+      <select id="gMode" class="hidden" aria-hidden="true" tabindex="-1"><option value="sop">📋 识别新工艺单</option><option value="prod">🏭 识别手写生产记录</option><option value="ask">🩺 拍照诊纸病 / 快速工艺分析</option></select>
+      <div class="fgr hidden" id="gProdTBox" style="margin-top:8px"><label>生产记录归属工艺单</label><select id="gProdTarget"></select></div>
+    </div>
     <div class="uz" id="gDropZone" onclick="$('gImgIn').click()">
       <div><strong>点击选图、拖入图片到这里，或按 Ctrl+V 粘贴截图</strong>（支持多图，自动高清压缩防超时）</div>
       <input type="file" id="gImgIn" accept="image/*" multiple class="hidden" onchange="addGaiImgs(event)" />
@@ -87,14 +97,11 @@
       <div id="gImgPrev" style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:7px"></div>
     </div>
     <div class="fg">
-      <div class="fgr"><label>识别模式</label><select id="gMode" onchange="$('gProdTBox').classList.toggle('hidden',this.value!=='prod')"><option value="sop">📋 识别新工艺单（自动归类+预览确认→新增）</option><option value="prod">🏭 识别手写生产记录（多图同批识别 · 同班次制浆+纸机自动合并 · 预览确认→匹配入库）</option><option value="ask">🩺 拍照诊纸病 / 快速工艺分析（不改库）</option></select></div>
-      <div class="fgr hidden" id="gProdTBox"><label>生产记录归属工艺单</label><select id="gProdTarget"></select></div>
-    </div>
-    <div class="fg">
       <div class="fgr full"><label>✍️ 补充文字信息（可选，与图片一并提交给 AI）</label><textarea id="gText" rows="3" placeholder="例如：这是 12 月 24 日夜班制浆+纸机记录，纸种 225g 白芯；重点核对耐折与表强..."></textarea></div>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn a" id="gRunB" onclick="runGai()">⚡ 开始 AI 识图（先预览再入库）</button><button class="btn" onclick="gImgs=[];rGaiImgs();hideGaiErr()">清空图片</button><span id="gSt" style="font-size:12px;color:#0369a1;font-weight:700"></span></div>
-    <div class="prog-wrap hidden" id="gRunProg"><div class="prog-bar run" id="gRunBar"></div><span id="gRunTxt">准备中...</span></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn a" id="gRunB" onclick="runGai()">⚡ 开始 AI 识图（先预览再入库）</button><button class="btn d hidden" id="gStopB" onclick="stopGai()">⏹ 停止</button><button class="btn" onclick="gImgs=[];rGaiImgs();hideGaiErr()">清空图片</button><span id="gSt" style="font-size:12px;color:#0369a1;font-weight:700"></span></div>
+    <div class="prog-wrap gai-prog hidden" id="gRunProg"><div class="prog-bar run" id="gRunBar"></div><span id="gRunTxt">准备中...</span></div>
+    <div class="gai-live hidden" id="gLiveBox"><div class="gai-live-hd"><span id="gLiveTitle">📡 AI 实时返回</span><span id="gLiveMeta"></span></div><div class="gai-live-txt" id="gLiveTxt">等待模型返回…</div></div>
     <div class="ai-log hidden" id="gLogBox"></div>
     <div id="gErrBox" class="hidden"></div>
     <div id="gPreviewBox" class="hidden"></div>

@@ -1,5 +1,5 @@
 // --- START OF FILE ai_core.js ---
-/* ai_core.js - V16.37 全局 AI 同步桥(AES)、插件兼容、图片/数据清洗与调用引擎 */
+/* ai_core.js - V16.38 全局 AI 同步桥(AES)、插件兼容、图片/数据清洗与调用引擎 */
 
 /* ============ 全站唯一模型源（保留用于兼容旧引用；核心清单已统一至 ai_router.js） ============ */
 const AI_MODEL_GROUPS=[
@@ -265,7 +265,7 @@ function aiStructHtml(st){
 }
 
 function addLog(boxId,msg){const b=$(boxId);if(!b)return;b.classList.remove("hidden");const t=new Date().toTimeString().slice(0,8),d=document.createElement("div");d.textContent=`[${t}] ${msg}`;b.appendChild(d);b.scrollTop=b.scrollHeight;}
-function setRunProg(pct,txt){const w=$("gRunProg"),b=$("gRunBar"),t=$("gRunTxt");if(!w)return;w.classList.remove("hidden");if(pct<0){b.style.width="100%";b.style.background="repeating-linear-gradient(45deg,#0f766e 0 10px,#14b8a6 10px 20px)";}else{b.style.background="";b.style.width=Math.max(0,Math.min(100,pct))+"%";}t.textContent=txt;}
+function setRunProg(pct,txt){const w=$("gRunProg"),b=$("gRunBar"),t=$("gRunTxt");if(!w)return;w.classList.remove("hidden");if(pct<0){w.classList.add("waiting");b.style.width="100%";b.style.background="";}else{w.classList.remove("waiting");b.style.background="";b.style.width=Math.max(0,Math.min(100,pct))+"%";}if(t)t.textContent=txt;}
 
 /* ============ 统一读取与独立 AI 配置入口 ============ */
 function getActiveAiCfg(role){
@@ -335,7 +335,9 @@ async function callGai(prompt,imgs,opts={}){
     throw e;
   }
 
-  const rawImgs=imgs||[], prepImgs=rawImgs.length?(await prepImgsForAi(rawImgs)):[];
+  const rawImgs=imgs||[];
+  if(rawImgs.length&&typeof opts.onStatus==="function") opts.onStatus(-1,`正在预处理 ${rawImgs.length} 张图片...`);
+  const prepImgs=rawImgs.length?(await prepImgsForAi(rawImgs)):[];
   if(prepImgs.length&&/^(deepseek-v4-pro|deepseek-chat|deepseek-reasoner|glm-4-flash|glm-4-plus|qwen3\.7-max|qwen-plus|qwen-max|moonshot-v1)/i.test(res.model)){
     const e=new Error(`模型 ${res.model} 为纯文本模型，不支持识别图片`);
     e.ko="model";
@@ -343,9 +345,10 @@ async function callGai(prompt,imgs,opts={}){
     throw e;
   }
 
-  if(typeof opts.onStatus==="function") opts.onStatus(15,`正在请求 ${res.model}（${R.statusText(role)}）...`);
+  if(typeof opts.onStatus==="function") opts.onStatus(-1,`已发送给 ${res.model}（${R.statusText(role)}），等待返回...`);
   const txt=await R.call({
     role:role, prompt:prompt, imgs:prepImgs,
+    stream:!!opts.stream, onDelta:typeof opts.onDelta==="function"?opts.onDelta:undefined,
     expectJson:!!opts.expectJson, think:opts.think, noRetry:!!opts.noRetry,
     temperature:opts.temperature!=null?opts.temperature:0.1,
     maxTokens:opts.maxTokens||32768,
