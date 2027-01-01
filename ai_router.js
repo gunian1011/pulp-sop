@@ -1,5 +1,5 @@
 // --- START OF FILE ai_router.js ---
-/* ai_router.js — V16.38 全项目独立 AI 配置中心与多中转路由调度引擎
+/* ai_router.js — V16.39 全项目独立 AI 配置中心与多中转路由调度引擎
    ----------------------------------------------------------------------------
    彻底解耦四层：
    1) 中转通道层 (channels):
@@ -25,7 +25,7 @@
 (function (g) {
   "use strict";
 
-  var VER = "16.38";
+  var VER = "16.39";
   var LS_CFG = "sop_ai_router_v2";
   var LS_GAI = "sop_gai_cfg";
   var LS_METHOD = "mk.settings.v1";
@@ -504,7 +504,8 @@
     if (req.stream) p.stream = true;
     if (lvl === 0) {
       if (reasoning) {
-        p.max_completion_tokens = 16384;
+        /* 多份工艺单一次识别输出很长，16384 会截断丢掉后面的工艺单；被接口拒绝时 lvl1 自动降回 16384 */
+        p.max_completion_tokens = Math.min(65536, Math.max(16384, req.maxTokens || 16384));
         p.reasoning_effort = req.think === "MEDIUM" ? "medium" : "low";
       } else if (!reasoner) {
         p.temperature = pickNum(req.temperature, 0.1);

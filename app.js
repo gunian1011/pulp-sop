@@ -1,5 +1,5 @@
 // --- START OF FILE app.js ---
-/* app.js - V16.38 台账核心（常量、IndexedDB 加固引擎、工艺单渲染、工具、编辑与导入导出） */
+/* app.js - V16.39 台账核心（常量、IndexedDB 加固引擎、工艺单渲染、工具、编辑与导入导出） */
 const $=id=>document.getElementById(id);
 const CATS=["白芯烟包","康美包","利乐包","液包原纸","本色纸杯","纸杯原纸","重包白卡","社会白卡","灰底白板","牛皮卡纸","淋膜原纸","文化用纸","试机打样","质量整改"];
 const TR=[
@@ -61,8 +61,20 @@ function normShift(v){
 }
 function shiftRank(v){const s=String(v||"");if(/夜|晚/.test(s))return 3;if(/中/.test(s))return 2;if(/早|白/.test(s))return 1;return 0;}
 function dateKey(v){const m=String(v||"").match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:\s+(\d{1,2}):(\d{1,2}))?/);if(!m)return "";return `${m[1]}-${pad2(m[2])}-${pad2(m[3])} ${pad2(m[4]||0)}:${pad2(m[5]||0)}`;}
+/* 归类只用工艺单缩写名（如 本色纸杯 / 白芯白卡 / 液包原纸），不用「造纸工艺标准数字化归档」这类泛称 */
+function sopShortCategory(title,category){
+  const cat=String(category||"").trim(), tit=String(title||"").trim();
+  const generic=!cat||/数字化|归档|工艺标准|造纸工艺|标准工艺|工艺单$/.test(cat)||cat.length>8;
+  if(!generic) return cat;
+  const t=tit+" "+cat;
+  const rules=[["本色纸杯","本色纸杯"],["咖啡杯","纸杯原纸"],["纸杯","纸杯原纸"],["白芯白卡","白芯白卡"],["手工烟","手工烟包"],["白芯","白芯烟包"],["康美","康美包"],["液包","液包原纸"],["液体包","液包原纸"],["利乐","利乐包"],["牛皮卡","牛皮卡纸"],["牛卡","牛皮卡纸"],["牛底","牛皮卡纸"],["灰底白板","灰底白板"],["重包","重包白卡"],["社会白卡","社会白卡"],["淋膜","淋膜原纸"],["烟包","白芯烟包"],["白卡","白卡"],["文化","文化用纸"]];
+  for(const[k,v]of rules) if(t.includes(k)) return v;
+  const short=tit.replace(/金太阳|制浆|抄纸|工艺|规程|标准|数字化|归档|与|及|的/g,"").replace(/[\s\-—_·:：()（）0-9.年月日]/g,"").trim();
+  return short?short.slice(0,6):"未分类";
+}
 function sortSheetData(s){
   if(!s) return s;
+  if(s.title) s.category=sopShortCategory(s.title,s.category);
   if(Array.isArray(s.productionRecords)) s.productionRecords.sort((a,b)=>String(b?.date||"").localeCompare(String(a?.date||""))||shiftRank(b?.shift)-shiftRank(a?.shift)||(b?.updatedAt||0)-(a?.updatedAt||0));
   if(Array.isArray(s.analysis)) s.analysis.sort((a,b)=>dateKey(b?.createdAt||b?.title).localeCompare(dateKey(a?.createdAt||a?.title))||(b?.updatedAt||0)-(a?.updatedAt||0));
   return s;
@@ -362,7 +374,7 @@ function rWs(){
 
   if(cView==="chat"){ renderChatView(); return; }
   if(!s){
-    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺云台账 V${window.APP_VERSION||"16.38"}</h2><p style="color:#64748b;margin-bottom:14px">支持拖入/导入数据包、☁️ 云端同步(Supabase/Gist)、🔑 独立 AI 配置中心、📚 知识库、🧠 双记忆本、📖 经典精读。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ai" onclick="openGai()">🤖 AI识图</button><button class="btn p" onclick="openAiCfg('chan')">🔑 AI配置中心</button><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 云同步拉取</button><button class="btn pu" onclick="openMem()">🧠 打开记忆本</button><button class="btn te" onclick="location.href='reader.html'">📖 经典精读</button></div></div>`;
+    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺云台账 V${window.APP_VERSION||"16.39"}</h2><p style="color:#64748b;margin-bottom:14px">支持拖入/导入数据包、☁️ 云端同步(Supabase/Gist)、🔑 独立 AI 配置中心、📚 知识库、🧠 双记忆本、📖 经典精读。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ai" onclick="openGai()">🤖 AI识图</button><button class="btn p" onclick="openAiCfg('chan')">🔑 AI配置中心</button><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 云同步拉取</button><button class="btn pu" onclick="openMem()">🧠 打开记忆本</button><button class="btn te" onclick="location.href='reader.html'">📖 经典精读</button></div></div>`;
     return;
   }
 
