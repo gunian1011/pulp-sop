@@ -1,5 +1,5 @@
 // --- START OF FILE ai_router.js ---
-/* ai_router.js — V17.9 全项目独立 AI 配置中心与多中转路由调度引擎
+/* ai_router.js — V17.10 全项目独立 AI 配置中心与多中转路由调度引擎
    ----------------------------------------------------------------------------
    彻底解耦四层：
    1) 中转通道层 (channels):
@@ -7,7 +7,7 @@
       - cf       : Cloudflare Worker 代理地址
       - local    : 本地反代地址
       - globalMode: "per_provider"(各供应商走各自指定中转) | "supabase"(一键全走Supabase) | "cf"(一键全走Cloudflare) | "local"(一键全走本地)
-      - allowFallback: 主通道失败时是否自动尝试其它已配置中转/直连（智谱/Muse 绝不走浏览器直连）
+      - allowFallback: 主通道失败时是否自动尝试其它已配置中转/直连（智谱绝不走浏览器直连）
    2) 供应商层 (providers):
       - gemini / openai / zhipu / deepseek / qwen / kimi / siliconflow / custom
       - 每个供应商独立保存：key / route(走哪个中转) / base(可选自定义接口地址)
@@ -25,7 +25,7 @@
 (function (g) {
   "use strict";
 
-  var VER = "17.9";
+  var VER = "17.10";
   var LS_CFG = "sop_ai_router_v2";
   var LS_GAI = "sop_gai_cfg";
   var LS_METHOD = "mk.settings.v1";
@@ -46,7 +46,7 @@
       keyHint: "AIza...", free: true, note: "识图推荐，免费档稳定"
     },
     openai: {
-      id: "openai", name: "ChatGPT / OpenAI（含 Meta Muse）", base: "https://api.openai.com/v1",
+      id: "openai", name: "ChatGPT / OpenAI", base: "https://api.openai.com/v1",
       kind: "openai", direct: true, defRoute: "supabase",
       keyHint: "sk-...", free: false, note: "识图/推理主力"
     },
@@ -87,7 +87,10 @@
     /* ChatGPT / OpenAI */
     { id: "gpt-4o", prov: "openai", label: "gpt-4o (经典主力·识图稳快) · 付费" },
     { id: "gpt-4o-mini", prov: "openai", label: "gpt-4o-mini (超快低价·支持识图) · 付费" },
+    { id: "chatgpt-4o-latest", prov: "openai", label: "chatgpt-4o-latest (ChatGPT 同款·支持识图) · 付费" },
     { id: "gpt-4.1", prov: "openai", label: "gpt-4.1 (高精度·支持识图) · 付费" },
+    { id: "gpt-4.1-nano", prov: "openai", label: "gpt-4.1-nano (极速低价·支持识图) · 付费" },
+    { id: "o4-mini", prov: "openai", label: "o4-mini (推理·支持识图) · 付费" },
     { id: "gpt-4.1-mini", prov: "openai", label: "gpt-4.1-mini (轻量高性价比) · 付费" },
     { id: "gpt-5-mini", prov: "openai", label: "gpt-5-mini (GPT-5 轻量) · 付费" },
     { id: "gpt-5.2", prov: "openai", label: "gpt-5.2 (GPT-5.2 深度) · 付费" },
@@ -101,11 +104,6 @@
     { id: "gemini-2.5-flash", prov: "gemini", label: "gemini-2.5-flash (稳定经典版) · 免费" },
     { id: "gemini-3-flash-preview", prov: "gemini", label: "gemini-3-flash-preview (备用) · 免费" },
     { id: "gemini-3.5-flash-lite", prov: "gemini", label: "gemini-3.5-flash-lite (轻量备用) · 免费" },
-    /* Meta Muse */
-    { id: "muse-spark-1.3", prov: "openai", base: "https://api.meta.ai/v1", direct: false, label: "muse-spark-1.3 (Muse主力·识图+1M长文) · 需额度" },
-    { id: "muse-wonder-1.0", prov: "openai", base: "https://api.meta.ai/v1", direct: false, label: "muse-wonder-1.0 (Muse旗舰·深度推理+识图) · 需额度" },
-    { id: "muse-ember-1.1", prov: "openai", base: "https://api.meta.ai/v1", direct: false, label: "muse-ember-1.1 (Muse轻量高速) · 需额度" },
-    { id: "muse-spark", prov: "openai", base: "https://api.meta.ai/v1", direct: false, label: "muse-spark (muse2api/中转兼容名) · 需额度" },
     /* DeepSeek */
     { id: "deepseek-flash", prov: "deepseek", label: "deepseek-flash (V4.1 Flash·支持识图) · 付费" },
     { id: "deepseek-v4-pro", prov: "deepseek", label: "deepseek-v4-pro (V4 Pro·深度推理/仅文本) · 付费" },
@@ -116,16 +114,23 @@
     { id: "glm-4.7-flash", prov: "zhipu", label: "glm-4.7-flash (轻量高速) · 免费" },
     { id: "glm-4-flash", prov: "zhipu", label: "glm-4-flash (经典免费文本) · 免费" },
     { id: "glm-4v-plus", prov: "zhipu", label: "glm-4v-plus (兼容旧版视觉) · 付费" },
+    { id: "glm-4v-flash", prov: "zhipu", label: "glm-4v-flash (免费视觉·识图) · 免费" },
+    { id: "glm-4.6v-flash", prov: "zhipu", label: "glm-4.6v-flash (免费多模态) · 免费" },
     /* 阿里百炼 */
     { id: "qwen4-max", prov: "qwen", label: "qwen4-max (Qwen4旗舰·支持识图) · 按量计费" },
     { id: "qwen3.7-plus", prov: "qwen", label: "qwen3.7-plus (均衡主力·支持识图) · 按量计费" },
     { id: "qwen3.8-flash", prov: "qwen", label: "qwen3.8-flash (极速轻量) · 按量计费" },
     { id: "qwen-vl-max", prov: "qwen", label: "qwen-vl-max (兼容视觉) · 按量计费" },
+    { id: "qwen-turbo", prov: "qwen", label: "qwen-turbo (极速文本) · 免费额度" },
+    { id: "qwen2.5-vl-72b-instruct", prov: "qwen", label: "qwen2.5-vl-72b (视觉识图) · 免费额度" },
     /* Kimi & 硅基 */
     { id: "kimi-k3.1-pro", prov: "kimi", label: "kimi-k3.1-pro (Kimi旗舰·支持识图) · 按量计费" },
     { id: "kimi-k3", prov: "kimi", label: "kimi-k3 (K3多模态·支持识图) · 按量计费" },
     { id: "Qwen/Qwen2.5-VL-72B-Instruct", prov: "siliconflow", label: "硅基流动: Qwen2.5-VL-72B (视觉) · 按量计费" },
-    { id: "deepseek-ai/DeepSeek-V3", prov: "siliconflow", label: "硅基流动: DeepSeek-V3 (文本) · 按量计费" }
+    { id: "deepseek-ai/DeepSeek-V3", prov: "siliconflow", label: "硅基流动: DeepSeek-V3 (文本) · 按量计费" },
+    { id: "Qwen/Qwen2.5-7B-Instruct", prov: "siliconflow", label: "硅基流动: Qwen2.5-7B (文本) · 免费" },
+    { id: "THUDM/GLM-4-9B-0414", prov: "siliconflow", label: "硅基流动: GLM-4-9B (文本) · 免费" },
+    { id: "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B", prov: "siliconflow", label: "硅基流动: DeepSeek-R1-7B (推理文本) · 免费" }
   ];
 
   /* ============================ 四、页面角色定义 ============================ */
@@ -307,7 +312,6 @@
     var m = trim(id);
     if (/^(gpt-|o[134]-)/i.test(m)) return { id: m, prov: "openai", key: "openai" };
     if (/^gemini-/i.test(m)) return { id: m, prov: "gemini", key: "gemini" };
-    if (/^muse-/i.test(m)) return { id: m, prov: "openai", base: "https://api.meta.ai/v1", key: "openai", direct: false };
     if (/^deepseek-(?!ai\/)/i.test(m)) return { id: m, prov: "deepseek", key: "deepseek" };
     if (/^glm-/i.test(m)) return { id: m, prov: "zhipu", key: "zhipu" };
     if (/^qwen/i.test(m) && !/^Qwen\//.test(m)) return { id: m, prov: "qwen", key: "qwen" };
@@ -335,7 +339,6 @@
     var u = trim(url);
     if (!u) return "";
     if (/bigmodel\.cn/i.test(u)) return "zhipu";
-    if (/meta\.ai|muse\.ai/i.test(u)) return "openai";
     if (/generativelanguage\.googleapis\.com/i.test(u)) return "gemini";
     if (/api\.openai\.com/i.test(u)) return "openai";
     if (/qnaigc\.com|api\.deepseek\.com/i.test(u)) return "deepseek";
@@ -376,9 +379,8 @@
     var pCfg = cfg().providers[provId] || { key: "", route: p.defRoute, base: "" };
     var base = trim(ov.url) || trim(pCfg.base) || trim(md.base) || trim(p.base);
     var key = trim(ov.key) || trim(pCfg.key) || "";
-    var isMeta = /meta\.ai|muse\.ai/i.test(base);
     var domestic = ["zhipu", "qwen", "deepseek", "kimi", "siliconflow"].indexOf(provId) >= 0;
-    var allowDirect = (md.direct !== false && !isMeta && (domestic || p.direct !== false));
+    var allowDirect = (md.direct !== false && (domestic || p.direct !== false));
     var preferredRoute = (cfg().globalMode !== "per_provider") ? cfg().globalMode : normRouteId(pCfg.route, p.defRoute);
 
     return {
@@ -1145,7 +1147,7 @@
     var out = [], seen = {};
     var groups = [
       { prov: "gemini", title: "--- ✨ Google Gemini 官方（免费）---" },
-      { prov: "openai", title: "--- 🤖 ChatGPT / OpenAI / Meta Muse ---" },
+      { prov: "openai", title: "--- 🤖 ChatGPT / OpenAI ---" },
       { prov: "zhipu",  title: "--- 🇨🇳 智谱 GLM（部分免费·需代理）---" },
       { prov: "deepseek", title: "--- 🇨🇳 DeepSeek（qnaigc 网关）---" },
       { prov: "qwen",   title: "--- 🇨🇳 阿里百炼 / 通义千问 ---" },
@@ -1194,7 +1196,7 @@
         + '  </div>'
         + '  <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-top:8px;cursor:pointer">'
         + '    <input type="checkbox" id="aic_fallback"' + (c.allowFallback ? " checked" : "") + ' />'
-        + '    <span>首选通道失败时自动回退备用通道（智谱/Muse 绝不走浏览器直连，防止跨域错误）</span>'
+        + '    <span>首选通道失败时自动回退备用通道（智谱绝不走浏览器直连，防止跨域错误）</span>'
         + '  </label>'
         + '</div>'
 

@@ -1,7 +1,10 @@
 // --- START OF FILE ai_chat.js ---
-/* ai_chat.js - V17.9 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
+/* ai_chat.js - V17.10 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
 
 const VERSION_LOGS=[
+  {v:"V17.10",d:"2027-01-01",items:[
+    "模型清单调整：删除 Muse 相关模型；ChatGPT 新增 chatgpt-4o-latest/gpt-4.1-nano/o4-mini；国内免费新增智谱 glm-4v-flash/glm-4.6v-flash、千问 qwen-turbo/qwen2.5-vl-72b（免费额度）、硅基流动 Qwen2.5-7B/GLM-4-9B/DeepSeek-R1-7B（免费）"
+  ]},
   {v:"V17.9",d:"2027-01-01",items:[
     "记忆本新增「🔍 AI分析后归档」：针对问题/现象给出结论、原因、建议调整、风险红线与验证方法（阅读记忆为观点/论证/启示），与 AI总结共用模型选择与自动换模型重试"
   ]},

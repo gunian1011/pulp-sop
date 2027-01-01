@@ -1,12 +1,15 @@
 // --- START OF FILE ai_core.js ---
-/* ai_core.js - V17.9 全局 AI 同步桥(AES)、插件兼容、图片/数据清洗与调用引擎 */
+/* ai_core.js - V17.10 全局 AI 同步桥(AES)、插件兼容、图片/数据清洗与调用引擎 */
 
 /* ============ 全站唯一模型源（保留用于兼容旧引用；核心清单已统一至 ai_router.js） ============ */
 const AI_MODEL_GROUPS=[
   {label:"--- 🤖 ChatGPT / OpenAI 官方（付费）---",prov:"chatgpt",url:"",items:[
     {id:"gpt-4o",name:"gpt-4o (经典主力·识图稳快) · 付费"},
     {id:"gpt-4o-mini",name:"gpt-4o-mini (超快低价·支持识图) · 付费"},
+    {id:"chatgpt-4o-latest",name:"chatgpt-4o-latest (ChatGPT 同款·支持识图) · 付费"},
     {id:"gpt-4.1",name:"gpt-4.1 (高精度·支持识图) · 付费"},
+    {id:"gpt-4.1-nano",name:"gpt-4.1-nano (极速低价·支持识图) · 付费"},
+    {id:"o4-mini",name:"o4-mini (推理·支持识图) · 付费"},
     {id:"gpt-4.1-mini",name:"gpt-4.1-mini (轻量高性价比) · 付费"},
     {id:"gpt-5-mini",name:"gpt-5-mini (GPT-5 轻量) · 付费"},
     {id:"gpt-5.2",name:"gpt-5.2 (GPT-5.2 深度) · 付费"},
@@ -22,12 +25,6 @@ const AI_MODEL_GROUPS=[
     {id:"gemini-3-flash-preview",name:"gemini-3-flash-preview (备用) · 免费"},
     {id:"gemini-3.5-flash-lite",name:"gemini-3.5-flash-lite (轻量备用) · 免费"}
   ]},
-  {label:"--- 🌀 Meta Muse（api.meta.ai · 需额度）---",prov:"openai",url:"https://api.meta.ai/v1",items:[
-    {id:"muse-spark-1.3",name:"muse-spark-1.3 (Muse主力·识图+1M长文) · 需额度"},
-    {id:"muse-wonder-1.0",name:"muse-wonder-1.0 (Muse旗舰·深度推理+识图) · 需额度"},
-    {id:"muse-ember-1.1",name:"muse-ember-1.1 (Muse轻量高速) · 需额度"},
-    {id:"muse-spark",name:"muse-spark (muse2api/中转兼容名) · 需额度"}
-  ]},
   {label:"--- 🇨🇳 DeepSeek（qnaigc 网关 · 按量计费）---",prov:"openai",url:"https://api.qnaigc.com/v1",items:[
     {id:"deepseek-flash",name:"deepseek-flash (V4.1 Flash·支持识图) · 付费"},
     {id:"deepseek-v4-pro",name:"deepseek-v4-pro (V4 Pro·深度推理/仅文本) · 付费"}
@@ -38,19 +35,26 @@ const AI_MODEL_GROUPS=[
     {id:"glm-5v-turbo",name:"glm-5v-turbo (视觉专精) · 付费"},
     {id:"glm-4.7-flash",name:"glm-4.7-flash (轻量高速) · 免费"},
     {id:"glm-4-flash",name:"glm-4-flash (经典免费文本) · 免费"},
-    {id:"glm-4v-plus",name:"glm-4v-plus (兼容旧版视觉) · 付费"}
+    {id:"glm-4v-plus",name:"glm-4v-plus (兼容旧版视觉) · 付费"},
+    {id:"glm-4v-flash",name:"glm-4v-flash (免费视觉·识图) · 免费"},
+    {id:"glm-4.6v-flash",name:"glm-4.6v-flash (免费多模态) · 免费"}
   ]},
   {label:"--- 🇨🇳 阿里百炼 / 通义千问（按量计费）---",prov:"openai",url:"https://dashscope.aliyuncs.com/compatible-mode/v1",items:[
     {id:"qwen4-max",name:"qwen4-max (Qwen4旗舰·支持识图) · 按量计费"},
     {id:"qwen3.7-plus",name:"qwen3.7-plus (均衡主力·支持识图) · 按量计费"},
     {id:"qwen3.8-flash",name:"qwen3.8-flash (极速轻量) · 按量计费"},
-    {id:"qwen-vl-max",name:"qwen-vl-max (兼容视觉) · 按量计费"}
+    {id:"qwen-vl-max",name:"qwen-vl-max (兼容视觉) · 按量计费"},
+    {id:"qwen-turbo",name:"qwen-turbo (极速文本) · 免费额度"},
+    {id:"qwen2.5-vl-72b-instruct",name:"qwen2.5-vl-72b (视觉识图) · 免费额度"}
   ]},
   {label:"--- 🇨🇳 Kimi / 硅基流动（按量计费）---",prov:"openai",url:"https://api.moonshot.cn/v1",items:[
     {id:"kimi-k3.1-pro",name:"kimi-k3.1-pro (Kimi旗舰·支持识图) · 按量计费"},
     {id:"kimi-k3",name:"kimi-k3 (K3多模态·支持识图) · 按量计费"},
     {id:"Qwen/Qwen2.5-VL-72B-Instruct",name:"硅基流动: Qwen2.5-VL-72B (视觉) · 按量计费"},
-    {id:"deepseek-ai/DeepSeek-V3",name:"硅基流动: DeepSeek-V3 (文本) · 按量计费"}
+    {id:"deepseek-ai/DeepSeek-V3",name:"硅基流动: DeepSeek-V3 (文本) · 按量计费"},
+    {id:"Qwen/Qwen2.5-7B-Instruct",name:"硅基流动: Qwen2.5-7B (文本) · 免费"},
+    {id:"THUDM/GLM-4-9B-0414",name:"硅基流动: GLM-4-9B (文本) · 免费"},
+    {id:"deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",name:"硅基流动: DeepSeek-R1-7B (推理文本) · 免费"}
   ]}
 ];
 
