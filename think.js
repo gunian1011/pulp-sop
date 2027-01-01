@@ -1,5 +1,5 @@
 // --- START OF FILE think.js ---
-/* think.js - V17.3 判断力训练（临场判断 / 逻辑链 / 事件复盘 / 话术库）
+/* think.js - V17.4 判断力训练（基础课 / 案例拆解 / 临场判断 / 逻辑链 / 表达训练 / 事件复盘 / 话术库）
    独立页面逻辑，记录只存 localStorage，不进云同步。
    AI 点评复用 ai_router.js 的 AIRouter.call（role=ledger，与台账顾问共用配置），失败不影响本地参考。 */
 "use strict";
@@ -441,6 +441,237 @@ var TEMPLATES=[
  "初步判断是……，依据是……，确认结果……时间出，届时再定……。"]}
 ];
 
+/* ================= 基础课 =================
+   每课：concept 一句话概念 / bad 反面例子+为什么 / good 正面例子+逐句拆解 lines[原句,作用] /
+   remember 记住一句话 / quiz 小练习（ans 为正确选项下标） */
+var LESSONS=[
+{id:"l1",title:"为什么人会在当场答应",concept:"当场答应，多数不是因为你想通了，而是因为那一秒你想躲开尴尬。对方站在面前等你回话，沉默几秒都像做错了事，于是嘴比脑子快，先说「行」把场面圆过去，代价留到事后慢慢还。",
+bad:{scene:"下班前，同事老周凑过来：「我家有点事，今晚夜班你替我一下呗，就一晚。」你本来约了家人吃饭，脑子里闪过「不答应会不会显得不合群」，嘴上已经说：「行吧。」回家路上才越想越憋屈。",
+why:"这里答应的不是替班这件事，而是「别让我难堪」这个感觉。事后你怪的也不是老周，是那个没给自己留三秒钟的自己。"},
+good:{scene:"同样的场景，换一种接法：",lines:[
+["「今晚啊，我得先看看我家里的安排。」","先接住话，不接事。对方听到了回应，场面不冷。"],
+["「你先别急着找别人，我十分钟内给你准信。」","给明确的回复时间，对方安心，你也拿到了思考的十分钟。"],
+["（十分钟后）「今晚我确实走不开，明晚我可以替你。」","想清楚之后再给结论，能帮的帮，不能的也有替代。"]]},
+remember:"答应得越快，事后越后悔；先买十分钟，再做决定。",
+quiz:{q:"对方当面催你表态，你心里还没想清楚，第一步应该做什么？",opts:["先答应下来，回去再想办法推掉","先回应一句、约个回复时间，争取思考时间","直接说不行，省得纠结"],ans:1,why:"先回应、约时间，既不冷场也不把自己卖了。先答应再推掉最伤人，直接硬拒也容易把小事变成矛盾。"}},
+
+{id:"l2",title:"停顿话术：延期确认怎么说不伤人",concept:"延期确认不是拖延，是把「现在答」换成「想清楚再答」。说得不伤人的关键有三个：先肯定对方、说一个真实的小理由、给一个明确的回复时间。",
+bad:{scene:"班长说：「下周排产改一下，你周六加个班。」你说：「再说吧，到时候看。」班长皱眉：「到底行不行？」你被逼到墙角，只好说行。",
+why:"「再说吧」没有时间、没有下文，对方听着像敷衍，就会追问，一追问你就投降了。"},
+good:{scene:"换成延期确认：",lines:[
+["「周六加班这事我知道了。」","先确认收到，对方不用重复催。"],
+["「我得对一下家里的安排，怕答应了又掉链子。」","理由要真实、要小，不要编大事。"],
+["「今晚八点前我给你准信，行就是行，不行我提前说，你好找人。」","给死时间，并替对方着想——这是最不伤人的一句。"]]},
+remember:"延期确认三件套：先肯定、给理由、定时间。",
+quiz:{q:"下面哪句是合格的延期确认？",opts:["「再说吧，看情况。」","「我先确认一下手头安排，下午三点前回复你。」","「应该行吧，先这么定。」"],ans:1,why:"有理由、有明确时间。第一句是敷衍，第三句等于已经答应了。"}},
+
+{id:"l3",title:"五问①谁的事",concept:"别人让你做的事，先分清是「我的职责」还是「对方的事」。是自己的职责，就认真办；是对方的事，你帮忙是情分，不帮也不是错——想清这一点，拒绝时心里就不虚。",
+bad:{scene:"同事小王把他的生产记录推过来：「你帮我把这周的数录一下吧，我手头忙。」你录了两个小时，自己的活拖到加班。后来他每周都来找你。",
+why:"录他的记录是他的职责，你一次次接过来，慢慢就变成了「你的活」，他还觉得理所当然。"},
+good:{scene:"先分清，再回应：",lines:[
+["「这周的记录是你那班的，我录容易出错。」","点明归属，不是指责，是说清事实。"],
+["「你把原始单子整理好发我，我帮你核对一遍。」","能帮的部分帮，主体责任还给他。"],
+["「以后每周五下班前你录完，我帮你抽查。」","把一次帮忙变成有边界的规矩。"]]},
+remember:"帮忙是情分，不是本分；先分清是谁的事。",
+quiz:{q:"同事让你替他写他的月度总结，这是谁的事？",opts:["我的事，同事之间应该互助","主要是对方的事，我可以帮他看、不能替他写","说不清，看谁有空"],ans:1,why:"总结要对自己的工作负责，代写既越界也容易出错；帮他改错别字、提意见是合适的帮忙。"}},
+
+{id:"l4",title:"五问②期限真急吗",concept:"很多「急」是对方的习惯，不是事情本身的期限。判断方法：问一句「最晚什么时候要」，再想想晚半天会不会真的出事。真紧急的事（停机、断纸、安全）立刻处理；假紧急的事，按你的节奏来。",
+bad:{scene:"销售打电话：「客户催得紧，你现在就给我确认下周能不能交货！」你没查排产就说「应该没问题」。结果下周排不开，销售拿着你的话去跟客户吵，最后板子打在你身上。",
+why:"客户催是真的，但「现在这一秒确认」是假的。你完全可以查完排产再回。"},
+good:{scene:"先把期限问实：",lines:[
+["「客户最晚几点要答复？」","先问清真期限，十有八九不是「现在」。"],
+["「我查一下排产和库存，下午两点前给你准数。」","给自己的核实留时间，并承诺回复点。"],
+["「如果两点前客户又催，你先说正在核实排产。」","替对方准备一句挡话，他就不会再逼你。"]]},
+remember:"对方说急，不等于事情真急；先问最晚什么时候要。",
+quiz:{q:"对方说「马上就要」，你最该先问什么？",opts:["「好，我马上办。」","「最晚几点之前要？我确认一下手头的事。」","「催什么催，等着。」"],ans:1,why:"问出真期限，才能判断是真紧急还是习惯性催促。"}},
+
+{id:"l5",title:"五问③代价与责任谁担",concept:"答应之前算一笔账：这件事花谁的时间、担谁的风险、出事了谁负责。如果代价主要落在你身上，你就完全有权利慢慢想、提条件、甚至拒绝——谁担代价，谁说了算。",
+bad:{scene:"朋友让你给他的贷款做担保：「就签个字，走个形式，不会真让你还。」你签了。半年后他还不上，银行找上你，每个月从你工资里扣。",
+why:"签字那一秒你没算账：好处是他的，风险全是你的。「走形式」三个字，是最贵的三个字。"},
+good:{scene:"先把代价摆到桌面上：",lines:[
+["「担保这事我得先弄明白：他要是还不上，是不是我来还？」","把最坏情况问出口，不糊涂签字。"],
+["「这等于我替他背一笔债，我家现在担不起这个风险。」","说清自己的真实承受力，不是推脱。"],
+["「我可以帮你问问其他办法，担保我确实做不了。」","拒绝具体的风险，不拒绝这个人。"]]},
+remember:"谁担代价，谁有权慢慢想；好处归他、风险归你的事，要格外小心。",
+quiz:{q:"同事让你用你的账号帮他改一个生产数据，出事会怎样？",opts:["没事，改个数字而已","操作记录挂在我的账号上，责任主要我担","责任是他的，我只是帮忙"],ans:1,why:"系统只认账号不认人。代价和责任落在你身上，就要按你的规矩来：让他用自己的账号改。"}},
+
+{id:"l6",title:"五问④合规与安全风险",concept:"有些事不是「帮不帮」的问题，是「能不能」的问题：改数据、代签字、跳过检验、隐瞒异常——这些一旦出事，轻则处罚，重则丢工作甚至担法律责任。碰到这类事，拒绝不是不近人情，是保护自己也保护对方。",
+bad:{scene:"夜班纸病超标，班长说：「这批数先别报了，明天白班再说，省得考核扣分。」你照做了。后来客户投诉倒查，记录对不上，班长说「我没让你瞒」，你拿不出任何证据。",
+why:"口头让你违规的人，出事时最先撇清。你的名字在记录上，你的责任跑不掉。"},
+good:{scene:"把风险说在前面：",lines:[
+["「这批纸病数我得如实报，记录上是我的名字。」","点明责任归属，让对方知道这不是小事。"],
+["「报上去考核扣分是小事，瞒报被倒查出来，咱俩都担不起。」","把后果说清，对方多半会自己收回。"],
+["「我把异常原因和处理过程写详细，考核时能说明情况。」","给出合规的替代做法，帮他解决真问题。"]]},
+remember:"违规的事没有「就这一次」，记录上是谁的名字，谁担责任。",
+quiz:{q:"领导口头让你跳过检验直接放行一批纸，你应该？",opts:["领导说了算，照办","请他走书面审批，没有手续我不能放行","先放行，事后补记录"],ans:1,why:"口头指令出事不认账。要求书面手续，是把责任放回该放的位置。"}},
+
+{id:"l7",title:"五问⑤替代办法",concept:"拒绝最难的不是说「不」，是对方觉得你一点忙都不帮。给出一个替代办法——换个时间、帮一部分、指条路——对方的火气就消了一大半，你的边界也守住了。",
+bad:{scene:"亲戚说：「你车借我开两天，去趟外地。」你说：「不行，我要用。」亲戚脸色难看，回去跟家里人说你小气。",
+why:"只说不行、不给任何下文，对方记住的只有「他不帮我」。"},
+good:{scene:"拒绝的同时递个台阶：",lines:[
+["「这两天我上班要用车，确实借不了。」","先说清事实限制。"],
+["「你要是周六用，我周六休息，可以借你一天。」","换个时间，忙还是帮了。"],
+["「或者我帮你在平台上租一辆，现在租车不贵，我陪你去取。」","指条路并搭把手，对方没话说。"]]},
+remember:"拒绝加替代，等于没拒绝这个人，只是拒绝了这个方案。",
+quiz:{q:"同事让你周末替他值班，你家里有事去不了，哪种回应最好？",opts:["「不行，我没空。」","「周末我家里有事去不了；下周你有事我可以替你，或者我帮你问问老李。」","「行吧，我把家里的事推了。」"],ans:1,why:"说清限制、给替代时间或人选，边界和人情都保住了。"}},
+
+{id:"l8",title:"拒绝公式：四句话说清",concept:"好用的拒绝就四句：肯定对方（我理解你难）、事实限制（我这边确实……）、明确结论（这事我接不了）、替代方案（但我可以……）。顺序别乱，结论要明确，不要用「可能」「尽量」把话说糊。",
+bad:{scene:"同事让你帮忙改他的汇报 PPT，你说：「我看看时间吧，可能来不及，尽量吧……」他以为你答应了，第二天来要，你没做，他急了：「你不是答应了吗？」",
+why:"含糊的答应比明确拒绝更伤人：对方按「答应」做了安排，最后被你放鸽子。"},
+good:{scene:"套公式说一遍：",lines:[
+["「你明天汇报，我知道时间紧。」","①肯定对方：先站在他那边。"],
+["「我手头这份工艺单今晚必须交，实在腾不出手。」","②事实限制：具体、真实，不编。"],
+["「这份 PPT 我接不了。」","③明确结论：一句话，不绕。"],
+["「但我可以把我上次的模板发你，你套着改能快一半。」","④替代方案：帮到能帮的地方。"]]},
+remember:"肯定、限制、结论、替代——四句说完，不拖泥带水。",
+quiz:{q:"拒绝时哪种说法最容易惹麻烦？",opts:["「这事我做不了，但我可以帮你问问别人。」","「我尽量吧，可能行。」","「我今晚要值班，接不了。」"],ans:1,why:"「尽量、可能」让对方以为你答应了，最后两边都难受。"}},
+
+{id:"l9",title:"有条件答应：把「行」变成「满足条件才行」",concept:"很多事不是只能答应或拒绝。把条件说在前面——时间、范围、责任、退出方式——答应就变成了可控的帮忙，而不是把自己交出去。条件谈不拢，自动变成拒绝，还不用撕破脸。",
+bad:{scene:"家人让你辞职去帮忙做生意，你说「行，我回去辞职」。去了才发现账目不清、收入没保障，想退出又被说「当初是你自己答应的」。",
+why:"没谈条件就答应，等于签了一张空白合同，对方往里填什么都行。"},
+good:{scene:"先谈条件再答应：",lines:[
+["「帮忙可以，但我不直接辞职。」","先划底线。"],
+["「我请假试一个月，看账目、看收入；能达到我现在的工资水平，我再考虑。」","条件具体、可验证，有时间限。"],
+["「如果试下来不行，我回原单位，咱们谁也别埋怨谁。」","退出方式提前说清，日后不翻脸。"]]},
+remember:"答应之前先谈条件；条件说清了，帮忙才不变成负担。",
+quiz:{q:"朋友借钱，哪种答应方式更稳妥？",opts:["「行，转给你了。」","「我能借你五千，下个月发工资前还我，咱们写个借条。」","「我没钱。」（其实有）"],ans:1,why:"金额、期限、白纸黑字都说清，借钱才不伤感情。"}},
+
+{id:"l10",title:"说话先说结论",concept:"听的人最想先知道结果：行不行、多少、什么时候。把结论放在第一句，后面再补原因，对方听得轻松，你也不容易说着说着忘了重点。汇报、请假、拒绝、提需求，都适用。",
+bad:{scene:"你向领导汇报：「昨天夜班三点多，纸机水分有点波动，我们查了烘缸，又看了浆料，折腾到五点，数据慢慢下来了，就是耐折还有点低……」领导打断：「到底能不能交货？」",
+why:"过程讲了一大堆，结论藏在最后，领导没耐心听完，你也显得没重点。"},
+good:{scene:"结论放第一句：",lines:[
+["「结论：这批纸耐折不达标，不能交货。」","第一句给结果，领导立刻知道严重程度。"],
+["「原因是浆料配比偏了，水分波动了两个小时。」","第二句给原因，简短。"],
+["「需要你确认：停机调整，还是降级处理？」","第三句把决定交回去，并给选项。"]]},
+remember:"先说结论，再说原因，最后说需要什么。",
+quiz:{q:"请假哪种说法更清楚？",opts:["「家里有点事，我爸最近身体不太好，医院那边……所以我想请假。」","「我申请明天请一天假，陪父亲去医院复查，工作已交接给老周。」","「明天我可能来不了。」"],ans:1,why:"结论、原因、交接一句说清，领导批得痛快。"}},
+
+{id:"l11",title:"一句话抓重点",concept:"啰嗦通常是因为把过程、情绪、细节全倒出来。抓重点的方法：删掉过程，只留三样——结论、关键数字、期限。说完一句话，对方知道结果、知道程度、知道时间，就够了。",
+bad:{scene:"「那个，昨天我跟供应商打了好几个电话，他们那边仓库说货还没发，物流也说不准，我催了两次，他们说尽快，我估计可能要晚几天，具体我也说不好……」",
+why:"听完这段，对方只知道「晚了」，不知道晚几天、影响什么、怎么办。"},
+good:{scene:"提炼成一句话：",lines:[
+["「结论：助剂要晚到两天。」","只留结果。"],
+["「库存只够用到周四，周五会断供。」","补关键数字和影响。"],
+["「需要今天决定：临时采购一批，还是调整排产。」","给出要做的决定和期限。"]]},
+remember:"删过程，留结论、数字、期限。",
+quiz:{q:"「我查了半天，问了三个人，翻了记录，感觉应该是毛布的问题」——提炼后哪句最好？",opts:["「我查了很久，过程很复杂。」","「初步判断是毛布老化导致断纸，下午换毛布验证。」","「反正就是设备的问题。」"],ans:1,why:"结论、依据方向、下一步都有，一句话说清。"}},
+
+{id:"l12",title:"逻辑基础：目标、已知、未知",concept:"想问题想乱，多半是目标、已知、未知搅在一起。动手前先分开写：最后要回答什么（目标）、题目给了什么（已知）、还缺什么（未知）。然后一步只推一个结论，写下来再推下一步——写在纸上的链条不会忘，脑子里的会。",
+bad:{scene:"比较两个改造方案，你心里一会儿算投资、一会儿想寿命、一会儿担心停机，算到一半忘了前面算的回收期，最后凭感觉选了一个，领导问依据，你答不上来。",
+why:"三个标准搅在一起算，又全靠脑记，必然绕圈。"},
+good:{scene:"先分开，再一步一步来：",lines:[
+["「目标：比较回收期和总收益，分别适合什么情况。」","先定标准：比什么，按什么比。"],
+["「已知：A 投 80 万年省 25 万用 10 年；B 投 30 万年省 12 万用 5 年。」","条件抄下来，不靠记。"],
+["「一步一个结论：A 回收期 3.2 年，B 回收期 2.5 年，B 回本快；A 净收益 170 万，B 净收益 30 万，A 总收益高。」","每步写下来，链条看得见，最后结论自然出来。"]]},
+remember:"先分目标、已知、未知；一步一个结论，写下来再想下一步。",
+quiz:{q:"想一道复杂题想不下去，第一步应该做什么？",opts:["从头再想一遍，靠意志力","把目标、已知、未知分开写下来，看卡在哪一步","先猜一个答案"],ans:1,why:"写下来才能看见断点；卡住的通常只是中间某一步，不是整道题。"}}
+];
+
+/* ================= 案例拆解 =================
+   每案例六步：quote 对方原话 / trap 套路 / pitfall 容易踩的坑 / five 五问快速过 /
+   reply 正确回应 + lines 逐句拆解 / remember 记住一句话 */
+var CASES=[
+{id:"c1",title:"同事让你代签字",quote:"同事把检验单递过来：「我赶着下班，你帮我签个字吧，反正都检过了，就差个签名。」",
+trap:{name:"把大事说小",text:"「就差个签名」是把责任说成形式。签字不是形式，签字就是确认：这批货是你检的、你负责。"},
+pitfall:"当场签了。日后这批纸出问题，倒查记录，签名是你的，你说「是替他签的」没人认，处罚先落你头上。",
+five:["谁的事：他的检验，他的职责","期限：他赶下班是他的安排，不急在这一秒","代价责任：签名是谁，责任是谁，主要我担","合规风险：代签字是明确违规","替代：他自己签完再走，或找当班检验员"],
+reply:"「这个字我不能替你签，签了就等于我确认这批检过了。你签完再走就一分钟；实在来不及，我帮你把单子送到检验室，让当班的签。」",
+lines:[["「这个字我不能替你签，签了就等于我确认这批检过了。」","先说清性质，让对方知道这不是小忙。"],
+["「你签完再走就一分钟。」","指出成本其实很低，催促的理由站不住。"],
+["「实在来不及，我帮你送到检验室让当班的签。」","给合规替代，忙还是帮了。"]],
+remember:"签名就是责任，代签等于把别人的责任背到自己身上。"},
+
+{id:"c2",title:"班长临时改排班",quote:"班长下班前说：「明天排产提前，你今晚夜班连着上，把准备工作做了。」你已经连续上了两个夜班。",
+trap:{name:"权威加既成事实",text:"用「排产提前」这个大理由压你，又说得像已经定好了，只等你点头。你一犹豫，就显得不配合生产。"},
+pitfall:"当场答应，连上三个夜班，疲劳操作出差错，最后责任还是你的；身体也扛不住，家里安排全乱。",
+five:["谁的事：排产是班里的事，但连班的代价是你一个人的","期限：明天提前是真的，但今晚必须你连班吗？可以商量","代价责任：疲劳和差错风险主要我担","合规风险：疲劳上岗有安全风险","替代：换人顶前半夜，或你明早提前两小时来"],
+reply:"「班长，排产提前我配合。但我已经连上两个夜班，再连今晚，疲劳操作容易出事。今晚让老李顶前半夜，我明早提前两小时来接准备工作，你看行不行？」",
+lines:[["「排产提前我配合。」","先表态支持大局，不是对着干。"],
+["「我已经连上两个夜班，再连容易出事。」","摆事实和安全风险，这是硬理由。"],
+["「让老李顶前半夜，我明早提前两小时来。」","给具体替代方案，班长好安排。"]],
+remember:"配合大局不等于硬扛；摆事实、给替代，领导也好下台。"},
+
+{id:"c3",title:"供应商请吃饭送礼",quote:"助剂供应商打电话：「晚上一起吃个饭，顺便给你带了点茶叶，不成敬意。以后用量上多照顾照顾。」",
+trap:{name:"人情铺垫",text:"先吃饭送礼建立人情，以后你选助剂、定用量时就不好意思按规矩来。礼不大，绑的是以后的决定。"},
+pitfall:"去了、收了。以后他的助剂出问题你不好意思换，价格高了你不好意思压；真被查出来，吃一顿饭的代价是丢工作。",
+five:["谁的事：采购选择是公司的事，不是私人交情","期限：不急，饭局随时能推","代价责任：收礼的风险全是我担","合规风险：有，公司多半明令禁止","替代：工作场合正常沟通，样品走正规流程"],
+reply:"「饭就不吃了，公司有规定，我也不想让你难做。助剂的事咱们按流程来：样品送检、数据说话，效果好用量自然上去。你把检测报告发我，我认真看。」",
+lines:[["「饭就不吃了，公司有规定。」","用规定挡，不针对个人。"],
+["「我也不想让你难做。」","替对方着想，话不伤人。"],
+["「样品送检、数据说话，效果好用量自然上去。」","把关系拉回工作轨道，给他正道。"]],
+remember:"小礼绑大决定；饭桌上的人情，最后要用工作来还。"},
+
+{id:"c4",title:"朋友借钱",quote:"多年朋友开口：「我最近周转不开，借我三万，下个月就还，咱俩这关系你还不放心？」",
+trap:{name:"感情绑架",text:"「咱俩这关系」是把借钱和感情捆在一起：你不借，就是不拿他当朋友。真正的朋友不会让你用钱证明感情。"},
+pitfall:"当场转了三万，没借条。到期他不提，你不好意思催，钱和朋友一起没了，还落个「小气」的名声——因为你催了。",
+five:["谁的事：他的周转问题，主要是对方的事","期限：他说下个月还，但真假要核实，不急在这一秒转","代价责任：钱借出去，风险全是我担","合规风险：无，但要有借条","替代：少借一点、写借条、或帮他想其他办法"],
+reply:"「三万我一下拿不出来，我能帮你一万，下个月发工资前还我，咱写个借条，不是信不过，是怕以后说不清。你要是还差，我陪你去问问银行小额贷。」",
+lines:[["「三万我一下拿不出来，我能帮你一万。」","量力而行，帮到自己能承受的程度。"],
+["「下个月发工资前还我，咱写个借条。」","期限和手续说在前面，保护双方。"],
+["「我陪你去问问银行小额贷。」","给替代出路，朋友情分在。"]],
+remember:"借钱先谈金额、期限、借条；说不清的钱，借出去就是送。"},
+
+{id:"c5",title:"领导当众加活",quote:"开会时领导说：「这个新纸种试产方案，就交给你了，周五汇报。」你手头已经有两项急活，周五根本做不完。",
+trap:{name:"当众施压",text:"当着所有人的面派活，你拒绝就像不服从安排。他可能没意识到你手头多满，也可能就是要这个效果。"},
+pitfall:"当场说「好的」，回去三项活一起赶，哪项都做不好，周五汇报砸了，领导只记得你没完成。",
+five:["谁的事：方案是工作职责，但优先级要排","期限：周五是死线，但三项活冲突是事实","代价责任：做不完的责任我担，所以我要提前说","合规风险：无","替代：请领导排优先级，或延期一项"],
+reply:"「好的，我接。跟您确认一下优先级：我手头还有排产表和客户投诉处理，都是这周到期。试产方案周五汇报的话，投诉处理可能要顺延到下周，您看先保哪个？」",
+lines:[["「好的，我接。」","当众先接住，不顶撞。"],
+["「我手头还有两项这周到期，试产优先的话投诉处理要顺延。」","把冲突摆出来，这是事实不是推脱。"],
+["「您看先保哪个？」","把选择权交回领导，他排的序，他负责。"]],
+remember:"当众接活，私下排优先级；把冲突摆出来，让领导做选择。"},
+
+{id:"c6",title:"亲戚让你担保",quote:"表哥说：「我贷款买车，就差个担保人，你有正式工作，签个字就行，月供我自己还，绝不连累你。」",
+trap:{name:"把风险说成形式",text:"「签个字就行」「绝不连累你」都是口头保证。银行要担保人，就是因为借款人自己信用不够；他还不上时，银行找的就是你。"},
+pitfall:"碍于亲戚面子签了。他失业断供，银行起诉你，工资被冻结，亲戚也翻脸了——钱和亲情一起丢。",
+five:["谁的事：他买车，主要是对方的事","期限：不急，贷款可以慢慢办","代价责任：他断供我来还，主要我担","合规风险：无违规，但有法律责任","替代：帮他凑首付、选便宜点的车、或陪他去银行问方案"],
+reply:"「表哥，担保这事我真做不了。签了字，你万一还不上，银行就找我，我家房贷还压着，担不起这个风险。你要是首付差一点，我能帮你凑两万；或者咱选个便宜点的车型，月供压力小些。」",
+lines:[["「担保这事我真做不了。」","结论明确，不含糊。"],
+["「你万一还不上银行就找我，我家房贷压着担不起。」","说清真实承受力，不是见外。"],
+["「首付差一点我能帮你凑两万。」","给力所能及的替代，亲情保住。"]],
+remember:"担保等于替人背债；口头保证再好听，也抵不过银行的合同。"},
+
+{id:"c7",title:"客户催货要承诺",quote:"客户在电话里急了：「你就给我一句准话，下周三能不能交货？能我就等，不能我找别家！」你还没查排产和库存。",
+trap:{name:"二选一逼宫",text:"把问题压成「能或不能」，逼你立刻表态。你说能，他拿去安排生产；你说不能，他转身找别家——其实还有第三个选项：查完再答。"},
+pitfall:"被逼出一个「能」，结果下周三交不出来，客户停产索赔，你的承诺成了把柄，比一开始说实话难看十倍。",
+five:["谁的事：交货是公司的事，但承诺的责任落在我头上","期限：客户要准话是真的，但查排产只要半小时","代价责任：承诺错了，主要我担","合规风险：无","替代：约半小时后回电，给准数和备选方案"],
+reply:"「我理解您急，停产等不起。但我现在拍脑袋说能，万一交不出来耽误的是您。给我半小时，我查排产和库存，下午三点前给您准话；如果周三赶不上，我同时告诉您最快哪天、能不能先交一部分。」",
+lines:[["「我理解您急，停产等不起。」","先共情，降火气。"],
+["「拍脑袋说能，耽误的是您。」","把不乱承诺说成替他负责。"],
+["「半小时查清，三点前给准话，并给备选。」","时间具体，还有退路方案。"]],
+remember:"被逼表态时，先争取核实时间；准话晚半小时，比错话强百倍。"},
+
+{id:"c8",title:"家人劝辞职做生意",quote:"家人说：「你那班上得有什么意思，回来跟我做生意吧，赚得比工资多。家里人都商量好了，就等你点头。」",
+trap:{name:"既成事实加亲情",text:"「都商量好了」让你觉得拒绝就是跟全家作对；「赚得比工资多」只说好处，不说风险和账目。"},
+pitfall:"当场点头辞职。去了发现生意账目不清、收入不稳，想回原单位回不去，在家里还落埋怨。",
+five:["谁的事：生意是家人的，辞职的代价是我的","期限：不急，辞职是大事，可以商量几周","代价责任：丢工作、断社保，主要我担","合规风险：无","替代：先请假试一个月、看账目、谈好收入和退出"],
+reply:"「这事不小，我得算算两边的收入和风险，一周后咱们再谈。我的想法是先不辞职，请假去试一个月，看账目看收入；能达到我现在的水平、说清亏了怎么退出，我再考虑辞职。」",
+lines:[["「这事不小，一周后咱们再谈。」","先延期确认，不在饭桌上做人生决定。"],
+["「先不辞职，请假试一个月，看账目看收入。」","有条件答应，条件可验证。"],
+["「说清亏了怎么退出，我再考虑。」","退出方式提前谈，亲情不翻脸。"]],
+remember:"越是亲近的人让你做大决定，越要把条件谈在前面。"},
+
+{id:"c9",title:"同事甩活装可怜",quote:"同事叹气：「我家里老人住院，我实在忙不过来，这批工艺单你帮我整理了吧，你做事快。」这已经是他这个月第三次找你了。",
+trap:{name:"装可怜加捧杀",text:"先诉苦让你同情，再夸你「做事快」让你不好意思拒绝。一次是帮忙，三次就是把活固定转移给你。"},
+pitfall:"每次都接。你的活越积越多，他越来越轻松；你哪天拒绝，他还觉得你变了——因为你把帮忙变成了义务。",
+five:["谁的事：他的工艺单，主要是对方的事","期限：他家里有事是真的，但活可以重新分工","代价责任：加班和出错风险主要我担","合规风险：无","替代：这次帮一半、跟班长说明情况正式调配、定下次数边界"],
+reply:"「老人住院你确实不容易。这次我帮你整理一半，另一半你明天补上。我手头也满了，长期这样咱俩都吃不消，你跟班长说一声，正式调整一下分工，我配合。」",
+lines:[["「老人住院你确实不容易。」","先同情，不冷血。"],
+["「这次我帮一半，另一半你明天补上。」","帮，但有边界、有下文。"],
+["「跟班长说一声正式调整分工。」","把私下甩活变成正式安排，断根。"]],
+remember:"帮忙要有边界；重复发生的「临时帮忙」，要变成正式分工或明确拒绝。"},
+
+{id:"c10",title:"让你隐瞒纸病数据",quote:"班长低声说：「这批耐折数据不好看，先别录系统了，明天重测一组好的再录，省得考核找麻烦。」",
+trap:{name:"私下授意",text:"私下说、不留痕，是这类事的典型手法。真出事时，他完全可以说没说过这话，系统里改数据的人是你。"},
+pitfall:"你照做了。客户投诉倒查，原始记录和系统对不上，你解释不清，轻则处分，重则开除；班长最多落个管理责任。",
+five:["谁的事：数据录入是我的职责，正因为是我的职责更不能造假","期限：录入不急在这一刻，造假却是一辈子的把柄","代价责任：改数据的人是我，主要我担","合规风险：明确违规，造假","替代：如实录入并写清原因和处理措施，申请复测走流程"],
+reply:"「班长，这批数据我得如实录，系统里是我的账号，倒查出来我解释不清。我把异常原因和处理过程写详细，再按流程申请复测，考核时有说明，比改数据稳妥。」",
+lines:[["「数据我得如实录，系统里是我的账号。」","点明责任归属，不指责他。"],
+["「倒查出来我解释不清。」","后果说清，他也掂量。"],
+["「写清原因、按流程复测，考核有说明。」","给合规出路，解决他的真顾虑。"]],
+remember:"私下让你违规的话，永远不要私下执行；如实记录加说明，才是真帮忙。"}
+];
+
 /* ================= 页面逻辑（浏览器） ================= */
 var K_SCENE="sop_think_scene_log",K_LOGIC="sop_think_logic_log",K_REVIEW="sop_think_reviews",K_EXPRESS="sop_think_express_log";
 var FIVE_Q=[
@@ -450,7 +681,7 @@ var FIVE_Q=[
  {k:"risk",q:"④ 有合规/安全风险吗？",opts:["有风险","无风险","不确定"]},
  {k:"alt",q:"⑤ 有替代办法吗？",opts:["有替代","没有替代","需要确认"]}
 ];
-var S={tab:"scene",
+var S={tab:"learn",learnView:"home",lessonIdx:0,caseIdx:0,caseStep:1,quizPick:null,
  sceneIdx:0,sceneDaily:true,step1:null,five:{},concl:"",reply:"",revealed:false,recorded:false,
  logicIdx:0,logicDaily:true,goal:"",known:"",unknown:"",steps:["","",""],hints:0,logicShown:false,logicRated:false,
  expIdx:0,expDaily:true,expInput:"",expShown:false,
@@ -726,14 +957,121 @@ function aiComment(kind){
  .finally(function(){if(btn)btn.disabled=false;});
 }
 
+
+/* ---------- 学习（基础课 + 案例拆解） ---------- */
+var K_LESSON="sop_think_lessons",K_CASE="sop_think_cases";
+function progGet(k){var v=lsGet(k,{});return (v&&typeof v==="object"&&!Array.isArray(v))?v:{};}
+function progDone(k,id){return !!progGet(k)[id];}
+function progMark(k,id){var v=progGet(k);v[id]=todayStr();lsSet(k,v);}
+function nextUndone(list,k){for(var i=0;i<list.length;i++)if(!progDone(k,list[i].id))return i;return -1;}
+function progBar(done,total){
+ var pct=total?Math.round(done/total*100):0;
+ return '<div class="pbar"><i style="width:'+pct+'%"></i></div>';
+}
+function renderLearn(){
+ var el=$("tab-learn");if(!el)return;
+ if(S.learnView==="lesson")return renderLesson();
+ if(S.learnView==="case")return renderCase();
+ var ld=LESSONS.filter(function(x){return progDone(K_LESSON,x.id);}).length;
+ var cd=CASES.filter(function(x){return progDone(K_CASE,x.id);}).length;
+ var nl=nextUndone(LESSONS,K_LESSON),nc=nextUndone(CASES,K_CASE);
+ var slog=lsGet(K_SCENE,[]);if(!Array.isArray(slog))slog=[];
+ var todayScene=SCENES[dailyIdx(SCENES.length)];
+ var sceneDone=slog.some(function(x){return x&&x.date===todayStr()&&x.id===todayScene.id;});
+ var h='<div class="card"><h2>📖 今日任务</h2><p class="mut">顺序别反：先学一课，再看一个案例，最后做一道练习。每天 5–10 分钟。</p>';
+ h+='<div class="task"><span class="task-ic">'+(nl<0?"✅":"1️⃣")+'</span><div class="task-tx"><b>学一课</b><br><span class="mut">'+(nl<0?"12 节基础课全部学完，可以重学巩固":"第 "+(nl+1)+" 课："+esc(LESSONS[nl].title))+'</span></div>'+(nl<0?"":'<button class="btn te" onclick="openLesson('+nl+')">开始</button>')+'</div>';
+ h+='<div class="task"><span class="task-ic">'+(nc<0?"✅":"2️⃣")+'</span><div class="task-tx"><b>看一个案例</b><br><span class="mut">'+(nc<0?"10 个案例全部看完，可以重看":"案例 "+(nc+1)+"："+esc(CASES[nc].title))+'</span></div>'+(nc<0?"":'<button class="btn te" onclick="openCase('+nc+')">开始</button>')+'</div>';
+ h+='<div class="task"><span class="task-ic">'+(sceneDone?"✅":"3️⃣")+'</span><div class="task-tx"><b>做一道练习</b><br><span class="mut">今日临场判断：'+esc(todayScene.title)+(sceneDone?"（已完成）":"")+'</span></div><button class="btn '+(sceneDone?"":"te")+'" onclick="switchTab(\'scene\')">'+(sceneDone?"再练":"去练习")+'</button></div>';
+ h+='<h3>总进度</h3><p class="mut">基础课 '+ld+'/'+LESSONS.length+'</p>'+progBar(ld,LESSONS.length);
+ h+='<p class="mut" style="margin-top:8px">案例拆解 '+cd+'/'+CASES.length+'</p>'+progBar(cd,CASES.length)+'</div>';
+ h+='<div class="card"><h2>📚 基础课（12 课）</h2><p class="mut">一课只讲一件事：概念 → 反面例子 → 正面例子逐句拆解 → 一道小练习。</p><div style="margin-top:10px">';
+ LESSONS.forEach(function(x,i){
+   h+='<button class="opt" onclick="openLesson('+i+')">'+(progDone(K_LESSON,x.id)?"✅ ":"⬜ ")+'第 '+(i+1)+' 课 · '+esc(x.title)+'</button>';
+ });
+ h+='</div></div>';
+ h+='<div class="card"><h2>🧩 案例拆解（10 个）</h2><p class="mut">先看别人怎么处理：对方的套路、容易踩的坑、正确回应逐句拆解，分步展开。</p><div style="margin-top:10px">';
+ CASES.forEach(function(x,i){
+   h+='<button class="opt" onclick="openCase('+i+')">'+(progDone(K_CASE,x.id)?"✅ ":"⬜ ")+'案例 '+(i+1)+' · '+esc(x.title)+'</button>';
+ });
+ h+='</div></div>';
+ el.innerHTML=h;
+}
+function openLesson(i){S.learnView="lesson";S.lessonIdx=i;S.quizPick=null;renderLearn();window.scrollTo(0,0);}
+function openCase(i){S.learnView="case";S.caseIdx=i;S.caseStep=1;renderLearn();window.scrollTo(0,0);}
+function backLearn(){S.learnView="home";renderLearn();window.scrollTo(0,0);}
+function linesHtml(lines){
+ var h="";
+ lines.forEach(function(p){
+   h+='<div class="reply">'+esc(p[0])+'<br><span class="mut">↳ '+esc(p[1])+'</span></div>';
+ });
+ return h;
+}
+function renderLesson(){
+ var el=$("tab-learn"),x=LESSONS[S.lessonIdx],done=progDone(K_LESSON,x.id);
+ var h='<div class="card"><div class="row" style="margin-top:0"><button class="btn" onclick="backLearn()">← 学习首页</button><span class="tag">第 '+(S.lessonIdx+1)+' / '+LESSONS.length+' 课'+(done?" · 已学完":"")+'</span></div>';
+ h+='<h2 style="margin-top:12px">'+esc(x.title)+'</h2>';
+ h+='<div class="step">一句话概念</div><div class="scene">'+esc(x.concept)+'</div>';
+ h+='<div class="step">❌ 反面例子</div><div class="reply" style="border-left-color:var(--bad)">'+esc(x.bad.scene)+'</div><p class="mut">'+esc(x.bad.why)+'</p>';
+ h+='<div class="step">✅ 正面例子，逐句拆解</div><p class="mut" style="margin-bottom:8px">'+esc(x.good.scene)+'</p>'+linesHtml(x.good.lines);
+ h+='<div class="fb ok">📌 记住一句话：<b>'+esc(x.remember)+'</b></div>';
+ h+='<div class="step">✏️ 小练习</div><p style="font-size:14px;line-height:1.7;margin-bottom:8px">'+esc(x.quiz.q)+'</p>';
+ x.quiz.opts.forEach(function(o,i){
+   var cls="opt"+(S.quizPick===i?" sel":"")+(S.quizPick!=null?(i===x.quiz.ans?" good":(S.quizPick===i?" bad":"")):"");
+   h+='<button class="'+cls+'" onclick="pickQuiz('+i+')">'+esc(o)+'</button>';
+ });
+ if(S.quizPick!=null){
+   var right=S.quizPick===x.quiz.ans;
+   h+='<div class="fb '+(right?"ok":"no")+'">'+(right?"✅ 答对了。":"⚠️ 再想想。")+esc(x.quiz.why)+'</div>';
+ }
+ h+='<div class="row">';
+ if(done)h+='<span class="tag">✅ 已学完，可重学</span>';
+ else h+='<button class="btn te" onclick="finishLesson()">学完了，打勾 ✓</button>';
+ if(S.lessonIdx<LESSONS.length-1)h+='<button class="btn" onclick="openLesson('+(S.lessonIdx+1)+')">下一课 →</button>';
+ h+='</div></div>';
+ el.innerHTML=h;
+}
+function pickQuiz(i){S.quizPick=i;renderLesson();}
+function finishLesson(){
+ progMark(K_LESSON,LESSONS[S.lessonIdx].id);
+ toast("第 "+(S.lessonIdx+1)+" 课学完了 ✅");
+ renderLesson();
+}
+function renderCase(){
+ var el=$("tab-learn"),x=CASES[S.caseIdx],done=progDone(K_CASE,x.id),st=S.caseStep;
+ var h='<div class="card"><div class="row" style="margin-top:0"><button class="btn" onclick="backLearn()">← 学习首页</button><span class="tag">案例 '+(S.caseIdx+1)+' / '+CASES.length+(done?" · 已看完":"")+'</span></div>';
+ h+='<h2 style="margin-top:12px">'+esc(x.title)+'</h2>';
+ h+='<div class="step">① 对方原话</div><div class="scene">'+esc(x.quote)+'</div>';
+ if(st>=2)h+='<div class="step">② 这句话的套路：'+esc(x.trap.name)+'</div><p style="font-size:14px;line-height:1.75">'+esc(x.trap.text)+'</p>';
+ if(st>=3)h+='<div class="step">③ 容易踩的坑</div><div class="reply" style="border-left-color:var(--bad)">'+esc(x.pitfall)+'</div>';
+ if(st>=4){h+='<div class="step">④ 五问快速过一遍</div>';x.five.forEach(function(f){h+='<div class="reply">'+esc(f)+'</div>';});}
+ if(st>=5)h+='<div class="step">⑤ 正确回应，逐句拆解</div>'+linesHtml(x.lines)+'<div class="row"><button class="btn" onclick="copyText(CASES[S.caseIdx].reply)">📋 复制这句回应</button></div>';
+ if(st>=6)h+='<div class="fb ok" style="margin-top:12px">📌 记住一句话：<b>'+esc(x.remember)+'</b></div>';
+ h+='<div class="row">';
+ if(st<6)h+='<button class="btn te" onclick="caseNext()">下一步（'+st+'/6）→</button>';
+ else{
+   if(done)h+='<span class="tag">✅ 已看完，可重看</span>';
+   else h+='<button class="btn te" onclick="finishCase()">看完了，打勾 ✓</button>';
+   if(S.caseIdx<CASES.length-1)h+='<button class="btn" onclick="openCase('+(S.caseIdx+1)+')">下一个案例 →</button>';
+ }
+ h+='</div></div>';
+ el.innerHTML=h;
+}
+function caseNext(){if(S.caseStep<6)S.caseStep++;renderCase();}
+function finishCase(){
+ progMark(K_CASE,CASES[S.caseIdx].id);
+ toast("案例 "+(S.caseIdx+1)+" 看完了 ✅");
+ renderCase();
+}
+
 /* ---------- 初始化 ---------- */
 function switchTab(tab){
  S.tab=tab;
- ["scene","logic","review","express","phrase"].forEach(function(t){
+ ["learn","scene","logic","express","review","phrase"].forEach(function(t){
    var el=$("tab-"+t);if(el)el.classList.toggle("hidden",t!==tab);
  });
  var tabs=document.querySelectorAll("#tabs .tab");
  tabs.forEach(function(b){b.classList.toggle("on",b.getAttribute("data-tab")===tab);});
+ if(tab==="learn")renderLearn();
  if(tab==="scene")renderScene();
  if(tab==="logic")renderLogic();
  if(tab==="review")renderReview();
@@ -747,7 +1085,7 @@ function initThink(){
  S.expIdx=dailyIdx(EXPRESS.length);
  var tabs=document.querySelectorAll("#tabs .tab");
  tabs.forEach(function(b){b.addEventListener("click",function(){switchTab(b.getAttribute("data-tab"));});});
- switchTab("scene");
+ switchTab("learn");
  if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
    navigator.serviceWorker.register("./sw.js").catch(function(){});
  }
@@ -757,5 +1095,5 @@ if(typeof document!=="undefined"){
  else initThink();
 }
 if(typeof module!=="undefined"&&module.exports){
- module.exports={SCENES:SCENES,LOGIC:LOGIC,PHRASES:PHRASES,EXPRESS:EXPRESS,OUTLINE:OUTLINE,TEMPLATES:TEMPLATES};
+ module.exports={SCENES:SCENES,LOGIC:LOGIC,PHRASES:PHRASES,EXPRESS:EXPRESS,OUTLINE:OUTLINE,TEMPLATES:TEMPLATES,LESSONS:LESSONS,CASES:CASES};
 }
