@@ -45,6 +45,10 @@
               <button class="btn a" id="msAiSumBtn" onclick="aiSummarizeSplitMem()">🤖 AI总结后归档</button>
               <button class="btn pu" onclick="svSplitMem()">💾 直接保存</button>
             </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:7px">
+              <label style="font-size:12px;color:#475569">🤖 总结模型</label>
+              <select id="msAiModel" class="si" style="flex:1;min-width:180px" onchange="setMemAiModel(this.value)"></select>
+            </div>
             <div id="msAiSumSt" style="font-size:11.5px;color:#0369a1;margin-top:5px">把复制的文字粘贴到内容框，点「AI总结后归档」：自动提炼标题、分类、要点并存入当前记忆模块（原文附在总结下方）</div>
           </div>
           <input class="si" id="msSearch" placeholder="搜标题、书名、章节或正文..." oninput="rSplitMem()" />
@@ -71,6 +75,7 @@
     const cats = memScope === "reading" ? READ_CATS : PAPER_CATS;
     if(!cats.includes(memCat)) memCat = "全部";
     $("msNewCat").innerHTML = cats.filter(c=>c!=="全部").map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+    fillMemAiModel();
     $("msCatPills").innerHTML = cats.map(c=>`<span class="dfp ${c===memCat?"on":""}" onclick="window._setSplitMemCat('${esc(c)}')">${esc(c)}</span>`).join("");
 
     const q = ($("msSearch")?.value || "").trim().toLowerCase();
@@ -114,6 +119,14 @@
       toast("📋 已粘贴 "+t.trim().length+" 字，点「AI总结后归档」即可");
     }catch(e){ toast("读不到剪贴板，请长按内容框手动粘贴",1); $("msNewBody").focus(); }
   };
+  function memAiModel(){ try{ return localStorage.getItem("sop_mem_ai_model")||""; }catch(e){ return ""; } }
+  window.setMemAiModel = function(v){ try{ if(v) localStorage.setItem("sop_mem_ai_model",v); else localStorage.removeItem("sop_mem_ai_model"); }catch(e){} fillMemAiModel(); };
+  function fillMemAiModel(){
+    const sel=$("msAiModel"); if(!sel||!window.AIRouter) return;
+    const cur=memAiModel(), ledger=AIRouter.roleModel("ledger");
+    sel.innerHTML=`<option value="">跟随 AI顾问（当前：${esc(ledger)}）</option>`+AIRouter.modelOptionsHtml(cur);
+    sel.value=cur;
+  }
   window.aiSummarizeSplitMem = async function(){
     const raw = $("msNewBody").value.trim();
     if(!raw) return alert("先把复制的文字粘贴到内容框，再点 AI总结");
@@ -125,7 +138,18 @@
     try{
       if(typeof callGai!=="function") throw new Error("AI 模块未就绪");
       const prompt=`把下面这段复制来的文字总结归档为一条${scopeTxt}记忆。只输出纯JSON：{"title":"简明标题(<=24字)","category":"从这些分类里选一个：${cats.join("、")}","tags":["标签1","标签2"],"summary":"【核心要点】\n- 要点1\n- 要点2\n【关键数据/原话】\n- 保留重要数字、参数、红线或金句\n【怎么用】\n- 落地做法或感悟"}\n要求：只总结原文真实内容，严禁编造；保留关键数字与专有名词；summary 用【小标题】加短横线列表排版。\n【原文】\n${raw.slice(0,12000)}`;
-      const ans=await callGai(prompt,[],{role:"ledger",expectJson:true,think:"LOW"});
+      const chosen=memAiModel();
+      let ans;
+      try{
+        ans=await callGai(prompt,[],{role:"ledger",expectJson:true,think:"LOW",overrideCfg:chosen?{mod:chosen}:null});
+      }catch(e1){
+        /* 国内模型被海外中转拦（地区受限/通道不通）时，自动换识图模型（通常是 Gemini）再试一次 */
+        const imgModel=window.AIRouter?AIRouter.roleModel("image"):"";
+        const curModel=chosen||(window.AIRouter?AIRouter.roleModel("ledger"):"");
+        if(!imgModel||imgModel===curModel||!(e1.ko==="region"||e1.ko==="channel"||e1.ko==="net"||e1.ko==="proxy")) throw e1;
+        if(st) st.textContent=`⚠ ${curModel} 通道受限，自动换 ${imgModel} 重试...`;
+        ans=await callGai(prompt,[],{role:"image",expectJson:true,think:"LOW"});
+      }
       const j=(typeof parseJson==="function")?parseJson(ans):JSON.parse(ans);
       const title=String(j.title||$("msNewTit").value||"AI总结").trim().slice(0,40);
       const cat=cats.includes(j.category)?j.category:$("msNewCat").value;
