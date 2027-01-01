@@ -1,9 +1,10 @@
 // --- START OF FILE ai_core.js ---
-/* ai_core.js - V17.10 全局 AI 同步桥(AES)、插件兼容、图片/数据清洗与调用引擎 */
+/* ai_core.js - V17.11 全局 AI 同步桥(AES)、插件兼容、图片/数据清洗与调用引擎 */
 
 /* ============ 全站唯一模型源（保留用于兼容旧引用；核心清单已统一至 ai_router.js） ============ */
 const AI_MODEL_GROUPS=[
   {label:"--- 🤖 ChatGPT / OpenAI 官方（付费）---",prov:"chatgpt",url:"",items:[
+    {id:"gpt-3.5-turbo",name:"gpt-3.5-turbo (经典3.5·仅文本·便宜) · 付费"},
     {id:"gpt-4o",name:"gpt-4o (经典主力·识图稳快) · 付费"},
     {id:"gpt-4o-mini",name:"gpt-4o-mini (超快低价·支持识图) · 付费"},
     {id:"chatgpt-4o-latest",name:"chatgpt-4o-latest (ChatGPT 同款·支持识图) · 付费"},

@@ -1,5 +1,5 @@
 // --- START OF FILE ai_router.js ---
-/* ai_router.js — V17.10 全项目独立 AI 配置中心与多中转路由调度引擎
+/* ai_router.js — V17.11 全项目独立 AI 配置中心与多中转路由调度引擎
    ----------------------------------------------------------------------------
    彻底解耦四层：
    1) 中转通道层 (channels):
@@ -25,7 +25,7 @@
 (function (g) {
   "use strict";
 
-  var VER = "17.10";
+  var VER = "17.11";
   var LS_CFG = "sop_ai_router_v2";
   var LS_GAI = "sop_gai_cfg";
   var LS_METHOD = "mk.settings.v1";
@@ -85,6 +85,7 @@
   /* ============================ 三、模型清单 ============================ */
   var MODELS = [
     /* ChatGPT / OpenAI */
+    { id: "gpt-3.5-turbo", prov: "openai", label: "gpt-3.5-turbo (经典3.5·仅文本·便宜) · 付费" },
     { id: "gpt-4o", prov: "openai", label: "gpt-4o (经典主力·识图稳快) · 付费" },
     { id: "gpt-4o-mini", prov: "openai", label: "gpt-4o-mini (超快低价·支持识图) · 付费" },
     { id: "chatgpt-4o-latest", prov: "openai", label: "chatgpt-4o-latest (ChatGPT 同款·支持识图) · 付费" },
