@@ -1,5 +1,5 @@
 // --- START OF FILE app.js ---
-/* app.js - V17.6 台账核心（常量、IndexedDB 加固引擎、工艺单渲染、工具、编辑与导入导出） */
+/* app.js - V17.7 台账核心（常量、IndexedDB 加固引擎、工艺单渲染、工具、编辑与导入导出） */
 const $=id=>document.getElementById(id);
 const CATS=["白芯烟包","康美包","利乐包","液包原纸","本色纸杯","纸杯原纸","重包白卡","社会白卡","灰底白板","牛皮卡纸","淋膜原纸","文化用纸","试机打样","质量整改"];
 const TR=[
@@ -454,7 +454,7 @@ function rWs(){
 
   if(cView==="chat"){ renderChatView(); return; }
   if(!s){
-    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺云台账 V${window.APP_VERSION||"17.6"}</h2><p style="color:#64748b;margin-bottom:14px">支持拖入/导入数据包、☁️ 云端同步(Supabase/Gist)、🔑 独立 AI 配置中心、📚 知识库、🧠 双记忆本、📖 经典精读。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ai" onclick="openGai()">🤖 AI识图</button><button class="btn p" onclick="openAiCfg('chan')">🔑 AI配置中心</button><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 云同步拉取</button><button class="btn pu" onclick="openMem()">🧠 打开记忆本</button><button class="btn te" onclick="location.href='reader.html'">📖 经典精读</button></div></div>`;
+    ws.innerHTML=`<div class="page" style="min-height:auto;text-align:center;padding:38px 18px"><h2 style="color:var(--p);margin-bottom:8px">造纸工艺云台账 V${window.APP_VERSION||"17.7"}</h2><p style="color:#64748b;margin-bottom:14px">支持拖入/导入数据包、☁️ 云端同步(Supabase/Gist)、🔑 独立 AI 配置中心、📚 知识库、🧠 双记忆本、📖 经典精读。</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ai" onclick="openGai()">🤖 AI识图</button><button class="btn p" onclick="openAiCfg('chan')">🔑 AI配置中心</button><button class="btn a" onclick="openQi()">📥 导入数据包</button><button class="btn p" onclick="openCl()">☁️ 云同步拉取</button><button class="btn pu" onclick="openMem()">🧠 打开记忆本</button><button class="btn te" onclick="location.href='reader.html'">📖 经典精读</button></div></div>`;
     return;
   }
 
@@ -490,7 +490,7 @@ function rWs(){
   if(cView==="production"){
     if(!recs.length){ws.innerHTML=`<div class="jc no-print"><span>暂无实际生产台账${(s.aiCraft||[]).length?"（已有 AI 识别工艺要素）":""}。</span><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn" onclick="swV('process')">← 返回标准工艺</button><button class="btn pr" onclick="openProd(null)">+ 新增班次</button><button class="btn ai" onclick="openGai()">🤖 AI识图补录</button></div></div>${(s.aiCraft||[]).length?`<div class="page"><header class="dh prh"><div><h1>${esc(s.title)} · AI 识别要素</h1><div class="dhs">识别结果已按字段逐项入栏</div></div><div class="dhm">关联：<strong>${esc(s.title)}</strong></div></header>${aiCraftHtml(s)}</div>`:""}`;return;}
     if(shIdx>=recs.length) shIdx=0;
-    const pills=`<button class="sp ${shIdx===-1?'on':''}" onclick="swV('production',-1)">📊 多班次对比(${recs.length})</button>`+recs.map((r,i)=>`<button class="sp ${shIdx===i?'on':''}" onclick="swV('production',${i})">${i===0?"🆕 ":""}${esc(r.label||(r.date+" "+r.shift))}</button>`).join("");
+    const pills=`<button class="sp ${shIdx===-1?'on':''}" onclick="swV('production',-1)">📊 多班次对比(${recs.length})</button>`+recs.map((r,i)=>`<button class="sp ${shIdx===i?'on':''}" data-prod-idx="${i}" title="长按：移动/修改/复制/删除" onclick="swV('production',${i})">${i===0?"🆕 ":""}${esc(r.label||(r.date+" "+r.shift))}</button>`).join("");
     if(shIdx===-1){
       const rows=recs.filter(r=>r.pmSummary||r.labResults||r.pulpLog).map(r=>{const p=r.pmSummary||{},l=r.labResults||{};return `<tr><td><strong>${esc(r.date)} ${esc(r.shift)}</strong><br><span style="font-size:11px;color:#64748b">${esc(r.grade)}</span></td><td class="cc">${esc(p.speed||"—")}</td><td>${esc(p.calender||"—")}<br><span style="font-size:11px;color:#64748b">${esc(p.coat||"")}</span></td><td class="cc">${esc(p.moisture||l.moisture||"—")}<br>厚:${esc(p.thickness||"—")}</td><td class="cc">${esc(l.foldCD||"—")}/${esc(l.foldMD||"—")}</td><td class="cc"><strong>${esc(l.bond||"—")}</strong></td><td>正:${esc(l.pickTop||"—")}<br>反:${esc(l.pickBot||"—")}</td></tr>`;}).join("");
       ws.innerHTML=`<div class="shb no-print"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><strong style="color:var(--pr)">🏭 实际生产台账（已自动按最新日期班次排序）</strong><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn pr" onclick="openProd(null)">+ 新增班次</button>${recs.length>1?`<button class="btn te" onclick="openMergeProd()">🔗 合并制浆+纸机</button>`:""}<button class="btn" onclick="swV('process')">← 返回工艺</button><button class="btn pm" onclick="swV('analysis')">纸病预测</button></div></div><div class="shp">${pills}</div></div><div class="page"><header class="dh prh"><div><h1>${esc(s.title)} · 多班次横向对比（最新在上）</h1></div><div class="dhm">对比：<strong>${recs.length} 班</strong></div></header><div class="tw wide"><table class="prt"><thead><tr><th>日期/班组</th><th>网速</th><th>压光/涂布</th><th>水分/厚度</th><th>耐折</th><th>结合</th><th>表强</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
@@ -501,7 +501,7 @@ function rWs(){
     const pH=p?`<div class="st prt"><span>一、纸机运行记录</span><span class="bpr">${esc(p.speed||"")}</span></div><div class="kg"><div class="kb"><div class="kl">网速/卷曲</div><div class="kv">${esc(p.speed||"—")}</div></div><div class="kb"><div class="kl">涂布/浓度</div><div class="kv">${esc(p.coat||"—")}</div></div><div class="kb"><div class="kl">水分(原/成)</div><div class="kv">${esc(p.moisture||"—")}</div></div><div class="kb"><div class="kl">厚度(原/成)</div><div class="kv">${esc(p.thickness||"—")}</div></div></div><div class="tw"><table class="prt"><tbody><tr><td class="cc" style="width:16%"><strong>压光</strong></td><td style="width:34%;${wrap}">${esc(p.calender||"—")}</td><td class="cc" style="width:16%"><strong>定量</strong></td><td style="width:34%;${wrap}">${esc(p.basisWt||"—")}</td></tr><tr><td class="cc"><strong>压榨线压</strong></td><td colspan="3" style="${wrap}">${esc(p.press||"—")}</td></tr><tr><td class="cc"><strong>施胶棒</strong></td><td style="${wrap}">${esc(p.rod||"—")}</td><td class="cc"><strong>各浆浓度</strong></td><td style="${wrap}">${esc(p.plyConc||"—")}</td></tr><tr><td class="cc"><strong>助剂稀释</strong></td><td colspan="3" style="${wrap}">${esc(p.additives||"—")}</td></tr><tr><td class="cc"><strong>烘缸温压</strong></td><td colspan="3" style="${wrap}">${esc(p.dryers||"—")}</td></tr>${p.note?`<tr><td class="cc"><strong>备注</strong></td><td colspan="3" style="${wrap}">${esc(p.note)}</td></tr>`:""}</tbody></table></div>${(r.pmLayers||[]).length?`<div class="tw wide"><table class="prt"><thead><tr><th>层</th><th>配比</th><th>绝干</th><th>定量/流</th><th>浆网/头</th><th>电/频</th><th>pH</th><th>铝</th><th>PID</th><th>松香</th><th>刀口</th><th>消泡</th></tr></thead><tbody>${r.pmLayers.map(x=>`<tr><td class="cc" data-l="层"><strong>${esc(x.layer)}</strong></td><td data-l="配比">${esc(x.ratio)}</td><td class="mn" data-l="绝干">${esc(x.dry)}</td><td class="mn" data-l="定量/流">${esc(x.wtFlow)}</td><td class="mn" data-l="浆网/头">${esc(x.jwHead)}</td><td class="mn" data-l="电/频">${esc(x.currFreq)}</td><td class="cc" data-l="pH">${esc(x.ph)}</td><td class="cc" data-l="铝">${esc(x.alum)}</td><td class="mn" data-l="PID">${esc(x.pid)}</td><td class="cc" data-l="松香">${esc(x.rosin)}</td><td class="mn" data-l="刀口">${esc(x.blade)}</td><td class="cc" data-l="消泡">${esc(x.defoam)}</td></tr>`).join("")}</tbody></table></div>`:""}`:"";
     const gH=g?`<div class="st prt"><span>二、制浆记录</span></div><div class="tw wide"><table class="prt rf"><thead><tr><th>浆线</th><th>原料与切换</th><th>功率</th><th>能耗</th><th>流量</th><th>游离度</th></tr></thead><tbody>${(g.refining||[]).map(rf=>`<tr><td class="cc" data-l="浆线"><strong>${esc(rf.line)}</strong></td><td data-l="原料与切换">${esc(rf.pulp)}</td><td class="mn" data-l="功率">${esc(rf.power)}</td><td class="mn" data-l="能耗">${esc(rf.energy)}</td><td class="mn" data-l="流量">${esc(rf.flow)}</td><td class="mn" data-l="游离度">${esc(rf.csfStd)}</td></tr>`).join("")}</tbody></table></div>${(g.ratioTimeline||[]).length?`<div class="nb prb"><h3>配比调整时间轴</h3><ul>${g.ratioTimeline.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}`:"";
     const lH=l?`<div class="st prt"><span>三、物性实测与结论</span></div><div class="tw"><table class="prt"><tbody><tr><td class="cc" style="width:16%"><strong>耐折</strong></td><td style="width:34%;${wrap}"><strong>${esc(l.foldCD||"—")}｜${esc(l.foldMD||"—")}</strong></td><td class="cc" style="width:16%"><strong>结合力</strong></td><td style="width:34%;${wrap}"><strong>${esc(l.bond||"—")}</strong></td></tr><tr><td class="cc"><strong>挺度</strong></td><td style="${wrap}">${esc(l.stiffCD||"—")}｜${esc(l.stiffMD||"—")}</td><td class="cc"><strong>水/压</strong></td><td style="${wrap}">${esc(l.moisture||"—")}｜${esc(l.pressure||"—")}</td></tr><tr><td class="cc"><strong>表强</strong></td><td colspan="3" style="${wrap}">正:<strong>${esc(l.pickTop||"—")}</strong> ｜ 反:<strong>${esc(l.pickBot||"—")}</strong></td></tr><tr><td class="cc"><strong>色相</strong></td><td colspan="3" style="${wrap}">${esc(l.color||"—")}</td></tr></tbody></table></div>${l.shiftInsight?`<div class="ac field" style="margin-top:8px"><h4>本班分析结论</h4><ul>${cleanList(String(l.shiftInsight).split(/\n|[；;]/)).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}`:"";
-    ws.innerHTML=`<div class="shb no-print"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><strong style="color:var(--pr)">🏭 实际生产台账（最新排最前）</strong><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn pr" onclick="openProd(null)">+ 新增</button>${recs.length>1?`<button class="btn te" onclick="openMergeProd()">🔗 合并制浆+纸机</button>`:""}<button class="btn" onclick="openProd(${shIdx})">编辑</button><button class="btn d" onclick="delProd(${shIdx})">删除</button><button class="btn" onclick="swV('process')">← 工艺</button><button class="btn pm" onclick="swV('analysis')">预测</button></div></div><div class="shp">${pills}</div></div><div class="page"><header class="dh prh"><div><h1>${esc(r.date)} ${esc(r.shift)} · 生产台账</h1><div class="dhs">${esc(r.grade)}</div></div><div class="dhm">关联：<strong>${esc(s.title)}</strong></div></header><div class="mb ${mr.ok?'ok':'w'}">${esc(mr.msg)}</div>${pH}${extraSectionsHtml(r.extraSections,"prt")}${aiCraftHtml(s)}${gH}${lH}</div>`;
+    ws.innerHTML=`<div class="shb no-print"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><strong style="color:var(--pr)">🏭 实际生产台账（最新排最前）</strong><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn pr" onclick="openProd(null)">+ 新增</button>${recs.length>1?`<button class="btn te" onclick="openMergeProd()">🔗 合并制浆+纸机</button>`:""}<button class="btn" onclick="openProd(${shIdx})">编辑</button><button class="btn" onclick="openMoveProd(${shIdx})">🔀 移动</button><button class="btn d" onclick="delProd(${shIdx})">删除</button><button class="btn" onclick="swV('process')">← 工艺</button><button class="btn pm" onclick="swV('analysis')">预测</button></div></div><div class="shp">${pills}</div></div><div class="page"><header class="dh prh"><div><h1>${esc(r.date)} ${esc(r.shift)} · 生产台账</h1><div class="dhs">${esc(r.grade)}</div></div><div class="dhm">关联：<strong>${esc(s.title)}</strong></div></header><div class="mb ${mr.ok?'ok':'w'}">${esc(mr.msg)}</div>${pH}${extraSectionsHtml(r.extraSections,"prt")}${aiCraftHtml(s)}${gH}${lH}</div>`;
     return;
   }
 
@@ -626,6 +626,78 @@ async function clrPm(){const s=all.find(x=>x.id===actId);if(!s||!confirm("移除
 function openProd(i){edPIdx=typeof i==="number"?i:null;const s=all.find(x=>x.id===actId);if(!s)return alert("选工艺单");const r=edPIdx!==null?s.productionRecords[edPIdx]:null;$("prT").textContent=r?`编辑:${r.date} ${r.shift}`:"+ 新增生产班次";$("npD").value=r?r.date:todayStr();$("npS").value=r?r.shift:"";$("npG").value=r?r.grade:"";$("npSp").value=r?.pmSummary?.speed||"";$("npBw").value=r?.pmSummary?.basisWt||"";$("npTh").value=r?.pmSummary?.thickness||"";$("npMo").value=r?.pmSummary?.moisture||"";$("npCo").value=r?.pmSummary?.coat||"";$("npCa").value=r?.pmSummary?.calender||"";$("npPs").value=r?.pmSummary?.press||"";$("npAd").value=r?.pmSummary?.additives||"";$("npDr").value=r?.pmSummary?.dryers||"";$("npFd").value=r?.labResults?`${r.labResults.foldCD||""}/${r.labResults.foldMD||""}`:"";$("npBd").value=r?.labResults?.bond||"";$("npSf").value=r?.labResults?`${r.labResults.stiffCD||""}/${r.labResults.stiffMD||""}`:"";$("npPk").value=r?.labResults?`正:${r.labResults.pickTop||""} 反:${r.labResults.pickBot||""}`:"";$("npNt").value=r?.labResults?.shiftInsight||r?.pmSummary?.note||"";pvPr();$("prM").classList.remove("hidden");}
 async function svPr(){const s=all.find(x=>x.id===actId);if(!s)return;const d=$("npD").value.trim(),sh=$("npS").value.trim(),g=$("npG").value.trim();if(!d||!sh)return alert("填日期班组");const ck=chkMatch(s,d,g);if(!ck.ok&&!confirm(`${ck.msg}\n\n仍保存？`))return;const old=edPIdx!==null?s.productionRecords[edPIdx]:null,[fc="—",fm="—"]=$("npFd").value.split("/").map(x=>x.trim()),[sc="—",sm="—"]=$("npSf").value.split("/").map(x=>x.trim());const rec={id:old?.id||("rec-"+Date.now()+"-"+Math.random().toString(36).slice(2,6)),label:`${d.slice(5)} ${sh} (${g.slice(0,10)||"记录"})`,date:d,shift:sh,grade:g||s.specs,pmSummary:{speed:$("npSp").value.trim(),coat:$("npCo").value.trim(),calender:$("npCa").value.trim(),press:$("npPs").value.trim(),rod:old?.pmSummary?.rod||"—",plyConc:old?.pmSummary?.plyConc||"—",moisture:$("npMo").value.trim(),basisWt:$("npBw").value.trim(),thickness:$("npTh").value.trim(),dryers:$("npDr").value.trim(),additives:$("npAd").value.trim(),note:old?.pmSummary?.note||""},pmLayers:old?.pmLayers||[],pulpLog:old?.pulpLog||null,labResults:{pressure:old?.labResults?.pressure||"—",moisture:$("npMo").value.trim(),foldCD:fc,foldMD:fm,bond:$("npBd").value.trim(),stiffCD:sc,stiffMD:sm,pickTop:$("npPk").value.trim(),pickBot:old?.labResults?.pickBot||"—",color:old?.labResults?.color||"—",shiftInsight:$("npNt").value.trim()},updatedAt:Date.now()};s.productionRecords=s.productionRecords||[];if(edPIdx!==null)s.productionRecords[edPIdx]=rec;else s.productionRecords.unshift(rec);sortSheetData(s);const newIdx=s.productionRecords.findIndex(x=>x.id===rec.id);s.updatedAt=Date.now();await dbPut(s);cls("prM");rSb();swV("production",newIdx>=0?newIdx:0);autoP();toast("✅ 班次记录已保存并自动排好序");}
 async function delProd(i){const s=all.find(x=>x.id===actId);if(!s)return;const r=s.productionRecords[i];if(!r||!confirm(`删除 ${r.date} ${r.shift}？`))return;s.productionRecords.splice(i,1);s.updatedAt=Date.now();await dbPut(s);shIdx=0;rSb();rWs();autoP();}
+
+/* ============ 生产记录长按菜单：移动到其他工艺单 / 修改 / 复制 / 删除 ============ */
+let prodMenuIdx=null, prodMoveCopy=false;
+function ensureProdMenu(){
+  let m=$("prodMenuM"); if(m) return m;
+  m=document.createElement("div"); m.id="prodMenuM"; m.className="mbk hidden";
+  m.innerHTML=`<div class="md" style="max-width:460px"><div class="mdh" style="background:var(--pr)"><h3 id="prodMenuT">生产记录</h3><button class="mdc" onclick="cls('prodMenuM')">✕</button></div><div class="mdb" id="prodMenuB"></div></div>`;
+  document.body.appendChild(m); return m;
+}
+function openProdMenu(i){
+  const s=all.find(x=>x.id===actId); if(!s) return;
+  const r=(s.productionRecords||[])[i]; if(!r) return;
+  prodMenuIdx=i; ensureProdMenu();
+  $("prodMenuT").textContent=`🏭 ${r.date} ${r.shift} · ${r.grade||""}`;
+  $("prodMenuB").innerHTML=`<div style="font-size:12.5px;color:#64748b;margin-bottom:8px">当前在：<strong>${esc(s.title)}</strong></div>
+  <div style="display:flex;flex-direction:column;gap:7px">
+    <button class="btn pr" style="padding:11px" onclick="openMoveProd(${i},false)">🔀 移动到其他工艺单</button>
+    <button class="btn" style="padding:11px" onclick="cls('prodMenuM');openProd(${i})">✏️ 修改这条记录</button>
+    <button class="btn" style="padding:11px" onclick="openMoveProd(${i},true)">📋 复制一份到其他工艺单</button>
+    <button class="btn d" style="padding:11px" onclick="cls('prodMenuM');delProd(${i})">🗑 删除这条记录</button>
+  </div>`;
+  $("prodMenuM").classList.remove("hidden");
+}
+function openMoveProd(i,copy){
+  const s=all.find(x=>x.id===actId); if(!s) return;
+  const r=(s.productionRecords||[])[i]; if(!r) return;
+  prodMenuIdx=i; prodMoveCopy=!!copy; ensureProdMenu();
+  const others=all.filter(x=>x.id!==s.id);
+  $("prodMenuT").textContent=(copy?"📋 复制到":"🔀 移动到")+"其他工艺单";
+  $("prodMenuB").innerHTML=`<div style="font-size:12.5px;color:#64748b;margin-bottom:8px">${esc(r.date)} ${esc(r.shift)} · ${esc(r.grade||"")}（现属：${esc(s.title)}）<br>点下面要${copy?"复制":"移动"}到的工艺单：</div>`+
+    (others.length?`<div style="display:flex;flex-direction:column;gap:7px;max-height:52vh;overflow:auto">`+others.map(x=>`<button class="btn" style="padding:10px;text-align:left" onclick="doMoveProd('${esc(x.id)}')"><strong>${esc(x.title)}</strong><br><span style="font-size:11.5px;color:#64748b">${esc(x.category||"未分类")} · ${esc(x.date||"")} · ${esc(x.specs||"")} · 已有 ${(x.productionRecords||[]).length} 班</span></button>`).join("")+`</div>`
+    :`<div style="padding:14px;text-align:center;color:#64748b">没有其他工艺单可${copy?"复制":"移动"}。</div>`)+
+    `<button class="btn" style="width:100%;margin-top:8px;padding:10px" onclick="cls('prodMenuM')">取消</button>`;
+  $("prodMenuM").classList.remove("hidden");
+}
+async function doMoveProd(targetId){
+  const s=all.find(x=>x.id===actId), t=all.find(x=>x.id===targetId);
+  if(!s||!t||prodMenuIdx===null) return;
+  const r=(s.productionRecords||[])[prodMenuIdx]; if(!r) return;
+  const dup=(t.productionRecords||[]).some(x=>x.date===r.date&&x.shift===r.shift&&String(x.grade||"")===String(r.grade||""));
+  if(dup&&!confirm(`「${t.title}」里已经有一条 ${r.date} ${r.shift} 的记录，仍要${prodMoveCopy?"复制":"移动"}过去吗？`)) return;
+  const rec=JSON.parse(JSON.stringify(r));
+  rec.updatedAt=Date.now();
+  if(prodMoveCopy) rec.id="rec-"+Date.now()+"-"+Math.random().toString(36).slice(2,6);
+  t.productionRecords=t.productionRecords||[];
+  t.productionRecords.unshift(rec); sortSheetData(t); t.updatedAt=Date.now();
+  await dbPut(t);
+  if(!prodMoveCopy){ s.productionRecords.splice(prodMenuIdx,1); s.updatedAt=Date.now(); await dbPut(s); }
+  cls("prodMenuM"); actId=t.id; rSb();
+  const idx=t.productionRecords.findIndex(x=>x.id===rec.id);
+  swV("production",idx>=0?idx:0); autoP();
+  toast(prodMoveCopy?`✅ 已复制到「${t.title}」`:`✅ 已移动到「${t.title}」`);
+}
+/* 长按生产记录标签弹出菜单（短按仍是切换记录） */
+(function bindProdLongPress(){
+  let timer=null, fired=false, sx=0, sy=0;
+  document.addEventListener("pointerdown",e=>{
+    const b=e.target.closest&&e.target.closest("[data-prod-idx]"); if(!b) return;
+    fired=false; sx=e.clientX; sy=e.clientY;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{ fired=true; if(navigator.vibrate) navigator.vibrate(30); openProdMenu(Number(b.dataset.prodIdx)); },550);
+  },true);
+  ["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(timer),true));
+  document.addEventListener("pointermove",e=>{ if(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10) clearTimeout(timer); },true);
+  document.addEventListener("click",e=>{
+    if(fired&&e.target.closest&&e.target.closest("[data-prod-idx]")){ e.preventDefault(); e.stopPropagation(); fired=false; }
+  },true);
+  document.addEventListener("contextmenu",e=>{
+    const b=e.target.closest&&e.target.closest("[data-prod-idx]"); if(!b) return;
+    e.preventDefault(); openProdMenu(Number(b.dataset.prodIdx));
+  },true);
+})();
 async function delCur(){const s=all.find(x=>x.id===actId);if(!s||!confirm(`删除《${s.title}》？`))return;await dbDel(s.id);all=sortSheets(await dbAll());actId=all[0]?.id||null;rSb();rWs();autoP();}
 
 function openMergeProd(){
