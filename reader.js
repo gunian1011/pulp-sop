@@ -1,5 +1,5 @@
 // --- START OF FILE reader.js ---
-/* reader.js - V17.12 经典精读核心逻辑（省流80% Token / 离线听书 / 章内搜词 / 注释弹窗 / 记忆本互通 / 统一AI调度） */
+/* reader.js - V17.13 经典精读核心逻辑（省流80% Token / 离线听书 / 章内搜词 / 注释弹窗 / 记忆本互通 / 统一AI调度） */
 const $=id=>document.getElementById(id);
 const esc=s=>s==null?"":String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 function toast(m){const t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add("hidden"),2600);}
@@ -9,7 +9,8 @@ const LS_CFG="sop_reader_cfg_v1", LS_PROG="sop_reader_progress_v1", LS_BM="sop_r
 const BOOKS={
   zizhitongjian:{id:"zizhitongjian",title:"资治通鉴（文白对照）",short:"资治通鉴",repo:"zizhitongjian",upOwner:"JY0284",branch:"main",upBranch:"main",type:"summary",dir:"chapters",localBase:"./books/zizhitongjian/"},
   daodejing:{id:"daodejing",title:"道德经（译注全本）",short:"道德经",repo:"laozi",upOwner:"tt24h",branch:"main",upBranch:"main",type:"single_ddj",file:"index.md",fallbackFile:"纯原文.md",localBase:"./books/daodejing/"},
-  maoxuan:{id:"maoxuan",title:"毛泽东选集（1-5卷）",short:"毛泽东选集",repo:"MaoZeDongAnthology",upOwner:"weiyinfu",branch:"master",upBranch:"master",type:"maoxuan",dir:"src",localBase:"./books/maoxuan/"}
+  maoxuan:{id:"maoxuan",title:"毛泽东选集（1-5卷）",short:"毛泽东选集",repo:"MaoZeDongAnthology",upOwner:"weiyinfu",branch:"master",upBranch:"master",type:"maoxuan",dir:"src",localBase:"./books/maoxuan/"},
+  maoxuan7:{id:"maoxuan7",title:"毛泽东选集（静火版1-7卷）",short:"毛选七卷",repo:"Selected-Works-of-Mao-Zedong-JingHuo-version",upOwner:"lindaye6",branch:"main",upBranch:"main",type:"maoxuan7",localBase:"./books/maoxuan7/"}
 };
 const BOOK_SITES={
   zizhitongjian:[
@@ -26,6 +27,9 @@ const BOOK_SITES={
     {name:"🧠 方法论+102职场生活案例",ownPath:"mao-knowledge/",localFile:"./mao_method.html",url:"https://btcgallon.github.io/mao-knowledge/",tip:"51张方法论卡+102职场生活案例"},
     {name:"🖼️ 图文图解+语音版",ownPath:"MaoXuan-Annotated/",url:"https://king-jingxiang.github.io/MaoXuan-Annotated/",tip:"每篇配知识图解大图+语音朗读"},
     {name:"📖 mdBook 原版电子书",ownPath:"MaoZeDongAnthology/",url:"https://weiyinfu.github.io/MaoZeDongAnthology/",tip:"mdBook 原版电子书样式"}
+  ],
+  maoxuan7:[
+    {name:"📚 静火版七卷原仓库",ownPath:"",url:"https://github.com/lindaye6/Selected-Works-of-Mao-Zedong-JingHuo-version",tip:"毛泽东选集静火版1-7卷数据源（GitHub）"}
   ]
 };
 let cfg=loadCfg(), curBookId=cfg.lastBook||"zizhitongjian", curChapters=[], curChapIdx=0, curChapText="";
@@ -250,6 +254,26 @@ async function fetchDirViaGitHubApi(book,dir){
   return [];
 }
 
+async function fetchTreeViaGitHubApi(book){
+  const owners=[], co=(cfg.owner||"").trim(); if(co&&co!==book.upOwner)owners.push(co); owners.push(book.upOwner);
+  const branches=[book.upBranch,book.upBranch==="main"?"master":"main"];
+  for(const o of owners)for(const b of branches){
+    try{
+      const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),12000);
+      const r=await fetch(`https://api.github.com/repos/${o}/${book.repo}/git/trees/${b}?recursive=1`,{signal:ctl.signal}); clearTimeout(tm);
+      if(!r.ok)continue;
+      const d=await r.json();
+      if(!d||!Array.isArray(d.tree))continue;
+      const files=d.tree.filter(x=>x&&x.type==="blob"&&/\.md$/i.test(x.path)&&!/^(README|目录|SUMMARY)\.md$/i.test(x.path.split("/").pop()))
+        .sort((a,b2)=>a.path.localeCompare(b2.path,"zh-CN",{numeric:true}));
+      if(files.length)return files.map(x=>{
+        const seg=x.path.split("/"), vol=seg[0].replace(/^\d+[-_]/,""), name=seg[seg.length-1].replace(/\.md$/i,"").replace(/^\d+[-_]/,"");
+        return {id:x.path,title:name,sub:vol,path:x.path};
+      });
+    }catch(e){}
+  }
+  return [];
+}
 function parseZztjSummary(md){const out=[],re=/\[([^\]]+)\]\(([^\n<>]*?\.md)\)/g;let m;while((m=re.exec(md))!==null){const title=m[1].trim(),path=m[2].replace(/^\.\//,"").trim();if(path.includes("chapters/")||/第.*卷/.test(title))out.push({id:path,title,path});}return out;}
 function parseMaoToc(md){const out=[];let vol="";md.split(/\r?\n/).forEach(line=>{const vh=line.match(/^#{1,3}\s+(.+)/);if(vh&&!/目录/.test(vh[1])){vol=vh[1].replace(/[#*]/g,"").trim();return;}const m=line.match(/\[([^\]]+)\]\(([^\n<>]*?\.md)\)/);if(m){let path=m[2].replace(/^\.\//,"").trim();if(!path.startsWith("src/"))path="src/"+path;if(!/(?:目录|SUMMARY)\.md$/i.test(path))out.push({id:path,title:m[1].trim(),sub:vol,path});}});return out;}
 function splitDaoDeJing(md){
@@ -264,8 +288,8 @@ function splitDaoDeJing(md){
 
 async function switchBook(bookId,targetChapIdx,targetScrollPct){
   stopTTS(); curBookId=bookId; cfg.lastBook=bookId; saveCfg();
-  $("tab_zz").classList.toggle("on",bookId==="zizhitongjian"); $("tab_dd").classList.toggle("on",bookId==="daodejing"); $("tab_mx").classList.toggle("on",bookId==="maoxuan");
-  $("styleSubGrp").style.display=(bookId==="maoxuan")?"none":"inline-flex";
+  $("tab_zz").classList.toggle("on",bookId==="zizhitongjian"); $("tab_dd").classList.toggle("on",bookId==="daodejing"); $("tab_mx").classList.toggle("on",bookId==="maoxuan"); const t7=$("tab_mx7"); if(t7)t7.classList.toggle("on",bookId==="maoxuan7");
+  $("styleSubGrp").style.display=(bookId==="maoxuan"||bookId==="maoxuan7")?"none":"inline-flex";
   const book=BOOKS[bookId]; $("curBookTitle").textContent=book.title;
   $("tocList").innerHTML=`<div style="padding:16px;font-size:12.5px;color:var(--mu)">⏳ 正在加载《${esc(book.short)}》目录...</div>`;
   try{
@@ -278,6 +302,11 @@ async function switchBook(bookId,targetChapIdx,targetScrollPct){
       for(const tf of ["src/SUMMARY.md","README.md","src/目录.md"]){try{const p=parseMaoToc((await fetchTextSmart(book,tf,`toc_v3_${book.id}_${tf}`)).text);if(p.length>=10){curChapters=p;break;}}catch(e){}}
       if(!curChapters.length){const ca=await cacheGet(`toc_api_v2_${book.id}`);if(ca&&ca.val&&ca.val.length)curChapters=ca.val;else{curChapters=await fetchDirViaGitHubApi(book,book.dir||"src");if(curChapters.length)await cachePut(`toc_api_v2_${book.id}`,curChapters);}}
       if(!curChapters.length)throw new Error("未解析到《毛选》目录");
+    }else if(book.type==="maoxuan7"){
+      const ca=await cacheGet(`toc_tree_v1_${book.id}`);
+      if(ca&&ca.val&&ca.val.length)curChapters=ca.val;
+      else{curChapters=await fetchTreeViaGitHubApi(book);if(curChapters.length)await cachePut(`toc_tree_v1_${book.id}`,curChapters);}
+      if(!curChapters.length)throw new Error("未解析到《毛选七卷》目录");
     }else{
       let res; try{res=await fetchTextSmart(book,book.file,`book_v2_${book.id}`);}catch(e){res=await fetchTextSmart(book,book.fallbackFile,`book_v2_${book.id}_raw`);}
       curChapters=splitDaoDeJing(res.text);
@@ -302,6 +331,7 @@ function tocGroupOf(c,i){
   const t=(c&&c.title||"").trim();
   const m=t.match(/^(第[一二三四五六七八九十百零〇0-9]+卷)/);
   if(m)return m[1]+(t.length>m[1].length?" …":"");
+  if(curBookId==="maoxuan7"&&c&&c.sub)return c.sub;
   if(curBookId==="maoxuan"){const m2=t.match(/^(第[一二三四五六七八九十]+(?:卷|编|部分|章))/);if(m2)return m2[1];}
   if(curBookId==="daodejing")return "第 "+(Math.floor(i/20)+1)+" 卷（第"+(i+1)+"-"+Math.min(curChapters.length,(Math.floor(i/20)+1)*20)+"章）";
   return "全部章节";
@@ -781,7 +811,7 @@ function chgFs(d){cfg.fs=Math.max(14,Math.min(24,(cfg.fs||17)+d));saveCfg();appl
 function cycleTheme(){const arr=["warm","day","night"];cfg.theme=arr[(arr.indexOf(cfg.theme)+1)%arr.length];saveCfg();applyPrefs();}
 function togToc(f){const el=$("tocDrawer"),mk=$("mask"),on=typeof f==="boolean"?f:!el.classList.contains("open");el.classList.toggle("open",on);mk.classList.toggle("on",on);syncScrollLock();syncBackGuard();}
 
-function rdVersionText(){return (window.APP_VERSION?"V"+window.APP_VERSION:"V17.12");}
+function rdVersionText(){return (window.APP_VERSION?"V"+window.APP_VERSION:"V17.13");}
 function rdBuildSettings(){
   let p=document.getElementById("rdSetPanel");
   if(p)return p;
@@ -980,9 +1010,9 @@ async function rdExportAll(){
     aiCfg:(()=>{try{return JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");}catch(e){return {};}})(),
     aiCfgEnc:localStorage.getItem("sop_gai_cfg_enc")||"",
     readerProgress:getProg(), readerBookmarks:getBms(), readerCfg:cfg,
-    author:"经典精读", exportAt:new Date().toISOString(), version:window.APP_VERSION||"17.12"
+    author:"经典精读", exportAt:new Date().toISOString(), version:window.APP_VERSION||"17.13"
   });
-  const d=new Date(),fn=`经典精读全量备份_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}_V${window.APP_VERSION||"17.12"}.json`;
+  const d=new Date(),fn=`经典精读全量备份_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}_V${window.APP_VERSION||"17.13"}.json`;
   const blob=new Blob([JSON.stringify(bundle,null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);

@@ -1,5 +1,5 @@
 // --- START OF FILE think.js ---
-/* think.js - V17.12 判断力训练（基础课 / 案例拆解 / 临场判断 / 逻辑链 / 表达训练 / 事件复盘 / 话术库）
+/* think.js - V17.13 判断力训练（基础课 / 案例拆解 / 临场判断 / 逻辑链 / 表达训练 / 事件复盘 / 话术库）
    独立页面逻辑，记录只存 localStorage，不进云同步。
    AI 点评复用 ai_router.js 的 AIRouter.call（role=ledger，与台账顾问共用配置），失败不影响本地参考。 */
 "use strict";
@@ -1229,6 +1229,9 @@ function renderLearn(){
  if(S.learnView==="case")return renderCase();
  if(S.learnView==="sos")return renderSos();
  if(S.learnView==="reviewdue")return renderReviewDue();
+ if(S.learnView==="models")return renderModels();
+ if(S.learnView==="model")return renderModel();
+ if(S.learnView==="coach")return renderCoach();
  var ld=LESSONS.filter(function(x){return progDone(K_LESSON,x.id);}).length;
  var cd=CASES.filter(function(x){return progDone(K_CASE,x.id);}).length;
  var nl=nextUndone(LESSONS,K_LESSON),nc=nextUndone(CASES,K_CASE);
@@ -1349,16 +1352,31 @@ function redoMistake(type,refId){
  toast("这道题找不到了");
 }
 
-/* ---------- 复习队列（1/3/7/14/30 天） ---------- */
+/* ---------- 复习队列（FSRS 思路：按记忆强度调度） ---------- */
 var REVIEW_INTERVALS=[1,3,7,14,30];
 function addDaysStr(base,days){
  var p=String(base||todayStr()).split("-"),d=new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));
  d.setDate(d.getDate()+days);return todayStr(d);
 }
 function schedGet(){var v=lsGet(K_SCHED,{});return (v&&typeof v==="object"&&!Array.isArray(v))?v:{};}
+function schedMigrate(it){
+ if(!it||typeof it!=="object")return it;
+ if(it.interval==null)it.interval=REVIEW_INTERVALS[Math.min(it.stage||0,REVIEW_INTERVALS.length-1)]||1;
+ if(it.ease==null)it.ease=2.5;
+ if(!it.due)it.due=it.next||todayStr();
+ if(!it.next)it.next=it.due;
+ return it;
+}
+function nextInterval(it,grade){
+ var iv=Math.max(1,Number(it&&it.interval)||1),ease=Math.min(2.8,Math.max(1.3,Number(it&&it.ease)||2.5));
+ if(grade===0)return 1;
+ if(grade===1)return Math.max(1,Math.round(iv*1.2));
+ if(grade===2)return Math.max(2,Math.round(iv*ease));
+ return Math.max(3,Math.round(iv*ease*1.6));
+}
 function schedReview(type,id){
  var s=schedGet(),k=type+":"+id;
- if(!s[k]){s[k]={type:type,id:id,stage:0,next:addDaysStr(todayStr(),REVIEW_INTERVALS[0]),updatedAt:Date.now()};lsSet(K_SCHED,s);}
+ if(!s[k]){var due=addDaysStr(todayStr(),1);s[k]={type:type,id:id,stage:0,interval:1,ease:2.5,due:due,next:due,updatedAt:Date.now()};lsSet(K_SCHED,s);}
 }
 function ensureSched(){
  var s=schedGet(),changed=false;
@@ -1366,32 +1384,48 @@ function ensureSched(){
    var prog=progGet(g[2]);
    g[1].forEach(function(x){
      var k=g[0]+":"+x.id;
-     if(prog[x.id]&&!s[k]){s[k]={type:g[0],id:x.id,stage:0,next:addDaysStr(prog[x.id],REVIEW_INTERVALS[0]),updatedAt:Date.now()};changed=true;}
+     if(prog[x.id]&&!s[k]){var due=addDaysStr(prog[x.id],1);s[k]={type:g[0],id:x.id,stage:0,interval:1,ease:2.5,due:due,next:due,updatedAt:Date.now()};changed=true;}
    });
  });
  if(changed)lsSet(K_SCHED,s);
 }
 function dueReviews(){
  ensureSched();
- var s=schedGet(),today=todayStr();
- return Object.keys(s).map(function(k){return s[k];})
-  .filter(function(x){return x&&x.next&&x.next<=today;})
-  .sort(function(a,b){return String(a.next)<String(b.next)?-1:1;});
+ var s=schedGet(),today=todayStr(),changed=false;
+ var list=Object.keys(s).map(function(k){var it=s[k];if(it&&(it.interval==null||it.ease==null||!it.due)){schedMigrate(it);changed=true;}return it;});
+ if(changed)lsSet(K_SCHED,s);
+ return list.filter(function(x){return x&&(x.due||x.next)&&(x.due||x.next)<=today;})
+  .sort(function(a,b){return String(a.due||a.next)<String(b.due||b.next)?-1:1;});
 }
-function finishReviewItem(type,id){
+function finishReviewItem(type,id,grade){
  var s=schedGet(),k=type+":"+id,it=s[k];if(!it)return;
+ schedMigrate(it);
+ if(grade==null)grade=2;
+ it.interval=Math.min(180,nextInterval(it,grade));
+ if(grade===0)it.ease=Math.max(1.3,(it.ease||2.5)-0.2);
+ else if(grade===1)it.ease=Math.max(1.3,(it.ease||2.5)-0.05);
+ else if(grade===3)it.ease=Math.min(2.8,(it.ease||2.5)+0.1);
  it.stage=Math.min((it.stage||0)+1,REVIEW_INTERVALS.length-1);
- it.next=addDaysStr(todayStr(),REVIEW_INTERVALS[it.stage]);
- it.updatedAt=Date.now();s[k]=it;lsSet(K_SCHED,s);
- toast("复习完成，下次 "+it.next+" 再见");
+ it.due=addDaysStr(todayStr(),it.interval);it.next=it.due;
+ it.lastGrade=grade;it.updatedAt=Date.now();s[k]=it;lsSet(K_SCHED,s);
+ toast("复习完成，"+it.interval+" 天后（"+it.due+"）再见");
  renderLearn();
+}
+function gradeBtnsHtml(type,id,it){
+ schedMigrate(it);
+ var labels=["😵 忘了","🤔 模糊","🙂 记得","😎 很熟"];
+ var h='<p class="mut" style="margin-top:8px">自评一下记住了多少，下次复习按记忆强度排：</p><div class="row">';
+ labels.forEach(function(lb,g){
+   h+='<button class="btn'+(g===2?" te":"")+'" onclick="finishReviewItem(\''+type+'\',\''+esc(id)+'\','+g+')">'+lb+'<br><span class="mut">'+nextInterval(it,g)+'天后</span></button>';
+ });
+ return h+'</div>';
 }
 function dueMistakeHtml(){
  var due=dueReviews(),mis=openMistakes();
  var h="";
  if(due.length||mis.length){
    h+='<div class="card"><h2>🔁 待复习与错题</h2>';
-   if(due.length)h+='<div class="task"><span class="task-ic">🔁</span><div class="task-tx"><b>待复习 '+due.length+' 条</b><br><span class="mut">按 1/3/7 天节奏回看记住句，做一道小测</span></div><button class="btn te" onclick="S.learnView=\'reviewdue\';renderLearn();window.scrollTo(0,0)">去复习</button></div>';
+   if(due.length)h+='<div class="task"><span class="task-ic">🔁</span><div class="task-tx"><b>待复习 '+due.length+' 条</b><br><span class="mut">按记忆强度调度：忘了明天重来，记得间隔拉长</span></div><button class="btn te" onclick="S.learnView=\'reviewdue\';renderLearn();window.scrollTo(0,0)">去复习</button></div>';
    mis.slice(0,8).forEach(function(m){
      h+='<div class="task"><span class="task-ic">❌</span><div class="task-tx"><b>'+esc(m.title)+'</b><br><span class="mut">'+esc(m.date||"")+' · 错过 '+(m.count||1)+' 次，重做对了自动移出</span></div><button class="btn" onclick="redoMistake(\''+esc(m.type)+'\',\''+esc(m.refId)+'\')">重做</button></div>';
    });
@@ -1403,7 +1437,7 @@ function dueMistakeHtml(){
 function renderReviewDue(){
  var el=$("tab-learn"),due=dueReviews();
  var h='<div class="card"><div class="row" style="margin-top:0"><button class="btn" onclick="backLearn()">← 学习首页</button><span class="tag">待复习 '+due.length+' 条</span></div>';
- h+='<h2 style="margin-top:12px">🔁 今日复习</h2><p class="mut">只看记住句，再做一道小测。复习完按 3/7/14/30 天往后排。</p>';
+ h+='<h2 style="margin-top:12px">🔁 今日复习</h2><p class="mut">只看记住句，再做一道小测。复习完自评忘了/模糊/记得/很熟，下次间隔按记忆强度自动排。</p>';
  if(!due.length)h+='<p class="mut" style="margin-top:10px">今天没有到期的复习，学新课去吧。</p>';
  due.forEach(function(it){
    var key=it.type+":"+it.id;
@@ -1417,14 +1451,14 @@ function renderReviewDue(){
        h+='<button class="'+cls+'" onclick="pickReviewQuiz(\''+key+'\','+i+')">'+esc(o)+'</button>';
      });
      if(S.revPick[key]!=null)h+='<div class="fb '+(S.revPick[key]===x.quiz.ans?"ok":"no")+'">'+esc(x.quiz.why)+'</div>';
-     h+='<div class="row"><button class="btn te" onclick="finishReviewItem(\'lesson\',\''+esc(it.id)+'\')">复习完了 ✓</button></div></div>';
+     h+=gradeBtnsHtml("lesson",it.id,it)+'</div>';
    }else{
      var c=CASES.filter(function(y){return y.id===it.id;})[0];if(!c)return;
      h+='<div class="rev"><b>🧩 '+esc(c.title)+'</b><div class="scene" style="margin:8px 0">'+esc(c.quote)+'</div>';
      h+='<div class="fb ok">📌 '+esc(c.remember)+'</div>';
      if(S.revPick[key]==="show")h+='<div class="reply"><b>正确回应：</b>'+esc(c.reply)+'</div>';
      else h+='<div class="row"><button class="btn" onclick="S.revPick[\''+key+'\']=\'show\';renderLearn()">先自己想一句，再看正确回应</button></div>';
-     h+='<div class="row"><button class="btn te" onclick="finishReviewItem(\'case\',\''+esc(it.id)+'\')">复习完了 ✓</button></div></div>';
+     h+=gradeBtnsHtml("case",it.id,it)+'</div>';
    }
  });
  h+='</div>';
@@ -1435,6 +1469,188 @@ function pickReviewQuiz(key,i){
  var id=key.split(":")[1],x=LESSONS.filter(function(y){return y.id===id;})[0];
  if(x){if(i===x.quiz.ans)resolveMistake("lesson",id);else addMistake("lesson",id,"基础课小练习："+x.title);}
  renderLearn();
+}
+
+/* ---------- 🧩 思维模型库（79个，5大模块） ---------- */
+var K_MODEL="sop_think_models",K_COACH="sop_think_coach_log";
+var MODEL_GROUPS=["组织","认知","创新","战略","竞争"];
+var MODELS=[
+["组织","二八法则","少数关键因素决定大部分结果","事情太多抓不住重点时","班里八成断纸来自两个时段，先盯那两个时段而不是全天平均用力"],
+["组织","木桶原理","整体水平由最短的那块板决定","找系统瓶颈时","纸机车速提不上去，先查最弱的烘干段而不是继续加压榨"],
+["组织","瓶颈理论","先找出卡住全流程的那一环并优先解决","流程总在某处堵时","交接总卡在化验结果，就先改化验送样顺序"],
+["组织","分工与授权","把事分给合适的人并给足权限","自己忙不过来又不敢放手时","把抄表交给副操，自己只盯异常和交接"],
+["组织","激励相容","让个人得利的方向和集体目标一致","布置任务总没人上心时","把节能奖和班组奖金挂钩，省汽大家都受益"],
+["组织","责权利对等","责任、权力、利益要配平，缺一就出问题","有人只担责没权力时","让值班长担质量责，就得给他停机调整的权"],
+["组织","流程标准化","把反复做的事写成固定步骤减少波动","同类错误反复发生时","开机检查做成清单逐项打勾，漏项大减"],
+["组织","反馈闭环","做完要拿到结果并修正下一步","布置了却不知道效果时","调完浆料配比，下一班看耐折数据再决定去留"],
+["组织","冗余备份","关键环节留一份备胎防单点故障","怕一处坏了全线停时","关键泵一用一备，坏了切换不停机"],
+["组织","信息透明","让相关人看到同一份真实数据","各说各话扯皮时","班报贴在操作台，产量质量大家都看得见"],
+["组织","小步快跑","把大改动拆成小步、边做边验","改革阻力大时","先在一个班试点新工艺，成了再推广"],
+["组织","复盘机制","事后系统回顾：目标、结果、原因、改进","出事故或办完大事后","断纸后开十分钟复盘会，把原因写进台账"],
+["组织","梯队建设","提前培养能顶上的人","怕骨干一走就断档时","每个岗位配一个学徒跟班学习"],
+["组织","会议成本","开会前先算：这些人一小时值多少钱","会多事少时","能用一条消息说清的，不召集十个人开会"],
+["组织","决策分级","小事下放、大事上收，按影响定层级","事事请示效率低时","百元内备件班长自己定，大修才报车间"],
+["组织","文化惯性","习惯的力量比制度大，改习惯要改环境","新规推不动时","把检查表放在必经的门口，比喊口号管用"],
+["认知","第一性原理","剥掉类比，回到最基本的事实重新推导","被经验束缚时","不问别人水分怎么控，先算蒸发量与供汽的账"],
+["认知","逆向思维","反过来想：怎样保证失败，然后避开","正面想不通时","想怎样一定会断纸，把那几条逐一堵上"],
+["认知","确认偏误","人只爱找支持自己观点的证据","越查越觉得自己对时","怀疑浆料问题时，主动找一条反证看看"],
+["认知","幸存者偏差","只看到活下来的，忽略消失的","学成功经验时","只学没出事的班，也要看调整失败的记录"],
+["认知","锚定效应","第一个数字会绑架后面的判断","谈判报价时","对方先报高价，你的还价会被拖着走"],
+["认知","沉没成本","已花掉的收不回，别让它绑架下一步","项目越陷越深时","旧设备修了三次还坏，算总账该换就换"],
+["认知","框架效应","同一件事换个说法，感受完全不同","表达与说服时","说合格率98%比说废品率2%更容易被接受"],
+["认知","概率思维","用可能性大小代替非黑即白","做风险判断时","不说一定会坏，说三成概率、坏了损失多大"],
+["认知","贝叶斯更新","新证据来了，就修正原来的判断","情况变化时","化验结果出来后，及时改对故障原因的判断"],
+["认知","地图不等于疆域","模型和报表只是现实的简化","太信数据时","台账数字正常但现场异响，要去现场看"],
+["认知","能力圈","只在自己真正懂的范围里下重注","被新机会诱惑时","不懂的投资先小额试，懂了再加码"],
+["认知","奥卡姆剃刀","能简单解释的，别绕复杂","排查故障时","先查最常见的原因，别一上来怀疑大故障"],
+["认知","汉隆剃刀","能用疏忽解释的，别归因于恶意","与人起摩擦时","同事没回消息多半是忙，不是故意针对你"],
+["认知","邓宁克鲁格","越不懂越自信，越懂越谨慎","评估自己水平时","刚学会一点就觉得全懂，要主动找高手验"],
+["认知","焦点效应","你以为大家都在看你，其实没人注意","怕出丑不敢开口时","汇报说错一句，听众转头就忘了"],
+["认知","近因效应","最近的事在记忆里权重过大","评价长期表现时","别因昨天一次失误否定一个人整月工作"],
+["创新","组合创新","把已有元素重新组合出新东西","想不出新点子时","把识图和台账组合，就是自动录入"],
+["创新","类比迁移","把别的领域的解法搬过来","本行业无先例时","借鉴流水线节拍来排班组交接"],
+["创新","最小可行产品","先做能用的最小版本验证","想法太大落不了地时","先做一个班能用的记录表，好用再扩"],
+["创新","用户视角","站在使用者位置看问题","产品没人用时","表格按操作工填写顺序排，而不是管理顺序"],
+["创新","痛点优先","先解决最痛的那个问题","功能堆了一堆时","先解决录入慢，再谈报表好看"],
+["创新","约束激发","限制条件反而逼出巧办法","资源不足时","没预算买系统，就用手机拍照加AI识图"],
+["创新","试错迭代","快速小试、快速修正","怕一次做错时","新配比先小批量试一班，看数据再定"],
+["创新","跨界借鉴","去别的行业找现成答案","内部想破头时","学快递扫码追踪来管纸卷流向"],
+["创新","减法思维","去掉一步往往比加一步更好","流程臃肿时","合并两张重复报表，省一半填写时间"],
+["创新","极端用户","看最极端的使用者能发现什么","找改进点时","夜班最困时填表出错多，说明表要更简单"],
+["创新","场景还原","回到真实使用场景里观察","坐在办公室想方案时","去现场看操作工怎么填表，再改表"],
+["创新","头脑风暴后筛选","先发散不管对错，再收敛挑可行的","开会没想法时","先每人写三条不评判，再一起挑"],
+["创新","原型先行","用粗糙样品代替长篇论证","争论不休时","先拿纸画个界面草图，大家一看就懂"],
+["创新","数据驱动","用数据而不是嗓门决定","意见分歧时","两种配比各试三班，比耐折均值"],
+["创新","边缘创新","新东西常从不起眼的角落长出来","找机会时","小班组自制的小工具可能推广全厂"],
+["创新","失败资产化","把失败记录下来变成经验库","怕白干时","每次调整失败都记原因，下次少走弯路"],
+["战略","长期主义","用十年尺度看今天的选择","被短期利益诱惑时","宁可少接一单，也不透支设备寿命"],
+["战略","护城河","建立别人难以复制的优势","竞争激烈时","你积累的工艺数据就是别人没有的壁垒"],
+["战略","定位取舍","选定一个位置，就要放弃其他位置","什么都想做时","专做食品级纸，就别什么纸都接"],
+["战略","第二曲线","在主业见顶前培育新增长点","业务成熟时","台账做稳后，再发展数据分析服务"],
+["战略","时机窗口","对的事也要在对的时间做","推进受阻时","大修期间顺带改造，比平时停机划算"],
+["战略","集中兵力","把资源压在决定性的一点上","摊子铺太开时","先把一个纸种做到极致再扩品类"],
+["战略","以退为进","主动让一步换更大的空间","僵持不下时","先答应小要求，换对方在关键项让步"],
+["战略","未雨绸缪","在没问题时准备应对方案","风平浪静时","提前备好关键备件和应急预案"],
+["战略","目标分解","大目标拆成可执行的小目标","目标太空时","年降本拆到每月每班的汽耗指标"],
+["战略","关键假设","找出计划成立最依赖的那条假设","做计划时","假设订单稳定，若订单砍半计划还成立吗"],
+["战略","情景规划","为几种未来各准备一套打法","不确定性大时","原材料涨、跌、平三种情况各有预案"],
+["战略","止损线","事先定好退出条件并执行","投入越来越大时","试产三批不合格就停，不无限追加"],
+["战略","杠杆借力","用别人的资源放大自己的力量","资源有限时","借供应商技术员来调试，比自己摸索快"],
+["战略","飞轮效应","小优势互相推动越转越快","起步艰难时","数据越全、判断越准、越愿意记录"],
+["战略","复利思维","每天进步一点，长期差距巨大","急于求成时","每天记一条经验，一年就是三百多条"],
+["战略","终局思维","先想最终局面，再倒推现在","规划迷茫时","想三年后想成为什么样的人，今天补什么"],
+["竞争","差异化","不和对手比同一项，换赛道比","价格战打不过时","拼交期稳定和质量一致，不拼最低价"],
+["竞争","成本领先","把成本做到行业最低也是壁垒","同质化竞争时","汽耗比同行低一成，报价就有底气"],
+["竞争","聚焦细分","在小市场里做第一","大市场打不过时","专做本地食品包装纸的小客户群"],
+["竞争","博弈思维","考虑对方会如何回应你的动作","谈判与竞争时","你降价对手跟降，最后谁都不赚钱"],
+["竞争","囚徒困境","个人最优选择导致集体最差结果","合作破裂时","各班都抢好浆料，最后全厂质量都差"],
+["竞争","信号传递","用行动而非言语证明实力","建立信任时","主动公布质量数据，比自夸管用"],
+["竞争","先发优势","先占位置的人有惯性红利","新市场出现时","先把客户工艺摸透，后来者难插进来"],
+["竞争","后发制人","让先行者试错，自己学经验再上","技术不成熟时","等新设备稳定了再买，少交学费"],
+["竞争","联盟合作","和互补者结盟对付共同对手","单打独斗吃力时","和下游印刷厂共享纸张参数减少投诉"],
+["竞争","不对称竞争","用对手不擅长的方式打","实力悬殊时","大厂拼规模，你拼响应速度和定制"],
+["竞争","信息差","知道别人不知道的就有优势","找机会时","提前知道客户扩产，就能提前备货"],
+["竞争","声誉资产","好名声是可积累的资本","想走捷径时","一次以次充好，丢掉多年客户信任"],
+["竞争","议价能力","看谁更离不开谁","谈条件时","只有一家供应商时，你没有议价权"],
+["竞争","替代威胁","警惕被新方案整体替代","行业变化时","塑料包装替代纸，逼着纸向功能化走"],
+["竞争","生态位","找到适合自己生存的位置","定位不清时","不做大宗纸，做特种小批量高附加值"],
+];
+
+/* ---------- 🧩 思维模型库 ---------- */
+function modelId(i){return "m"+i;}
+function renderModels(){
+ var el=$("tab-learn");if(!el)return;
+ var done=MODELS.filter(function(x,i){return progDone(K_MODEL,modelId(i));}).length;
+ var h='<div class="card"><div class="row" style="margin-top:0"><button class="btn" onclick="backLearn()">← 学习首页</button><span class="tag">已学 '+done+'/'+MODELS.length+'</span></div>';
+ h+='<h2 style="margin-top:12px">🧩 思维模型库（'+MODELS.length+' 个）</h2><p class="mut">不用背，遇到事时想起有这么个工具就行。点开看本质、用法和例子，学完标记。</p>'+progBar(done,MODELS.length)+'</div>';
+ MODEL_GROUPS.forEach(function(g){
+   h+='<div class="card"><h2>'+esc(g)+'类</h2><div style="margin-top:8px">';
+   MODELS.forEach(function(m,i){
+     if(m[0]!==g)return;
+     h+='<button class="opt" onclick="openModel('+i+')">'+(progDone(K_MODEL,modelId(i))?"✅ ":"⬜ ")+esc(m[1])+'<br><span class="mut">'+esc(m[2])+'</span></button>';
+   });
+   h+='</div></div>';
+ });
+ el.innerHTML=h;
+}
+function openModel(i){S.learnView="model";S.modelIdx=i;renderLearn();window.scrollTo(0,0);}
+function renderModel(){
+ var el=$("tab-learn"),m=MODELS[S.modelIdx];if(!el||!m)return;
+ var done=progDone(K_MODEL,modelId(S.modelIdx));
+ var h='<div class="card"><div class="row" style="margin-top:0"><button class="btn" onclick="S.learnView=\'models\';renderLearn();window.scrollTo(0,0)">← 模型库</button><span class="tag">'+esc(m[0])+'类</span></div>';
+ h+='<h2 style="margin-top:12px">🧩 '+esc(m[1])+'</h2>';
+ h+='<div class="fb ok">📌 本质：'+esc(m[2])+'</div>';
+ h+='<p style="font-size:14px;line-height:1.8"><b>什么时候用：</b>'+esc(m[3])+'</p>';
+ h+='<p style="font-size:14px;line-height:1.8"><b>小例子：</b>'+esc(m[4])+'</p>';
+ h+='<p class="mut">用法：下次遇到类似局面，先在心里喊出这个模型的名字，再按它想一遍。</p>';
+ h+='<div class="row">'+(done?'<span class="tag">✅ 已学</span>':'<button class="btn te" onclick="finishModel()">学完了，标记 ✓</button>');
+ if(S.modelIdx+1<MODELS.length)h+='<button class="btn" onclick="openModel('+(S.modelIdx+1)+')">下一个 →</button>';
+ h+='</div></div>';
+ el.innerHTML=h;
+}
+function finishModel(){progMark(K_MODEL,modelId(S.modelIdx));toast("✅ 已标记");renderLearn();}
+
+/* ---------- 🎯 GROW 教练对话 ---------- */
+var COACH_STEPS=[
+ {k:"g",t:"① 目标 Goal",q:"你真正想要的结果是什么？说具体：什么事、到什么程度、什么时候之前。",ph:"例：这个月把夜班断纸次数降到2次以内"},
+ {k:"r",t:"② 现状 Reality",q:"现在实际是什么情况？只写事实和数字，不写猜测和情绪。卡点在哪？",ph:"例：上月夜班断纸6次，多在凌晨2-4点，水分偏高"},
+ {k:"o",t:"③ 选项 Options",q:"有哪些可能的办法？先列全，越多越好，先不评判好坏。",ph:"例：提前降车速、调整烘缸压力、增加巡检频次、换毛毯……"},
+ {k:"w",t:"④ 意愿 Will",q:"你决定先做哪一个？第一步具体做什么、什么时候做、怎么知道有效？给自己打个意愿分（1-10）。",ph:"例：今晚夜班先试烘缸压力+0.02，记录断纸次数，意愿8分"}
+];
+function coachState(){if(!S.coach)S.coach={step:0,g:"",r:"",o:"",w:"",done:false};return S.coach;}
+function openCoach(){S.coach={step:0,g:"",r:"",o:"",w:"",done:false};S.learnView="coach";renderLearn();window.scrollTo(0,0);}
+function coachSync(){var c=coachState(),ta=$("coachIn");if(ta&&c.step<4)c[COACH_STEPS[c.step].k]=ta.value;}
+function coachNext(){var c=coachState();coachSync();if(c.step<4&&!String(c[COACH_STEPS[c.step].k]||"").trim()){toast("先写一句再下一步");return;}if(c.step<4)c.step++;renderLearn();window.scrollTo(0,0);}
+function coachBack(){var c=coachState();coachSync();if(c.step>0)c.step--;renderLearn();}
+function coachSummary(c){
+ return "【目标】"+c.g+"\n【现状】"+c.r+"\n【选项】"+c.o+"\n【行动】"+c.w;
+}
+function renderCoach(){
+ var el=$("tab-learn");if(!el)return;
+ var c=coachState();
+ var h='<div class="card"><div class="row" style="margin-top:0"><button class="btn" onclick="backLearn()">← 学习首页</button><span class="tag">GROW 教练对话</span></div>';
+ h+='<h2 style="margin-top:12px">🎯 教练对话</h2><p class="mut">拿一个你正纠结的真实问题，按四步拆：目标 → 现状 → 选项 → 意愿。教练不替你决定，只逼你想清楚。</p>';
+ h+='<div class="pbar"><i style="width:'+Math.round(Math.min(c.step,4)/4*100)+'%"></i></div>';
+ if(c.step<4){
+   var st=COACH_STEPS[c.step];
+   h+='<h3 style="margin-top:12px">'+esc(st.t)+'</h3><p style="font-size:14px;line-height:1.8">'+esc(st.q)+'</p>';
+   h+='<textarea id="coachIn" rows="4" placeholder="'+esc(st.ph)+'">'+esc(c[st.k]||"")+'</textarea>';
+   h+='<div class="row">'+(c.step>0?'<button class="btn" onclick="coachBack()">← 上一步</button>':'')
+     +'<button class="btn te" onclick="coachNext()">'+(c.step===3?"生成行动小结 →":"下一步 →")+'</button></div>';
+ }else{
+   h+='<h3 style="margin-top:12px">📋 行动小结</h3><div class="reply" style="white-space:pre-wrap">'+esc(coachSummary(c))+'</div>';
+   h+='<div class="row"><button class="btn te" onclick="saveCoach()">📝 存入事件复盘</button>'
+     +'<button class="btn" onclick="coachAi()" id="coachAiBtn">🤖 AI 点评（可选）</button>'
+     +'<button class="btn" onclick="openCoach()">再拆一个</button></div>';
+   h+='<div id="coachAiOut" class="fb hidden" style="white-space:pre-wrap;margin-top:8px"></div>';
+ }
+ h+='</div>';
+ el.innerHTML=h;
+}
+function saveCoach(){
+ var c=coachState();
+ var list=lsGet(K_REVIEW,[]);if(!Array.isArray(list))list=[];
+ list.push({id:thinkUid("rv"),updatedAt:Date.now(),date:todayStr(),
+   ask:"🎯教练对话目标："+c.g,said:"现状："+c.r,prob:"选项："+c.o,redo:"行动："+c.w,cat:"延期确认后答应"});
+ lsSet(K_REVIEW,list);
+ var log=lsGet(K_COACH,[]);if(!Array.isArray(log))log=[];
+ log.push({id:thinkUid("coach"),date:todayStr(),ts:Date.now(),updatedAt:Date.now(),g:c.g,r:c.r,o:c.o,w:c.w});
+ lsSet(K_COACH,log);
+ toast("✅ 已存入事件复盘");backLearn();
+}
+function coachAi(){
+ var c=coachState(),out=$("coachAiOut"),btn=$("coachAiBtn");if(!out)return;
+ out.classList.remove("hidden");out.textContent="🤖 AI 点评中…";
+ if(btn)btn.disabled=true;
+ if(!window.AIRouter||typeof AIRouter.call!=="function"){
+   out.textContent="AI 未加载，本地小结不受影响。";if(btn)btn.disabled=false;return;
+ }
+ var prompt="你是教练。用GROW框架点评学员的拆解，简体中文200字内：1)目标够不够具体 2)现状是事实还是猜测 3)选项够不够多 4)行动第一步是否明确可执行。不要客套。\n"+coachSummary(c);
+ var got="";
+ AIRouter.call({role:"ledger",prompt:prompt,stream:true,onDelta:function(t){got=t;out.textContent="🤖 AI 点评中…已收 "+t.length+" 字\n"+t;}})
+ .then(function(ans){out.textContent=String(ans||got||"AI 没有返回内容。");})
+ .catch(function(err){out.textContent="AI 点评失败："+(err&&err.message?err.message:String(err))+"。本地小结不受影响。";})
+ .finally(function(){if(btn)btn.disabled=false;});
 }
 
 /* ---------- 每周小结 ---------- */
