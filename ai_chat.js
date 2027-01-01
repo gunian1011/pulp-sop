@@ -1,7 +1,10 @@
 // --- START OF FILE ai_chat.js ---
-/* ai_chat.js - V17.11 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
+/* ai_chat.js - V17.12 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
 
 const VERSION_LOGS=[
+  {v:"V17.12",d:"2027-01-01",items:[
+    "新增📈趋势大屏（水分/定量/厚度/网速/耐折/结合力曲线+均值涨跌）、🤖AI班长日报（概况/与标准差距/与上一班对比/异常/明日注意事项，可复制发群、存记忆）、🧠AI顾问经验自动关联（提问自动检索自己的历史生产记录与记忆经验并注明出处）"
+  ]},
   {v:"V17.11",d:"2027-01-01",items:[
     "ChatGPT 模型新增 gpt-3.5-turbo（经典3.5·仅文本·便宜）"
   ]},
@@ -320,9 +323,30 @@ async function sendChat(){
       const recent=cur.msgs.slice(-7,-1).map(m=>`${m.role==="user"?"用户":"AI"}: ${cleanTxt(m.text).slice(0,220)}`).join("\n");
       if(recent) histCtx=`\n【最近对话上下文】：\n${recent}`;
     }
+    /* 经验自动关联：从自己的工艺单/生产记录/记忆里找相关依据 */
+    let expCtx="";
+    try{
+      const terms=["水分","耐折","厚度","定量","车速","网速","压榨","靴压","施胶","涂布","烘缸","打浆","游离度","配比","断纸","起皱","掉毛","掉粉","色相","结合","挺度","表强","松厚度","灰分","留着","助剂","淀粉","松香","铝","pH","浓度","流量","冲浆","流浆箱","毛毯","干网","刮刀","压缩空气"];
+      const hit=terms.filter(t=>q.includes(t));
+      if(hit.length){
+        const score=txt=>hit.reduce((a,t)=>a+(String(txt||"").includes(t)?1:0),0);
+        const recHits=[];
+        (all||[]).forEach(sh=>(sh.productionRecords||[]).forEach(r=>{
+          const txt=JSON.stringify(r);
+          if(score(txt)>0) recHits.push({sc:score(txt),txt:`[${sh.title}] ${r.date} ${r.shift} ${r.grade||""} 水分:${r.pmSummary?.moisture||r.labResults?.moisture||"-"} 定量:${r.pmSummary?.basisWt||"-"} 耐折:${r.labResults?.foldCD||"-"}/${r.labResults?.foldMD||"-"} 结论:${String(r.labResults?.shiftInsight||"").slice(0,120)}`});
+        }));
+        recHits.sort((a,b)=>b.sc-a.sc);
+        let mems=[]; try{ mems=JSON.parse(localStorage.getItem("sop_memories")||"[]"); }catch(e){}
+        const memHits=mems.map(m=>({sc:score((m.title||"")+(m.content||"")),txt:`《${m.title}》${String(m.content||"").slice(0,220)}`})).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,3);
+        const parts=[];
+        if(recHits.length) parts.push("相关历史生产记录：\n"+recHits.slice(0,4).map(x=>x.txt).join("\n"));
+        if(memHits.length) parts.push("相关记忆经验：\n"+memHits.map(x=>x.txt).join("\n"));
+        if(parts.length) expCtx=`\n【用户自己的历史经验（优先引用并注明日期/出处，没有依据不要编造）】\n${parts.join("\n")}`;
+      }
+    }catch(e){}
     const prompt=`这是造纸工业工程咨询对话。你是资深造纸制浆与抄纸工艺总工。请针对提问给出专业可落地建议，严格按下列 JSON 字段输出：
 {"title":"本次主题(<=18字)","conclusion":"一句话总体结论","sections":[{"type":"engine|linkage|control|risk|field","title":"分块标题","items":["可执行建议1","建议2"]}],"craft":[{"item":"工艺参数名","value":"建议取值","note":"依据"}],"production":[{"item":"生产数据项","value":"目标或实测值","note":"调整方向"}]}
-【要求】1 禁止 markdown、星号、井号与列表连字符；2 无依据的表格项可留空数组；3 只输出纯 JSON。${ctxStr}${histCtx}\n【本次问题】：${q}`;
+【要求】1 禁止 markdown、星号、井号与列表连字符；2 无依据的表格项可留空数组；3 只输出纯 JSON。${ctxStr}${expCtx}${histCtx}\n【本次问题】：${q}`;
     const ans=await callGai(prompt,chatImgs,{role:"ledger",expectJson:true,think:"LOW"});
     chatImgs=[];
     const st=safeParseStruct(ans);
