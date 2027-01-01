@@ -343,3 +343,7 @@ html.sop-scroll-lock .mdb,html.sop-scroll-lock .sl,html.sop-scroll-lock .more-me
 }
 .chat-top{padding:6px 10px;gap:5px}
 .chat-top-btn,.chat-mod-btn,.chat-sheet-sel{min-height:30px}
+
+/* V16.45 更多按钮与旁边等高 */
+.tba{align-items:stretch}
+.tba .btn{display:inline-flex;align-items:center;justify-content:center;line-height:1.2}
