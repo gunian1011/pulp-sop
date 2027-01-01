@@ -318,10 +318,8 @@ html.sop-scroll-lock .mdb,html.sop-scroll-lock .sl,html.sop-scroll-lock .more-me
 #gaiCfgStrip{align-items:stretch}
 #gaiCfgStrip select{min-width:0}
 
-/* V16.40 手机端交互：底部主导航 + 顶栏精简 + AI顾问顶部舒展 */
+/* V16.40 AI顾问顶部舒展（顶部工具栏已恢复原样） */
 @media screen and (max-width:900px){
-  .tb{padding:6px 8px;gap:5px}
-  .tba .btn{min-height:34px}
   .chat-top{flex-direction:column;align-items:stretch;padding:7px 8px;gap:6px}
   .chat-top-row{display:flex;align-items:center;gap:6px;width:100%;min-width:0}
   .chat-top-btn{min-height:38px;padding:6px 11px;font-size:12.5px}
