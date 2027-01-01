@@ -1,4 +1,4 @@
-/* sw.js - V17.2 纯静态 PWA 离线缓存（台账 + 精读页 + 方法论）
+/* sw.js - V17.3 纯静态 PWA 离线缓存（台账 + 精读页 + 方法论 + 判断力训练）
    ── 修复：
       1) SHELL 预缓存包含拆分出的 cloud_sync.js 与 pwa_ui.js
       2) 预缓存资源统一携带与 HTML 一致的 ?v= 参数，确保首屏即命中
@@ -16,6 +16,7 @@ var SHELL = [
   "./index.html",
   "./reader.html",
   "./mao_method.html",
+  "./think.html",
   "./version.js",
   "./manifest.json?v=" + V,
   "./style.css?v=" + V,
@@ -32,6 +33,7 @@ var SHELL = [
   "./reader_bridge.js?v=" + V,
   "./reader.js?v=" + V,
   "./mao_method_ai.js?v=" + V,
+  "./think.js?v=" + V,
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-192.png",
