@@ -1,5 +1,5 @@
 // --- START OF FILE sop_boot.js ---
-/* sop_boot.js - V16.43 全站共用引导层（台账 index.html 与精读 reader.html 都加载）
+/* sop_boot.js - V16.44 全站共用引导层（台账 index.html 与精读 reader.html 都加载）
    承担 4 件事：
    1) 页脚与标题版本号同步（来自 version.js 的唯一常量 APP_VERSION）
    2) 随机金句卡片（纯本地抽取：内嵌知识库抽句 → 记忆本摘录 → 代码内置精选集）

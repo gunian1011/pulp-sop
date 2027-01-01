@@ -1,5 +1,5 @@
 // --- START OF FILE ai_core.js ---
-/* ai_core.js - V16.43 全局 AI 同步桥(AES)、插件兼容、图片/数据清洗与调用引擎 */
+/* ai_core.js - V16.44 全局 AI 同步桥(AES)、插件兼容、图片/数据清洗与调用引擎 */
 
 /* ============ 全站唯一模型源（保留用于兼容旧引用；核心清单已统一至 ai_router.js） ============ */
 const AI_MODEL_GROUPS=[
@@ -241,7 +241,8 @@ function normRec(raw,tm,extra){
   const labResults={pressure:cs(l.pressure),moisture:cs(l.moisture),foldCD:cs(l.foldCD),foldMD:cs(l.foldMD),bond:cs(l.bond),stiffCD:cs(l.stiffCD),stiffMD:cs(l.stiffMD),pickTop:cs(l.pickTop),pickBot:cs(l.pickBot),color:cs(l.color),shiftInsight:insight};
   const grade=cs(r.grade)||cs(r.categoryHint), label=cs(r.label)||`${date.slice(5)} ${shift}${grade?" ("+grade.slice(0,12)+")":""}`;
   const insightItems=insight?cleanList(insight.split(/\n|[；;]/)).filter(x=>x.length>1):[];
-  return {categoryHint:cs(r.categoryHint),label,date,dateRaw:rawDate,dateGuessed,shift,grade,pmSummary,pmLayers:normPmLayers(pmLayers),pulpLog,labResults,insightItems,userInput:extra||"",createdAt:tm,updatedAt:Date.now()};
+  const extraSections=(Array.isArray(r.extraSections)?r.extraSections:[]).map(x=>({title:cs(x&&x.title),headers:(Array.isArray(x&&x.headers)?x.headers:[]).map(cs),rows:(Array.isArray(x&&x.rows)?x.rows:[]).map(row=>(Array.isArray(row)?row:[row]).map(cs)).filter(row=>row.some(Boolean)),lines:cleanList(x&&x.lines)})).filter(x=>x.title||x.rows.length||x.lines.length);
+  return {categoryHint:cs(r.categoryHint),label,date,dateRaw:rawDate,dateGuessed,shift,grade,pmSummary,pmLayers:normPmLayers(pmLayers),pulpLog,labResults,extraSections,insightItems,userInput:extra||"",createdAt:tm,updatedAt:Date.now()};
 }
 
 function parseStruct(txt){

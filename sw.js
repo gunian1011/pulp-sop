@@ -1,4 +1,4 @@
-/* sw.js - V16.43 纯静态 PWA 离线缓存（台账 + 精读页 + 方法论）
+/* sw.js - V16.44 纯静态 PWA 离线缓存（台账 + 精读页 + 方法论）
    ── 修复：
       1) SHELL 预缓存包含拆分出的 cloud_sync.js 与 pwa_ui.js
       2) 预缓存资源统一携带与 HTML 一致的 ?v= 参数，确保首屏即命中
@@ -106,6 +106,22 @@ function netFirstDoc(req) {
   });
 }
 
+function cacheFirstDoc(req) {
+  return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+    var net = fetch(buildNoCacheReq(req)).then(function (r) {
+      if (r && r.ok) {
+        var cp = r.clone();
+        caches.open(CACHE).then(function (c) { return c.put(req, cp); }).catch(function () {});
+      }
+      return r;
+    }).catch(function () { return null; });
+    if (hit) return hit;
+    return net.then(function (r) {
+      return r || caches.match("./index.html", { ignoreSearch: true });
+    });
+  });
+}
+
 function staleWhileRevalidate(req) {
   return caches.match(req).then(function (hit) {
     if (!hit) {
@@ -143,7 +159,7 @@ self.addEventListener("fetch", function (e) {
   if (url.pathname.indexOf("mao_kb.json") >= 0) return;
 
   if (req.mode === "navigate" || req.destination === "document" || /\.html?$/i.test(url.pathname)) {
-    e.respondWith(netFirstDoc(req));
+    e.respondWith(cacheFirstDoc(req));
     return;
   }
 

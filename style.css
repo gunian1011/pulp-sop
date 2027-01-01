@@ -333,3 +333,13 @@ html.sop-scroll-lock .mdb,html.sop-scroll-lock .sl,html.sop-scroll-lock .more-me
 .chat-top-btn{min-height:34px}
 .chat-mod-btn{max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:34px}
 .chat-sheet-sel{min-height:34px}
+
+/* V16.44 顶栏按钮靠右 + AI顾问选项卡高度减小 */
+.tba{margin-left:auto;justify-content:flex-end}
+@media screen and (max-width:900px){
+  .tba{justify-content:flex-end}
+  .chat-top{padding:5px 8px;gap:5px}
+  .chat-top-btn,.chat-sess-sel,.chat-mod-btn,.chat-sheet-sel{min-height:32px;padding-top:4px;padding-bottom:4px}
+}
+.chat-top{padding:6px 10px;gap:5px}
+.chat-top-btn,.chat-mod-btn,.chat-sheet-sel{min-height:30px}

@@ -1,5 +1,5 @@
 // --- START OF FILE ai_scan.js ---
-/* ai_scan.js - V16.43 AI 全能识图、工艺单智能匹配、跨天制浆/纸机合并与岗位分析 */
+/* ai_scan.js - V16.44 AI 全能识图、工艺单智能匹配、跨天制浆/纸机合并与岗位分析 */
 
 /* ===== 识别类型：工艺单 / 生产记录 / 拍照诊断（按钮为唯一真源，防旧缓存/插件把下拉框改成模型列表） ===== */
 const GAI_MODE_LABEL={sop:"📋 工艺单",prod:"🏭 生产记录",ask:"🩺 拍照诊断"};
@@ -54,12 +54,12 @@ function startGaiLive(md,mod){
   return _gaiLive;
 }
 function gaiLiveStage(stage){
-  if(!_gaiLive) return;
+  if(!_gaiLive||_gaiLive.stopped) return;
   _gaiLive.stage=String(stage||"").replace(/^⏳\s*/,"");
   setRunProg(-1,`⏳ ${_gaiLive.stage}（${gaiLiveMeta()}）`);
 }
 function gaiLiveDelta(full){
-  if(!_gaiLive) return;
+  if(!_gaiLive||_gaiLive.stopped) return;
   const s=String(full||"");
   if(!_gaiLive.chars&&s.length) addLog("gLogBox",`📡 模型开始返回（首字用时 ${gaiElapsed()}s）`);
   _gaiLive.chars=s.length;
@@ -88,14 +88,20 @@ function finishGaiLive(){
   }
   stopGaiLiveTimer();
   const stopB=$("gStopB"); if(stopB) stopB.classList.add("hidden");
-  const meta=$("gLiveMeta"); if(meta&&_gaiLive) meta.textContent=gaiLiveMeta();
+  const meta=$("gLiveMeta"); if(meta&&_gaiLive) meta.textContent=_gaiLive.stopped?"已停止":gaiLiveMeta();
 }
 function stopGai(){
-  if(_gaiLive&&_gaiLive.abortCtl){
-    addLog("gLogBox","⏹ 已手动停止本次识别");
-    try{_gaiLive.abortCtl.abort();}catch(e){}
-  }
+  if(!_gaiLive||!_gaiLive.active) return;
+  _gaiLive.stopped=true;
+  addLog("gLogBox","⏹ 已手动停止本次识别");
+  try{if(_gaiLive.abortCtl)_gaiLive.abortCtl.abort();}catch(e){}
+  finishGaiLive();
+  setRunProg(0,`⏹ 已停止（用时 ${gaiElapsed()}s）`);
+  const st=$("gSt"); if(st) st.textContent="⏹ 已停止";
+  const b=$("gRunB"); if(b){b.disabled=0;setGaiMode(getGaiMode());}
+  const meta=$("gLiveMeta"); if(meta) meta.textContent="已停止";
 }
+function throwIfGaiStopped(){if(_gaiLive&&_gaiLive.stopped){const e=new Error("已停止");e.name="AbortError";throw e;}}
 
 function openGai(){
   /* 隐藏任何残留的旧版内联配置块，仅保留独立精简栏 */
@@ -500,7 +506,7 @@ async function runGai(){
     if(md==="ask"){
       const cur=all.find(x=>x.id===actId)||null;
       const p=`这是造纸工业厂内生产工艺分析任务。你是资深造纸工艺总工。当前参考工艺单：${cur?JSON.stringify({title:cur.title,specs:cur.specs,lines:cur.lines,ratios:cur.ratios,notices:cur.notices}):"无"}。${extraLine}\n请给出针对性的成因排查与可执行调机方案（纯文本分段）。`;
-      const ans=await callGai(p,gImgs,{role:"image",expectJson:false,think:"LOW",...liveOpts});
+      const ans=await callGai(p,gImgs,{role:"image",expectJson:false,think:"LOW",...liveOpts}); throwIfGaiStopped();
       addLog(lb,`✅ 模型返回完成，共 ${String(ans||"").length} 字，用时 ${((Date.now()-t0)/1000).toFixed(1)}s`);
       finishGaiLive();
       setRunProg(100,`✅ 诊断完成 (${((Date.now()-t0)/1000).toFixed(1)}s)`);
@@ -523,9 +529,10 @@ async function runGai(){
 2. 无年份时 date 输出 "${td}"，禁止推测往年。
 3. category 只能填工艺单缩写名，2-6 个字，如 本色纸杯、白芯白卡、白芯烟包、液包原纸、康美包、利乐包、纸杯原纸、牛皮卡纸、灰底白板、重包白卡、淋膜原纸。严禁填“造纸工艺标准数字化归档”这类泛称。
 4. analysis 每块只写 2-3 条简洁结论，防止多份工艺单时输出被截断。
-5. 纯文本禁止 markdown、星号、井号、连字符列表符号。只输出纯 JSON 对象。${extraLine}
-输出严格JSON：{"sheets":[{"sourceImages":[1],"category":"","title":"","subtitle":"","date":"YYYY-MM-DD","specs":"","certTag":"","lines":[{"name":"","furnish":"","csf":"","note":"","highlight":false}],"ratios":[{"layer":"","spec":"","formula":"","actual":""}],"notices":[],"transitionAlerts":[],"paperMachine":{"enabled":true,"title":"","speed":"","customerSpecs":[{"customer":"","craft":"","indicators":"","keyPoint":""}],"layerWeights":[{"spec":"","top":"","mid":"","core":"","bot":"","spray":""}],"wetEndChem":[{"name":"","spec":"","note":""}],"wireCoating":[{"item":"","val":""}],"precautions":[]},"craftFields":[{"item":"","value":"","note":""}],"analysis":[{"type":"engine","title":"1. 配方纤维穿透与游离度验算","items":[]},{"type":"linkage","title":"2. 网部、压榨、涂布与干燥联动调控","items":[]},{"type":"control","title":"3. 湿部化工添加时机与过量风险","items":[]},{"type":"risk","title":"4. 潜在纸病预测与高危质量风险","items":[]},{"type":"field","title":"5. 车间转产清线与交接班建议","items":[]}]}]}`;
-      const txt=await callGai(p,gImgs,{role:"image",expectJson:true,think:"MEDIUM",maxTokens:65536,...liveOpts});
+5. 【不要死板套固定字段，图上有什么就收什么】纸机页最上方常有「一、物理指标」表（定量/克重、厚度、水分、目标值等随克重变化的整表）和耐折等指标，必须整表逐行逐列原样填入 paperMachine.physicalSpecs（headers=表头行，rows=每一行数组，notes=表下耐折/说明条目），严禁丢弃、严禁只摘一两个数。面底浆定量、湿部化工、涂布、注意事项分别填 layerWeights/wetEndChem/wireCoating/precautions。凡是上面固定字段装不下的任何板块、表格、条目（制浆页的放 sheet.extraSections，纸机页的放 paperMachine.extraSections），按原标题整块收进去：{title:原标题,headers:表头数组,rows:行数组,lines:条目数组}，宁可多收不可漏。
+6. 纯文本禁止 markdown、星号、井号、连字符列表符号。只输出纯 JSON 对象。${extraLine}
+输出严格JSON：{"sheets":[{"sourceImages":[1],"category":"","title":"","subtitle":"","date":"YYYY-MM-DD","specs":"","certTag":"","lines":[{"name":"","furnish":"","csf":"","note":"","highlight":false}],"ratios":[{"layer":"","spec":"","formula":"","actual":""}],"notices":[],"transitionAlerts":[],"extraSections":[{"title":"","headers":[],"rows":[[]],"lines":[]}],"paperMachine":{"enabled":true,"title":"","speed":"","physicalSpecs":{"title":"一、物理指标","headers":[],"rows":[[]],"notes":[]},"extraSections":[{"title":"","headers":[],"rows":[[]],"lines":[]}],"customerSpecs":[{"customer":"","craft":"","indicators":"","keyPoint":""}],"layerWeights":[{"spec":"","top":"","mid":"","core":"","bot":"","spray":""}],"wetEndChem":[{"name":"","spec":"","note":""}],"wireCoating":[{"item":"","val":""}],"precautions":[]},"craftFields":[{"item":"","value":"","note":""}],"analysis":[{"type":"engine","title":"1. 配方纤维穿透与游离度验算","items":[]},{"type":"linkage","title":"2. 网部、压榨、涂布与干燥联动调控","items":[]},{"type":"control","title":"3. 湿部化工添加时机与过量风险","items":[]},{"type":"risk","title":"4. 潜在纸病预测与高危质量风险","items":[]},{"type":"field","title":"5. 车间转产清线与交接班建议","items":[]}]}]}`;
+      const txt=await callGai(p,gImgs,{role:"image",expectJson:true,think:"MEDIUM",maxTokens:65536,...liveOpts}); throwIfGaiStopped();
       addLog(lb,`✅ 模型返回完成，共 ${String(txt||"").length} 字，正在解析工艺单...`); gaiLiveStage("3/4 正在解析识别结果");
       const parsed=parseJson(txt);
       const rawSheets=Array.isArray(parsed)?parsed:(Array.isArray(parsed.sheets)?parsed.sheets:(Array.isArray(parsed.records)?parsed.records:[parsed]));
@@ -542,8 +549,15 @@ async function runGai(){
         sheet.notices=cleanList(sheet.notices); sheet.transitionAlerts=cleanList(sheet.transitionAlerts);
         sheet.analysis=(Array.isArray(sheet.analysis)?sheet.analysis:[]).map(c=>({...c,type:c.type||"field",title:cleanTxt(c.title),items:cleanList(c.items),createdAt:tm}));
         const craft=Array.isArray(sheet.craftFields)?sheet.craftFields:[]; delete sheet.craftFields;
+        const normSecs=arr=>(Array.isArray(arr)?arr:[]).map(x=>({title:cleanTxt(x&&x.title),headers:(Array.isArray(x&&x.headers)?x.headers:[]).map(cleanTxt),rows:(Array.isArray(x&&x.rows)?x.rows:[]).map(r=>(Array.isArray(r)?r:[r]).map(cleanTxt)).filter(r=>r.some(Boolean)),lines:cleanList(x&&x.lines)})).filter(x=>x.title||x.rows.length||x.lines.length);
+        sheet.extraSections=normSecs(sheet.extraSections);
+        if(sheet.paperMachine&&typeof sheet.paperMachine==="object"){
+          sheet.paperMachine.extraSections=normSecs(sheet.paperMachine.extraSections);
+          const ph=sheet.paperMachine.physicalSpecs;
+          if(ph&&typeof ph==="object") sheet.paperMachine.physicalSpecs={title:cleanTxt(ph.title)||"一、物理指标",headers:(Array.isArray(ph.headers)?ph.headers:[]).map(cleanTxt),rows:(Array.isArray(ph.rows)?ph.rows:[]).map(r=>(Array.isArray(r)?r:[r]).map(cleanTxt)).filter(r=>r.some(Boolean)),notes:cleanList(ph.notes)};
+        }
         sheet.sourceImages=(Array.isArray(sheet.sourceImages)?sheet.sourceImages:[]).map(n=>parseInt(n,10)).filter(n=>n>=1&&n<=gImgs.length);
-        if(!sheet.lines.length&&!(sheet.paperMachine&&(sheet.paperMachine.customerSpecs||[]).length)) continue;
+        if(!sheet.lines.length&&!(sheet.paperMachine&&(((sheet.paperMachine.customerSpecs||[]).length)||((sheet.paperMachine.physicalSpecs||{}).rows||[]).length||(sheet.paperMachine.wetEndChem||[]).length))&&!sheet.extraSections.length) continue;
         const srcIdx=sheet.sourceImages.length?sheet.sourceImages[0]-1:recs.length;
         const thumb=gImgs[srcIdx]?await prepImgForAi(gImgs[srcIdx],1600,0.85):"";
         const rec={...sheet,id:"sop-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),imageData:thumb||"",userInput:extra,updatedAt:Date.now()};
@@ -551,7 +565,7 @@ async function runGai(){
         rec._checked=!all.some(x=>x.title===rec.title&&String(x.date||"")===String(rec.date||""));
         recs.push(rec);
         const pm=rec.paperMachine||{};
-        addLog(lb,`📋 第 ${recs.length} 份《${rec.title}》[${rec.category}]：制浆 ${rec.lines.length} 线，纸机客户指标 ${(pm.customerSpecs||[]).length} 项${rec.lines.length&&((pm.customerSpecs||[]).length||(pm.wetEndChem||[]).length)?"（制浆+纸机完整）":"（⚠️ 有部分未读到）"}`);
+        addLog(lb,`📋 第 ${recs.length} 份《${rec.title}》[${rec.category}]：制浆 ${rec.lines.length} 线，纸机物理指标 ${((pm.physicalSpecs||{}).rows||[]).length} 行、客户指标 ${(pm.customerSpecs||[]).length} 项、其他板块 ${(sheet.extraSections||[]).length+(pm.extraSections||[]).length} 个${rec.lines.length&&((pm.customerSpecs||[]).length||(pm.wetEndChem||[]).length)?"（制浆+纸机完整）":"（⚠️ 有部分未读到）"}`);
       }
       if(!recs.length) throw new Error("未识别到有效工艺单，请换更清晰的图片重试");
       window._gaiPending={mode:"sop",recs,rec:recs[0],tm};
@@ -573,8 +587,8 @@ async function runGai(){
 4. 若厚度格写有 m/min 车速，填入 pmSummary.speed；"各层绝干"填入 pmSummary.plyConc；"T/U/F/B"写入 pulpLog.ratioTimeline；"成纸色相"正反两行写清。
 5. 【日期铁律】只转录图片中真实出现的年月日，逐块独立判断。图中只写月/日(如 12.25、12/25、12月25日、25/12)，必须保留该月日、年份按 ${td.slice(0,4)} 年补全后输出 "YYYY-MM-DD"，严禁替换成今天；同时把图中日期原样抄进 dateRaw。只有整块表单彻底没有日期时，才令 date 与 dateRaw 都为 ""，不得猜测。
 6. 【完整性铁律】pmSummary / pmLayers / pulpLog.refining / labResults 四块必须齐全输出，每个字段都要给出，图中没有的写 ""，禁止整块省略、禁止只输出部分字段；但严禁编造，空白字段不得填推测值。
-7. shiftInsight 写成 3-5 条，每条一行、条间用换行分隔，按"现象→原因→措施"完整表述；纯文本禁止 markdown 与列表符号。
-8. 只输出纯 JSON 对象：{"records":[{"categoryHint":"","label":"","date":"YYYY-MM-DD","dateRaw":"","shift":"","grade":"","pmSummary":{"speed":"","coat":"","calender":"","press":"","rod":"","plyConc":"","moisture":"","basisWt":"","thickness":"","dryers":"","additives":"","note":""},"pmLayers":[{"layer":"","ratio":"","dry":"","wtFlow":"","jwHead":"","currFreq":"","ph":"","alum":"","pid":"","rosin":"","blade":"","defoam":""}],"pulpLog":{"ratioTimeline":[],"refining":[{"line":"","pulp":"","power":"","energy":"","flow":"","csfStd":""}]},"labResults":{"pressure":"","moisture":"","foldCD":"","foldMD":"","bond":"","stiffCD":"","stiffMD":"","pickTop":"","pickBot":"","color":"","shiftInsight":""}}],"craftFields":[{"item":"","value":"","note":""}]}
+6.1 【不要死板】图中固定字段装不下的任何数据（额外表格、化验项目、手写备注、异常记录等）按原标题整块填入该记录的 extraSections:[{title,headers,rows,lines}]，宁可多收不可漏。\n7. shiftInsight 写成 3-5 条，每条一行、条间用换行分隔，按"现象→原因→措施"完整表述；纯文本禁止 markdown 与列表符号。
+8. 只输出纯 JSON 对象：{"records":[{"categoryHint":"","label":"","date":"YYYY-MM-DD","dateRaw":"","shift":"","grade":"","pmSummary":{"speed":"","coat":"","calender":"","press":"","rod":"","plyConc":"","moisture":"","basisWt":"","thickness":"","dryers":"","additives":"","note":""},"pmLayers":[{"layer":"","ratio":"","dry":"","wtFlow":"","jwHead":"","currFreq":"","ph":"","alum":"","pid":"","rosin":"","blade":"","defoam":""}],"pulpLog":{"ratioTimeline":[],"refining":[{"line":"","pulp":"","power":"","energy":"","flow":"","csfStd":""}]},"labResults":{"pressure":"","moisture":"","foldCD":"","foldMD":"","bond":"","stiffCD":"","stiffMD":"","pickTop":"","pickBot":"","color":"","shiftInsight":""},"extraSections":[{"title":"","headers":[],"rows":[[]],"lines":[]}]}],"craftFields":[{"item":"","value":"","note":""}]}
 【本厂参考工艺单】：\n${refCtx}${extraLine}`;
 
       let rawList=[], craft=[];
@@ -597,7 +611,7 @@ async function runGai(){
       };
       gaiLiveStage(`2/4 正在同时识别 ${gImgs.length} 张生产记录图片`);
       addLog(lb,`共 ${gImgs.length} 张图片，一次性全部提交识别（不设张数上限）`);
-      await sendImgs(gImgs,0,"识别中");
+      await sendImgs(gImgs,0,"识别中"); throwIfGaiStopped();
       gaiLiveStage("3/4 模型已返回，正在解析并匹配工艺单");
       addLog(lb,`✅ 模型返回完成，正在解析 ${batchOut.length} 批结果...`);
       batchOut.forEach(rr=>{
