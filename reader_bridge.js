@@ -43,13 +43,14 @@
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px">
               <button class="btn" onclick="pasteSplitMem()">📋 粘贴复制的文字</button>
               <button class="btn a" id="msAiSumBtn" onclick="aiSummarizeSplitMem()">🤖 AI总结后归档</button>
+              <button class="btn te" id="msAiAnaBtn" onclick="aiAnalyzeSplitMem()">🔍 AI分析后归档</button>
               <button class="btn pu" onclick="svSplitMem()">💾 直接保存</button>
             </div>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:7px">
               <label style="font-size:12px;color:#475569">🤖 总结模型</label>
               <select id="msAiModel" class="si" style="flex:1;min-width:180px" onchange="setMemAiModel(this.value)"></select>
             </div>
-            <div id="msAiSumSt" style="font-size:11.5px;color:#0369a1;margin-top:5px">把复制的文字粘贴到内容框，点「AI总结后归档」：自动提炼标题、分类、要点并存入当前记忆模块（原文附在总结下方）</div>
+            <div id="msAiSumSt" style="font-size:11.5px;color:#0369a1;margin-top:5px">「AI总结」提炼要点；「AI分析」针对问题/现象给出判断、原因与建议。都会自动归档到当前记忆模块（原文附在下方），模型在下方选择</div>
           </div>
           <input class="si" id="msSearch" placeholder="搜标题、书名、章节或正文..." oninput="rSplitMem()" />
           <div id="msCatPills" style="display:flex;flex-wrap:wrap;gap:5px"></div>
@@ -127,6 +128,53 @@
     sel.innerHTML=`<option value="">跟随 AI顾问（当前：${esc(ledger)}）</option>`+AIRouter.modelOptionsHtml(cur);
     sel.value=cur;
   }
+  async function callMemAi(prompt,st){
+    if(typeof callGai!=="function") throw new Error("AI 模块未就绪");
+    const chosen=memAiModel();
+    try{
+      return await callGai(prompt,[],{role:"ledger",expectJson:true,think:"LOW",overrideCfg:chosen?{mod:chosen}:null});
+    }catch(e1){
+      /* 国内模型被海外中转拦（地区受限/通道不通）时，自动换识图模型（通常是 Gemini）再试一次 */
+      const imgModel=window.AIRouter?AIRouter.roleModel("image"):"";
+      const curModel=chosen||(window.AIRouter?AIRouter.roleModel("ledger"):"");
+      if(!imgModel||imgModel===curModel||!(e1.ko==="region"||e1.ko==="channel"||e1.ko==="net"||e1.ko==="proxy")) throw e1;
+      if(st) st.textContent=`⚠ ${curModel} 通道受限，自动换 ${imgModel} 重试...`;
+      return await callGai(prompt,[],{role:"image",expectJson:true,think:"LOW"});
+    }
+  }
+  window.aiAnalyzeSplitMem = async function(){
+    const raw = $("msNewBody").value.trim();
+    if(!raw) return alert("先把问题或现象写到内容框，再点 AI分析");
+    const btn=$("msAiAnaBtn"), st=$("msAiSumSt");
+    const cats=(memScope==="reading"?READ_CATS:PAPER_CATS).filter(c=>c!=="全部");
+    if(btn){btn.disabled=true;btn.textContent="⏳ AI分析中...";}
+    if(st) st.textContent="⏳ AI 正在分析判断、原因与建议，请稍等...";
+    try{
+      const guide=memScope==="reading"
+        ? "【核心观点】\n- 这段内容到底在说什么\n【论证拆解】\n- 作者怎么论证、关键前提是什么\n【对我的启示】\n- 能用到工作/生活哪里\n【一句话记住】\n- 最值得记住的一句"
+        : "【结论先行】\n- 直接回答问题：该不该、怎么做，一句话说清\n【原因分析】\n- 背后原理与影响因素，按重要性排\n【建议调整】\n- 具体怎么调：调什么、调多少、先后顺序、观察什么指标\n【风险红线】\n- 调过头会出什么问题、哪些情况不能这样做\n【验证方法】\n- 怎么确认判断对不对";
+      const prompt=`你是${memScope==="reading"?"经典阅读分析助手":"资深造纸工艺工程师"}。分析下面这段内容，只输出纯JSON：{"title":"简明标题(<=24字)","category":"从这些分类里选一个：${cats.join("、")}","tags":["标签1","标签2"],"summary":"${guide}"}\n要求：结论明确不绕弯；不确定的地方标注「需现场确认」，严禁编造具体数据；summary 用【小标题】加短横线列表排版。\n【内容】\n${raw.slice(0,12000)}`;
+      const ans=await callMemAi(prompt,st);
+      const j=(typeof parseJson==="function")?parseJson(ans):JSON.parse(ans);
+      const title=String(j.title||$("msNewTit").value||"AI分析").trim().slice(0,40);
+      const cat=cats.includes(j.category)?j.category:$("msNewCat").value;
+      const tags=Array.isArray(j.tags)?j.tags.filter(Boolean).slice(0,5):[];
+      const summary=String(j.summary||"").trim();
+      if(!summary) throw new Error("AI 未返回分析内容");
+      const content="🔍 AI分析\n"+summary+(tags.length?"\n\n标签："+tags.map(t=>"#"+t).join(" "):"")+"\n\n【原文/问题】\n"+raw.slice(0,4000);
+      const l=readMems();
+      l.unshift({id:"mem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),scope:memScope,title,cat,date:typeof todayStr==="function"?todayStr():new Date().toISOString().slice(0,10),pin:false,content,updatedAt:Date.now()});
+      saveMems(l);
+      $("msNewTit").value=""; $("msNewBody").value=""; $("msAddBox").classList.add("hidden");
+      memCat="全部"; rSplitMem();
+      toast("🔍 已AI分析并归档到"+(memScope==="reading"?"阅读记忆":"造纸记忆")+"《"+title.slice(0,16)+"》");
+    }catch(e){
+      if(st) st.textContent="❌ AI分析失败："+e.message+"。可改点「直接保存」，或检查 AI配置 后重试。";
+      toast("AI分析失败，未归档",1);
+    }finally{
+      if(btn){btn.disabled=false;btn.textContent="🔍 AI分析后归档";}
+    }
+  };
   window.aiSummarizeSplitMem = async function(){
     const raw = $("msNewBody").value.trim();
     if(!raw) return alert("先把复制的文字粘贴到内容框，再点 AI总结");
@@ -138,18 +186,7 @@
     try{
       if(typeof callGai!=="function") throw new Error("AI 模块未就绪");
       const prompt=`把下面这段复制来的文字总结归档为一条${scopeTxt}记忆。只输出纯JSON：{"title":"简明标题(<=24字)","category":"从这些分类里选一个：${cats.join("、")}","tags":["标签1","标签2"],"summary":"【核心要点】\n- 要点1\n- 要点2\n【关键数据/原话】\n- 保留重要数字、参数、红线或金句\n【怎么用】\n- 落地做法或感悟"}\n要求：只总结原文真实内容，严禁编造；保留关键数字与专有名词；summary 用【小标题】加短横线列表排版。\n【原文】\n${raw.slice(0,12000)}`;
-      const chosen=memAiModel();
-      let ans;
-      try{
-        ans=await callGai(prompt,[],{role:"ledger",expectJson:true,think:"LOW",overrideCfg:chosen?{mod:chosen}:null});
-      }catch(e1){
-        /* 国内模型被海外中转拦（地区受限/通道不通）时，自动换识图模型（通常是 Gemini）再试一次 */
-        const imgModel=window.AIRouter?AIRouter.roleModel("image"):"";
-        const curModel=chosen||(window.AIRouter?AIRouter.roleModel("ledger"):"");
-        if(!imgModel||imgModel===curModel||!(e1.ko==="region"||e1.ko==="channel"||e1.ko==="net"||e1.ko==="proxy")) throw e1;
-        if(st) st.textContent=`⚠ ${curModel} 通道受限，自动换 ${imgModel} 重试...`;
-        ans=await callGai(prompt,[],{role:"image",expectJson:true,think:"LOW"});
-      }
+      const ans=await callMemAi(prompt,st);
       const j=(typeof parseJson==="function")?parseJson(ans):JSON.parse(ans);
       const title=String(j.title||$("msNewTit").value||"AI总结").trim().slice(0,40);
       const cat=cats.includes(j.category)?j.category:$("msNewCat").value;
