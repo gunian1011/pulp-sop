@@ -1,5 +1,5 @@
 // --- START OF FILE ai_router.js ---
-/* ai_router.js — V17.1 全项目独立 AI 配置中心与多中转路由调度引擎
+/* ai_router.js — V17.2 全项目独立 AI 配置中心与多中转路由调度引擎
    ----------------------------------------------------------------------------
    彻底解耦四层：
    1) 中转通道层 (channels):
@@ -25,7 +25,7 @@
 (function (g) {
   "use strict";
 
-  var VER = "17.1";
+  var VER = "17.2";
   var LS_CFG = "sop_ai_router_v2";
   var LS_GAI = "sop_gai_cfg";
   var LS_METHOD = "mk.settings.v1";
@@ -377,7 +377,8 @@
     var base = trim(ov.url) || trim(pCfg.base) || trim(md.base) || trim(p.base);
     var key = trim(ov.key) || trim(pCfg.key) || "";
     var isMeta = /meta\.ai|muse\.ai/i.test(base);
-    var allowDirect = (md.direct !== false && p.direct !== false && !isMeta && !/bigmodel\.cn/i.test(base));
+    var domestic = ["zhipu", "qwen", "deepseek", "kimi", "siliconflow"].indexOf(provId) >= 0;
+    var allowDirect = (md.direct !== false && !isMeta && (domestic || p.direct !== false));
     var preferredRoute = (cfg().globalMode !== "per_provider") ? cfg().globalMode : normRouteId(pCfg.route, p.defRoute);
 
     return {
@@ -389,6 +390,7 @@
       key: key,
       kind: p.kind,
       preferredRoute: preferredRoute,
+      domestic: domestic,
       allowDirect: allowDirect,
       target: ""
     };
@@ -421,7 +423,7 @@
   function chainOf(res) {
     var c = cfg();
     var pref = res.preferredRoute;
-    var order = [pref];
+    var order = res.domestic ? ["cf", "local", "direct", pref] : [pref];
     if (c.allowFallback) {
       ["supabase", "cf", "local", "direct"].forEach(function (id) {
         if (order.indexOf(id) < 0) order.push(id);
@@ -703,7 +705,7 @@
     if (st === 404 || /1211|1213|模型不存在|invalid.*model|model.*not.*(exist|found)|no such model/i.test(txt))
       return set("model", "模型「" + res.model + "」不可用", "到【🔑 AI配置 → ③ 页面模型分配】更换其它模型 ID");
     if (st === 403 || /country|region|territory|地区|not available in your/i.test(txt))
-      return set("region", "出口地区受限（" + res.prov.name + "）", "切换到另一条中转通道，或改用国内模型（智谱/千问/DeepSeek）");
+      return set("region", "出口地区受限（" + res.prov.name + "）", "国内模型走海外中转（如 Supabase）会被拦：请在【① 中转通道】配置 Cloudflare 通道优先走它，或换 Gemini 等海外模型");
     if (st === 429) return set("rate", "触发频率或额度限制（429）", "等 10 秒再试，或切换备用模型");
     if (st >= 500) return set("server", "服务端或代理转发异常（" + st + "）", "稍后重试或用【🧪 测试】检查通道状态");
 
@@ -976,7 +978,7 @@
     var res = resolve(role);
     var chain = chainOf(res);
     if (!chain.length) {
-      var prefName = CHANNELS[res.preferredRoute] ? CHANNELS[res.preferredRoute].short : "中转";
+      var prefName = res.domestic ? "国内直连/CF优先" : (CHANNELS[res.preferredRoute] ? CHANNELS[res.preferredRoute].short : "中转");
       return "未填 " + prefName + "（" + res.prov.name + " 需中转）";
     }
     var first = chain[0];
