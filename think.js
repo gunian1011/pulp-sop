@@ -1,5 +1,5 @@
 // --- START OF FILE think.js ---
-/* think.js - V17.47 判断力训练（基础课 / 案例拆解 / 临场判断 / 逻辑链 / 表达训练 / 事件复盘 / 话术库）
+/* think.js - V17.48 判断力训练（基础课 / 案例拆解 / 临场判断 / 逻辑链 / 表达训练 / 事件复盘 / 话术库）
    独立页面逻辑，记录只存 localStorage，不进云同步。
    AI 点评复用 ai_router.js 的 AIRouter.call（role=ledger，与台账顾问共用配置），失败不影响本地参考。 */
 "use strict";
@@ -2408,7 +2408,7 @@ function thinkCloudSync(manual){
 /* ---------- 初始化 ---------- */
 function switchTab(tab){
  S.tab=tab;
- ["learn","scene","logic","express","review","phrase","grow","eq"].forEach(function(t){
+ ["learn","scene","logic","express","review","phrase","grow","eq","mao"].forEach(function(t){
    var el=$("tab-"+t);if(el)el.classList.toggle("hidden",t!==tab);
  });
  var tabs=document.querySelectorAll("#tabs .tab");
@@ -2421,6 +2421,7 @@ function switchTab(tab){
  if(tab==="phrase")renderPhrase();
  if(tab==="grow"&&typeof renderGrow==="function")renderGrow();
  if(tab==="eq"&&typeof renderEq==="function")renderEq();
+ if(tab==="mao"&&typeof renderMaoSkill==="function")renderMaoSkill();
 }
 function initThink(){
  var v=$("verTxt");if(v)v.textContent=window.APP_VERSION?("V"+window.APP_VERSION):"";
