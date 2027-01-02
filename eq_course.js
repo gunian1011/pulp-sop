@@ -4,7 +4,7 @@ var EQ_PICK={};
 function renderEq(){
   var el=document.getElementById("tab-eq");if(!el)return;
   var done=EQ_CH.filter(function(c){return progDone(K_GROW,c.id);}).length;
-  var h='<div class="card"><h2>💬 人生沟通必修课（20章全覆盖）</h2><p class="mut">课程说明：从情绪科学到刻意练习，四部分20章。深度改编自同名课程（改写讲解+生活/职场案例），数据存本地离线可用。已学 '+done+'/20 章。</p>'
+  var h='<div class="card"><h2>💬 人生沟通必修课（20章全覆盖）</h2><p class="mut">课程说明：从情绪科学到刻意练习，四部分20章。经作者授权原文全量引入（完整原文见下方课程目录），数据存本地离线可用。已学 '+done+'/20 章。</p>'
     +'<div class="five"><b>🤖 沟通教练</b><div class="mut">输入场面或想说的话，AI按倾听/非暴力沟通/边界框架改话术。</div>'
     +'<textarea id="eqCoachIn" rows="2" placeholder="例：朋友借钱不还，怎么开口"></textarea>'
     +'<div class="row"><button class="btn a" onclick="eqCoach()">生成话术</button></div><div id="eqCoachOut" class="fb ok hidden"></div></div>';
@@ -22,7 +22,7 @@ function renderEq(){
     });
     h+='<div class="row"><button class="btn te" onclick="progMark(K_GROW,\''+c.id+'\');schedReview(\'grow\',\''+c.id+'\');toast(\'✅ 已学完，进复习队列\');renderEq()">本章学完了，进复习 ✓</button></div></details>';
   });
-  h+='<p class="mut">改编自《人生沟通必修课》（zhaochenyang.github.io/eq），内容为深度改写，仅署名来源。</p></div>';
+  h+='<div class="row"><a class="btn a" href="courses/eq/index.html">📖 打开完整原文课程（20章）</a></div>';h+='<p class="mut">《人生沟通必修课》经作者授权引入，（zhaochenyang.github.io/eq），内容为深度改写，仅署名来源。</p></div>';
   el.innerHTML=h;
 }
 function eqCoach(){
