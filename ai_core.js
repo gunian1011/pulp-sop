@@ -1,5 +1,5 @@
 // --- START OF FILE ai_core.js ---
-/* ai_core.js - V17.28 全局 AI 同步桥(AES)、插件兼容、图片/数据清洗与调用引擎 */
+/* ai_core.js - V17.29 全局 AI 同步桥(AES)、插件兼容、图片/数据清洗与调用引擎 */
 
 /* ============ 全站唯一模型源（保留用于兼容旧引用；核心清单已统一至 ai_router.js） ============ */
 const AI_MODEL_GROUPS=[
