@@ -1,0 +1,122 @@
+/* grow_deep.js - 个人提升做深：学(原理+案例拆解)/练(判分+错题)/用(输入真实事件生成并保存) */
+var DEEP_PICK={};
+function deepQuiz(qs,prefix,itemId){
+  return qs.map(function(q,i){
+    var pick=DEEP_PICK[prefix+i];
+    var h='<div class="five"><b>题'+(i+1)+'：'+esc(q.q)+'</b><div style="margin-top:8px">';
+    q.opts.forEach(function(o,j){
+      var cls="opt"+(pick===j?" sel":"")+(pick!=null?(j===q.ans?" good":(pick===j?" bad":"")):"");
+      h+='<button class="'+cls+'" onclick="deepAnswer(\''+prefix+'\','+i+','+j+','+q.ans+',\''+itemId+'\',\''+esc(q.q).replace(/'/g,"")+'\')">'+esc(o)+'</button>';
+    });
+    if(pick!=null)h+='<div class="fb '+(pick===q.ans?"ok":"no")+'">'+(pick===q.ans?"✅ 答对。":"❌ 答错，已进错题本。")+esc(q.why)+'</div>';
+    return h+'</div></div>';
+  }).join("");
+}
+function deepAnswer(prefix,i,j,ans,itemId,title){
+  DEEP_PICK[prefix+i]=j;
+  if(j!==ans&&typeof addMistake==="function")addMistake("grow",itemId+"_"+prefix+i,title);
+  if(j===ans&&typeof resolveMistake==="function")resolveMistake("grow",itemId+"_"+prefix+i);
+  renderGrow();
+}
+function deepSave(key,text){
+  try{var d=JSON.parse(localStorage.getItem("sop_think_grow_use")||"[]");
+    d.unshift({uid:Date.now(),date:new Date().toISOString().slice(0,10),key:key,text:text});
+    localStorage.setItem("sop_think_grow_use",JSON.stringify(d.slice(0,100)));
+    toast("✅ 已保存，可在事件复盘引用");}catch(e){}
+}
+function deepUse(key,placeholder,btn,genFn){
+  return '<div class="five"><b>🛠️ 用：输入你的真实事件</b>'
+    +'<textarea id="deepIn_'+key+'" rows="2" placeholder="'+esc(placeholder)+'"></textarea>'
+    +'<div class="row"><button class="btn a" onclick="'+genFn+'()">'+esc(btn)+'</button></div>'
+    +'<div id="deepOut_'+key+'" class="fb ok hidden"></div></div>';
+}
+function deepAI(key,prompt){
+  var out=document.getElementById("deepOut_"+key);out.classList.remove("hidden");out.textContent="🤖 生成中…";
+  if(!window.AIRouter){out.textContent="AI未加载";return;}
+  var got="";AIRouter.call({role:"ledger",prompt:prompt,stream:true,onDelta:function(t){got=t;out.textContent=t;}})
+    .then(function(a){out.textContent=String(a||got);deepSave(key,String(a||got));})
+    .catch(function(e){out.textContent="失败："+(e.message||e);});
+}
+function learnBlock(title,principle,caseText){
+  return '<details class="five"><summary style="cursor:pointer"><b>'+esc(title)+'</b></summary>'
+    +'<div class="mut" style="margin-top:6px">'+esc(principle)+'</div>'
+    +'<div class="reply" style="margin-top:6px">🏭 案例拆解：'+esc(caseText)+'</div></details>';
+}
+/* 第一批内容 */
+var DEEP1={
+g1:{learn:[
+["直接拒绝","关系近、事情明确时绕弯反而伤人。直接说不+一句真实原因，对方反而清楚。怕伤感情多半是自己脑补。","发生：同事让你代夜班。错法：支支吾吾答应后抱怨。正确：「今晚接不了，家里有事。」干净利落。"],
+["缓冲/延迟拒绝","不当场答应是核心：先争取判断时间。缓冲先肯定再说不，延迟用「我看下排班半小时后回你」买时间。","发生：班长临下班加活。错法：当场点头。正确：先延迟，回家想清再回。"],
+["替代/规则拒绝","给替代方案或搬制度，把拒绝从针对人变成针对事。规则拒绝尤其适合安全红线。","发生：让你连上三夜。正确：「连上三夜违反排班规定，小王可代，我帮你问。」"]],
+quiz:[
+{q:"班长临下班让你加班，你还没想清，最好回？",opts:["好吧","我看下安排，半小时后回你","不行！"],ans:1,why:"延迟拒绝买判断时间。"},
+{q:"让你签字放行不合格品，怎么拒？",opts:["规则拒绝：制度不允许","答应吧","装没听见"],ans:0,why:"安全/合规红线用规则拒绝。"},
+{q:"拒绝公式三要素？",opts:["道歉+答应+抱怨","不+原因+替代","沉默+拖延+消失"],ans:1,why:"明确不、真实原因、替代方案。"},
+{q:"对方追问不休，边界升几级？",opts:["继续温和","升一级明确表达","翻脸"],ans:1,why:"三级阶梯逐级升级。"}],
+use:["g1","例：同事让我周六代班，我连上两夜了，想拒绝","生成拒绝话术","deepUseG1"]},
+g2:{learn:[
+["可逆吗","可逆的决定快试错，不可逆的（签字、放行、辞职）慢决策多核查。多数日常请求可逆，别用不可逆的纠结对待。","代班可逆；签字放行一车不合格纸不可逆，后者必须停。"],
+["机会成本","答应=放弃别的东西。把放弃项写出来：休息、陪家人、自己的计划，写出来才看得见代价。","接周末加班=放弃陪孩子+下周精力打折，写出来再比加班费。"],
+["二阶后果与退路","这次答应下次默认找你，是二阶后果；不答应最坏多半只是对方失望，是退路。两问一起过，恐惧就缩小。","这次顶班后排班表默认你替补；拒绝后对方找班长协调，天没塌。"]],
+quiz:[
+{q:"哪个是不可逆决定？",opts:["代一个班","签字放行不合格品","换班次"],ans:1,why:"放行后追不回。"},
+{q:"机会成本指什么？",opts:["花的钱","答应它放弃的东西","机会大小"],ans:1,why:"放弃项即成本。"},
+{q:"二阶后果例子？",opts:["这次帮了以后默认找你","当场累","对方感谢"],ans:0,why:" precedent 形成默认。"},
+{q:"退路问的是？",opts:["怎么逃跑","不答应最坏怎样","对方退路"],ans:1,why:"看清最坏情况。"}],
+use:["g2","例：领导让我接一个新项目，为期一月","过四问分析","deepUseG2"]},
+g3:{learn:[
+["沉没成本/损失厌恶","已投入收不回还加码、怕失去强于想得到，都会让人守着烂方案。破解：问「今天从零开始还会选吗」。","旧泵修三次还坏，舍不得换新——已花的维修费不是继续修的理由。"],
+["确认偏差/锚定","只找支持自己的证据、被第一个数字绑架。破解：主动找反证、先独立估数再听报价。","认定浆料有问题只看支持数据；对方先报高价还价下不来。"],
+["从众/权威/现状偏差","大家都做、领导说的、一直这样，都不是对的证据。破解：问依据是什么。","全班省步骤你也省；供应商说没问题就不检验。"]],
+quiz:[
+{q:"旧设备修了三次还坏，继续修因为舍不得已花的钱，是？",opts:["沉没成本","锚定","从众"],ans:0,why:"已投入不该决定未来。"},
+{q:"只看支持自己判断的数据，是？",opts:["确认偏差","框架效应","规划谬误"],ans:0,why:"只找支持证据。"},
+{q:"对方先报高价，你还价总下不来，是？",opts:["损失厌恶","锚定效应","事后诸葛"],ans:1,why:"被第一个数字绑架。"},
+{q:"检修计划半天实际一天半，是？",opts:["规划谬误","可得性","权威偏差"],ans:0,why:"低估时间成本。"},
+{q:"刚出断纸事故就觉得天天会断，是？",opts:["可得性偏差","现状偏差","从众"],ans:0,why:"印象深高估概率。"},
+{q:"合格率98%听着比废品率2%好，是？",opts:["框架效应","锚定","确认偏差"],ans:0,why:"说法改变感受。"}],
+use:["g3","例：我认定新浆料不行，但数据有好有坏","偏差自查分析","deepUseG3"]},
+g6:{learn:[
+["PREP说观点","观点→理由→例子→重申。先亮结论，听众才知道往哪听；例子让理由落地。","「建议降速5%（观点），水分连超三班（理由），昨夜废两卷（例子），先降速保质量（重申）。」"],
+["SCQA做提案","背景→冲突→问题→方案。先让对方感到问题，再给方案，接受度更高。","订单排满但烘干成瓶颈，怎么保交期？大修换烘缸组。"],
+["STAR讲案例","情境→任务→行动→结果。述职面试用，结果要量化。","断纸频发，我负责攻关，改压榨曲线，断纸降六成。"]],
+quiz:[
+{q:"汇报建议降速，哪句是PREP开头？",opts:["昨天夜班水分又超了……","我建议降车速5%","大家辛苦了"],ans:1,why:"观点先行。"},
+{q:"要资源做提案用哪个框架？",opts:["STAR","SCQA","PREP"],ans:1,why:"背景冲突问题方案。"},
+{q:"述职讲攻关经历用？",opts:["STAR","SCQA","PREP"],ans:0,why:"情境任务行动结果。"}],
+use:["g6","例：要点：降速5%、水分超标、废两卷","生成PREP发言稿","deepUseG6"]},
+g12:{learn:[
+["期望值","期望值=概率×收益－失败概率×最坏损失－代价一半。为正可考虑，为负拒绝，接近零先谈条件。","代班：加班费收益6、拿到概率90%、最坏损失（出错）5、代价4 → 期望约2.7，可接但谈交换。"],
+["最坏情况优先","最坏损失≥8且不可逆，期望值再高也不接。先保命再谈收益。","签字放行：收益人情3，最坏丢工作10且不可逆——直接拒。"]],
+quiz:[
+{q:"收益10概率50%最坏损失10失败50%代价0，期望值？",opts:["5","0","-5"],ans:1,why:"0.5×10-0.5×10=0。"},
+{q:"最坏损失9且不可逆，期望值为正，接吗？",opts:["接","拒","看心情"],ans:1,why:"最坏优先原则。"},
+{q:"期望值接近0时？",opts:["直接接","先谈条件再定","直接拒"],ans:1,why:"缓：谈交换减代价。"}],
+use:null}
+};
+function deepUseG1(){var q=document.getElementById("deepIn_g1").value.trim();if(!q)return toast("先输入场面");deepAI("g1","用拒绝公式（明确不+真实原因+替代方案）和边界三级阶梯，为这个场面生成拒绝话术："+q+"。给一句可直接说的+对方追问怎么接。150字内。");}
+function deepUseG2(){var q=document.getElementById("deepIn_g2").value.trim();if(!q)return toast("先输入请求");deepAI("g2","用判断前置四问（可逆吗/机会成本/二阶后果/退路）分析这个请求："+q+"。逐问一句，最后给接/缓/拒建议。200字内。");}
+function deepUseG3(){var q=document.getElementById("deepIn_g3").value.trim();if(!q)return toast("先输入事件");deepAI("g3","用认知偏差12条（沉没成本/确认/锚定/损失厌恶/过度自信/从众/权威/框架/现状/可得性/事后诸葛/规划谬误）分析："+q+"。指出最可能中的1-2条和破解动作。150字内。");}
+function deepUseG6(){var q=document.getElementById("deepIn_g6").value.trim();if(!q)return toast("先输入要点");deepAI("g6","把这些要点写成PREP发言稿（观点-理由-例子-重申），口语化可直接念："+q+"。150字内。");}
+var _origRenderGrowItem=renderGrowItem;
+renderGrowItem=function(){
+  var it=GROW_ITEMS.filter(function(x){return x.id===S.growId;})[0];
+  if(!it||!DEEP1[it.id])return _origRenderGrowItem();
+  var el=document.getElementById("tab-grow"),d=DEEP1[it.id],h=growHead(it);
+  h+='<h3>📖 学：原理+案例拆解</h3>'+d.learn.map(function(L){return learnBlock(L[0],L[1],L[2]);}).join("");
+  h+='<h3>✏️ 练：判分练习（错题进错题本）</h3>'+deepQuiz(d.quiz,it.id,it.id);
+  if(d.use)h+='<h3>🛠️ 用</h3>'+deepUse(d.use[0],d.use[1],d.use[2],d.use[3]);
+  if(it.id==="g12"){
+    var c=S.growCalc;
+    h+='<h3>🛠️ 用：决策量化工具</h3>'
+      +'<label class="fl">收益1-10</label><input type="text" inputmode="decimal" value="'+c.gain+'" oninput="S.growCalc.gain=parseFloat(this.value)||0;growCalcOut()">'
+      +'<label class="fl">代价1-10</label><input type="text" inputmode="decimal" value="'+c.cost+'" oninput="S.growCalc.cost=parseFloat(this.value)||0;growCalcOut()">'
+      +'<label class="fl">成功概率%</label><input type="text" inputmode="decimal" value="'+c.prob+'" oninput="S.growCalc.prob=parseFloat(this.value)||0;growCalcOut()">'
+      +'<label class="fl">最坏损失1-10</label><input type="text" inputmode="decimal" value="'+c.worst+'" oninput="S.growCalc.worst=parseFloat(this.value)||0;growCalcOut()">'
+      +'<label class="fl">可逆吗</label><select onchange="S.growCalc.rev=this.value;growCalcOut()"><option value="yes"'+(c.rev==="yes"?" selected":"")+'>可逆</option><option value="no"'+(c.rev==="no"?" selected":"")+'>不可逆</option></select>'
+      +'<div id="growCalcOut" style="margin-top:12px"></div>'
+      +'<div class="row"><button class="btn" onclick="deepSave(\'g12\',document.getElementById(\'growCalcOut\').textContent)">保存本次决策记录</button></div>';
+  }
+  h+=growFoot(it);el.innerHTML=h;
+  if(it.id==="g12")growCalcOut();
+};
