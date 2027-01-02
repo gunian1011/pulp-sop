@@ -1,5 +1,5 @@
 // --- START OF FILE think.js ---
-/* think.js - V17.34 判断力训练（基础课 / 案例拆解 / 临场判断 / 逻辑链 / 表达训练 / 事件复盘 / 话术库）
+/* think.js - V17.35 判断力训练（基础课 / 案例拆解 / 临场判断 / 逻辑链 / 表达训练 / 事件复盘 / 话术库）
    独立页面逻辑，记录只存 localStorage，不进云同步。
    AI 点评复用 ai_router.js 的 AIRouter.call（role=ledger，与台账顾问共用配置），失败不影响本地参考。 */
 "use strict";
@@ -1053,6 +1053,7 @@ function renderLogic(){
      +["做对","部分做对","没做对"].map(function(r){return '<button class="btn te" onclick="rateLogic(\''+r+'\')">'+r+'</button>';}).join("")+'</div>';}
    else h+='<p class="mut">已记录自评。记住断点位置，下次先把那一步写出来。</p>';
  }
+ h+='<div class="row"><button class="btn a" onclick="aiLogicCrit()">🤖 AI按批判性提问12维点评我的链条</button></div><div class="fb no hidden" id="aiLogicOut" style="white-space:pre-wrap"></div>';
  h+='<div class="row"><button class="btn" onclick="resetLogic(dailyIdx(LOGIC.length),true)">📌 回到今日题</button><button class="btn te" onclick="resetLogic(randIdx(LOGIC.length,S.logicIdx),false)">🔀 换一题</button></div></div>';
  $("tab-logic").innerHTML=h;
 }
@@ -1462,6 +1463,11 @@ function renderReviewDue(){
      });
      if(S.revPick[key]!=null)h+='<div class="fb '+(S.revPick[key]===x.quiz.ans?"ok":"no")+'">'+esc(x.quiz.why)+'</div>';
      h+=gradeBtnsHtml(it.type,it.id,it)+'</div>';
+   }else if(it.type==="grow"){
+     var g=(typeof GROW_ITEMS!=="undefined"?GROW_ITEMS:[]).filter(function(y){return y.id===it.id;})[0];if(!g)return;
+     h+='<div class="rev"><b>🌱 '+esc(g.title)+'</b><div class="fb ok">📌 '+esc(g.remember)+'</div>';
+     h+='<div class="row"><button class="btn" onclick="switchTab(\'grow\');openGrow(\''+g.id+'\')">打开重学</button></div>';
+     h+=gradeBtnsHtml("grow",it.id,it)+'</div>';
    }else{
      var c=CASES.filter(function(y){return y.id===it.id;})[0];if(!c)return;
      h+='<div class="rev"><b>🧩 '+esc(c.title)+'</b><div class="scene" style="margin:8px 0">'+esc(c.quote)+'</div>';
@@ -2057,6 +2063,7 @@ function renderModel(){
  h+='<div class="fb ok">📌 本质：'+esc(m[2])+'</div>';
  h+='<p style="font-size:14px;line-height:1.8"><b>什么时候用：</b>'+esc(m[3])+'</p>';
  h+='<p style="font-size:14px;line-height:1.8"><b>小例子：</b>'+esc(m[4])+'</p>';
+ if(m[5])h+='<p style="font-size:14px;line-height:1.8"><b>失效条件：</b>'+esc(m[5])+'</p>';
  h+='<p class="mut">用法：下次遇到类似局面，先在心里喊出这个模型的名字，再按它想一遍。</p>';
  h+='<div class="row">'+(done?'<span class="tag">✅ 已学</span>':'<button class="btn te" onclick="finishModel()">学完了，标记 ✓</button>');
  if(S.modelIdx+1<MODELS.length)h+='<button class="btn" onclick="openModel('+(S.modelIdx+1)+')">下一个 →</button>';
@@ -2401,7 +2408,7 @@ function thinkCloudSync(manual){
 /* ---------- 初始化 ---------- */
 function switchTab(tab){
  S.tab=tab;
- ["learn","scene","logic","express","review","phrase"].forEach(function(t){
+ ["learn","scene","logic","express","review","phrase","grow"].forEach(function(t){
    var el=$("tab-"+t);if(el)el.classList.toggle("hidden",t!==tab);
  });
  var tabs=document.querySelectorAll("#tabs .tab");
@@ -2412,6 +2419,7 @@ function switchTab(tab){
  if(tab==="review")renderReview();
  if(tab==="express")renderExpress();
  if(tab==="phrase")renderPhrase();
+ if(tab==="grow"&&typeof renderGrow==="function")renderGrow();
 }
 function initThink(){
  var v=$("verTxt");if(v)v.textContent=window.APP_VERSION?("V"+window.APP_VERSION):"";
