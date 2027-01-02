@@ -60,6 +60,7 @@ function fmtArticleHtml(raw){raw=String(raw||"").replace(/!\[[^\]]*\]\((https?:[
 function autoFormatText(raw){
   const lines=String(raw||"").replace(/\r/g,"").split("\n").map(x=>x.trim()).filter(Boolean);
   return lines.map(t=>{
+    if(/^!\[/.test(t)) return t;
     if(/^【.+】/.test(t)||/^#{1,4}\s/.test(t)||/^[-•*]\s/.test(t)||/^\d{1,2}[.、]/.test(t)) return t;
     if(t.length<=26&&/[：:]$/.test(t)) return `【${t.replace(/[：:]$/,"")}】`;
     if(/^(严禁|注意|红线|禁止|关键)/.test(t)) return `⚠ ${t}`;
@@ -301,7 +302,7 @@ async function aiSummarizeKb(){
   btn.disabled=1; btn.textContent="⏳ 提炼中...";
   try{
     const ans=await callGai(`你是资深造纸总工。请把下面造纸技术文章提炼为分块清晰的学习笔记，每个主题用【小标题】单独成行，下面用 - 列表项，关键禁忌用 ⚠ 开头，纯文本禁止 markdown 星号：\n标题：${title}\n正文：\n${txt.slice(0,12000)}`,[],{expectJson:false,think:"LOW"});
-    $("kbEB").value=cleanTxt(ans);
+    var imgs=(txt.match(/!\[[^\]]*\]\(https?:[^)]+\)/g)||[]);$("kbEB").value=cleanTxt(ans)+(imgs.length?"\n\n【原文图片】\n"+imgs.join("\n"):"");
     if(!$("kbEC").value) $("kbEC").value=guessKbCat(title,ans);
     toast("✅ AI 分块提炼完成");
   }catch(e){alert("AI 提炼失败："+e.message);}finally{btn.disabled=0;btn.textContent="🤖 AI 提炼分块要点";}
