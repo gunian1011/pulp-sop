@@ -1,5 +1,5 @@
 // --- START OF FILE ai_router.js ---
-/* ai_router.js — V17.26 全项目独立 AI 配置中心与多中转路由调度引擎
+/* ai_router.js — V17.27 全项目独立 AI 配置中心与多中转路由调度引擎
    ----------------------------------------------------------------------------
    彻底解耦四层：
    1) 中转通道层 (channels):
@@ -25,7 +25,7 @@
 (function (g) {
   "use strict";
 
-  var VER = "17.26";
+  var VER = "17.27";
   var LS_CFG = "sop_ai_router_v2";
   var LS_GAI = "sop_gai_cfg";
   var LS_METHOD = "mk.settings.v1";
@@ -554,6 +554,27 @@
     return e;
   }
 
+  /* 每日用量本地累计（官方剩余额度接口不开放，按返回 usage 记账） */
+  function usageKey(){ var d=new Date(); return "ai_usage_"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function usageToday(){ try{ return JSON.parse(localStorage.getItem(usageKey())||"{}"); }catch(e){ return {}; } }
+  function recordUsage(res, inp, outp){
+    try{
+      var u=usageToday(), k=res.provId+"/"+res.model;
+      var r=u[k]||{calls:0,in:0,out:0};
+      r.calls++; r.in+=Number(inp)||0; r.out+=Number(outp)||0; u[k]=r;
+      localStorage.setItem(usageKey(), JSON.stringify(u));
+    }catch(e){}
+  }
+  function usagePanelHtml(){
+    var u=usageToday(), keys=Object.keys(u);
+    var FREE={"gemini":"免费档约 250~1500 次/天（按模型）","zhipu":"GLM-4.7-Flash 免费","qwen":"免费额度按阿里云控制台","silicon":"免费模型不限次（限速）"};
+    var rows=keys.length?keys.map(function(k){
+      var r=u[k], prov=k.split("/")[0];
+      return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed #e2e8f0"><span>'+esc(k)+'</span><span>今日 '+r.calls+' 次 · 入 '+(r.in||0).toLocaleString()+' / 出 '+(r.out||0).toLocaleString()+' token'+(FREE[prov]?' · <span style="color:#64748b">'+FREE[prov]+'</span>':'')+'</span></div>';
+    }).join(""):'<div style="color:#64748b">今日还没调用记录，调用一次后这里显示次数与 token。</div>';
+    return '<div class="aic-box"><div style="font-size:13px;font-weight:700;color:#0f766e;margin-bottom:4px">📊 今日 AI 用量（本机累计）</div>'+rows+'<div style="font-size:11px;color:#94a3b8;margin-top:4px">官方不开放剩余额度查询，这里按每次返回的 usage 累计；免费上限为参考值，实际以各平台控制台为准。</div></div>';
+  }
+
   function readJsonResp(text, res) {
     var raw = String(text || "");
     var d;
@@ -577,6 +598,7 @@
         var e4 = new Error("输出超长被截断（MAX_TOKENS），请减半再试");
         e4.ko = "trunc"; e4.hint = "逐张识别或换更快的模型（gemini-3.8-flash / glm-5.3-flash）"; throw e4;
       }
+      if (d.usageMetadata) recordUsage(res, d.usageMetadata.promptTokenCount, d.usageMetadata.candidatesTokenCount);
       return (cand.content && cand.content.parts ? cand.content.parts : [])
         .filter(function (x) { return !x.thought; })
         .map(function (x) { return x.text || ""; }).join("");
@@ -586,6 +608,7 @@
       var e5 = new Error("接口报错：" + (d.error.message || d.error.code || "未知原因"));
       e5.ko = "api"; e5.status = Number(d.error.code) || 0; e5.raw = raw.slice(0, 600); throw e5;
     }
+    if (d.usage) recordUsage(res, d.usage.prompt_tokens, d.usage.completion_tokens);
     var mc = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
     if (Array.isArray(mc)) return mc.map(function (x) { return x.text || ""; }).join("");
     return String(mc || "");
@@ -628,6 +651,8 @@
         if (!p || p === "[DONE]") return;
         try {
           var j = JSON.parse(p), d = deltaOf(j, res);
+          if (j.usageMetadata) recordUsage(res, j.usageMetadata.promptTokenCount, j.usageMetadata.candidatesTokenCount);
+          if (j.usage) recordUsage(res, j.usage.prompt_tokens, j.usage.completion_tokens);
           if (d) { full += d; if (typeof req.onDelta === "function") req.onDelta(full); }
         } catch (e) { }
       });
@@ -1294,7 +1319,7 @@
           + '  <div id="aic_ptest_' + pid + '" style="font-size:12px"></div>'
           + '</div>';
       }).join("");
-      bd.innerHTML = '<div class="aic-box hi" style="font-size:12px;color:#0369a1">这里分别为每个 AI 平台保存密钥和独立中转路线。' + (c.globalMode !== "per_provider" ? '（当前总开关设为「全站统一走 ' + esc(CHANNELS[c.globalMode].short) + '」，如需按平台分开请在【① 中转通道】切回第一项）' : '') + '</div>' + cards;
+      bd.innerHTML = usagePanelHtml() + '<div class="aic-box hi" style="font-size:12px;color:#0369a1">这里分别为每个 AI 平台保存密钥和独立中转路线。' + (c.globalMode !== "per_provider" ? '（当前总开关设为「全站统一走 ' + esc(CHANNELS[c.globalMode].short) + '」，如需按平台分开请在【① 中转通道】切回第一项）' : '') + '</div>' + cards;
     }
 
     if (_activeTab === "role") {

@@ -1,7 +1,10 @@
 // --- START OF FILE ai_chat.js ---
-/* ai_chat.js - V17.26 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
+/* ai_chat.js - V17.27 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
 
 const VERSION_LOGS=[
+  {v:"V17.27",d:"2027-01-02",items:[
+    "AI配置②页新增今日用量面板：按模型累计次数与入/出token，标注免费档参考上限"
+  ]},
   {v:"V17.26",d:"2027-01-02",items:[
     "Gemini 新模型 503/429 过载时自动降级 gemini-3.5-flash-lite 重试"
   ]},
