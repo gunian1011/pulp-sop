@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人生沟通必修课 — 写给每个人的沟通与情商素养课</title>
+<style>
+  :root{--accent:#7c3aed;--accent-deep:#5b21b6;--ink:#1f2328;--muted:#57606a;--line:#d0d7de;--bg-soft:#f6f8fa;--green:#1a7f37;--amber:#9a6700;--red:#b42318;}
+  *{box-sizing:border-box;}
+  body{margin:0;color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.8;}
+  header{background:linear-gradient(135deg,var(--accent-deep),var(--accent));color:#fff;padding:48px 20px;text-align:center;}
+  header .tag{font-size:13px;letter-spacing:3px;opacity:.85;margin-bottom:10px;}
+  header h1{margin:0 0 10px;font-size:32px;letter-spacing:1px;}
+  header p{margin:4px 0;font-size:15px;opacity:.95;}
+  header a{color:#fff;}
+  .layout{max-width:1150px;margin:0 auto;padding:36px 20px 60px;display:flex;gap:34px;align-items:flex-start;}
+  nav.toc{width:240px;flex-shrink:0;position:sticky;top:20px;font-size:14px;}
+  nav.toc .toc-title{font-weight:700;font-size:15px;color:var(--accent);margin:0 0 10px;letter-spacing:1px;}
+  nav.toc .toc-part{font-size:12px;color:var(--muted);letter-spacing:2px;margin:12px 0 2px;padding-left:10px;font-weight:700;}
+  nav.toc ul{list-style:none;margin:0 0 6px;padding:0;}
+  nav.toc a{display:block;color:var(--ink);text-decoration:none;padding:5px 10px;border-left:3px solid transparent;border-radius:0 6px 6px 0;}
+  nav.toc a:hover{color:var(--accent);background:var(--bg-soft);border-left-color:var(--accent);}
+  main{flex:1;min-width:0;}
+  .intro{background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:20px 24px;}
+  .intro p{margin:8px 0;font-size:15px;}
+  .disclaimer{background:#fff1f0;border:1px solid #ffccc7;border-radius:10px;padding:16px 20px;margin:0 0 18px;font-size:14px;}
+  .disclaimer strong{color:var(--red);}
+  .disclaimer ul{margin:6px 0 0;padding-left:20px;}
+  h2{font-size:21px;border-left:6px solid var(--accent);padding-left:12px;margin:38px 0 6px;}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 18px 18px;}
+  .part-title{font-size:16px;color:var(--accent-deep);letter-spacing:2px;margin:30px 0 0;font-weight:700;}
+  article.card{border:1px solid var(--line);border-radius:10px;padding:22px 24px;margin:18px 0;background:#fff;box-shadow:0 1px 3px rgba(27,31,36,.04);scroll-margin-top:16px;transition:box-shadow .15s;}
+  article.card:hover{box-shadow:0 3px 10px rgba(27,31,36,.09);}
+  article.card h3{margin:0 0 8px;font-size:18px;}
+  article.card h3 a{color:var(--ink);text-decoration:none;}
+  article.card h3 a:hover{color:var(--accent);}
+  article.card p{margin:6px 0;color:var(--ink);font-size:15px;}
+  .badge{display:inline-block;background:var(--accent);color:#fff;font-size:12px;border-radius:5px;padding:1px 8px;margin-right:8px;vertical-align:2px;}
+  ul.topics{padding-left:20px;font-size:14px;color:var(--muted);margin:8px 0 0;}
+  .meta-row{font-size:13.5px;color:var(--muted);margin-top:10px;}
+  .meta-row a{color:var(--accent);}
+  .conf-legend{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px;font-size:13.5px;}
+  .c-badge{display:inline-block;font-size:12px;border-radius:5px;padding:1px 8px;margin-right:4px;white-space:nowrap;}
+  .c-v{background:#dafbe1;color:var(--green);border:1px solid #aceebb;}
+  .c-m{background:#ede9fe;color:var(--accent-deep);border:1px solid #ddd6fe;}
+  .c-a{background:#fff8c5;color:var(--amber);border:1px solid #eed88a;}
+  .c-p{background:var(--bg-soft);color:var(--muted);border:1px solid var(--line);}
+  footer{max-width:1150px;margin:0 auto;padding:22px 20px 50px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);}
+  footer a{color:var(--accent);}
+  @media (max-width:900px){
+    .layout{display:block;}
+    nav.toc{position:static;width:auto;margin-bottom:24px;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fff;}
+    nav.toc a{border-left:none;padding:4px 8px;}
+  }
+</style>
+<!-- Google Analytics (GA4)：请将 G-XXXXXXXXXX 替换为你的测量 ID -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script>
+</head>
+<body>
+
+<header>
+  <div class="tag">认识情绪 · 好好说话 · 化解冲突 · 经营关系</div>
+  <h1>人生沟通必修课</h1>
+  <p>写给每个人的沟通与情商素养课：把学校没教的这一课，系统补上</p>
+  <p>内容底本：WHO 中文 · 教育部/卫健委心理健康文件 · APA 心理学词典 · Gottman 研究院 · CNVC 非暴力沟通中心 · 同行评审心理学研究 ｜ 每个观点都标注权威来源</p>
+</header>
+
+<div class="layout">
+
+<nav class="toc" id="toc">
+  <p class="toc-title">📑 目录</p>
+  <ul>
+    <li><a href="#intro">课程说明</a></li>
+    <li><a href="00-intro.html">导论 · 为什么这是必修课</a></li>
+  </ul>
+  <p class="toc-part">第一部分 · 基础能力</p>
+  <ul>
+    <li><a href="01-emotion.html">第1章 · 情绪的科学</a></li>
+    <li><a href="02-ei.html">第2章 · 什么是情商</a></li>
+    <li><a href="03-regulate.html">第3章 · 情绪调节</a></li>
+    <li><a href="04-listen.html">第4章 · 倾听</a></li>
+    <li><a href="05-nvc.html">第5章 · 非暴力沟通</a></li>
+  </ul>
+  <p class="toc-part">第二部分 · 场景应用</p>
+  <ul>
+    <li><a href="06-couple.html">第6章 · 伴侣沟通</a></li>
+    <li><a href="07-parenting.html">第7章 · 亲子沟通</a></li>
+    <li><a href="08-elder.html">第8章 · 跨代沟通</a></li>
+    <li><a href="09-workplace.html">第9章 · 职场沟通</a></li>
+    <li><a href="10-negotiate.html">第10章 · 谈判</a></li>
+    <li><a href="11-social.html">第11章 · 社交与友谊</a></li>
+  </ul>
+  <p class="toc-part">第三部分 · 高难度情境与进阶</p>
+  <ul>
+    <li><a href="12-conflict.html">第12章 · 高压对话</a></li>
+    <li><a href="13-manipulation.html">第13章 · 识别操控性沟通</a></li>
+    <li><a href="14-public.html">第14章 · 公开表达与演讲</a></li>
+    <li><a href="15-digital.html">第15章 · 网络沟通</a></li>
+    <li><a href="16-empathy.html">第16章 · 共情与社会认知</a></li>
+  </ul>
+  <p class="toc-part">第四部分 · 关系与心理健康</p>
+  <ul>
+    <li><a href="17-intimate.html">第17章 · 亲密关系</a></li>
+    <li><a href="18-boundary.html">第18章 · 边界与自我</a></li>
+    <li><a href="19-help.html">第19章 · 何时求助专业</a></li>
+    <li><a href="20-practice.html">第20章 · 刻意练习与谣言粉碎</a></li>
+    <li><a href="../../think.html">← 返回博客首页</a></li>
+  </ul>
+</nav>
+
+<main>
+  <div class="intro" id="intro">
+    <p>人这一生，幸福和成就的很大部分取决于关系的质量——可关于"如何与人相处"的课，学校里几乎不教：情绪上头时怎么把话说清楚？怎么拒绝别人而不内疚？夫妻吵架为什么总是吵同一个架？怎么识别一段关系里有人在操控你？道歉怎么说才有效？这些问题，大多数人只能靠撞墙自学，代价是一次次弄坏的关系。</p>
+    <p>本专题的目标，是把这一门<strong>「人生沟通必修课」</strong>系统补上：从认识情绪、理解情商的科学，到倾听、非暴力沟通两项底层技能；再到伴侣、亲子、父母、职场、谈判、社交六大场景逐个讲清；然后是高压对话、操控识别、公开表达、网络沟通、共情五个高难度专题；最后落到亲密关系、边界与自我、专业求助和一套可以坚持的刻意练习方案——<strong>是什么、为什么、怎么说、怎么练</strong>。全课程以权威心理学来源为底本，<strong>每个观点都给出来源与认证标注</strong>，通俗表达，但不牺牲准确性，不灌鸡汤。</p>
+    <p><strong>来源认证四级标注</strong>（全站统一，宁可少写、不写无据之言）：</p>
+    <div class="conf-legend">
+      <span><span class="c-badge c-v">🏛 官方文件</span>WHO / 教育部 / 国家卫健委 / 全国妇联 / UNICEF 等政府与国际组织发布</span>
+      <span><span class="c-badge c-m">📘 权威手册</span>APA 心理学词典 / 大学心理学教材 / Gottman 研究院 / CNVC 非暴力沟通中心</span>
+      <span><span class="c-badge c-a">📋 学术研究</span>经同行评审的心理学实证研究与经典理论模型（注明研究者与年份）</span>
+      <span><span class="c-badge c-p">🏷 商业科普</span>《非暴力沟通》《关键对话》等畅销书框架，仅作补充、明确标注</span>
+    </div>
+    <p style="color:var(--muted);font-size:13.5px;">时效说明：全部内容以现行最新版本与主流学术共识为准，每章页脚标注依据来源与整理日期。英文版来源会注明语言。心理学研究存在流派分歧处，以多方一致的主流结论为主，并如实标注争议。</p>
+  </div>
+
+  <div class="disclaimer">
+    <strong>⚠️ 免责声明（请务必先读）</strong>
+    <ul>
+      <li>本站内容仅供<strong>心理健康教育与参考</strong>，不构成心理咨询、诊断或治疗建议，不能替代精神科医师与执业心理咨询师的专业判断。</li>
+      <li>如你或身边人处于心理危机（强烈的自伤或伤人念头、无法承受的绝望感），请立即拨打 <strong>12356 心理援助热线</strong>或前往医院精神心理科；遇到家庭暴力请拨打 <strong>12338 妇女维权热线</strong>或报警 <strong>110</strong>。</li>
+      <li>沟通方法需要双方基本善意才能生效；处于虐待或操控关系中的首要任务是<strong>保护自己、寻求专业帮助</strong>，而不是"改进说话方式"。</li>
+      <li>各章依据官方文件、权威手册与学术研究整理，来源见每节标注；如有疏漏欢迎指正。</li>
+    </ul>
+  </div>
+
+  <h2 id="chapters">课程导航</h2>
+  <p class="sub">导论 + 四部分共 20 章：先打底层（认识情绪、理解情商、会调节、会倾听、会非暴力沟通），再进六大场景（伴侣、亲子、父母、职场、谈判、社交），然后攻克五个高难度专题（高压对话、操控识别、公开表达、网络沟通、共情），最后落到关系经营、心理健康边界与一套可坚持的练习方案</p>
+
+  <article class="card" id="ch00">
+    <h3><span class="badge">导论</span><a href="00-intro.html">为什么沟通与情商是人生必修课</a></h3>
+    <p>情商与社交能力的科学研究史、关系质量与幸福健康的实证关联、我国心理健康素养现状，以及本课程的学习方法与使用姿势。</p>
+    <div class="meta-row"><a href="00-intro.html">阅读本章 →</a></div>
+  </article>
+
+  <p class="part-title">第一部分 · 基础能力 —— 认识情绪，掌握底层技能</p>
+
+  <article class="card" id="ch01">
+    <h3><span class="badge">第1章</span><a href="01-emotion.html">情绪的科学：情绪是什么、有什么用</a></h3>
+    <p>不用背名词的情绪心理速览：基本情绪理论、情绪的身体机制、每种"负面情绪"的进化功能——这是后面所有章节的"原理课"。</p>
+    <ul class="topics">
+      <li>Ekman 基本情绪与 Plutchik 情绪轮：情绪有多少种</li>
+      <li>杏仁核与"情绪劫持"：为什么气头上智商掉线</li>
+      <li>焦虑、愤怒、悲伤、嫉妒各自在替你担心什么</li>
+    </ul>
+    <div class="meta-row"><a href="01-emotion.html">阅读本章 →</a></div>
+  </article>
+
+  <article class="card" id="ch02">
+    <h3><span class="badge">第2章</span><a href="02-ei.html">什么是情商：从科学模型到流行概念的真相</a></h3>
+    <p>Salovey & Mayer 的 EI 四分支模型、Goleman 如何把情商推向大众、情商测试靠不靠谱、"情商决定 80% 成功"是不是夸大。</p>
+    <ul class="topics">
+      <li>四分支：感知情绪 → 运用情绪 → 理解情绪 → 管理情绪</li>
+      <li>情商是天生的吗：可训练性的证据</li>
+      <li>识别伪情商：讨好、圆滑、压抑不是高情商</li>
+    </ul>
+    <div class="meta-row"><a href="02-ei.html">阅读本章 →</a></div>
+  </article>
+
+  <article class="card" id="ch03">
+    <h3><span class="badge">第3章</span><a href="03-regulate.html">情绪调节：气头上、慌神时、深夜里怎么办</a></h3>
+    <p>Gross 情绪调节过程模型的四个干预点、被证实有效的策略（认知重评、正念、运动）与有害的策略（压抑、反刍、借酒消愁）。</p>
+    <ul class="topics">
+      <li>愤怒管理：从"数到十"到认知重评的完整工具箱</li>
+      <li>焦虑应对：担忧时间、接地技术、暴露原理</li>
+      <li>反刍思维：深夜emo的死循环怎么打断</li>
+    </ul>
+    <div class="meta-row"><a href="03-regulate.html">阅读本章 →</a></div>
+  </article>
+
+  <article class="card" id="ch04">
+    <h3><span class="badge">第4章</span><a href="04-listen.html">倾听：沟通中最被低估的一半</a></h3>
+    <p>倾听的层次、主动倾听与反映式倾听的操作方法、三大倾听障碍（边听边排练、选择性过滤、急于评判），以及"听懂弦外之音"。</p>
+    <ul class="topics">
+      <li>反映式倾听：像镜子一样复述内容与情绪</li>
+      <li>提问的艺术：开放式问题 vs 审讯式问题</li>
+      <li>为什么"我只是想倾诉"的人最讨厌建议</li>
+    </ul>
+    <div class="meta-row"><a href="04-listen.html">阅读本章 →</a></div>
+  </article>
+
+  <article class="card" id="ch05">
+    <h3><span class="badge">第5章</span><a href="05-nvc.html">非暴力沟通：观察-感受-需要-请求</a></h3>
+    <p>Marshall Rosenberg 四要素的完整操作：区分观察与评论、感受与想法、需要与策略、请求与命令；四步模板与常见翻车点。</p>
+    <ul class="topics">
+      <li>"你总是……"为什么一出口就注定吵架</li>
+      <li>把指责翻译成需要：情绪背后的诉求清单</li>
+      <li>请求要具体可执行：怎样算提出了好请求</li>
+    </ul>
+    <div class="meta-row"><a href="05-nvc.html">阅读本章 →</a></div>
+  </article>
+
+  <p class="part-title">第二部分 · 场景应用 —— 家庭 · 职场 · 社交，逐个场景讲透</p>
+
+  <article class="card" id="ch06">
+    <h3><span class="badge">第6章</span><a href="06-couple.html">伴侣沟通：为什么最亲的人伤得最深</a></h3>
+    <p>Gottman 研究所四十年实证：末日四骑士（批评、鄙视、辩护、冷战）、5:1 积极比、修复尝试、可解决与永久性问题，以及"爱情实验室"的预测力。</p>
+    <div class="meta-row"><a href="06-couple.html">阅读本章 →</a></div>
+  </article>
+
+  <article class="card" id="ch07">
+    <h3><span class="badge">第7章</span><a href="07-parenting.html">亲子沟通：怎么说孩子才会听</a></h3>
+    <p>四种教养方式的长期后果、情绪教练五步法、表扬努力而非聪明（成长型思维）、青春期大脑与沟通窗口、打骂的实证危害与替代方案。</p>
+    <div class="meta-row"><a href="07-parenting.html">阅读本章 →</a></div>
+  </article>
+
+  <article class="card" id="ch08">
+    <h3><span class="badge">第8章</span><a href="08-elder.html">跨代沟通：和父母好好说话</a></h3>
+    <p>代际冲突的结构成因、催婚催育催生怎么接、报喜也报忧的边界、和父母谈钱谈病谈养老、面对衰老与告别的对话。</p>
+    <div class="meta-row"><a href="08-elder.html">阅读本章 →</a></div>
+  </article>
+
+  <article class="card" id="ch09">
+    <h3><span class="badge">第9章</span><a href="09-workplace.html">职场沟通：向上、平级、向下</a></h3>
+    <p>向上管理与汇报的结构、给反馈的 SBI 模型与收反馈的姿态、会议发言与邮件/IM 礼仪、跨部门协作、职场闲聊与小团体的分寸。</p>
+    <div class="meta-row"><a href="09-workplace.html">阅读本章 →</a></div>
+  </article>
+
+  <article class="card" id="ch10">
+    <h3><span class="badge">第10章</span><a href="10-negotiate.html">谈判：把对抗变成共同解题</a></h3>
+    <p>哈佛原则谈判四要点（人事分开、聚焦利益、创造选项、坚持标准）、BATNA 底线思维、锚定与让步的心理学、薪资谈判实操。</p>
+    <div class="meta-row"><a href="10-negotiate.html">阅读本章 →</a></div>
+  </article>
+
+  <article class="card" id="ch11">
+    <h3><span class="badge">第11章</span><a href="11-social.html">社交与友谊：交朋友是成年人的稀缺技能</a></h3>
+    <p>友谊的科学（邓巴数、亲密的阶梯、孤独的健康代价）、拒绝的艺术、真正道歉的结构、赞美与感恩的表达、社恐的自助与边界。</p>
+    <div class="meta-row"><a href="11-social.html">阅读本章 →</a></div>
+  </article>
+
+  <p class="part-title">第三部分 · 高难度情境与进阶 —— 最难的对话，最值得练</p>
+
+  <article class="card" id="ch12">
+    <h3><span class="badge">第12章</span><a href="12-conflict.html">高压对话：情绪炸了、立场对立时怎么谈</a></h3>
+    <p>关键对话框架（从"心"开始、营造安全氛围、回到共同目的）、冲突降级技术、心理安全、僵局的处理与第三方调解。</p>
+    <div class="meta-row"><a href="12-conflict.html">阅读本章 →</a></div>
+  </article>
+
+  <article class="card" id="ch13">
+    <h3><span class="badge">第13章</span><a href="13-manipulation.html">识别操控性沟通：PUA、煤气灯与道德绑架</a></h3>
+    <p>操控的常见手法清单（煤气灯效应、愧疚诱导、被动攻击、爱的轰炸、打压式PUA）、如何验证自己没"想多了"、边界防御话术、何时必须离开。</p>
+    <div class="meta-row"><a href="13-manipulation.html">阅读本章 →</a></div>
+  </article>
+
+  <article class="card" id="ch14">
+    <h3><span class="badge">第14章</span><a href="14-public.html">公开表达与演讲：把话说进别人心里</a></h3>
+    <p>演讲焦虑的科学（紧张是资源不是敌人）、金字塔结构化表达、讲故事的神经科学、即兴发言框架、汇报与答辩的实操。</p>
+    <div class="meta-row"><a href="14-public.html">阅读本章 →</a></div>
+  </article>
+
+  <article class="card" id="ch15">
+    <h3><span class="badge">第15章</span><a href="15-digital.html">网络沟通：文字为什么会吵架</a></h3>
+    <p>文字沟通丢失了什么（语气、表情、即时反馈）、负面解读偏差、群聊与私聊礼仪、线上冲突的降温、网络暴力应对、社交媒体与情绪健康。</p>
+    <div class="meta-row"><a href="15-digital.html">阅读本章 →</a></div>
+  </article>
+
+  <article class="card" id="ch16">
+    <h3><span class="badge">第16章</span><a href="16-empathy.html">共情与社会认知：理解他人是一种能力</a></h3>
+    <p>认知共情与情感共情的区分、观点采择的训练、共情的代价与疲劳、偏见与刻板印象的形成、跨文化沟通的基本原则。</p>
+    <div class="meta-row"><a href="16-empathy.html">阅读本章 →</a></div>
+  </article>
+
+  <p class="part-title">第四部分 · 关系与心理健康 —— 从会说话到会生活</p>
+
+  <article class="card" id="ch17">
+    <h3><span class="badge">第17章</span><a href="17-intimate.html">亲密关系：爱情的科学与长期经营</a></h3>
+    <p>Sternberg 爱情三元理论、依恋类型（安全/焦虑/回避）与相处模式、激情消退后的亲密、性与亲密的沟通、分手与告别的体面。</p>
+    <div class="meta-row"><a href="17-intimate.html">阅读本章 →</a></div>
+  </article>
+
+  <article class="card" id="ch18">
+    <h3><span class="badge">第18章</span><a href="18-boundary.html">边界与自我：先安顿好自己，再谈关系</a></h3>
+    <p>讨好型模式的成因与代价、自尊与自我关怀（Neff 三要素）、设立边界的句式与练习、需求表达的阶梯、独处与社交的平衡。</p>
+    <div class="meta-row"><a href="18-boundary.html">阅读本章 →</a></div>
+  </article>
+
+  <article class="card" id="ch19">
+    <h3><span class="badge">第19章</span><a href="19-help.html">何时求助专业：沟通课解决不了的事</a></h3>
+    <p>沟通困难与心理障碍的分界、抑郁焦虑的识别信号、心理咨询怎么找怎么辨别靠谱、12356 与 12338 热线、如何陪伴困境中的人。</p>
+    <div class="meta-row"><a href="19-help.html">阅读本章 →</a></div>
+  </article>
+
+  <article class="card" id="ch20">
+    <h3><span class="badge">第20章</span><a href="20-practice.html">刻意练习：把知识变成本能</a></h3>
+    <p>沟通能力的练习科学（反馈循环、情境演练）、四周起步计划、关系盘点表、进阶书单与资源、常见沟通谣言集中粉碎。</p>
+    <div class="meta-row"><a href="20-practice.html">阅读本章 →</a></div>
+  </article>
+
+</main>
+</div>
+
+<footer>
+  <p>人生沟通必修课 · 个人整理的公益心理科普资料 · 非官方、无商业合作、无任何带货链接 · 内容以各节标注的权威来源为准</p>
+  <p>本站仅供心理健康教育参考，不构成心理咨询或医疗建议 · 心理危机请拨打 12356 · 家庭暴力请拨打 12338 或 110 · 来源标注：🏛 官方文件 ｜ 📘 权威手册 ｜ 📋 学术研究 ｜ 🏷 商业科普（标注） · <a href="../../think.html">返回博客首页</a></p>
+</footer>
+
+<!-- 赞助/捐赠（页脚） -->
+<style>
+.sponsor-box{margin-top:18px;padding:16px;border:1px dashed #7c3aed;border-radius:12px;background:#f5f3ff;text-align:center;}
+.sponsor-box .sp-title{font-size:14px;color:#5b21b6;font-weight:600;margin-bottom:4px;}
+.sponsor-box .sp-sub{font-size:12.5px;color:#6b7280;margin-bottom:10px;}
+.sp-btns{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:flex-start;}
+.sp-qr-item img{width:150px;max-width:40vw;border-radius:8px;background:#fff;padding:6px;border:1px solid #e5e7eb;display:block;}
+.sp-qr-label{font-size:13px;font-weight:600;margin-top:6px;}
+.sp-link{display:inline-block;background:#fff;color:#7c3aed;border:1.5px solid #7c3aed;border-radius:18px;padding:6px 16px;font-size:13px;text-decoration:none;}
+.sponsor-box .sp-qr-tip{font-size:12.5px;color:#6b7280;margin-top:10px;}
+</style>
+<div class="sponsor-box">
+  <div class="sp-title">☕ 如果这门课帮到了你</div>
+  <div class="sp-sub">本站不卖课、不带货、不接商业广告。你的随手支持，是它持续更新的唯一动力。</div>
+  <div class="sp-btns"><div class="sp-qr-item"><img src="https://zhaochenyang.github.io/eq/assets/sponsor-wechat.png" alt="微信赞赏码" loading="lazy"><div class="sp-qr-label" style="color:#07c160">微信赞赏</div></div></div>
+  <div class="sp-qr-tip">扫码赞赏，金额随意，心意无价</div>
+</div>
+<!-- Giscus 评论 -->
+<script src="https://giscus.app/client.js"
+ data-repo="zhaochenyang/zhaochenyang.github.io"
+ data-repo-id="MDEwOlJlcG9zaXRvcnkxNDgyNjI5NjA="
+ data-category="General"
+ data-category-id="DIC_kwDOCNZQMM4DGzTf"
+ data-mapping="pathname" data-strict="0" data-reactions-enabled="1"
+ data-emit-metadata="0" data-input-position="top"
+ data-theme="preferred_color_scheme" data-lang="zh-CN"
+ crossorigin="anonymous" async></script>
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+<!-- 分享按钮（右上角悬浮，含 GA4 share 事件统计） -->
+<style>
+#share-fab{position:fixed;top:112px;right:12px;z-index:998;display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+#share-btn{background:#7c3aed;color:#fff;border:none;border-radius:20px;padding:8px 14px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#share-btn:hover{opacity:1;}
+#share-panel{display:none;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.15);min-width:160px;}
+#share-panel.open{display:block;}
+#share-panel .sp-item{display:block;width:100%;background:none;border:none;color:#7c3aed;font-size:13.5px;padding:8px 10px;cursor:pointer;border-radius:8px;text-align:left;}
+#share-panel .sp-item:hover{background:#f5f3ff;}
+#share-qr{width:150px;height:150px;display:none;margin:6px auto 0;}
+#share-tip{font-size:12px;color:#6b7280;margin-top:6px;display:none;text-align:center;}
+@media (max-width:700px){#share-fab{top:100px;right:8px;}#share-btn{padding:6px 12px;font-size:12.5px;}}
+</style>
+<div id="share-fab">
+  <button id="share-btn" aria-label="分享本页">↗ 分享</button>
+  <div id="share-panel">
+    <div style="font-size:12px;color:#6b7280;padding:2px 10px 8px;border-bottom:1px solid #f0f0f0;margin-bottom:6px;">💡 谁正为一段关系发愁，就把对应章节转发给 ta</div>
+    <button class="sp-item" data-m="wechat">💬 微信扫码分享</button>
+    <button class="sp-item" data-m="copy">🔗 复制链接</button>
+    <button class="sp-item" data-m="weibo">🌐 分享到微博</button>
+    <img id="share-qr" alt="本页二维码">
+    <div id="share-tip"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('share-btn'),panel=document.getElementById('share-panel'),
+      qr=document.getElementById('share-qr'),tip=document.getElementById('share-tip');
+  function track(m){ if(typeof window.gtag==='function'){ gtag('event','share',{method:m,page_title:document.title,page_location:location.href}); } }
+  function showTip(s){ tip.textContent=s; tip.style.display='block'; }
+  btn.addEventListener('click',function(e){ e.stopPropagation(); panel.classList.toggle('open'); });
+  document.addEventListener('click',function(e){ if(e.target!==btn&&!panel.contains(e.target)){ panel.classList.remove('open'); } });
+  var items=panel.querySelectorAll('.sp-item');
+  for(var i=0;i<items.length;i++){
+    items[i].addEventListener('click',function(){
+      var m=this.getAttribute('data-m'); track(m);
+      if(m==='wechat'){ if(navigator.share){ navigator.share({title:document.title,text:document.title,url:location.href}).catch(function(){}); } else { qr.src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(location.href); qr.style.display='block'; showTip('微信扫一扫，分享给好友'); } }
+      else if(m==='copy'){ if(navigator.clipboard){ navigator.clipboard.writeText(location.href).then(function(){ showTip('链接已复制，快去粘贴吧'); }); } else { showTip(location.href); } }
+      else if(m==='weibo'){ window.open('https://service.weibo.com/share/share.php?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'_blank','width=700,height=520'); }
+    });
+  }
+})();
+</script>
+<!-- 全站搜索（右上角悬浮，含 GA4 search 事件统计） -->
+<style>
+#search-fab{position:fixed;top:64px;right:12px;z-index:999;}
+#search-btn{background:#5b21b6;color:#fff;border:none;border-radius:20px;padding:8px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#search-btn:hover{opacity:1;}
+#search-mask{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:1000;padding:12vh 16px 16px;}
+#search-mask.open{display:block;}
+#search-box{max-width:560px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.25);overflow:hidden;}
+#search-input{width:100%;box-sizing:border-box;border:none;border-bottom:2px solid #7c3aed;padding:15px 18px;font-size:15.5px;outline:none;}
+#search-results{max-height:52vh;overflow-y:auto;padding:6px;}
+.sr-item{display:block;padding:9px 12px;border-radius:8px;text-decoration:none;color:#1f2937;font-size:14px;line-height:1.45;}
+.sr-item:hover{background:#f5f3ff;}
+.sr-item .sr-c{display:block;font-size:12px;color:#7c3aed;margin-bottom:1px;}
+.sr-empty{padding:18px;text-align:center;color:#9ca3af;font-size:13.5px;}
+@media (max-width:700px){#search-fab{top:56px;right:8px;}#search-btn{padding:6px 11px;font-size:12.5px;}#search-mask{padding:8vh 10px 10px;}}
+</style>
+<div id="search-fab"><button id="search-btn" aria-label="全站搜索">🔍 搜索</button></div>
+<div id="search-mask">
+  <div id="search-box">
+    <input id="search-input" placeholder="搜索主题 / 场景 / 方法，如：道歉、谈判、冷战、青春期…" autocomplete="off">
+    <div id="search-results"><div class="sr-empty">输入关键词，全站 20 章即搜即达</div></div>
+  </div>
+</div>
+<script>
+(function(){
+  var BASE=location.pathname.replace(/\/eq\/.*/,'/eq/');
+  var mask=document.getElementById('search-mask'),input=document.getElementById('search-input'),
+      res=document.getElementById('search-results'),IDX=null;
+  function track(q){ if(typeof window.gtag==='function'){ gtag('event','search',{search_term:q}); } }
+  function render(q){
+    if(!IDX){res.innerHTML='<div class="sr-empty">索引加载中…</div>';return;}
+    q=q.trim().toLowerCase();
+    if(!q){res.innerHTML='<div class="sr-empty">输入关键词，全站 20 章即搜即达</div>';return;}
+    var hits=[];
+    for(var i=0;i<IDX.length&&hits.length<40;i++){
+      var it=IDX[i];
+      if(it.t.toLowerCase().indexOf(q)>=0||(it.c&&it.c.toLowerCase().indexOf(q)>=0)) hits.push(it);
+    }
+    if(!hits.length){res.innerHTML='<div class="sr-empty">没有找到「'+q.replace(/</g,'&lt;')+'」，试试其他关键词</div>';return;}
+    res.innerHTML=hits.map(function(it){
+      return '<a class="sr-item" href="'+BASE+it.u+'"><span class="sr-c">'+it.c+'</span>'+it.t.replace(/</g,'&lt;')+'</a>';
+    }).join('');
+  }
+  var sc=document.createElement('script');
+  sc.src=BASE+'assets/search-index.js';
+  sc.onload=function(){ IDX=window.EQ_INDEX||[]; };
+  document.head.appendChild(sc);
+  document.getElementById('search-btn').addEventListener('click',function(){ mask.classList.add('open'); input.focus(); });
+  mask.addEventListener('click',function(e){ if(e.target===mask){ mask.classList.remove('open'); } });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') mask.classList.remove('open'); });
+  var deb;
+  input.addEventListener('input',function(){ var q=this.value; clearTimeout(deb); deb=setTimeout(function(){ render(q); if(q.trim()) track(q.trim()); },200); });
+})();
+</script>
+<!-- 回到主站按钮（右上角悬浮） -->
+<style>
+#home-fab{position:fixed;top:160px;right:12px;z-index:997;}
+#home-btn{display:block;background:#fff;color:#7c3aed;border:1.5px solid #7c3aed;border-radius:20px;padding:7px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;text-decoration:none;}
+#home-btn:hover{opacity:1;background:#f5f3ff;}
+@media (max-width:700px){#home-fab{top:144px;right:8px;}#home-btn{padding:5px 11px;font-size:12.5px;}}
+</style>
+<div id="home-fab"><a id="home-btn" href="https://zhaochenyang.github.io/" aria-label="回到主站">🏠 主站</a></div>
+<div class="busuanzi-box" style="margin-top:8px;font-size:12.5px;">
+<span id="busuanzi_container_site_pv" style="display:none">本站总访问量 <span id="busuanzi_value_site_pv"></span> 次</span>
+<span id="busuanzi_container_site_uv" style="display:none"> · 本站访客 <span id="busuanzi_value_site_uv"></span> 人</span>
+</div>
+<div class="visitor-map-box" style="margin-top:12px;text-align:center;">
+<div style="font-size:12.5px;margin-bottom:6px;">🌍 访客来源分布 · <a href="https://www.ip2map.com" alt="Map IP Address" style="font-size:12.5px;">访客地图（最近 20 位访客位置）</a></div>
+<a href="https://info.flagcounter.com/ObnJ"><img src="https://s01.flagcounter.com/count2/ObnJ/bg_FFFFFF/txt_000000/border_CCCCCC/columns_2/maxflags_12/viewers_0/labels_0/pageviews_0/flags_1/percent_0/" alt="Flag Counter" border="0" loading="lazy" style="max-width:100%;"></a>
+<a alt="Map IP Address" href="https://www.ip2map.com"><img border="0" alt="IP2Map 访客地图" src="https://www.ip2map.com/ip2map.gif" loading="lazy"></a>
+</div>
+</body>
+</html>
