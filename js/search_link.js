@@ -51,10 +51,10 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 var BASE="https://cyoqxlxfpzgxqzgihbhk.supabase.co";
 function anonKey(){try{var c=JSON.parse(localStorage.getItem("sop_ai_cfg_v2")||"{}");return (c.channels&&c.channels.supabaseKey)||"";}catch(e){return "";}}
 async function processInbox(){
-  var key=anonKey(); if(!key)return;
+  var key=anonKey(); if(!key){if(window.toast&&!localStorage.getItem("sop_wx_hint")){toast("📥 微信收件箱：请在 AI配置①中转通道填 Supabase anon key 才能拉取");localStorage.setItem("sop_wx_hint","1");}return;}
   var rows;
   try{var r=await fetch(BASE+"/rest/v1/wechat_inbox?status=eq.pending&order=created_at.asc&limit=10",{headers:{apikey:key,Authorization:"Bearer "+key}});
-    if(!r.ok)return; rows=await r.json();}catch(e){return;}
+    if(!r.ok){if(window.toast)toast("❌ 微信收件箱拉取失败 HTTP "+r.status+"，检查 anon key");return;} rows=await r.json();}catch(e){return;}
   if(!Array.isArray(rows)||!rows.length)return;
   if(window.toast)toast("📥 微信收件箱 "+rows.length+" 篇，自动归档中…");
   for(var i=0;i<rows.length;i++){
