@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第1章 行业与岗位选择 — 职场进阶课</title>
+<style>
+  :root{--accent:#be185d;--accent-deep:#9d174d;--ink:#1f2328;--muted:#57606a;--line:#d0d7de;--bg-soft:#f6f8fa;--green:#1a7f37;--amber:#9a6700;--red:#b42318;}
+  *{box-sizing:border-box;}
+  body{margin:0;color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.8;}
+  header.masthead{background:linear-gradient(135deg,var(--accent-deep),var(--accent));color:#fff;padding:40px 20px;text-align:center;}
+  header.masthead .tag{font-size:13px;letter-spacing:3px;opacity:.85;margin-bottom:8px;}
+  header.masthead h1{margin:0 0 8px;font-size:28px;}
+  header.masthead p{margin:4px 0;font-size:14.5px;opacity:.95;}
+  header.masthead a{color:#fff;}
+  nav.chapter-nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 3px rgba(27,31,36,.05);}
+  nav.chapter-nav .inner{max-width:960px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13.5px;}
+  nav.chapter-nav a{color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:6px;white-space:nowrap;}
+  nav.chapter-nav a:hover{color:var(--accent);background:var(--bg-soft);}
+  nav.chapter-nav .home{color:var(--accent);font-weight:700;}
+  nav.chapter-nav .anchor{color:var(--muted);font-size:12.5px;}
+  main{max-width:900px;margin:0 auto;padding:30px 20px 40px;}
+  section.chapter{margin-bottom:34px;}
+  h2.chapter-title{font-size:21px;border-left:6px solid var(--accent);padding-left:12px;margin:34px 0 6px;scroll-margin-top:60px;}
+  .chapter-sub{color:var(--muted);font-size:14px;margin:0 0 16px 18px;}
+  article.view{border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:16px 0;background:#fff;box-shadow:0 1px 3px rgba(27,31,36,.04);scroll-margin-top:60px;}
+  article.view h3{margin:0 0 10px;font-size:17px;color:var(--accent-deep);}
+  blockquote.q{margin:10px 0;padding:10px 16px;border-left:4px solid var(--accent);background:var(--bg-soft);border-radius:0 8px 8px 0;font-size:15px;color:var(--ink);}
+  blockquote.q .qsrc{display:block;margin-top:4px;font-size:12.5px;color:var(--muted);}
+  p.ctx{margin:8px 0;font-size:14.5px;color:var(--ink);}
+  .fig{margin:14px 0;text-align:center;}
+  .fig img{max-width:100%;border-radius:10px;border:1px solid var(--line);}
+  .fig .cap{font-size:12.5px;color:var(--muted);margin-top:6px;}
+  .meta-row{font-size:13px;color:var(--muted);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;}
+  .meta-row a{color:var(--accent);text-decoration:none;}
+  .meta-row a:hover{text-decoration:underline;}
+  .c-badge{display:inline-block;font-size:11.5px;border-radius:4px;padding:0 7px;margin-right:6px;vertical-align:1px;white-space:nowrap;}
+  .c-v{background:#dafbe1;color:var(--green);border:1px solid #aceebb;}
+  .c-m{background:#fce7f3;color:#9d174d;border:1px solid #fbcfe8;}
+  .c-a{background:#fff8c5;color:var(--amber);border:1px solid #eed88a;}
+  .c-p{background:var(--bg-soft);color:var(--muted);border:1px solid var(--line);}
+  .note{background:#fff8c5;border:1px solid #eed88a;border-radius:8px;padding:12px 16px;font-size:14px;margin:16px 0;}
+  .disclaimer{background:#fff1f0;border:1px solid #ffccc7;border-radius:8px;padding:12px 16px;font-size:13.5px;margin:16px 0;}
+  .checklist{background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:16px 22px;margin:16px 0;font-size:14.5px;}
+  .checklist h4{margin:0 0 8px;font-size:15px;color:var(--accent-deep);}
+  .checklist ul{margin:0;padding-left:22px;}
+  table.cmp{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0;}
+  table.cmp th,table.cmp td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+  table.cmp th{background:var(--bg-soft);color:var(--accent-deep);}
+  nav.pager{display:flex;justify-content:space-between;gap:12px;margin:36px 0 10px;}
+  nav.pager a{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:12px 10px;text-decoration:none;color:var(--ink);font-size:14px;background:#fff;}
+  nav.pager a:hover{border-color:var(--accent);color:var(--accent);}
+  nav.pager .dir{display:block;font-size:12px;color:var(--muted);}
+  footer{max-width:900px;margin:0 auto;padding:18px 20px 46px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);}
+  footer a{color:var(--accent);}
+  @media (max-width:700px){
+    header.masthead h1{font-size:22px;}
+    main{padding:20px 14px 30px;}
+    article.view{padding:16px 16px;}
+  }
+</style>
+<!-- Google Analytics (GA4)：请将 G-XXXXXXXXXX 替换为你的测量 ID -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="tag">职场进阶课 · 第1章 · 求职与入职</div>
+  <h1>行业与岗位选择：第一步怎么走</h1>
+  <p>先选方向再谈努力：自评三角、行业调研五步法、新职业目录的正确打开方式、第一份工作的视角，以及一笔清清楚楚的转行成本账</p>
+</header>
+
+<nav class="chapter-nav">
+  <div class="inner">
+    <a class="home" href="../../think.html">🏠 课程首页</a>
+    <a href="../00-intro/">← 导论</a>
+    <a href="../02-resume/">第2章：简历与作品集 →</a>
+    <span class="anchor">本页：</span>
+    <a class="anchor" href="#s1">为什么选择重要</a>
+    <a class="anchor" href="#s2">自评三角</a>
+    <a class="anchor" href="#s3">行业调研五步法</a>
+    <a class="anchor" href="#s4">职业目录</a>
+    <a class="anchor" href="#s5">第一份工作</a>
+    <a class="anchor" href="#s6">转行成本账</a>
+    <a class="anchor" href="#s7">误区与谣言</a>
+    <a class="anchor" href="#s8">自测</a>
+  </div>
+</nav>
+
+<main>
+
+  <div class="disclaimer">
+    <strong>⚠️ 免责声明：</strong>本章为职业发展教育科普，仅供职业规划参考，不构成法律、投资或个人择业决策建议。文中涉及的劳动法规以国家法律法规数据库现行有效版本为准（截至 2026 年 10 月）；薪资与就业数据均存在统计口径差异，且个体差异远大于平均值，引用处均注明来源。本课程不教"简历造假""学历造假"等欺骗与违法手段，相关词汇仅在风险警示语境出现。遇到劳动争议，请通过 12333 人社服务热线、劳动仲裁、工会等合法渠道维权；择业焦虑严重影响生活时，请及时寻求专业心理帮助。各节观点均标注来源，以来源原文为准。
+  </div>
+
+  <div class="note">
+    <strong>本章目标（约25分钟）：</strong>学完你能——①用"兴趣×能力×价值观"三圈法完成一次像样的自我评估，并说出三者冲突时怎么排序；②独立跑一遍"行业调研五步法"，产出一页纸的行业结论；③看懂人社部新职业目录与国家职业标准对求职的实际用处；④讲清第一份工作"成长性优先于起薪"的逻辑，以及它的适用边界；⑤用"三大成本模型"算一笔转行账，并设计一个低成本的试错方案；⑥驳倒"追风口""唯薪资论""专业对口执念"这三个最常见的择业误区。
+    <p style="margin:8px 0 0;"><strong>怎么用本章：</strong>本章是求职部分的决策地基：<a href="../02-resume/">第2章</a>写简历、<a href="../03-interview/">第3章</a>面试、<a href="../04-offer/">第4章</a>比较 Offer，前提都是你已经对"去哪个行业、做什么岗位"有了初步答案。第一次通读；之后每当你面临跳槽、转行或选 Offer 的路口，回来重跑一遍第二节的自评和第三节的五步法——选择这件事没有一劳永逸，只有每隔几年的重新校准。</p>
+  </div>
+
+  <section class="chapter" id="s1">
+    <h2 class="chapter-title">一、为什么"选择"值得单独学：方向是努力的杠杆</h2>
+    <p class="chapter-sub">同样的努力，放在不同的行业与岗位上，十年后的差距可以非常大——这不是玄学，是可以拆开的结构问题</p>
+
+    <article class="view">
+      <h3>职业是资产管理，不是一次性交易</h3>
+      <p class="ctx">很多人把"找工作"理解成一场一锤子买卖：投简历、拿 Offer、入职，结束。但更准确的框架是把职业当成一项<strong>需要长期管理的资产</strong>：你投入的是时间与精力，产出的是技能、收入、人脉与声誉，而这四项产出之间还会互相转化——技能带来收入，项目带来人脉，靠谱带来声誉，声誉又带来更好的机会。导论里说过，职业这场长跑要按四十年算；本章要解决的，就是这项资产的<strong>第一次配置与后续再配置</strong>问题：把时间投到哪个行业、哪类岗位，才能让它随时间增值而不是贬值。</p>
+      <p class="ctx">资产视角还有一个直接推论：<strong>选择是可以迭代的</strong>。资产配置错了，可以调仓；行业选得不合适，可以在积累了可迁移技能之后转向。真正危险的不是"选错"，而是两种极端——一是把第一份工作当成终身判决，五年后明明不合适还硬熬；二是把跳槽当成习惯性动作，每份工作都只做到"入门"就离开，任何一项技能都没有积累到能变现的深度。世界经济论坛《未来就业报告 2025》的核心判断之一就是：技术变革正在让"一份工作干到退休"的假设失效，<strong>技能半衰期缩短，终身多次转型成为常态</strong>——这意味着"会选"和"会转"是同一项能力的两面（英文报告，浏览器可访问）。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://www.weforum.org/publications/the-future-of-jobs-report-2025/">世界经济论坛《未来就业报告 2025》（英文）</a> · <a href="https://www.stats.gov.cn/">国家统计局就业人员与工资统计年度发布（口径以其官网为准）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>电梯与俯卧撑：行业β与个人α</h3>
+      <p class="ctx">有一个流传很广的比喻：三个人坐电梯上楼，一个在电梯里做俯卧撑，一个原地跑步，一个撞墙。到顶之后别人问他们怎么上来的，他们分别回答"靠俯卧撑""靠跑步""靠撞墙"——但其实真正把他们送上来的是电梯。这个比喻对应投资界的两个概念：<strong>β（贝塔）是市场整体给你的涨幅，α（阿尔法）是你超越市场的本事</strong>。放到职业上：行业的高速增长是β，个人努力与才能是α。行业扩张时，岗位变多、加薪变快、容错变高，普通人也能被推着往上走；行业收缩时，你再努力，也可能只是在往下行的电梯里做俯卧撑。</p>
+      <p class="ctx">国家统计局每年发布的"城镇非私营单位就业人员年平均工资"分行业数据可以佐证行业间的结构性差异：信息传输、软件和信息技术服务业，金融业等行业的平均工资长期显著高于全国平均，而部分传统行业则低于平均线——同一座城市、相似工龄的人，仅仅因为所在行业不同，收入中枢就可能差出一大截（具体数字与最新年份以国家统计局官网发布为准）。<strong>但请注意两个限定</strong>：第一，行业平均值掩盖行业内分化，头部公司与尾部公司差距可能比行业间差距更大；第二，β 是历史数据，你选择的是未来——这正是下一节自评和第三节行业调研要解决的问题：不能只看电梯现在升得多快，还要判断它是不是快到顶了。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span>来源：<a href="https://www.stats.gov.cn/">国家统计局：城镇非私营单位就业人员年平均工资（分行业，年度发布）</a> · <a href="https://www.mohrss.gov.cn/SYrlzyhshbzb/jiuye/">人力资源和社会保障部就业促进频道（就业形势官方口径）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s2">
+    <h2 class="chapter-title">二、先评估自己：兴趣×能力×价值观三角</h2>
+    <p class="chapter-sub">选行业之前先选人——这个"人"就是你自己；三个圈画完，候选清单会自动缩小一大半</p>
+
+    <article class="view">
+      <h3>三圈框架：喜欢、擅长、看重</h3>
+      <p class="ctx">职业自评的经典框架把"适合"拆成三个圈：<strong>兴趣</strong>（你愿意长期关注什么话题）、<strong>能力</strong>（你做什么比多数人省力且效果好）、<strong>价值观</strong>（你工作到底为了换取什么）。这个思路与 Richard Bolles《你的降落伞是什么颜色？》一书的"花朵练习"一脉相承——该书自 1970 年代起年年再版，是全球销量最大的求职自助书之一，其核心主张是：求职不是从岗位列表开始，而是从一幅"我是谁"的自画像开始（书籍文字引用）。理想岗位落在三圈交汇处；落在两圈交汇处的工作也能做，但你要清楚自己让渡了什么。</p>
+      <p class="ctx">三个圈里最容易被误解的是"兴趣"。<strong>职业兴趣不等于消费兴趣</strong>：爱打游戏不等于适合做游戏行业——玩游戏是消费，做游戏是生产，后者需要的是项目管理、数值设计、工程实现或美术能力，很多资深玩家入行后发现自己热爱的是"玩"而不是"做"。区分方法是问自己：我愿意为这件事做哪些<strong>枯燥的部分</strong>？喜欢写文章的人，是否愿意反复改稿、研究排版、忍受没人看的前两年？兴趣的真实度，要用"愿意吃的苦"来检验，而不是用"想到它就兴奋"来检验。</p>
+      <div class="fig"><img src="../assets/img-01-1.png" alt="三个相互交叠的圆环构成自评三角：分别代表兴趣、能力、价值观，交汇处高亮，一个无脸人物站在交汇点旁审视" onerror="var f=this.closest('.fig');if(f)f.style.display='none';"><div class="cap">插画 · AI 生成</div></div>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-a">📋 学术研究</span>来源：Richard Bolles《你的降落伞是什么颜色？》（What Color Is Your Parachute?，年年更新版，书籍文字引用） · <a href="https://www.apa.org/">美国心理学会 APA 官网职业心理专题（英文）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>能力盘点：用证据，不用感觉</h3>
+      <p class="ctx">自评能力时最常见的两个偏差：把自己"不讨厌做"的事高估成擅长，把自己"没机会做"的事低估成不行。纠正办法是<strong>证据法</strong>——每条能力结论都要能落到一个具体事件上。做一个三列清单：第一列写能力项（如"把复杂事情讲清楚"），第二列写支持它的最强证据（"大三时把一份 40 页的行业报告浓缩成 10 页汇报，老师直接拿去给下一届用"），第三列写证据强度（自己觉得/他人反馈/有结果数据）。<strong>只有第二、三列都填得出来的能力，才算数</strong>；填不出证据的，先归入"待验证"，用第六节的低成本试错去检验。</p>
+      <p class="ctx">同时注意区分<strong>专业能力与可迁移能力</strong>。专业能力绑定具体工具与领域（会用某个财务软件、熟悉某类合同审核），换赛道会打折；可迁移能力跨领域通用——分析性思维、书面与口头表达、项目管理、跨团队协作、快速学习。世界经济论坛《未来就业报告》系列反复强调，雇主最看重的技能清单前列长期被分析性思维、韧性、领导力、AI 素养这类可迁移能力占据，而非具体工具操作（英文报告）。对择业的启发是：<strong>选岗位时除了看"做什么"，还要看"能练出什么"</strong>——一份工作如果只消耗你的存量技能而不给你增量，它的真实报酬要打折计算。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://www.weforum.org/publications/the-future-of-jobs-report-2025/">世界经济论坛《未来就业报告 2025》技能变迁章节（英文）</a> · <a href="https://www.gallup.com/workplace/349484/state-of-the-global-workplace.aspx">Gallup《全球职场状态》年度调查（英文，敬业度与优势使用数据）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>价值观排序：钱、稳定、自主、影响、成长</h3>
+      <p class="ctx">价值观决定了"什么样的好工作对你而言是好工作"。常见的职业价值观大致五类：<strong>钱</strong>（收入与财务回报）、<strong>稳定</strong>（可预期性与安全感）、<strong>自主</strong>（对时间与工作方式的控制权）、<strong>影响</strong>（帮助他人或改变事物）、<strong>成长</strong>（持续学习与能力增值）。用一个简单方法排序：假设你手里有五张卡片，只能保留三张、放弃两张，你会放弃哪两张？再做几轮两两对比（"高薪但常年出差"对"平薪但每天回家吃饭"你选哪个），排序就出来了。<strong>价值观没有对错，但有先后</strong>——想清楚前三位，很多纠结会自动消解：一个把"自主"排第一的人去了强管控的岗位，薪资再高也痛苦；一个把"稳定"排第一的人进了波动剧烈的初创公司，每天都在煎熬。</p>
+      <p class="ctx">价值观还有两个实用功能。第一，<strong>它是跳槽原因的体检表</strong>：回看你上一份想离开的工作，真正让你忍不了的，几乎总能对应到某一条被严重违背的价值观——把它写下来，下一份工作就重点核查这一条。第二，<strong>它是面试反问的问题清单</strong>：把你在意的价值观翻译成具体问题问面试官（在意成长就问"团队最近一年有谁获得了晋升或承担了新职责"，在意自主就问"这个岗位的考核是看过程还是看结果"）——反问环节怎么用，<a href="../03-interview/">第3章</a>细讲。</p>
+      <blockquote class="q"><strong>自评三步流程（建议一个安静的下午完成）：</strong>①兴趣圈——列出过去一年你主动花时间研究/折腾过的三件事，各写一句"我愿意为它吃的苦"；②能力圈——用证据三列法盘点五项能力，标出两项最强的可迁移能力；③价值观圈——五类价值观做两两对比排出前三位。最后把三张纸并排放在一起，写下两三个"三圈都能沾上"的方向关键词（如"用数据帮人做决定""把复杂产品讲明白"），它们就是你去做行业调研的起点。<span class="qsrc">—— 流程为本课程整合 Bolles 花朵练习与目标设定研究（Locke & Latham, 2002）方法的教学示例</span></blockquote>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-a">📋 学术研究</span>来源：Richard Bolles《你的降落伞是什么颜色？》（书籍文字引用） · <a href="https://psycnet.apa.org/record/2002-10928-005">Locke & Latham（2002）目标设定理论 35 年综述，American Psychologist（英文）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s3">
+    <h2 class="chapter-title">三、行业调研五步法：政策、规模、玩家、供给、薪酬</h2>
+    <p class="chapter-sub">不靠道听途说，不靠一篇爆款文章——五个步骤，每一步都有明确的官方或公开信源</p>
+
+    <article class="view">
+      <h3>第一步与第二步：政策方向与市场规模</h3>
+      <p class="ctx"><strong>第一步，看政策方向</strong>。在中国做行业判断，政策是绕不开的变量：一个行业被写入政府工作报告、五年规划纲要或部委专项规划，往往意味着未来五年的资源倾斜；反之，强监管信号也常常提前写在文件里。看政策不需要内部消息——国务院官网、各部委官网的公开文件就是最全的信源，重点看三样：这个行业有没有专门的支持/规范文件、文件的语气是鼓励还是整顿、最近一年是新文件多还是旧文件在重申。<strong>第二步，看市场规模与增速</strong>。行业规模数据可以从国家统计局年度数据、行业协会白皮书、上市公司年报（行业头部公司的年报里通常有"行业情况"章节，引用第三方研究）三个渠道交叉验证。提醒：咨询公司发布的行业报告（各类"千亿市场"叙事）多属商业科普性质，引用时注意其口径与样本，最好找到原始数据源。</p>
+      <p class="ctx">这两步合起来回答一个基本问题：<strong>这个行业是在扩容还是在收缩，驱动它的是政策、技术还是人口结构？</strong>扩容行业岗位供给多、容错高；收缩行业未必不能进——存量市场里效率提升型的岗位（帮企业省钱、合规、转型）反而可能逆势增长，但你要清楚自己赌的是结构性机会而不是整体红利。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://www.stats.gov.cn/">国家统计局年度统计数据（行业增加值与就业口径）</a> · <a href="https://www.mohrss.gov.cn/">人力资源和社会保障部官网政策文件栏目</a> · 行业报告类引用请核对原始数据源（商业科普口径提示）</div>
+    </article>
+
+    <article class="view">
+      <h3>第三步与第四步：头部玩家与岗位供给</h3>
+      <p class="ctx"><strong>第三步，摸清头部玩家</strong>。列出行业前五到十家公司（上市公司看市值与营收，非上市行业看融资与声量），逐一回答：它们靠什么赚钱、组织结构大致什么样、校招与社招的活跃程度。头部公司的意义不只是"可以去的地方"，更是行业人才标准的制定者——它们的招聘要求就是这个行业的技能画像。<strong>第四步，看岗位供给的厚度</strong>。打开主流招聘平台，搜你的目标岗位关键词：在招数量有多少、集中在哪些城市、薪资区间怎么分布、岗位要求里反复出现的技能词是哪些。岗位供给厚，意味着跳槽半径大、议价空间足；供给薄（全国在招只有几十个），除非你对该领域有强烈热情与稀缺能力，否则职业风险要高得多。</p>
+      <p class="ctx">第三步和第四步还有一个更鲜活的做法：<strong>信息面试</strong>（informational interview）。通过校友、前同事、行业社群找到目标岗位上工作 2-5 年的人，约 20 分钟请教三个问题：你每天的工作实际由什么构成、这个岗位最消耗人的是什么、如果你回到我的位置你会怎么准备。社会学家格兰诺维特 1973 年的经典研究《弱关系的力量》发现，帮助人们找到工作的信息多数来自"弱关系"——点头之交而非密友，因为有价值的机会信息往往在你亲密圈子之外流动（Granovetter, 1973，学术文献，英文）。信息面试就是主动经营弱关系：它不承诺任何职位，但能把招聘启事上看不到的真实工作图景带到你面前。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-p">🏷 商业科普</span>来源：Granovetter（1973）"The Strength of Weak Ties"，American Journal of Sociology（学术文献，英文，文字引用） · <a href="https://www.zhaopin.com/">智联招聘就业市场景气报告（CIER 指数，岗位供需口径，商业平台数据）</a> · <a href="https://www.liepin.com/">猎聘中高端人才薪酬与流动报告（商业平台数据）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>第五步：薪酬带交叉验证</h3>
+      <p class="ctx"><strong>第五步，确认薪酬带</strong>。薪酬信息至少有三个来源，各有偏差，要交叉着看：①国家统计局分行业平均工资——权威但颗粒度粗，是行业级而非岗位级；②招聘平台薪酬报告与在招岗位标价——颗粒度细，但"在招标价"普遍存在虚高（用区间上限吸引人）或压低（预算保守），实际成交常在区间中下段；③信息面试与同行交流——最接近真实成交，但样本小且受城市、公司、级别影响。合理做法：以统计局数据定行业基准，以招聘平台数据定岗位区间，以真人访谈校准具体公司的真实水平，三者对不上时相信离钱最近的那个。</p>
+      <table class="cmp">
+        <tr><th>步骤</th><th>回答的问题</th><th>去哪看</th><th>常见坑</th></tr>
+        <tr><td>① 政策方向</td><td>未来五年被鼓励还是被整顿</td><td>政府与部委官网公开文件</td><td>只看媒体转述标题，不读原文</td></tr>
+        <tr><td>② 市场规模</td><td>盘子多大、增速如何、靠什么驱动</td><td>统计局、行业协会、上市公司年报</td><td>轻信"千亿市场"类咨询报告口径</td></tr>
+        <tr><td>③ 头部玩家</td><td>谁在赚钱、人才标准是什么</td><td>市值/营收榜单、公司官网与年报</td><td>只看明星公司，忽略中腰部雇主</td></tr>
+        <tr><td>④ 岗位供给</td><td>在招多不多、集中在哪、要求什么</td><td>招聘平台搜索与信息面试</td><td>把"在招数量"当"录用数量"</td></tr>
+        <tr><td>⑤ 薪酬带</td><td>真实收入中枢与区间</td><td>统计局+平台报告+真人访谈交叉</td><td>用在招标价上限做决策</td></tr>
+      </table>
+      <div class="fig"><img src="../assets/img-01-2.png" alt="行业调研五步法示意：五级台阶依次向上，每级台阶上有几何图标（文件、图表、楼宇、放大镜、天平），一个无脸人物正在攀爬并在顶端插旗" onerror="var f=this.closest('.fig');if(f)f.style.display='none';"><div class="cap">插画 · AI 生成</div></div>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://www.stats.gov.cn/">国家统计局分行业年平均工资（最新年度以官网发布为准）</a> · <a href="https://www.zhaopin.com/">智联招聘薪酬调研报告（商业平台口径，标注样本）</a> · <a href="https://www.12333.gov.cn/">全国人社政务服务平台（社保与工资相关政策查询）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s4">
+    <h2 class="chapter-title">四、官方职业目录：新职业与国家标准怎么用</h2>
+    <p class="chapter-sub">人社部发布的职业分类与新职业目录，是被严重低估的免费求职情报</p>
+
+    <article class="view">
+      <h3>新职业目录：产业风向的官方信号</h3>
+      <p class="ctx">2019 年起，人力资源和社会保障部会同有关部门建立了<strong>新职业信息发布机制</strong>：经过征集、论证、公示程序后分批向社会发布新职业——从早年的电子竞技运营师、无人机驾驶员，到近年围绕人工智能、数字经济、绿色产业的一批新工种，每一批新职业名单几乎就是一张产业变迁的官方地图（发布记录可在人社部官网检索，截至 2026 年 10 月）。对求职者的实际用法有三：①<strong>验证方向</strong>——你关注的岗位如果已经出现在新职业目录里，说明它得到了国家职业分类层面的承认，培训、认证、招聘的配套会逐步跟上；②<strong>发现盲区</strong>——翻一遍最近几批名单，你可能会发现一些"原来这也是一种正式职业"的选项，它们竞争者少而需求在涨；③<strong>理解命名</strong>——招聘平台上的岗位名称五花八门（"增长黑客""客户成功"），对照国家职业分类的标准名称，能帮你看清一个岗位的真实职能归属。</p>
+      <p class="ctx">需要提醒：新职业≠保证高收入。新职业发布只说明"这个工种被正式承认"，其岗位供给量、薪酬水平、职业稳定性仍要用第三节的五步法自行调研。把"目录里出现了"直接当成"风口来了"，就落入了第七节要粉碎的第一个谣言。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span>来源：<a href="https://www.mohrss.gov.cn/">人力资源和社会保障部官网：新职业发布信息（检索"新职业"）</a> · <a href="https://www.mohrss.gov.cn/SYrlzyhshbzb/jiuye/">人社部就业促进频道（就业形势与政策口径）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>国家职业标准与技能等级：证书怎么考才有用</h3>
+      <p class="ctx">与职业目录配套的是<strong>国家职业标准与职业技能等级认定</strong>：人社部组织制定各职业的技能标准，并把大量水平评价类技能人员职业资格退出国家目录、改由用人单位和社会培训评价组织按标准开展等级认定（政策脉络见人社部官网"技能人才评价"专栏，截至 2026 年 10 月）。对普通求职者的三条实用结论：①<strong>准入类证书必须考</strong>——法律要求持证上岗的职业（如医师、教师资格、注册会计师等），证书是入场券；②<strong>水平评价类证书按需用</strong>——它们的价值取决于行业认可度，考证前先问行业内的人"招聘时看不看这个证"；③<strong>警惕"考证焦虑"收割</strong>——市面上大量"包过""挂靠赚钱"的证书培训广告，挂靠行为本身违法且有法律风险，凡是宣称"考个证躺着收钱"的，直接按骗局处理。</p>
+      <p class="ctx">比证书更重要的信号是<strong>职业技能标准文本本身</strong>：每个国家职业标准都写明了该职业各等级应掌握的知识与技能要求，这等于一份免费的"岗位技能自查表"。想进入某个技术工种，找到对应职业标准通读一遍，你就知道该补什么课、面试可能考什么——这份官方文档在人社部官网可检索下载，却很少有求职者想到去用它。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span>来源：<a href="https://www.mohrss.gov.cn/">人力资源和社会保障部：国家职业标准与技能人才评价政策（官网检索）</a> · <a href="https://www.12333.gov.cn/">全国人社政务服务平台：职业技能等级证书查询</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s5">
+    <h2 class="chapter-title">五、第一份工作看什么：起薪之外的那本账</h2>
+    <p class="chapter-sub">"平台成长性优先于起薪"有扎实的道理，但也有明确的适用边界——别把它念成鸡汤</p>
+
+    <article class="view">
+      <h3>成长性优先的逻辑：第一份工作在定价你的下一份</h3>
+      <p class="ctx">职业早期有一个常被忽略的事实：<strong>你的第一份工作很大程度上在为第二份工作定价</strong>。招聘市场上的候选人估值，主要由"你在哪练过、练成了什么、跟谁练的"决定——雇主用你过往平台的水平来推断你的水平。因此对第一份工作，合理的加权是：能学到可迁移技能的业务（权重最高）＞带你的人的水平＞平台品牌＞起薪。起薪差 10%-20%，在两三年后的第一次跳槽中就会被能力差距覆盖；而一个学不到东西的岗位，哪怕起薪高一点，两三年后你的市场价值可能原地踏步——这就是"成长性优先"的算术基础。</p>
+      <p class="ctx">怎么在入职前判断成长性？三个可核查的观察点：①<strong>业务是否在增长</strong>——增长的业务才有新岗位、新项目、新职责，人才是"长"出来的；收缩的业务里，你大概率在接手别人留下的存量工作；②<strong>带教密度</strong>——面试时问"这个岗位入职后前三个月由谁带、怎么带"，答案具体与否能看出团队是否真有培养机制；③<strong>内部流动案例</strong>——问"团队里最近有没有人晋升或转岗"，有真实案例说明通道是活的。盖洛普《全球职场状态》多年调查的一个稳定发现是：员工敬业度与"有机会学习与成长"高度相关，而敬业度又与留任和绩效正相关（英文，商业调查口径）——成长机会不是福利点缀，而是这份工作能否让你持续投入的核心变量。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-v">🏛 官方文件</span>来源：<a href="https://www.gallup.com/workplace/349484/state-of-the-global-workplace.aspx">Gallup《State of the Global Workplace》年度调查（英文，注明样本口径）</a> · <a href="https://www.stats.gov.cn/">国家统计局分行业工资数据（起薪比较的官方基准）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>边界条件：成长性优先不适用于所有人</h3>
+      <p class="ctx">把"成长优先"绝对化，就成了另一种鸡汤。至少三种情况应该让起薪与现金流优先：<strong>其一，生存压力真实存在</strong>——有助学贷款要还、有家人需要供养、存款撑不过三个月的人，先解决现金流再谈成长，这不是短视，是理性；<strong>其二，"成长"无法被验证</strong>——有些公司把"成长空间"当招聘话术，入职后既无带教也无新职责，所以成长必须落到第三节那三个可核查的观察点上，查无实据的"成长承诺"按零计算；<strong>其三，高起薪本身就是能力信号</strong>——在部分技术岗位，起薪高意味着定级高、起点职责重，这种"高起薪"与"高成长"并不冲突，不必为了叙事强行二选一。</p>
+      <p class="ctx">一个可操作的折中方法是<strong>五维打分表</strong>：把钱、成长、通勤与生活、稳定性、团队与文化五项各按 1-5 分打分，权重按你自己的价值观排序（第二节的产出在这里复用）。两个 Offer 总分接近时，看加权分；加权分也接近时，选让你"三年后市场价值更高"的那个。<a href="../04-offer/">第4章</a>会把这张表展开成完整的 Offer 对比工具。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://psycnet.apa.org/record/2002-10928-005">Locke & Latham（2002）目标设定理论（英文）：具体且有挑战的目标对绩效的作用</a> · <a href="https://www.ilo.org/">国际劳工组织 ILO 体面劳动议程（英文，就业质量的多维口径）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>示例：一次完整的五维打分怎么选</h3>
+      <p class="ctx">举个虚构示例把流程走一遍。应届生小周同时拿到两个 Offer（示例人物，情节为教学虚构）：A 是一家人数不多的行业软件公司做实施顾问，月薪 9 千，面试官详细讲了前三个月的带教安排，团队去年有两人转岗到了产品部；B 是一家知名快消企业做门店督导，月薪 1.1 万，岗位职责描述里写的是"负责区域内门店标准化执行"，问到带教与晋升案例时对方回答含糊。小周的价值观排序是成长＞钱＞自主＞稳定＞影响（第二节产出），据此设定权重：成长 30%、钱 20%、通勤生活 15%、稳定 15%、团队文化 20%。逐项打分：A 公司成长 5 分（带教具体、有内部流动案例）、钱 3 分、通勤 4 分、稳定 3 分（公司规模小）、文化 4 分；B 公司成长 2 分（职责重复性强、通道查无实据）、钱 5 分、通勤 3 分、稳定 4 分（品牌大）、文化 3 分。加权后 A 得 3.85，B 得 3.35。</p>
+      <p class="ctx">这个示例的重点不是分数本身，而是三个动作：<strong>把价值观排序翻译成权重</strong>（每个人的权重不同，结论就会不同——把"钱"权重放到 40% 的人可能选 B，这没有对错，只有自洽）；<strong>把主观印象落到可核查证据上</strong>（A 的成长分高，是因为带教安排与转岗案例都被问出来了，而不是"感觉公司不错"）；<strong>把纠结外化成一张表</strong>——表格不会替你做决定，但它让"你到底在权衡什么"变得可见，也让你在拒掉 B 之后不反复后悔。这张打分表在<a href="../04-offer/">第4章</a>会扩展成含薪酬结构拆解的完整 Offer 对比工具。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://psycnet.apa.org/record/2002-10928-005">Locke & Latham（2002）：具体目标与决策结构化的动机效应（英文）</a> · <a href="https://www.gallup.com/workplace/349484/state-of-the-global-workplace.aspx">Gallup《全球职场状态》调查：学习成长机会与敬业度的关联（英文，商业调查口径）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s6">
+    <h2 class="chapter-title">六、转行成本模型：算清楚再动</h2>
+    <p class="chapter-sub">转行不是重新投胎，而是一次有成本的资产重组——三大成本与低成本试错</p>
+
+    <article class="view">
+      <h3>三大成本：技能折损、人脉重建、收入空窗</h3>
+      <p class="ctx">转行的成本可以拆成三块。<strong>①技能折损</strong>：你的存量技能里，专业部分（行业知识、工具、流程）大部分作废，可迁移部分（表达、分析、项目管理）可以带走——折损率取决于新旧行业的距离，从"同行业换岗位"到"跨行业跨岗位"依次升高。<strong>②人脉重建</strong>：在原行业积累的弱关系网络（能给你带信息、带机会的人）大部分不再有用，需要从头建立，这直接影响你下一次求职的信息质量与推荐渠道。<strong>③收入空窗</strong>：转行通常伴随降级进入（用较低职级换入场券），加上求职期与学习期的无收入时间，现金流会出现一段低谷。三块成本都要用钱和时间量化出来：折损的技能值几年经验？重建人脉需要多久？空窗期你的存款能撑几个月？</p>
+      <p class="ctx">量化的意义不是吓退你，而是让决策从"感觉"变成"账目"。经验上更稳的转行路径是<strong>斜线移动而非垂直跳崖</strong>：先换岗不换行（利用行业知识横向移动），或先换行不换岗（利用岗位技能切入新行业），每一步只承担一块主要成本，两步走完实现双转——"财务转行做投资研究""教师转行做教育产品运营"都是典型的斜线路径。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://www.liepin.com/">猎聘人才流动与薪酬报告（跳槽与转岗数据，商业平台口径）</a> · <a href="https://www.weforum.org/publications/the-future-of-jobs-report-2025/">世界经济论坛《未来就业报告 2025》：技能转换与再培训趋势（英文）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>低成本试错：先小规模验证，再全面投入</h3>
+      <p class="ctx">转行最大的浪费是"裸辞猛学半年，发现根本不是那回事"。更聪明的顺序是<strong>把试错成本压到最低再下重注</strong>：第一步，信息面试——找三个目标行业的从业者聊真实工作日常（第二节的方法复用）；第二步，微型项目——用业余时间做一个目标岗位的真实小作品（想做数据分析就公开分析一份数据集并写成报告，想做运营就自己运营一个账号到一千粉丝）；第三步，带薪试水——在现有公司内部寻找转岗机会，或用不影响主业的方式接触新行业的工作内容。三步走完仍有热情且作品拿得出手，再启动正式求职。</p>
+      <p class="ctx">两点合规提醒：其一，在职期间的试水项目<strong>不得动用现雇主的资源、数据与客户</strong>，涉及竞业限制与保密义务的边界，<a href="../18-side/">第18章</a>副业章会专门讲清；其二，学习目标要按目标设定研究的口径来定——<strong>具体、有难度、有反馈</strong>（"三个月内完成一个包含数据清洗、分析、可视化的完整项目并公开发布"远好于"系统学习数据分析"），模糊的目标是半途而废的头号原因（Locke & Latham, 2002）。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://psycnet.apa.org/record/2002-10928-005">Locke & Latham（2002）"Building a Practically Useful Theory of Goal Setting and Task Motivation"，American Psychologist（英文）</a> · <a href="https://www.oecd.org/en/topics/future-of-work.html">OECD Future of Work 专题：成人再培训与技能转换（英文）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s7">
+    <h2 class="chapter-title">七、择业三大误区与谣言粉碎</h2>
+    <p class="chapter-sub">追风口、唯薪资论、专业对口执念——每一条都让大量人付出了真金白银的机会成本</p>
+
+    <article class="view">
+      <h3>三大误区逐个拆</h3>
+      <p class="ctx"><strong>误区一：追风口。</strong>"哪个火去哪个"的问题在于时间差：当一个行业热到连外行都在讨论时，人才供给的洪峰正在路上——你入学或入行时是高点，三四年后毕业或成熟时，供给可能已经过剩。招聘平台的供需指数（如 CIER 指数按行业发布的求职竞争度）常年显示：热门行业的岗位竞争比同样在快速攀升（商业平台口径）。理性的做法不是不追风口，而是<strong>用第三节的五步法判断风口所处的阶段</strong>：政策刚明确、供给还没跟上的窗口期才是机会，人尽皆知时进去大概率是接盘。<strong>误区二：唯薪资论。</strong>只看起薪忽视第五节那本账，等于只看利息不看本金——本金是你的市场价值，它决定你未来所有的利息。<strong>误区三：专业对口执念。</strong>大学专业是四年的时间投入，不是终身的职业合同；大量岗位（产品、运营、咨询、销售、多数管理培训生）对专业并无硬性要求，可迁移能力才是通货。反过来说，"专业必须对口"与"专业完全没用"是同一枚硬币的两面——专业给你的是第一份行业知识与思维训练，用不用得上取决于你怎么把它翻译成岗位需要的证据。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-v">🏛 官方文件</span>来源：<a href="https://www.zhaopin.com/">智联招聘 CIER 指数（分行业就业市场景气度，商业平台口径）</a> · <a href="https://www.mohrss.gov.cn/">人社部就业促进频道（重点群体就业与行业用工官方口径）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>谣言粉碎：择业篇</h3>
+      <p class="ctx"><strong>谣言一："进了夕阳行业就完了。"</strong>行业收缩不等于个人没出路：存量行业里依然有效率提升、合规、转型类岗位在扩编，而且竞争者往往比热门行业少得多；国家统计局分行业数据是平均值叙事，个体命运由"行业×公司×岗位×个人"四层决定，把行业单变量绝对化是懒惰的思考。真正要警惕的不是"夕阳"标签，而是既无增长又学不到可迁移技能的岗位。<strong>谣言二："选行业一选定终身，第一步错了就全完了。"</strong>恰恰相反，现代职业路径的常态就是多次调整：WEF《未来就业报告》预计大量岗位将随技术变革被重塑，终身学习者的多次转型是设计内的路径而非失败记录（英文）；关键能力是每次转向时带走可迁移技能，让每一步成为下一步的本金。<strong>谣言三："跟着热门专业/热门证书走准没错。"</strong>热门的本质是供需的时间差，等你跟进去时供给端已经反应过来了；人社部新职业目录与职业技能标准年年更新，职业世界没有静态的"保险箱"——与其押注某个具体方向，不如押注"持续调研与快速学习"这项元能力。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://www.weforum.org/publications/the-future-of-jobs-report-2025/">世界经济论坛《未来就业报告 2025》（英文）</a> · <a href="https://www.stats.gov.cn/">国家统计局分行业就业与工资数据</a> · <a href="https://psycnet.apa.org/record/2002-10928-005">Locke & Latham（2002）目标设定与持续学习动机（英文）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s8">
+    <h2 class="chapter-title">八、本章自测</h2>
+    <p class="chapter-sub">能用大白话讲出来，才算真的学会了</p>
+    <div class="checklist">
+      <h4>📋 理解性自测（讲给朋友听试试）</h4>
+      <ul>
+        <li>为什么说职业是"资产管理"而不是一次性交易？四项产出（技能/收入/人脉/声誉）如何互相转化？</li>
+        <li>用"电梯与俯卧撑"的比喻解释行业β与个人α，并说明为什么历史β不能直接外推。</li>
+        <li>自评三圈指哪三圈？三圈交汇处找不到时怎么办？</li>
+        <li>"职业兴趣≠消费兴趣"的检验标准是什么？举一个例子。</li>
+        <li>能力盘点的"证据三列法"是哪三列？什么样的能力结论才算数？</li>
+        <li>专业能力与可迁移能力的区别是什么？为什么选岗位要看"能练出什么"？</li>
+        <li>五类常见职业价值观是什么？两两对比排序法怎么操作？价值观排序的两个实用功能是什么？</li>
+        <li>行业调研五步法每一步回答什么问题、去哪看、防什么坑？</li>
+        <li>信息面试的三个标准问题是什么？弱关系理论（Granovetter, 1973）为什么支持这个做法？</li>
+        <li>薪酬带的三个信息来源各有什么偏差？三者冲突时信谁？</li>
+        <li>人社部新职业目录对求职者的三个用法是什么？为什么"目录里出现了"不等于"风口来了"？</li>
+        <li>准入类证书与水平评价类证书的区别？国家职业标准文本为什么是免费的技能自查表？</li>
+        <li>"第一份工作在为第二份定价"是什么意思？成长性的三个可核查观察点是什么？</li>
+        <li>成长性优先的三种例外情况是什么？五维打分表怎么用？</li>
+        <li>转行三大成本是什么？为什么"斜线移动"比"垂直跳崖"更稳？</li>
+        <li>低成本试错三步是什么？在职试水的两条合规边界是什么？</li>
+        <li>逐条驳斥："进了夕阳行业就完了""一选定终身""跟着热门走准没错"。</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="note">
+    <strong>📌 本章要点速览：</strong>职业是一项需要长期管理的资产，选择可以迭代，危险的是"硬熬"与"惯性跳槽"两个极端；行业β（电梯）与个人α（俯卧撑）共同决定上升速度，统计局分行业工资数据可见结构性差异，但历史β不能直接外推未来；自评从三圈开始——兴趣（用"愿意吃的苦"检验）、能力（证据三列法，区分专业与可迁移）、价值观（五类排序，它是跳槽原因体检表与面试反问清单）；行业调研五步法：政策方向（官方文件）→市场规模（统计局/年报/协会，警惕咨询报告口径）→头部玩家（人才标准制定者）→岗位供给（招聘平台+信息面试，弱关系是机会信息主渠道）→薪酬带（三源交叉验证，信离钱最近的）；人社部新职业目录与国家职业标准是被低估的免费情报，但新职业≠高收入，证书按准入类/水平类区别对待，"考证躺赚"是骗局；第一份工作加权顺序：可迁移技能＞带教＞平台＞起薪，但生存压力、无法验证的成长承诺、高起薪即高定级三种情况例外，用五维打分表折中；转行成本=技能折损+人脉重建+收入空窗，斜线移动优于垂直跳崖，低成本试错三步（信息面试→微型项目→带薪试水）走完再下重注，在职试水不得动用雇主资源与数据；三大误区——追风口（供给洪峰的时间差）、唯薪资论（只看利息不看本金）、专业对口执念（可迁移能力才是通货）。下一章：把这份自评与调研成果翻译成招聘方看得懂的语言——简历与作品集。
+  </div>
+
+  <nav class="pager">
+    <a href="../00-intro/"><span class="dir">← 导论</span>职业是一场长跑</a>
+    <a href="../02-resume/"><span class="dir">第2章 →</span>简历与作品集：让经历说话</a>
+  </nav>
+
+</main>
+
+<footer>
+  <p>职场进阶课 · 第1章 · 依据国家统计局就业与工资统计、人力资源和社会保障部新职业目录与国家职业标准公开口径、世界经济论坛《未来就业报告 2025》（英文）、Locke &amp; Latham（2002）、Granovetter（1973）及 Bolles《你的降落伞是什么颜色？》等经典职业发展著作整理 · 内容更新至 2026 年 10 月</p>
+  <p>本站仅供职业发展教育参考，不构成法律建议 · 劳动保障维权请拨打 12333 · <a href="../../think.html">返回课程首页</a></p>
+</footer>
+
+<!-- 赞助/捐赠（页脚） -->
+<style>
+.sponsor-box{margin-top:18px;padding:16px;border:1px dashed #be185d;border-radius:12px;background:#fdf2f8;text-align:center;}
+.sponsor-box .sp-title{font-size:14px;color:#9d174d;font-weight:600;margin-bottom:4px;}
+.sponsor-box .sp-sub{font-size:12.5px;color:#6b7280;margin-bottom:10px;}
+.sp-btns{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:flex-start;}
+.sp-qr-item img{width:150px;max-width:40vw;border-radius:8px;background:#fff;padding:6px;border:1px solid #e5e7eb;display:block;}
+.sp-qr-label{font-size:13px;font-weight:600;margin-top:6px;}
+.sp-link{display:inline-block;background:#fff;color:#be185d;border:1.5px solid #be185d;border-radius:18px;padding:6px 16px;font-size:13px;text-decoration:none;}
+.sponsor-box .sp-qr-tip{font-size:12.5px;color:#6b7280;margin-top:10px;}
+</style>
+<div class="sponsor-box">
+  <div class="sp-title">☕ 如果这门课帮到了你</div>
+  <div class="sp-sub">本站不卖课、不带货、不接商业广告。你的随手支持，是它持续更新的唯一动力。</div>
+  <div class="sp-btns"><div class="sp-qr-item"><img src="https://zhaochenyang.github.io/work/assets/sponsor-wechat.png" alt="微信赞赏码" loading="lazy"><div class="sp-qr-label" style="color:#07c160">微信赞赏</div></div></div>
+  <div class="sp-qr-tip">扫码赞赏，金额随意，心意无价</div>
+</div>
+<!-- Giscus 评论 -->
+<script src="https://giscus.app/client.js"
+ data-repo="zhaochenyang/zhaochenyang.github.io"
+ data-repo-id="MDEwOlJlcG9zaXRvcnkxNDgyNjI5NjA="
+ data-category="General"
+ data-category-id="DIC_kwDOCNZQMM4DGzTf"
+ data-mapping="pathname" data-strict="0" data-reactions-enabled="1"
+ data-emit-metadata="0" data-input-position="top"
+ data-theme="preferred_color_scheme" data-lang="zh-CN"
+ crossorigin="anonymous" async></script>
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+<!-- 分享按钮（右上角悬浮，含 GA4 share 事件统计） -->
+<style>
+#share-fab{position:fixed;top:112px;right:12px;z-index:998;display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+#share-btn{background:#be185d;color:#fff;border:none;border-radius:20px;padding:8px 14px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#share-btn:hover{opacity:1;}
+#share-panel{display:none;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.15);min-width:160px;}
+#share-panel.open{display:block;}
+#share-panel .sp-item{display:block;width:100%;background:none;border:none;color:#be185d;font-size:13.5px;padding:8px 10px;cursor:pointer;border-radius:8px;text-align:left;}
+#share-panel .sp-item:hover{background:#fdf2f8;}
+#share-qr{width:150px;height:150px;display:none;margin:6px auto 0;}
+#share-tip{font-size:12px;color:#6b7280;margin-top:6px;display:none;text-align:center;}
+@media (max-width:700px){#share-fab{top:100px;right:8px;}#share-btn{padding:6px 12px;font-size:12.5px;}}
+</style>
+<div id="share-fab">
+  <button id="share-btn" aria-label="分享本页">↗ 分享</button>
+  <div id="share-panel">
+    <div style="font-size:12px;color:#6b7280;padding:2px 10px 8px;border-bottom:1px solid #f0f0f0;margin-bottom:6px;">💡 谁正被职场消耗，就把对应章节转发给 ta</div>
+    <button class="sp-item" data-m="wechat">💬 微信扫码分享</button>
+    <button class="sp-item" data-m="copy">🔗 复制链接</button>
+    <button class="sp-item" data-m="weibo">🌐 分享到微博</button>
+    <img id="share-qr" alt="本页二维码">
+    <div id="share-tip"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('share-btn'),panel=document.getElementById('share-panel'),
+      qr=document.getElementById('share-qr'),tip=document.getElementById('share-tip');
+  function track(m){ if(typeof window.gtag==='function'){ gtag('event','share',{method:m,page_title:document.title,page_location:location.href}); } }
+  function showTip(s){ tip.textContent=s; tip.style.display='block'; }
+  btn.addEventListener('click',function(e){ e.stopPropagation(); panel.classList.toggle('open'); });
+  document.addEventListener('click',function(e){ if(e.target!==btn&&!panel.contains(e.target)){ panel.classList.remove('open'); } });
+  var items=panel.querySelectorAll('.sp-item');
+  for(var i=0;i<items.length;i++){
+    items[i].addEventListener('click',function(){
+      var m=this.getAttribute('data-m'); track(m);
+      if(m==='wechat'){ if(navigator.share){ navigator.share({title:document.title,text:document.title,url:location.href}).catch(function(){}); } else { qr.src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(location.href); qr.style.display='block'; showTip('微信扫一扫，分享给好友'); } }
+      else if(m==='copy'){ if(navigator.clipboard){ navigator.clipboard.writeText(location.href).then(function(){ showTip('链接已复制，快去粘贴吧'); }); } else { showTip(location.href); } }
+      else if(m==='weibo'){ window.open('https://service.weibo.com/share/share.php?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'_blank','width=700,height=520'); }
+    });
+  }
+})();
+</script>
+<!-- 全站搜索（右上角悬浮，含 GA4 search 事件统计） -->
+<style>
+#search-fab{position:fixed;top:64px;right:12px;z-index:999;}
+#search-btn{background:#9d174d;color:#fff;border:none;border-radius:20px;padding:8px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#search-btn:hover{opacity:1;}
+#search-mask{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:1000;padding:12vh 16px 16px;}
+#search-mask.open{display:block;}
+#search-box{max-width:560px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.25);overflow:hidden;}
+#search-input{width:100%;box-sizing:border-box;border:none;border-bottom:2px solid #be185d;padding:15px 18px;font-size:15.5px;outline:none;}
+#search-results{max-height:52vh;overflow-y:auto;padding:6px;}
+.sr-item{display:block;padding:9px 12px;border-radius:8px;text-decoration:none;color:#1f2937;font-size:14px;line-height:1.45;}
+.sr-item:hover{background:#fdf2f8;}
+.sr-item .sr-c{display:block;font-size:12px;color:#be185d;margin-bottom:1px;}
+.sr-empty{padding:18px;text-align:center;color:#9ca3af;font-size:13.5px;}
+@media (max-width:700px){#search-fab{top:56px;right:8px;}#search-btn{padding:6px 11px;font-size:12.5px;}#search-mask{padding:8vh 10px 10px;}}
+</style>
+<div id="search-fab"><button id="search-btn" aria-label="全站搜索">🔍 搜索</button></div>
+<div id="search-mask">
+  <div id="search-box">
+    <input id="search-input" placeholder="搜索主题 / 场景 / 方法，如：面试、晋升、裁员、跳槽、汇报…" autocomplete="off">
+    <div id="search-results"><div class="sr-empty">输入关键词，全站 20 章即搜即达</div></div>
+  </div>
+</div>
+<script>
+(function(){
+  var BASE=location.pathname.replace(/\/work\/.*/,'/work/');
+  var mask=document.getElementById('search-mask'),input=document.getElementById('search-input'),
+      res=document.getElementById('search-results'),IDX=null;
+  function track(q){ if(typeof window.gtag==='function'){ gtag('event','search',{search_term:q}); } }
+  function render(q){
+    if(!IDX){res.innerHTML='<div class="sr-empty">索引加载中…</div>';return;}
+    q=q.trim().toLowerCase();
+    if(!q){res.innerHTML='<div class="sr-empty">输入关键词，全站 20 章即搜即达</div>';return;}
+    var hits=[];
+    for(var i=0;i<IDX.length&&hits.length<40;i++){
+      var it=IDX[i];
+      if(it.t.toLowerCase().indexOf(q)>=0||(it.c&&it.c.toLowerCase().indexOf(q)>=0)) hits.push(it);
+    }
+    if(!hits.length){res.innerHTML='<div class="sr-empty">没有找到「'+q.replace(/</g,'&lt;')+'」，试试其他关键词</div>';return;}
+    res.innerHTML=hits.map(function(it){
+      return '<a class="sr-item" href="'+BASE+it.u+'"><span class="sr-c">'+it.c+'</span>'+it.t.replace(/</g,'&lt;')+'</a>';
+    }).join('');
+  }
+  var sc=document.createElement('script');
+  sc.src=BASE+'assets/search-index.js';
+  sc.onload=function(){ IDX=window.WORK_INDEX||[]; };
+  document.head.appendChild(sc);
+  document.getElementById('search-btn').addEventListener('click',function(){ mask.classList.add('open'); input.focus(); });
+  mask.addEventListener('click',function(e){ if(e.target===mask){ mask.classList.remove('open'); } });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') mask.classList.remove('open'); });
+  var deb;
+  input.addEventListener('input',function(){ var q=this.value; clearTimeout(deb); deb=setTimeout(function(){ render(q); if(q.trim()) track(q.trim()); },200); });
+})();
+</script>
+<!-- 回到主站按钮（右上角悬浮） -->
+<style>
+#home-fab{position:fixed;top:160px;right:12px;z-index:997;}
+#home-btn{display:block;background:#fff;color:#be185d;border:1.5px solid #be185d;border-radius:20px;padding:7px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;text-decoration:none;}
+#home-btn:hover{opacity:1;background:#fdf2f8;}
+@media (max-width:700px){#home-fab{top:144px;right:8px;}#home-btn{padding:5px 11px;font-size:12.5px;}}
+</style>
+<div id="home-fab"><a id="home-btn" href="https://zhaochenyang.github.io/" aria-label="回到主站">🏠 主站</a></div>
+<div class="busuanzi-box" style="margin-top:8px;font-size:12.5px;">
+<span id="busuanzi_container_site_pv" style="display:none">本站总访问量 <span id="busuanzi_value_site_pv"></span> 次</span>
+<span id="busuanzi_container_site_uv" style="display:none"> · 本站访客 <span id="busuanzi_value_site_uv"></span> 人</span>
+</div>
+<div class="visitor-map-box" style="margin-top:12px;text-align:center;">
+<div style="font-size:12.5px;margin-bottom:6px;">🌍 访客来源分布 · <a href="https://www.ip2map.com" alt="Map IP Address" style="font-size:12.5px;">访客地图（最近 20 位访客位置）</a></div>
+<a href="https://info.flagcounter.com/ObnJ"><img src="https://s01.flagcounter.com/count2/ObnJ/bg_FFFFFF/txt_000000/border_CCCCCC/columns_2/maxflags_12/viewers_0/labels_0/pageviews_0/flags_1/percent_0/" alt="Flag Counter" border="0" loading="lazy" style="max-width:100%;"></a>
+<a alt="Map IP Address" href="https://www.ip2map.com"><img border="0" alt="IP2Map 访客地图" src="https://www.ip2map.com/ip2map.gif" loading="lazy"></a>
+</div>
+</body>
+</html>

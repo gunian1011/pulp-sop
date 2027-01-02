@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>向上管理：与老板协作 | 职场进阶课</title>
+<meta name="description" content="向上管理不是讨好，而是主动经营一段相互依赖的工作关系：读懂上司的目标与风格、让坏消息第一时间上传、把批评拆成事实与情绪、用ROI语言争取资源、在上司更替时重建契约。">
+<style>
+  :root{--accent:#be185d;--accent-deep:#9d174d;--ink:#1f2328;--muted:#57606a;--line:#d0d7de;--bg-soft:#f6f8fa;--green:#1a7f37;--amber:#9a6700;--red:#b42318;}
+  *{box-sizing:border-box;}
+  body{margin:0;color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.8;}
+  header.masthead{background:linear-gradient(135deg,var(--accent-deep),var(--accent));color:#fff;padding:40px 20px;text-align:center;}
+  header.masthead .tag{font-size:13px;letter-spacing:3px;opacity:.85;margin-bottom:8px;}
+  header.masthead h1{margin:0 0 8px;font-size:28px;}
+  header.masthead p{margin:4px 0;font-size:14.5px;opacity:.95;}
+  header.masthead a{color:#fff;}
+  nav.chapter-nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 3px rgba(27,31,36,.05);}
+  nav.chapter-nav .inner{max-width:960px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13.5px;}
+  nav.chapter-nav a{color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:6px;white-space:nowrap;}
+  nav.chapter-nav a:hover{color:var(--accent);background:var(--bg-soft);}
+  nav.chapter-nav .home{color:var(--accent);font-weight:700;}
+  nav.chapter-nav .anchor{color:var(--muted);font-size:12.5px;}
+  main{max-width:900px;margin:0 auto;padding:30px 20px 40px;}
+  section.chapter{margin-bottom:34px;}
+  h2.chapter-title{font-size:21px;border-left:6px solid var(--accent);padding-left:12px;margin:34px 0 6px;scroll-margin-top:60px;}
+  .chapter-sub{color:var(--muted);font-size:14px;margin:0 0 16px 18px;}
+  article.view{border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:16px 0;background:#fff;box-shadow:0 1px 3px rgba(27,31,36,.04);scroll-margin-top:60px;}
+  article.view h3{margin:0 0 10px;font-size:17px;color:var(--accent-deep);}
+  blockquote.q{margin:10px 0;padding:10px 16px;border-left:4px solid var(--accent);background:var(--bg-soft);border-radius:0 8px 8px 0;font-size:15px;color:var(--ink);}
+  blockquote.q .qsrc{display:block;margin-top:4px;font-size:12.5px;color:var(--muted);}
+  p.ctx{margin:8px 0;font-size:14.5px;color:var(--ink);}
+  .fig{margin:14px 0;text-align:center;}
+  .fig img{max-width:100%;border-radius:10px;border:1px solid var(--line);}
+  .fig .cap{font-size:12.5px;color:var(--muted);margin-top:6px;}
+  .meta-row{font-size:13px;color:var(--muted);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;}
+  .meta-row a{color:var(--accent);text-decoration:none;}
+  .meta-row a:hover{text-decoration:underline;}
+  .c-badge{display:inline-block;font-size:11.5px;border-radius:4px;padding:0 7px;margin-right:6px;vertical-align:1px;white-space:nowrap;}
+  .c-v{background:#dafbe1;color:var(--green);border:1px solid #aceebb;}
+  .c-m{background:#fce7f3;color:#9d174d;border:1px solid #fbcfe8;}
+  .c-a{background:#fff8c5;color:var(--amber);border:1px solid #eed88a;}
+  .c-p{background:var(--bg-soft);color:var(--muted);border:1px solid var(--line);}
+  .note{background:#fff8c5;border:1px solid #eed88a;border-radius:8px;padding:12px 16px;font-size:14px;margin:16px 0;}
+  .disclaimer{background:#fff1f0;border:1px solid #ffccc7;border-radius:8px;padding:12px 16px;font-size:13.5px;margin:16px 0;}
+  .checklist{background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:16px 22px;margin:16px 0;font-size:14.5px;}
+  .checklist h4{margin:0 0 8px;font-size:15px;color:var(--accent-deep);}
+  .checklist ul{margin:0;padding-left:22px;}
+  nav.pager{display:flex;justify-content:space-between;gap:12px;margin:36px 0 10px;}
+  nav.pager a{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:12px 10px;text-decoration:none;color:var(--ink);font-size:14px;background:#fff;}
+  nav.pager a:hover{border-color:var(--accent);color:var(--accent);}
+  nav.pager .dir{display:block;font-size:12px;color:var(--muted);}
+  footer{max-width:900px;margin:0 auto;padding:18px 20px 46px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);}
+  footer a{color:var(--accent);}
+  @media (max-width:700px){
+    header.masthead h1{font-size:22px;}
+    main{padding:20px 14px 30px;}
+    article.view{padding:16px 16px;}
+  }
+</style>
+<!-- Google Analytics (GA4)：请将 G-XXXXXXXXXX 替换为你的测量 ID -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="tag">职场进阶课 · 第11章 · 关系与权益</div>
+  <h1>向上管理：与老板协作</h1>
+  <p>向上管理不是讨好，而是主动经营一段相互依赖的工作关系——让信息、资源与信任在你们之间顺畅流动</p>
+</header>
+
+<nav class="chapter-nav">
+  <div class="inner">
+    <a class="home" href="../../think.html">🏠 课程首页</a>
+    <a href="../10-promotion/">← 第10章：晋升与加薪</a>
+    <a href="../12-peer/">第12章：同事相处 →</a>
+    <span class="anchor">本页：</span>
+    <a class="anchor" href="#s1">什么是向上管理</a>
+    <a class="anchor" href="#s2">读懂上司</a>
+    <a class="anchor" href="#s3">信息向上</a>
+    <a class="anchor" href="#s4">接收批评</a>
+    <a class="anchor" href="#s5">资源与说不</a>
+    <a class="anchor" href="#s6">上司换了</a>
+    <a class="anchor" href="#s7">自测</a>
+  </div>
+</nav>
+
+<main>
+
+  <div class="disclaimer">
+    <strong>⚠️ 免责声明：</strong>本章为职业发展教育参考，不构成法律建议。本章讲的是正当的协作方法，不教任何讨好、操纵、传话或权术手段；涉及劳动关系与签字责任的表述以《劳动法》《劳动合同法》现行有效文本为准（截至 2026 年 10 月）。每段上下级关系的具体情况差异很大，请结合自身处境判断；如果关系中出现持续的贬损、羞辱或违法要求，那不是"管理技巧"能解决的，请参考第 13、14 章的权益路径（咨询 12333 / 12348）。
+  </div>
+
+  <div class="note">
+    <strong>本章目标（约25分钟）：</strong>学完你能——①说清向上管理的学术定义与它和"讨好"的本质区别；②用五个维度系统地读懂你的上司，并识别对方是"读者型"还是"听者型"；③掌握信息向上的三条纪律：坏消息第一时间、汇报带方案、进度有节奏；④用"事实—解读—情绪"三层法接收批评，不被情绪淹没也不错过信息；⑤用 ROI 语言争取资源与授权，并学会在承接超载时规范地"说不"；⑥在上司更替时，用过渡期重建工作契约。
+    <p style="margin:8px 0 0;"><strong>怎么用本章：</strong>这一章建议配合一位真实对象来读：你的直属上级。读到每一节时，停下来花两分钟，把对应的方法套到他/她身上想一遍——他/她的目标是什么、压力来自哪里、是读者型还是听者型、你们上一次正式对齐是什么时候。向上管理的全部价值都在具体关系里，泛泛读完等于没读。</p>
+  </div>
+
+  <section class="chapter" id="s1">
+    <h2 class="chapter-title">一、什么是向上管理：一段相互依赖的关系</h2>
+    <p class="chapter-sub">先从定义开始：这个词被误解得太久了</p>
+
+    <article class="view">
+      <h3>Gabarro 与 Kotter 的经典定义：为了共同目标经营关系</h3>
+      <p class="ctx">"向上管理"（Managing Your Boss）这个概念的经典出处，是哈佛商学院教授 John Gabarro 与 John Kotter 1980 年发表在《哈佛商业评论》上的同名文章。他们给出的定义很朴素：向上管理是<strong>有意识地与上级协作，在相互理解的基础上，达成对双方与组织都有利的结果</strong>。注意这个定义里的三个关键词：有意识（不是本能反应而是主动经营）、相互（不只你理解他，也帮助他理解你）、共同目标（关系的锚点是把工作做成，不是让某个人舒服）。</p>
+      <p class="ctx">他们研究的核心发现是：<strong>上下级之间是相互依赖关系</strong>。上司需要你的信息、专业能力与执行来达成他的目标——他自己不掌握你负责领域的一线细节；你需要上司的资源、授权与组织内的位置来达成你的目标——很多事你自己批不了。任何一方的工作出问题，另一方都会被拖下水。既然相互依赖，关系质量就直接影响双方的产出：关系顺畅时，信息快、授权足、支持多；关系糟糕时，处处设防、事事请示、资源紧张。</p>
+      <p class="ctx">由此推出一个反直觉的结论：<strong>抱怨上级"难搞"解决不了任何问题，因为关系是双方共同制造的</strong>。你不能改变对方，但可以改变自己这一半——你提供的信息质量、你对他目标的理解程度、你处理分歧的方式。Gabarro 与 Kotter 观察到，那些与上级关系最好的员工，几乎无一例外是主动适应对方工作风格的人，而不是等对方来适应自己的人。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://hbr.org/2005/01/managing-your-boss">Gabarro & Kotter《Managing Your Boss》，《哈佛商业评论》经典文章（英文，1980 年首发、2005 年重刊）</a> · <a href="https://hbr.org/topic/subject/managing-up">哈佛商业评论 Managing Up 专题文章库（英文）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>向上管理不是"拍马屁"：三条分界线</h3>
+      <p class="ctx">很多人拒绝这个概念，是因为把它和"拍马屁"画了等号。这个误解值得认真拆掉，因为两者有三条清晰的分界线。<strong>第一条：目的不同</strong>。讨好的目的是让上级个人舒服、换取偏私；向上管理的目的是把工作做成、让双方协作效率更高——前者的收益是私人性的，后者的收益是组织性的。<strong>第二条：信息方向不同</strong>。讨好者报喜不报忧，因为坏消息会让上级不悦；向上管理者恰恰要求坏消息第一时间上传，因为隐瞒会损害共同目标——检验一个人是在管理还是在讨好，看他敢不敢在关键分歧上说真话。<strong>第三条：手段边界不同</strong>。讨好常常滑向人身依附与站队；向上管理的对象永远是"工作关系"本身：目标对齐、信息透明、期望管理，不越职业行为的边界。</p>
+      <p class="ctx">用一个场景说明差别（示例）：上级坚持一个你判断有问题的方案。讨好者的做法是照办加吹捧："您考虑得肯定比我们周全。"对抗者的做法是当众反驳或消极执行。向上管理者的做法是：先确认自己理解了他的目标与约束（也许他有你不知道的信息），然后带着数据与替代方案私下沟通："我理解我们要的是 X，按现在方案我担心 Y 风险，这里有一个调整建议——如果您听完还是坚持原方案，我按原方案执行并把风险记录在案。"三种做法里，只有第三种同时保住了共同目标、真话与执行纪律。</p>
+      <p class="ctx">还需要说透一层：向上管理是<strong>双向的职业义务</strong>，不是单方面的讨好劳动。管理者同样有责任帮助下属理解目标、给予反馈与资源——盖洛普的调查中，"直属经理"常年是员工敬业度的最大单一变量。本章教你的方法，是在管理者尽责与否都不确定的现实里，你自己能主动做的那一半。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://www.gallup.com/workplace/349484/state-of-the-global-workplace.aspx">盖洛普《全球职场状况》报告——经理对敬业度的影响（英文，商业机构调查）</a> · <a href="https://hbr.org/2005/01/managing-your-boss">Gabarro & Kotter《Managing Your Boss》（英文）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s2">
+    <h2 class="chapter-title">二、读懂上司：五维画像与沟通风格</h2>
+    <p class="chapter-sub">协作的前提是理解——理解他的目标、压力、盲区与偏好</p>
+
+    <article class="view">
+      <h3>五维画像：把"我的老板"从标签还原成人</h3>
+      <p class="ctx">Gabarro 与 Kotter 建议，理解上级要系统地看五个维度。<strong>维度一：他的目标</strong>——他被谁考核、今年他的上级最看重什么指标、他的部门在组织里的战略位置是什么。你的工作只有挂进他的目标树，才可能被优先支持。<strong>维度二：他的压力</strong>——他最近在为什么事焦头烂额：预算、裁员指标、跨部门冲突、他自己的晋升窗口？理解压力源，你就知道什么时机提什么事、什么话题现在碰不得。<strong>维度三：他的优势与盲区</strong>——他擅长什么（战略、客户关系、技术判断）、不擅长什么（细节管理、书面表达、冲突处理）？你的补位应该落在他的盲区上，而不是在他的强项上较劲。</p>
+      <p class="ctx"><strong>维度四：他的工作风格</strong>——这里有一个流传很广但确实有用的分类：<strong>读者型</strong>与<strong>听者型</strong>。读者型的人靠文字理解世界：给他书面材料他如鱼得水，你在他面前口头长篇汇报他反而抓不住重点——对读者型，先发邮件或一页纸，让他读完再谈。听者型正相反：他靠对话思考，邮件扫两眼就丢，真正的理解发生在讨论中——对听者型，约时间当面讲，文字只做留档。判断方法很简单：观察他在会上是先看材料还是先提问、他的批注在文档里多还是在口头多。</p>
+      <p class="ctx"><strong>维度五：他对你的期望</strong>——这是最容易被跳过、也最危险的一维。很多上下级冲突源于期望的隐性错位：他以为你会主动汇报，你以为没事就不用打扰；他以为"尽快"是三天，你以为是一周。期望不会自动同步，需要显性化——这就是下面这张对齐谈话模板的用途。</p>
+      <div class="fig">
+        <img src="../assets/img-11-1.png" alt="抽象插画：两位无脸职场人物之间由多条几何信息流连接，一侧人物手持放大镜观察由目标、压力、风格等图标组成的面板，洋红主色" onerror="var f=this.closest('.fig');if(f)f.style.display='none';">
+        <div class="cap">插画 · AI 生成</div>
+      </div>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://hbr.org/2005/01/managing-your-boss">Gabarro & Kotter《Managing Your Boss》——上级画像与读者型/听者型分类（英文）</a> · <a href="https://hbr.org/topic/subject/managing-up">哈佛商业评论 Managing Up 专题（英文）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>季度对齐谈话：把隐性期望变成显性契约</h3>
+      <p class="ctx">向上管理最核心的例行动作，是一次结构化的<strong>对齐谈话</strong>——不是等他找你谈，而是你主动预约。建议每个季度一次（新上级到任、组织调整、项目换阶段时加密），每次三十分钟左右。它的作用是把双方脑子里各自默认的东西摆到桌面上，变成显性的工作契约。</p>
+      <blockquote class="q">
+        <strong>【季度对齐谈话模板（示例）】</strong><br>
+        ① <strong>目标确认</strong>："这个季度您的三件最重要的事是什么？我的工作里哪部分对它们贡献最大？"——把自己的优先级挂进他的目标树；<br>
+        ② <strong>期望核对</strong>："我计划本季度重点做 A、B，减少 C 的投入，您看是否符合您的预期？"——让他修正，而不是等做完了才发现方向错了；<br>
+        ③ <strong>协作偏好</strong>："您希望我多久同步一次进展？什么形式（邮件/当面/群消息）？多紧急的事需要立刻打电话？"——把汇报节奏定成明规则；<br>
+        ④ <strong>反馈请求</strong>："过去一个季度，我有什么做得好的、您希望我调整的？"——主动索取反馈比被动等待评价安全得多；<br>
+        ⑤ <strong>资源与授权</strong>："要达成以上目标，我需要 X 权限或 Y 支持。"——把诉求放在对齐的语境里提，成功率远高于单独开口；<br>
+        ⑥ 谈话后发一封<strong>要点邮件</strong>：共识、分工、时间节点——既是留档，也是下次对齐的起点。
+        <span class="qsrc">—— 依据 Gabarro & Kotter 相互依赖框架与目标管理经典方法整理的实操模板（示例）</span>
+      </blockquote>
+      <p class="ctx">有人会犹豫："这样找老板谈话，会不会显得我事儿多？"经验恰恰相反：多数管理者苦于下属不同步已久——他要的从来不是完美的执行，而是可预期。一次结构化的对齐谈话，在他眼里的信号是"这个人靠谱、能自我驱动、跟他协作省心"。真正让上级皱眉的，是那些平时静默、出事才冒出来的沟通方式。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://hbr.org/2005/01/managing-your-boss">Gabarro & Kotter《Managing Your Boss》——建立工作关系与期望同步（英文）</a> · <a href="https://book.douban.com/subject/1020644/">《金字塔原理》豆瓣条目（要点邮件的结构化写法）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s3">
+    <h2 class="chapter-title">三、信息向上：坏消息纪律与汇报节奏</h2>
+    <p class="chapter-sub">上级最大的恐惧不是坏消息，而是"最后一个知道坏消息"</p>
+
+    <article class="view">
+      <h3>坏消息第一时间：无意外原则</h3>
+      <p class="ctx">信息向上流动有一条铁律，管理界通常称为<strong>无意外原则</strong>（No Surprises）：你的上级不应该从别人嘴里、从更高层的会议上、或者从客户投诉里，第一次得知你负责范围内的坏消息。坏消息的第一传播者必须是你——越坏的消息，越要抢时间。</p>
+      <p class="ctx">为什么人性做不到这一点？因为报告坏消息的本能反应是"再等等，也许我能先把它修好"。这个拖延的代价是非线性的：问题在小范围时是"待解决事项"，捂到扩散就是"事故"，捂到上级从别处听说就升级为"信任危机"——他损失的不只是这个项目，而是对你的信息可信度的整体评估。上级对坏消息的真实需求，和你想象的不同：他要的不是"一切都好"的安慰，而是<strong>足够的提前量来做他自己的应对</strong>——向上汇报、调资源、管理预期，这些动作都需要时间。</p>
+      <p class="ctx">报坏消息的规范格式是三段式（示例）：<strong>事实</strong>——"X 项目的供应商昨天通知我们延期三周，已核实合同条款，违约金覆盖不了我们的客户承诺"；<strong>影响</strong>——"意味着我们对 A 客户的交付要推迟两周，可能触发他们的违约条款"；<strong>方案与建议</strong>——"我准备了两个选项：方案一……方案二……我建议方案一，需要您帮我协调 B 部门借调一个人。"事实不粉饰、影响不缩小、方案已备好——这样的坏消息汇报，反而是建立信任最快的方式。</p>
+      <p class="ctx">三段式里的"方案已备好"值得单独强调：<strong>带着方案报问题，和只带问题报问题，在上级眼里是两个物种</strong>。前者传递的信号是"这个人在管理他的工作"，后者传递的信号是"这个人在把工作转移给我"。哪怕你的方案很粗糙、甚至最后被推翻，"我先想了两个选项"这个动作本身就有独立价值——它把上级的角色从"救火队员"变成"决策者"，而后者的心理成本低得多。如果你实在没有方案，至少要带上你对问题边界的判断："影响范围有多大、最坏情况是什么、我打算先做什么来控制损失。"</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://hbr.org/topic/subject/managing-up">哈佛商业评论 Managing Up 专题——坏消息沟通与信任建设（英文）</a> · <a href="https://hbr.org/2005/01/managing-your-boss">Gabarro & Kotter《Managing Your Boss》——信息流与相互依赖（英文）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>汇报节奏与颗粒度：好消息也要讲方法</h3>
+      <p class="ctx">好消息与日常进度的汇报同样有讲究。第一，<strong>节奏要可预期</strong>：与其想起来才汇报，不如固定机制——周报、双周同步会、项目节点报告，让上级不需要追问就知道什么时候会收到什么。可预期的汇报节奏本身就是一种安抚：他知道信息在路上，就不会频繁来打断你。第二，<strong>颗粒度要匹配对方的风格</strong>：有的上级要细节（每步进展、每个风险点），有的只要结论（红黄绿灯+一句话）——在季度对齐谈话的第③问里把这个问清楚，然后照办。给要结论的人三页纸，和给要细节的人一句话，同样是失职。</p>
+      <p class="ctx">第三，<strong>报喜也要带方法</strong>。很多人汇报成绩只说结果："项目上线了，数据不错。"更专业的版本是"结果+归因+下一步"："上线两周，转化率比目标高 15%；复盘主要归因于 X 环节的改动；下一步建议把同样的打法复制到 Y 场景。"这样汇报的好处，除了展示你的思考深度，还有一个隐性作用：<strong>帮上级向上汇报</strong>——他需要拿着你的材料去见他的上级，你给他的信息越结构化，他在他的战场上越省力，你们的关系就越牢固。向上管理的精髓之一，就是让你的上级在他自己的上级面前好过。</p>
+      <p class="ctx">最后一个常被忽略的渠道问题：紧急程度决定渠道（第 9 章讲过）——线上事故打电话或当面说，日常进展走约定的书面渠道。用错渠道的代价是双向的：紧急的事发消息，会耽误；不紧急的事打电话，会消耗。渠道规则在对齐谈话里定一次，之后双方都省心。</p>
+      <div class="fig">
+        <img src="../assets/img-11-2.png" alt="抽象插画：一位无脸人物手持一份带红黄绿三色的进度报告递给对面的管理者形象，周围环绕着时钟与信号波纹几何元素，洋红主色" onerror="var f=this.closest('.fig');if(f)f.style.display='none';">
+        <div class="cap">插画 · AI 生成</div>
+      </div>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://book.douban.com/subject/1020644/">《金字塔原理》——结论先行、以上统下的汇报结构（豆瓣条目）</a> · <a href="https://hbr.org/topic/subject/managing-up">哈佛商业评论 Managing Up 专题（英文）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s4">
+    <h2 class="chapter-title">四、接收批评：把反馈拆成信息，把情绪放回原位</h2>
+    <p class="chapter-sub">被批评的瞬间最想做的事（辩解或崩溃），恰好都是错的</p>
+
+    <article class="view">
+      <h3>事实—解读—情绪三层法</h3>
+      <p class="ctx">上级批评你的时候，一段话里其实混着三层东西，混在一起才显得无法承受。<strong>第一层是事实</strong>：客观发生了什么——"这份报告交晚了两天""数据里有一处引用错误"。<strong>第二层是解读</strong>：他对事实的归因与评价——"你最近工作不在状态""你不重视质量"。<strong>第三层是情绪</strong>：他的语气、你的委屈、双方面子——这层信息量最低，杀伤力最大。</p>
+      <p class="ctx">接收批评的专业动作是<strong>把三层拆开分别处理</strong>。事实层：核实与认领——"报告确实晚交了两天，这部分是我的责任。"解读层：求证而不是接受或反驳——"您觉得是状态问题，我想弄清楚：您是看到了哪几件事让您有这个判断？"（很多解读在追问下会自己松动，而追问本身展示了你的认真。）情绪层：先降温再处理——如果你已经处在激动状态，可以说"我需要一点时间消化，明天上午我给您一个书面复盘可以吗？"这不是逃避，是防止在情绪峰值说出日后后悔的话。三层拆开后你会发现：多数批评里，事实层值得全盘接收，解读层需要校准，情绪层可以放下。</p>
+      <p class="ctx">一个重要的例外判断：如果批评越过工作本身，进入持续的贬损人格（"你就是蠢""你这种人到哪都不行"）、当众羞辱或以羞辱为管理手段，那不是反馈，那是越界行为——本章的技巧不适用于这种情形，请参考第 13 章的应对与第 14 章的权益路径，必要时保留证据。</p>
+      <p class="ctx">三层法还有一个事后动作：<strong>把消化后的结论写下来</strong>。情绪平复之后（通常是当天晚上或第二天），花十分钟写一份给自己的复盘：事实层我认了哪几条、打算怎么改；解读层我求证的结果是什么；这次暴露的是能力问题、流程问题还是期望错位问题。这份复盘有两个用途：短期看，它把一次不愉快的谈话转化为具体的改进项，避免同样的批评出现第二次；长期看，攒了几份之后回看，你能发现自己被批评的模式——如果十次批评有六次指向同一类问题，那就不是运气差，而是那块短板值得进入第 9 章的技能投资组合去系统补。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://hbr.org/2019/03/the-feedback-fallacy">Buckingham & Goodall《The Feedback Fallacy》，《哈佛商业评论》（英文）</a> · <a href="https://hbr.org/topic/subject/managing-up">哈佛商业评论 Managing Up 专题（英文）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>反馈谬误：为什么批评里也有你要主动挑拣的部分</h3>
+      <p class="ctx">《哈佛商业评论》2019 年的名文《The Feedback Fallacy》（Buckingham 与 Goodall）提出了对"批评必须全盘接受"的重要修正。作者基于多项研究指出三个发现：<strong>第一，人类不擅长评价他人</strong>——任何评价都混杂着评价者自己的标准、偏好与当下情绪，同一个人的同一份工作，换个上级可能得到相反的评价；<strong>第二，批评性反馈对学习的帮助有限</strong>——神经科学层面的研究显示，被指出缺点会触发防御状态，反而降低学习与表现；<strong>第三，卓越来自对个体优势的放大</strong>，而不是对缺陷的修补——研究"什么条件下人表现最好"，答案几乎都是"做自己擅长的事并被看见"。</p>
+      <p class="ctx">这是否意味着可以不理会批评？不是。正确的姿势是<strong>主动挑拣</strong>：把每条批评当成"含有信息但需要过滤的原料"——事实层照单核实（第三层的拆分法），解读层追问依据，建议层评估适用性。同时，比等批评更高效的成长渠道是<strong>主动索取"卓越时刻"反馈</strong>："过去这个项目里，您觉得我哪个部分做得超出预期？为什么？"这类问题得到的答案，往往是可复制的优势模式。</p>
+      <p class="ctx">落到向上管理的语境里，这套方法还有一层协作含义：当你的上级给出模糊或情绪化的评价时，你的追问（"能给我一个具体例子吗？""您希望下次看到什么样的做法？"）实际上是在帮他把反馈变得更可用——这本身就是经营关系的一部分。多数上级并非不愿给具体反馈，而是没人训练过他们怎么给。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://hbr.org/2019/03/the-feedback-fallacy">Buckingham & Goodall《The Feedback Fallacy》（英文，文中引用的神经科学与团队效能研究见原文注）</a> · <a href="https://www.apa.org/">美国心理学会（APA）——反馈与绩效相关研究入口（英文）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s5">
+    <h2 class="chapter-title">五、争取资源与授权，以及怎么规范地说不</h2>
+    <p class="chapter-sub">向上管理不只是接收，也包括为自己和工作争取条件</p>
+
+    <article class="view">
+      <h3>用 ROI 语言争取资源：把你的需要翻译成他的账本</h3>
+      <p class="ctx">要人、要预算、要权限，是很多职场人最怕开口的时刻。开口的正确姿势不是诉苦（"我们真的太累了"），而是<strong>投资回报语言</strong>：把你的需要放进上级的目标与账本里陈述。模板是"目标—缺口—方案—回报"四段（示例）："我们 Q3 的目标是把交付周期压到 10 天（<strong>目标</strong>，来自您季度计划的第一条）；目前的瓶颈在测试环节，两个测试工程师排期已经排满（<strong>缺口</strong>，附排期表）；我建议借调 B 组一人两个月，或者批准 X 元的自动化测试工具（<strong>方案</strong>，两个选项）；任一方案落地，交付周期预计缩短 3 天，客户续约风险下降（<strong>回报</strong>，尽量量化）。"</p>
+      <p class="ctx">这套语言之所以有效，是因为它把决策变得容易：上级不需要揣摩你的动机（不是你想偷懒，是目标有缺口）、不需要自己做功课（你已经给了两个选项和数据）、也能拿着你的材料直接向上申请。<strong>给上级一个"容易说是"的提案结构，是争取资源的最高技巧</strong>。同样的原则适用于争取授权："这类不超过 X 金额的决定，能否授权我直接批？我把每周的决策清单抄送您。"——授权的本质是信任的分期支付，从小额、有报备机制的授权开始，履约记录好了再扩大。</p>
+      <p class="ctx">争取的时机同样重要：季度规划期（资源分配的窗口）、重要项目立项时（名正言顺）、上级刚获得好消息之后（心理带宽充足）。避开预算已冻结之后、事故问责当口——同样的提案，时机差一点，通过率差很多。</p>
+      <p class="ctx">被拒绝之后的动作同样关键：<strong>不要把"这次不行"听成"永远不行"</strong>。规范的做法是问清拒绝的真实原因——是预算没有、优先级不够，还是提案本身说服力不足？然后据此调整：预算问题就问"下一个预算窗口是什么时候、我需要提前准备什么材料"；优先级问题就把手上的产出与他的目标树重新挂钩；说服力问题就补数据再来。资源争取在多数组织里是一场多回合的拉锯，第一回合被拒是常态而非终局——真正决定结果的，是你有没有把每次拒绝都变成下一次提案的信息。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://hbr.org/topic/subject/managing-up">哈佛商业评论 Managing Up 专题——资源争取与授权（英文）</a> · <a href="https://book.douban.com/subject/1020644/">《金字塔原理》——提案的结构化表达（豆瓣条目）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>规范地说不：承接超载时的向上谈判</h3>
+      <p class="ctx">与争取资源相对的难题是：上级不断加派任务，你已经有活干不完了，怎么说不？直接拒绝伤关系，全盘接下伤交付——两个都不选，还有第三条路：<strong>把"说不"变成一次优先级谈判</strong>。话术结构是"现状—冲突—选项—请上级拍板"（示例）："我手上现在有 A、B、C 三件事，A 的交付日是下周五（<strong>现状</strong>）；新加的 D 如果按您说的周三要，A 一定延期（<strong>冲突</strong>，讲清楚物理约束而不是意愿）；我看有三种排法：D 先行则 A 延到下下周、A 保交付则 D 排到下周、或者 D 里的数据部分请 B 组支援（<strong>选项</strong>）；您看哪种符合整体优先级？（<strong>请上级拍板</strong>）"</p>
+      <p class="ctx">这个结构的妙处在于：你没有拒绝工作，而是把"资源有限"这个客观事实摆上桌，让拥有全局信息的上级做取舍——这本来就该是他的职责。多数上级并非故意压榨，而是<strong>真的不知道你手上有多少活</strong>：他看到的是任务被完成，看不到你的排期表。这次谈判同时完成了一次信息同步，让他下次派活之前先过一遍你的容量。</p>
+      <p class="ctx">长期超载不是"能者多劳"的荣誉，而是有明确代价的风险状态：世界卫生组织把职业倦怠列为职业现象，界定为能量耗竭、对工作的心理距离增加、职业效能感下降三个维度，且明确指出它与"未被成功管理的慢性工作压力"相关。持续超载的产出质量、健康状况与信任资本（第 10 章讲过信任曲线）都会受损——规范地管理承接量，既是对自己负责，也是对交付质量负责。如果优先级谈判反复无效、超载成为常态且无任何缓解安排，那就不再是沟通问题，而是这份工作本身的可持续性问题，进入第 16 章的去留评估。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://www.who.int/news/item/28-05-2019-burn-out-an-occupational-phenomenon-international-classification-of-diseases">WHO：ICD-11 职业倦怠官方定义——慢性职场压力未被成功管理所致（英文，2019）</a> · <a href="https://hbr.org/topic/subject/managing-up">哈佛商业评论 Managing Up 专题——工作负荷沟通（英文）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s6">
+    <h2 class="chapter-title">六、上司换了，或者实在无法协作</h2>
+    <p class="chapter-sub">关系是会变的：重建契约有方法，结束关系有边界</p>
+
+    <article class="view">
+      <h3>新上司到任：用九十天重建工作契约</h3>
+      <p class="ctx">上级更换是职场最常见的高风险时刻：你过去攒下的信任、默契与授权，在新上级眼里都是零——他甚至可能带着"前任的班底"这副有色眼镜看你。正确的应对不是焦虑站队，而是把第 2 章的对齐方法再走一遍：<strong>新关系需要新契约</strong>。</p>
+      <p class="ctx">过渡期的头九十天（这个时间框架借自管理层到任研究的通行观察：新管理者的关键决策多数在头三个月内定型），建议做四件事。<strong>第一件：主动自我介绍</strong>——别等他来了解你。准备一份简短的自我说明：负责范围、手上项目与状态、过去的业绩、你的工作方式，约他做一次三十分钟的一对一。<strong>第二件：尽快给一个"小胜"</strong>——新上级到任时最缺的是可靠信息与可靠执行，在他最关心的事情上先交付一件小而准的成果（一份高质量的现状盘点、一个快速落地的改进），比任何自我推销都管用。<strong>第三件：摸清他的风格与目标</strong>——用五维画像重新画一遍：他的目标、压力、优势盲区、读者型还是听者型、对你的期望，然后按季度对齐模板做第一次正式对齐。<strong>第四件：不评价前任</strong>——无论新上级怎么问，对前任上级保持职业性的中性描述；你怎么评价离开的人，他会推想你将来怎么评价他。</p>
+      <p class="ctx">同时也要管理自己的预期：新上级带来新优先级、新标准甚至新团队，是组织换人的本意。如果你的价值主张（第 2 章的个人定位）扎实，适应期只是重建默契的成本；如果发现新方向与自己的能力结构根本不匹配，那是第 16 章的议题，不必勉强。</p>
+      <p class="ctx">这段经历还有另一层长期价值：<strong>你迟早也会成为别人的上级</strong>。今天你在新上级面前经历的忐忑——不知道对方的标准、担心被旧标签定义、渴望尽快证明自己——你的未来下属会一模一样地经历一遍。把这次过渡期当一次免费的观察学习：新上级哪些做法让你快速安心（主动约一对一、明确说"过去的贡献我都认"、给足适应时间），哪些做法让你紧张猜疑（迟迟不表态、突然换掉所有流程、只跟带来的人说话）——记下来，将来照前者做、避后者行。向上管理学得最好的人，往往也是日后最懂带人的管理者，因为这两种能力共享同一个内核：换位到对方的处境里，理解对方需要什么。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://hbr.org/topic/subject/managing-up">哈佛商业评论 Managing Up 专题——与新上级建立关系（英文）</a> · 《高效能人士的七个习惯》（史蒂芬·柯维，"影响圈"与主动应变的框架，书籍文字引用）</div>
+    </article>
+
+    <article class="view">
+      <h3>实在无法协作时：体面退出的边界与底线</h3>
+      <p class="ctx">必须承认现实：不是所有上下级关系都能修好。如果穷尽了本章的方法——对齐谈话做了、信息纪律守了、反馈接了、资源谈了——关系仍然持续消耗你，或者上级存在违法违德行为，那么正确的结论是结束这段协作，而不是继续投入技巧。但"结束"也要有边界与章法。</p>
+      <p class="ctx"><strong>先分清是哪一类问题。</strong>风格不合（他是听者型你是读者型、他抓细节你重全局）——这类问题多半可以通过适应与沟通机制缓解，不值得为此离职；目标冲突（他要的与你信的长期矛盾，比如他要求你在数据上"灵活处理"）——这类问题不能妥协，涉及造假的要求直接拒绝并保留记录；行为越界（持续贬损、抢功甩锅成性、违法要求）——这类问题不是关系问题，是第 13、14 章的应对与维权问题。</p>
+      <p class="ctx"><strong>退出时的三条职业底线</strong>：第一，内部转岗优先于直接离职（如果公司还有其他值得留的理由）——转岗面谈只讲"发展方向的匹配"，不控诉现上级；第二，无论多憋屈，离职面谈与离职后的言论保持职业化——行业比你想象的小，情绪化的指控传播出去的版本你控制不了；第三，涉及权益的部分（未休年假、加班费、离职证明、经济补偿）按第 14 章依法主张，该签字的文件看清再签——"好聚好散"不等于放弃法定权益。体面退出不是软弱，是把这段关系的最后一章写成你能负责的样子。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://www.gjxfj.gov.cn/gjxfj/xxgk/fgwj/flfg/webinfo/2016-03-1460585589931971.htm">《中华人民共和国劳动合同法》全文（解除与终止、经济补偿条款；国家信访局网站转载版）</a> · <a href="https://www.mohrss.gov.cn/">人力资源社会保障部官网（劳动关系与离职权益官方口径）</a> · <a href="https://hbr.org/">哈佛商业评论职业转型类文章库（英文）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s7">
+    <h2 class="chapter-title">七、本章自测</h2>
+    <p class="chapter-sub">能对号入座地用在自己的上级身上，才算学会了</p>
+
+    <article class="view">
+      <h3>谣言粉碎：关于向上管理的四个流行说法</h3>
+      <p class="ctx"><strong>说法一："向上管理就是拍马屁，正经人靠实力说话。"</strong>——不成立。向上管理的经典定义（Gabarro & Kotter）是为共同目标主动经营相互依赖的工作关系，与讨好的分界线清清楚楚：目的（组织产出 vs 个人偏私）、信息方向（坏消息第一时间 vs 报喜不报忧）、手段边界（工作契约 vs 人身依附）。实力决定你的下限，与上级的协作质量决定你的实力能被兑现多少——两者不是替代关系。</p>
+      <p class="ctx"><strong>说法二："老板最讨厌给他添麻烦的人，有问题自己扛。"</strong>——恰恰相反。上级最怕的不是问题，而是"最后一个知道问题"：他从别的渠道听说你的坏消息时，损失的是对你的整体信任。自己扛到扛不住才说，是把自己的面子置于上级的应对时间之上。带方案的坏消息汇报，是建立信任最快的方式。</p>
+      <p class="ctx"><strong>说法三："被批评就该全盘接受，反驳就是不虚心。"</strong>——不成立。《The Feedback Fallacy》的研究提醒我们：任何评价都混杂着评价者自己的标准与状态，批评是"含信息的原料"而不是"必须执行的判决"。专业动作是三层拆分（事实核实、解读求证、情绪降温）加主动追问具体例子——追问不是反驳，恰恰是最虚心的姿态。</p>
+      <p class="ctx"><strong>说法四："永远不要和老板意见相左，顺着说最安全。"</strong>——危险。顺着说等于放弃了你在相互依赖关系里最有价值的贡献：一线的真实信息。上级看不到的风险，正是你存在的意义之一。正确的做法不是沉默也不是对抗，而是私下、带数据、带替代方案地表达分歧；如果他听完仍坚持，执行并留档——真话说过、程序走完、决定尊重，这才是职业化。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://hbr.org/2005/01/managing-your-boss">Gabarro & Kotter《Managing Your Boss》（英文）</a> · <a href="https://hbr.org/2019/03/the-feedback-fallacy">Buckingham & Goodall《The Feedback Fallacy》（英文）</a> · <a href="https://hbr.org/topic/subject/managing-up">哈佛商业评论 Managing Up 专题（英文）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>三条红线：向上管理的底线清单</h3>
+      <p class="ctx">方法再多，越线一条就会把整段关系连同职业信用一起赔进去。三条红线请背下来。<strong>红线一：不传假话。</strong>不向上级提供你知道不实的信息，不替别人隐瞒你职责范围内该报告的事实，不编造数据粉饰进度——信息可信度是你在上级那里的全部资产，一次造假清零。<strong>红线二：不背锅式签字。</strong>任何文件签字前看清内容与责任范围：不是你的职责、你不知情、或者内容与你掌握的事实不符的，不签；被要求签，可以提出"我需要先核实内容"或要求书面说明用途——留痕既是保护自己，也是在提示对方这个要求有问题。<strong>红线三：不做人身依附。</strong>向上管理的对象是工作关系，不是私人效忠：不参与站队传话、不打听传播上级私事、不用超出工作范畴的私人付出换取资源——这些行为短期或有收益，长期把你变成组织政治的消耗品，而且一旦上级更换全部归零。</p>
+      <p class="ctx">还有一个特殊情形要单独说：当上级要求你做的事本身违法（数据造假、财务违规、隐瞒安全事故），那不是向上管理问题，而是法律问题——拒绝、保留书面记录、必要时通过合规渠道（公司审计/纪检部门、监管举报渠道）反映，具体路径见第 13、14 章。任何"共同目标"都不包括违法目标。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://flk.npc.gov.cn/">国家法律法规数据库（现行法律文本权威检索入口）</a> · <a href="https://www.court.gov.cn/fabu/xiangqing/472691.html">最高人民法院劳动争议司法解释（二）及典型案例发布页（劳动者拒绝违法指令相关裁判口径可参考）</a></div>
+    </article>
+
+    <div class="checklist">
+      <h4>📋 向上管理自测（对着你的直属上级过一遍）</h4>
+      <ul>
+        <li>Gabarro 与 Kotter 对向上管理的定义是什么？三个关键词分别指什么？</li>
+        <li>为什么说上下级是相互依赖关系？双方各自需要对方什么？</li>
+        <li>向上管理与讨好拍马的三条分界线是什么？用"方案有分歧"的场景各演一遍。</li>
+        <li>五维画像的五个维度是什么？你的上级在每一维上的答案你现在写得出吗？</li>
+        <li>读者型与听者型怎么判断？你的上级是哪型、你的汇报方式匹配吗？</li>
+        <li>季度对齐谈话的六个步骤是什么？你们上一次正式对齐是什么时候？</li>
+        <li>无意外原则的内容是什么？为什么捂坏消息的代价是非线性的？</li>
+        <li>报坏消息的三段式是哪三段？各自的要求是什么？</li>
+        <li>报好消息的"结果+归因+下一步"结构，隐性作用是什么？</li>
+        <li>事实—解读—情绪三层法怎么拆一条真实的批评？各层的处理动作是什么？</li>
+        <li>《The Feedback Fallacy》的三个核心发现是什么？"主动挑拣"怎么操作？</li>
+        <li>争取资源的四段模板是什么？为什么"两个选项"比"一个请求"好？</li>
+        <li>超载时优先级谈判的四步话术是什么？为什么它不是拒绝？</li>
+        <li>WHO 对职业倦怠的定义三维度是什么？为什么长期超载是风险状态？</li>
+        <li>新上司到任的头九十天要做哪四件事？为什么"不评价前任"重要？</li>
+        <li>风格不合、目标冲突、行为越界三类问题的处置分别是什么？</li>
+        <li>向上管理的三条红线是什么？上级要求违法时正确路径是什么？</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="note">
+    <strong>📌 本章要点速览：</strong>向上管理的经典定义（Gabarro & Kotter）：为共同目标有意识地经营相互依赖的工作关系——与讨好的分界线在目的（组织产出 vs 私人偏私）、信息方向（坏消息第一时间 vs 报喜不报忧）、手段边界（工作契约 vs 人身依附）；读懂上司用五维画像：目标、压力、优势盲区、工作风格（读者型给文字/听者型给对话）、对你的期望，期望靠季度对齐谈话显性化（目标确认→期望核对→协作偏好→反馈请求→资源授权→要点邮件）；信息向上三条纪律：无意外原则（坏消息你是第一传播者，三段式：事实不粉饰、影响不缩小、方案已备好）、节奏可预期（固定机制匹配上级颗粒度偏好）、报喜带方法（结果+归因+下一步，帮上级向上汇报）；接收批评用事实—解读—情绪三层法（事实核实认领、解读追问求证、情绪降温延后），配合《The Feedback Fallacy》的提醒主动挑拣并索取"卓越时刻"反馈；持续贬损羞辱不是反馈，走第 13、14 章；争取资源用 ROI 语言（目标—缺口—方案—回报，给两个选项让上级容易说是），超载时把说不变成优先级谈判（现状—冲突—选项—请上级拍板），WHO 职业倦怠定义提醒长期超载的代价；新上司到任头九十天：主动自我介绍、给一个小胜、重画五维画像、不评价前任；实在无法协作时先分清风格不合/目标冲突/行为越界，退出守三条职业底线（转岗优先、言论职业化、权益依法主张）；三条红线永不越：不传假话、不背锅式签字、不做人身依附——上级要求违法时拒绝、留痕、走合规渠道。
+  </div>
+
+  <nav class="pager">
+    <a href="../10-promotion/"><span class="dir">← 第10章</span>晋升与加薪：谈判与时机</a>
+    <a href="../12-peer/"><span class="dir">第12章 →</span>同事相处与协作</a>
+  </nav>
+
+</main>
+
+<footer>
+  <p>职场进阶课 · 第11章 · 依据 Gabarro & Kotter《Managing Your Boss》（哈佛商业评论）、Buckingham & Goodall《The Feedback Fallacy》、世界卫生组织 ICD-11 职业倦怠定义、《中华人民共和国劳动合同法》及最高人民法院劳动争议典型案例等整理 · 内容更新至 2026 年 10 月</p>
+  <p>本站仅供职业发展教育参考，不构成法律建议 · 劳动保障咨询 12333 · 公共法律服务 12348 · 职工服务热线 12351 · <a href="../../think.html">返回课程首页</a></p>
+</footer>
+
+<!-- 赞助/捐赠（页脚） -->
+<style>
+.sponsor-box{margin-top:18px;padding:16px;border:1px dashed #be185d;border-radius:12px;background:#fdf2f8;text-align:center;}
+.sponsor-box .sp-title{font-size:14px;color:#9d174d;font-weight:600;margin-bottom:4px;}
+.sponsor-box .sp-sub{font-size:12.5px;color:#6b7280;margin-bottom:10px;}
+.sp-btns{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:flex-start;}
+.sp-qr-item img{width:150px;max-width:40vw;border-radius:8px;background:#fff;padding:6px;border:1px solid #e5e7eb;display:block;}
+.sp-qr-label{font-size:13px;font-weight:600;margin-top:6px;}
+.sp-link{display:inline-block;background:#fff;color:#be185d;border:1.5px solid #be185d;border-radius:18px;padding:6px 16px;font-size:13px;text-decoration:none;}
+.sponsor-box .sp-qr-tip{font-size:12.5px;color:#6b7280;margin-top:10px;}
+</style>
+<div class="sponsor-box">
+  <div class="sp-title">☕ 如果这门课帮到了你</div>
+  <div class="sp-sub">本站不卖课、不带货、不接商业广告。你的随手支持，是它持续更新的唯一动力。</div>
+  <div class="sp-btns"><div class="sp-qr-item"><img src="https://zhaochenyang.github.io/work/assets/sponsor-wechat.png" alt="微信赞赏码" loading="lazy"><div class="sp-qr-label" style="color:#07c160">微信赞赏</div></div></div>
+  <div class="sp-qr-tip">扫码赞赏，金额随意，心意无价</div>
+</div>
+<!-- Giscus 评论 -->
+<script src="https://giscus.app/client.js"
+ data-repo="zhaochenyang/zhaochenyang.github.io"
+ data-repo-id="MDEwOlJlcG9zaXRvcnkxNDgyNjI5NjA="
+ data-category="General"
+ data-category-id="DIC_kwDOCNZQMM4DGzTf"
+ data-mapping="pathname" data-strict="0" data-reactions-enabled="1"
+ data-emit-metadata="0" data-input-position="top"
+ data-theme="preferred_color_scheme" data-lang="zh-CN"
+ crossorigin="anonymous" async></script>
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+<!-- 分享按钮（右上角悬浮，含 GA4 share 事件统计） -->
+<style>
+#share-fab{position:fixed;top:112px;right:12px;z-index:998;display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+#share-btn{background:#be185d;color:#fff;border:none;border-radius:20px;padding:8px 14px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#share-btn:hover{opacity:1;}
+#share-panel{display:none;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.15);min-width:160px;}
+#share-panel.open{display:block;}
+#share-panel .sp-item{display:block;width:100%;background:none;border:none;color:#be185d;font-size:13.5px;padding:8px 10px;cursor:pointer;border-radius:8px;text-align:left;}
+#share-panel .sp-item:hover{background:#fdf2f8;}
+#share-qr{width:150px;height:150px;display:none;margin:6px auto 0;}
+#share-tip{font-size:12px;color:#6b7280;margin-top:6px;display:none;text-align:center;}
+@media (max-width:700px){#share-fab{top:100px;right:8px;}#share-btn{padding:6px 12px;font-size:12.5px;}}
+</style>
+<div id="share-fab">
+  <button id="share-btn" aria-label="分享本页">↗ 分享</button>
+  <div id="share-panel">
+    <div style="font-size:12px;color:#6b7280;padding:2px 10px 8px;border-bottom:1px solid #f0f0f0;margin-bottom:6px;">💡 谁正被职场消耗，就把对应章节转发给 ta</div>
+    <button class="sp-item" data-m="wechat">💬 微信扫码分享</button>
+    <button class="sp-item" data-m="copy">🔗 复制链接</button>
+    <button class="sp-item" data-m="weibo">🌐 分享到微博</button>
+    <img id="share-qr" alt="本页二维码">
+    <div id="share-tip"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('share-btn'),panel=document.getElementById('share-panel'),
+      qr=document.getElementById('share-qr'),tip=document.getElementById('share-tip');
+  function track(m){ if(typeof window.gtag==='function'){ gtag('event','share',{method:m,page_title:document.title,page_location:location.href}); } }
+  function showTip(s){ tip.textContent=s; tip.style.display='block'; }
+  btn.addEventListener('click',function(e){ e.stopPropagation(); panel.classList.toggle('open'); });
+  document.addEventListener('click',function(e){ if(e.target!==btn&&!panel.contains(e.target)){ panel.classList.remove('open'); } });
+  var items=panel.querySelectorAll('.sp-item');
+  for(var i=0;i<items.length;i++){
+    items[i].addEventListener('click',function(){
+      var m=this.getAttribute('data-m'); track(m);
+      if(m==='wechat'){ if(navigator.share){ navigator.share({title:document.title,text:document.title,url:location.href}).catch(function(){}); } else { qr.src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(location.href); qr.style.display='block'; showTip('微信扫一扫，分享给好友'); } }
+      else if(m==='copy'){ if(navigator.clipboard){ navigator.clipboard.writeText(location.href).then(function(){ showTip('链接已复制，快去粘贴吧'); }); } else { showTip(location.href); } }
+      else if(m==='weibo'){ window.open('https://service.weibo.com/share/share.php?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'_blank','width=700,height=520'); }
+    });
+  }
+})();
+</script>
+<!-- 全站搜索（右上角悬浮，含 GA4 search 事件统计） -->
+<style>
+#search-fab{position:fixed;top:64px;right:12px;z-index:999;}
+#search-btn{background:#9d174d;color:#fff;border:none;border-radius:20px;padding:8px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#search-btn:hover{opacity:1;}
+#search-mask{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:1000;padding:12vh 16px 16px;}
+#search-mask.open{display:block;}
+#search-box{max-width:560px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.25);overflow:hidden;}
+#search-input{width:100%;box-sizing:border-box;border:none;border-bottom:2px solid #be185d;padding:15px 18px;font-size:15.5px;outline:none;}
+#search-results{max-height:52vh;overflow-y:auto;padding:6px;}
+.sr-item{display:block;padding:9px 12px;border-radius:8px;text-decoration:none;color:#1f2937;font-size:14px;line-height:1.45;}
+.sr-item:hover{background:#fdf2f8;}
+.sr-item .sr-c{display:block;font-size:12px;color:#be185d;margin-bottom:1px;}
+.sr-empty{padding:18px;text-align:center;color:#9ca3af;font-size:13.5px;}
+@media (max-width:700px){#search-fab{top:56px;right:8px;}#search-btn{padding:6px 11px;font-size:12.5px;}#search-mask{padding:8vh 10px 10px;}}
+</style>
+<div id="search-fab"><button id="search-btn" aria-label="全站搜索">🔍 搜索</button></div>
+<div id="search-mask">
+  <div id="search-box">
+    <input id="search-input" placeholder="搜索主题 / 场景 / 方法，如：面试、晋升、裁员、跳槽、汇报…" autocomplete="off">
+    <div id="search-results"><div class="sr-empty">输入关键词，全站 20 章即搜即达</div></div>
+  </div>
+</div>
+<script>
+(function(){
+  var BASE=location.pathname.replace(/\/work\/.*/,'/work/');
+  var mask=document.getElementById('search-mask'),input=document.getElementById('search-input'),
+      res=document.getElementById('search-results'),IDX=null;
+  function track(q){ if(typeof window.gtag==='function'){ gtag('event','search',{search_term:q}); } }
+  function render(q){
+    if(!IDX){res.innerHTML='<div class="sr-empty">索引加载中…</div>';return;}
+    q=q.trim().toLowerCase();
+    if(!q){res.innerHTML='<div class="sr-empty">输入关键词，全站 20 章即搜即达</div>';return;}
+    var hits=[];
+    for(var i=0;i<IDX.length&&hits.length<40;i++){
+      var it=IDX[i];
+      if(it.t.toLowerCase().indexOf(q)>=0||(it.c&&it.c.toLowerCase().indexOf(q)>=0)) hits.push(it);
+    }
+    if(!hits.length){res.innerHTML='<div class="sr-empty">没有找到「'+q.replace(/</g,'&lt;')+'」，试试其他关键词</div>';return;}
+    res.innerHTML=hits.map(function(it){
+      return '<a class="sr-item" href="'+BASE+it.u+'"><span class="sr-c">'+it.c+'</span>'+it.t.replace(/</g,'&lt;')+'</a>';
+    }).join('');
+  }
+  var sc=document.createElement('script');
+  sc.src=BASE+'assets/search-index.js';
+  sc.onload=function(){ IDX=window.WORK_INDEX||[]; };
+  document.head.appendChild(sc);
+  document.getElementById('search-btn').addEventListener('click',function(){ mask.classList.add('open'); input.focus(); });
+  mask.addEventListener('click',function(e){ if(e.target===mask){ mask.classList.remove('open'); } });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') mask.classList.remove('open'); });
+  var deb;
+  input.addEventListener('input',function(){ var q=this.value; clearTimeout(deb); deb=setTimeout(function(){ render(q); if(q.trim()) track(q.trim()); },200); });
+})();
+</script>
+<!-- 回到主站按钮（右上角悬浮） -->
+<style>
+#home-fab{position:fixed;top:160px;right:12px;z-index:997;}
+#home-btn{display:block;background:#fff;color:#be185d;border:1.5px solid #be185d;border-radius:20px;padding:7px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;text-decoration:none;}
+#home-btn:hover{opacity:1;background:#fdf2f8;}
+@media (max-width:700px){#home-fab{top:144px;right:8px;}#home-btn{padding:5px 11px;font-size:12.5px;}}
+</style>
+<div id="home-fab"><a id="home-btn" href="https://zhaochenyang.github.io/" aria-label="回到主站">🏠 主站</a></div>
+<div class="busuanzi-box" style="margin-top:8px;font-size:12.5px;">
+<span id="busuanzi_container_site_pv" style="display:none">本站总访问量 <span id="busuanzi_value_site_pv"></span> 次</span>
+<span id="busuanzi_container_site_uv" style="display:none"> · 本站访客 <span id="busuanzi_value_site_uv"></span> 人</span>
+</div>
+<div class="visitor-map-box" style="margin-top:12px;text-align:center;">
+<div style="font-size:12.5px;margin-bottom:6px;">🌍 访客来源分布 · <a href="https://www.ip2map.com" alt="Map IP Address" style="font-size:12.5px;">访客地图（最近 20 位访客位置）</a></div>
+<a href="https://info.flagcounter.com/ObnJ"><img src="https://s01.flagcounter.com/count2/ObnJ/bg_FFFFFF/txt_000000/border_CCCCCC/columns_2/maxflags_12/viewers_0/labels_0/pageviews_0/flags_1/percent_0/" alt="Flag Counter" border="0" loading="lazy" style="max-width:100%;"></a>
+<a alt="Map IP Address" href="https://www.ip2map.com"><img border="0" alt="IP2Map 访客地图" src="https://www.ip2map.com/ip2map.gif" loading="lazy"></a>
+</div>
+</body>
+</html>

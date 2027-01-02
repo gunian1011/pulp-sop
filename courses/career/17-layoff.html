@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第17章 裁员与低谷：恢复指南 — 职场进阶课</title>
+<style>
+  :root{--accent:#be185d;--accent-deep:#9d174d;--ink:#1f2328;--muted:#57606a;--line:#d0d7de;--bg-soft:#f6f8fa;--green:#1a7f37;--amber:#9a6700;--red:#b42318;}
+  *{box-sizing:border-box;}
+  body{margin:0;color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.8;}
+  header.masthead{background:linear-gradient(135deg,var(--accent-deep),var(--accent));color:#fff;padding:40px 20px;text-align:center;}
+  header.masthead .tag{font-size:13px;letter-spacing:3px;opacity:.85;margin-bottom:8px;}
+  header.masthead h1{margin:0 0 8px;font-size:28px;}
+  header.masthead p{margin:4px 0;font-size:14.5px;opacity:.95;}
+  header.masthead a{color:#fff;}
+  nav.chapter-nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 3px rgba(27,31,36,.05);}
+  nav.chapter-nav .inner{max-width:960px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13.5px;}
+  nav.chapter-nav a{color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:6px;white-space:nowrap;}
+  nav.chapter-nav a:hover{color:var(--accent);background:var(--bg-soft);}
+  nav.chapter-nav .home{color:var(--accent);font-weight:700;}
+  nav.chapter-nav .anchor{color:var(--muted);font-size:12.5px;}
+  main{max-width:900px;margin:0 auto;padding:30px 20px 40px;}
+  section.chapter{margin-bottom:34px;}
+  h2.chapter-title{font-size:21px;border-left:6px solid var(--accent);padding-left:12px;margin:34px 0 6px;scroll-margin-top:60px;}
+  .chapter-sub{color:var(--muted);font-size:14px;margin:0 0 16px 18px;}
+  article.view{border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:16px 0;background:#fff;box-shadow:0 1px 3px rgba(27,31,36,.04);scroll-margin-top:60px;}
+  article.view h3{margin:0 0 10px;font-size:17px;color:var(--accent-deep);}
+  blockquote.q{margin:10px 0;padding:10px 16px;border-left:4px solid var(--accent);background:var(--bg-soft);border-radius:0 8px 8px 0;font-size:15px;color:var(--ink);}
+  blockquote.q .qsrc{display:block;margin-top:4px;font-size:12.5px;color:var(--muted);}
+  p.ctx{margin:8px 0;font-size:14.5px;color:var(--ink);}
+  .fig{margin:14px 0;text-align:center;}
+  .fig img{max-width:100%;border-radius:10px;border:1px solid var(--line);}
+  .fig .cap{font-size:12.5px;color:var(--muted);margin-top:6px;}
+  .meta-row{font-size:13px;color:var(--muted);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;}
+  .meta-row a{color:var(--accent);text-decoration:none;}
+  .meta-row a:hover{text-decoration:underline;}
+  .c-badge{display:inline-block;font-size:11.5px;border-radius:4px;padding:0 7px;margin-right:6px;vertical-align:1px;white-space:nowrap;}
+  .c-v{background:#dafbe1;color:var(--green);border:1px solid #aceebb;}
+  .c-m{background:#fce7f3;color:#9d174d;border:1px solid #fbcfe8;}
+  .c-a{background:#fff8c5;color:var(--amber);border:1px solid #eed88a;}
+  .c-p{background:var(--bg-soft);color:var(--muted);border:1px solid var(--line);}
+  .note{background:#fff8c5;border:1px solid #eed88a;border-radius:8px;padding:12px 16px;font-size:14px;margin:16px 0;}
+  .disclaimer{background:#fff1f0;border:1px solid #ffccc7;border-radius:8px;padding:12px 16px;font-size:13.5px;margin:16px 0;}
+  .checklist{background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:16px 22px;margin:16px 0;font-size:14.5px;}
+  .checklist h4{margin:0 0 8px;font-size:15px;color:var(--accent-deep);}
+  .checklist ul{margin:0;padding-left:22px;}
+  table.simple{border-collapse:collapse;width:100%;font-size:13.5px;margin:10px 0;}
+  table.simple th,table.simple td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+  table.simple th{background:var(--bg-soft);color:var(--accent-deep);}
+  nav.pager{display:flex;justify-content:space-between;gap:12px;margin:36px 0 10px;}
+  nav.pager a{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:12px 10px;text-decoration:none;color:var(--ink);font-size:14px;background:#fff;}
+  nav.pager a:hover{border-color:var(--accent);color:var(--accent);}
+  nav.pager .dir{display:block;font-size:12px;color:var(--muted);}
+  footer{max-width:900px;margin:0 auto;padding:18px 20px 46px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);}
+  footer a{color:var(--accent);}
+  @media (max-width:700px){
+    header.masthead h1{font-size:22px;}
+    main{padding:20px 14px 30px;}
+    article.view{padding:16px 16px;}
+  }
+</style>
+<!-- Google Analytics (GA4)：请将 G-XXXXXXXXXX 替换为你的测量 ID -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="tag">职场进阶课 · 第17章 · 变化与长线</div>
+  <h1>裁员与低谷：恢复指南</h1>
+  <p>被裁不是你的失败，是一次需要专业处理的突发事件——搞清性质、算清补偿、稳住心理、找回节奏</p>
+</header>
+
+<nav class="chapter-nav">
+  <div class="inner">
+    <a class="home" href="../../think.html">🏠 课程首页</a>
+    <a href="../16-change/">← 第16章：跳槽与转行</a>
+    <a href="../18-side/">第18章：副业与第二曲线 →</a>
+    <span class="anchor">本页：</span>
+    <a class="anchor" href="#s1">先搞清性质</a>
+    <a class="anchor" href="#s2">补偿口径</a>
+    <a class="anchor" href="#s3">谈判清单</a>
+    <a class="anchor" href="#s4">失业保险</a>
+    <a class="anchor" href="#s5">心理恢复</a>
+    <a class="anchor" href="#s6">再就业</a>
+    <a class="anchor" href="#s7">谣言粉碎</a>
+    <a class="anchor" href="#s8">自测</a>
+  </div>
+</nav>
+
+<main>
+
+  <div class="disclaimer">
+    <strong>⚠️ 免责声明：</strong>本章为职业发展与劳动权益教育科普，仅供教育与参考，不构成法律建议或心理咨询服务。劳动争议以《劳动法》《劳动合同法》《社会保险法》等现行法律法规为准（截至 2026 年 10 月），具体个案请通过 <strong>12333</strong>（人社咨询）、<strong>12348</strong>（公共法律服务）、<strong>12351</strong>（职工服务）或专业律师咨询处理；心理危机请拨打 <strong>12356</strong>（全国统一心理援助热线）或前往专业机构。本站不教授任何对抗性、违法性操作，涉及补偿谈判的内容均为法定权利的正当主张口径。
+  </div>
+
+  <div class="note">
+    <strong>本章目标（约25分钟）：</strong>学完你能——①分清"离开公司"的四种法律性质：协商解除、无过失性辞退、经济性裁员、违法解除，各自的程序和权利完全不同；②准确说出 N、N+1、2N 各是什么、怎么算、什么情况下拿哪个，识别"自愿离职"类话术陷阱；③带着计算表去谈判：基数五算、年假折算、社保缴纳截止、离职证明措辞、期权处理；④知道失业保险金的三个法定条件和申领渠道；⑤理解失业后的心理反应是正常的，掌握规律作息—运动—社交的自我支持方法，知道 12356 热线和何时该寻求专业帮助；⑥用两周行动清单重启求职，把"被裁经历"讲成不卑不亢的事实叙事。
+    <p style="margin:8px 0 0;"><strong>怎么用本章：</strong>这是本课程最希望你"永远用不上、但必须提前知道"的一章。裁员消息往往来得突然，人在震惊和恐慌中做的决定——当场签字、放弃补偿、慌乱海投——事后后悔率极高。本章按事件顺序组织：性质判断和补偿口径（第一至三节）是"头三天"要用的；失业保险和心理恢复（第四、五节）是"头一个月"要用的；再就业节奏（第六节）是"第二个月起"要用的。如果你或家人正在经历，按顺序读；如果只是未雨绸缪，读完把要点速览存进备忘录即可。</p>
+  </div>
+
+  <section class="chapter" id="s1">
+    <h2 class="chapter-title">一、先搞清性质：四种"离开"，四套权利</h2>
+    <p class="chapter-sub">被裁的第一天最该做的一件事：问清楚这是哪一种解除</p>
+
+    <article class="view">
+      <h3>四种解除方式的法律地图</h3>
+      <p class="ctx">同样是"公司让你走"，法律性质可能完全不同，补偿标准也天差地别。《劳动合同法》给出的主要通道有四条：<strong>其一，协商解除（第三十六条）</strong>——用人单位与劳动者协商一致解除劳动合同，公司提出协商的，应当支付经济补偿（N 起步，实践中常谈到 N+1 或更高，本质是双方讨价还价的结果）；<strong>其二，无过失性辞退（第四十条）</strong>——劳动者患病或非因工负伤医疗期满不能工作、不能胜任且经培训调岗仍不能胜任、或客观情况重大变化致合同无法履行三种情形，公司提前三十日书面通知或额外支付一个月工资（俗称"+1"，即代通知金）后解除，须支付 N；<strong>其三，经济性裁员（第四十一条）</strong>——破产重整、生产经营严重困难等法定情形下批量裁减，程序要求最严格（下一张卡详述），补偿同样是 N；<strong>其四，违法解除（第四十八条、八十七条）</strong>——公司不符合任何法定情形、或不走法定程序就把你辞退，你有权二选一：要求继续履行合同，或者要求支付赔偿金——标准是经济补偿的两倍（2N）。</p>
+      <p class="ctx">搞清楚自己落在哪一格，是所有后续动作的前提。实操上就问三个问题：①公司给出的解除理由是什么、写在哪份文件里？②这次是公司单方面解除，还是要求你"协商"、甚至要求你写"个人原因辞职"？③如果是批量裁员，公司有没有向工会或全体职工说明情况、有没有向劳动行政部门报告裁员方案？答案决定你该拿 N、N+1 还是主张 2N，也决定谈判的底气来自哪里。<strong>被约谈时最重要的原则：只听、只问、只记录，不当场签任何文件</strong>——所有文件都要求带回去看，这是你的合法权利，任何"今天必须签"的施压都恰恰说明这份文件对你不利。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-v">🏛 官方文件</span>来源：《劳动合同法》第三十六、四十、四十一、四十八、八十七条——<a href="https://flk.npc.gov.cn/">国家法律法规数据库</a>检索 · <a href="https://www.mohrss.gov.cn/">人力资源社会保障部官网</a>（劳动合同解除与经济补偿政策解读）</div>
+    </article>
+
+    <article class="view">
+      <h3>经济性裁员的法定程序与优先留用</h3>
+      <p class="ctx">第四十一条对"经济性裁员"设定了明确的门槛和程序，不是公司说一句"裁员"就算数。适用情形限定四种：依照企业破产法规定进行重整；生产经营发生严重困难；企业转产、重大技术革新或经营方式调整，经变更劳动合同后仍需裁减人员；其他因劳动合同订立时所依据的客观经济情况发生重大变化致使合同无法履行。规模门槛：需要裁减人员二十人以上，或者不足二十人但占企业职工总数百分之十以上。程序要求：<strong>提前三十日向工会或者全体职工说明情况，听取意见后，裁减人员方案须向劳动行政部门报告</strong>，才可以裁减。程序违法的裁员，属于违法解除，劳动者可主张 2N 赔偿金。</p>
+      <p class="ctx">第四十一条还规定了<strong>优先留用</strong>规则：裁减人员时应当优先留用三类人——与本单位订立较长期限固定期限劳动合同的、订立无固定期限劳动合同的、家庭无其他就业人员且有需要扶养的老人或未成年人的。以及<strong>优先招用</strong>规则：用人单位在六个月内重新招用人员的，应当通知被裁减的人员，并在同等条件下优先招用。此外要特别注意<strong>第四十二条的"不得解除"保护</strong>：从事接触职业病危害作业未进行离岗前职业健康检查的、疑似职业病诊断或医学观察期间的、患职业病或因工负伤并被确认丧失或部分丧失劳动能力的、患病或非因工负伤在规定医疗期内的、<strong>女职工在孕期产期哺乳期的</strong>、在本单位连续工作满十五年且距法定退休年龄不足五年的——这六类人不得依第四十条、四十一条被解除；劳动合同期满遇上述情形的，依第四十五条续延至相应情形消失。如果你或家人正处于这些情形而被"裁员"，这是明确的违法解除，直接走仲裁。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-v">🏛 官方文件</span>来源：《劳动合同法》第四十一、四十二、四十五条——<a href="https://flk.npc.gov.cn/">国家法律法规数据库</a>检索 · <a href="https://www.court.gov.cn/zixun/xiangqing/319161.html">最高人民法院与人社部联合发布的劳动人事争议典型案例（违法解除与特殊保护情形）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>被约谈的当天：三个动作与一个禁忌</h3>
+      <p class="ctx">把"被通知裁员"那一刻的操作规范固化下来，因为那天你大概率处于应激状态，临场想不起来任何方法论。<strong>动作一：带纸笔（或手机备忘录）进会议室</strong>，记录三件事——对方陈述的解除理由原话、给出的补偿方案数字、要求你签署的文件名称。记录不是取证癖，是给三天后的自己和可能咨询的律师留下事实基础。<strong>动作二：索要书面文件</strong>——解除通知书、补偿方案的书面版本，口头承诺一律要求落到纸面；对方不给的，把"我要求了、对方未提供"也记下来。<strong>动作三：确认时间节点</strong>——最后工作日、社保公积金缴到哪个月、补偿款何时支付、离职证明何时出具。<strong>唯一的禁忌：不当场签署任何文件</strong>。包括解除协议、协商一致的确认书、"自愿离职"申请、空白文件——任何一份。标准话术："我需要时间仔细阅读并咨询，请把文件给我带回去，我会在一周内答复。"合法的公司不会因为你要求带回文件而改变方案；只有心里有鬼的方案才怕你多看三天。</p>
+      <p class="ctx">还有一个容易忽略的动作：<strong>回家前把个人物品和个人文件收拾好</strong>（家人的照片、自己的笔记），公司设备和工作文件原样留存、不要拷贝任何东西——第16章的商业秘密红线在被裁场景下同样适用，而且此时你处于被动地位，任何"带走资料"的动作都会成为对方反制你的筹码。体面离场和依法维权不冲突，恰恰是互相成就的。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-m">📘 权威手册</span>来源：《劳动合同法》第三十六、五十条（协商解除与离职文件）——<a href="https://flk.npc.gov.cn/">国家法律法规数据库</a>检索 · <a href="https://www.court.gov.cn/zixun/xiangqing/462311.html">最高人民法院与人社部第四批劳动人事争议典型案例（解除争议举证相关）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s2">
+    <h2 class="chapter-title">二、N、N+1、2N：把每个数字算准</h2>
+    <p class="chapter-sub">补偿不是公司恩赐，是法定权利——但只有算得准，才主张得动</p>
+
+    <article class="view">
+      <h3>N 的法定算法：第四十七条逐项拆解</h3>
+      <p class="ctx">经济补偿（N）的计算规则写在《劳动合同法》第四十七条，三个要素：<strong>年限</strong>——按劳动者在本单位工作的年限，每满一年支付一个月工资；六个月以上不满一年的，按一年计算；不满六个月的，支付半个月工资。也就是说，工作三年零八个月，N=4；工作三年零五个月，N=3.5。<strong>基数</strong>——"月工资"指劳动者在劳动合同解除或终止前十二个月的平均应得工资，注意是"应得"不是"实发"：应发工资包含奖金、津贴、补贴等货币性收入，按扣除社保公积金和个税之前的口径算，年终奖一般摊入计算。很多人吃亏就吃在按"基本工资"或"实发工资"接受了明显偏低的基数。<strong>封顶</strong>——月工资高于用人单位所在直辖市、设区的市级人民政府公布的本地区上年度职工月平均工资三倍的，按三倍数额支付，且补偿年限最高不超过十二年。这个封顶只针对高收入者（月薪超过当地社平三倍的人），普通收入者不受影响。</p>
+      <p class="ctx">举个完整的示例（数字为虚构示例）：某员工在公司工作四年零七个月，解除前十二个月平均应发工资 18000 元（含摊入的年终奖），当地上年度职工月平均工资为 9000 元。年限：四年零七个月按五年计，N=5；基数：18000 未超过 9000×3=27000，不封顶；经济补偿=5×18000=90000 元。如果这位员工月薪是 35000 元，则基数按 27000 封顶，且若其工龄十二年，补偿=12×27000=324000 元。自己先算一遍，再去听公司给的数字，差在哪一项一目了然。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-v">🏛 官方文件</span>来源：《劳动合同法》第四十七条——<a href="https://flk.npc.gov.cn/">国家法律法规数据库</a>检索 · <a href="https://www.mohrss.gov.cn/">人力资源社会保障部官网</a>（《劳动合同法实施条例》关于月工资口径的规定，第二十七条）</div>
+    </article>
+
+    <article class="view">
+      <h3>N+1、2N 和其他该拿的钱：一张对照表</h3>
+      <p class="ctx">三个数字对应三种情形，别混着用。<strong>N+1</strong>：只出现在第四十条"无过失性辞退"场景——公司没有提前三十日书面通知就解除，需要额外支付一个月工资作为"代通知金"，那个"+1"是代通知金，不是补偿的加成。第四十条的"+1"按上一个月的工资标准支付。如果公司提前三十日书面通知了，就只有 N 没有 +1。<strong>2N</strong>：只出现在违法解除场景（第八十七条）——公司解除行为不符合法定情形或法定程序，劳动者不要求继续履行合同的，赔偿金按经济补偿标准的二倍支付。注意 2N 与 N+1 不能叠加主张，赔偿金和经济补偿是互斥的两套。<strong>协商解除</strong>：法定底线是 N，"N+1""N+2"乃至更高都是谈出来的市场化结果，大公司为换取快速平稳交接常主动给到 N+1 以上。</p>
+      <table class="simple">
+        <tr><th>口径</th><th>适用情形</th><th>法律依据</th><th>要点</th></tr>
+        <tr><td>N（经济补偿）</td><td>协商解除（公司提出）、第四十条无过失辞退、第四十一条经济性裁员等</td><td>第四十六条、四十七条</td><td>基数=前12个月平均应发工资；高收入者三倍封顶+12年上限</td></tr>
+        <tr><td>N+1</td><td>第四十条三种情形且未提前30日书面通知</td><td>第四十条</td><td>"+1"是代通知金，按上月工资标准；与N分开计算</td></tr>
+        <tr><td>2N（赔偿金）</td><td>违法解除，且劳动者不要求继续履行</td><td>第四十八条、八十七条</td><td>经济补偿的二倍；与N+1互斥，不叠加</td></tr>
+        <tr><td>未休年假折算</td><td>离职时当年年假未休完</td><td>《职工带薪年休假条例》第五条、实施办法</td><td>按日工资收入的300%支付（含正常工作期间工资，即额外补200%）</td></tr>
+        <tr><td>当月工资与加班费</td><td>干到最后工作日的应得部分</td><td>第三十条等</td><td>与补偿分开结算，不得克扣</td></tr>
+        <tr><td>失业保险金</td><td>非因本人意愿中断就业且缴费满一年</td><td>《社会保险法》第四十五条</td><td>按月发放，与补偿金不冲突（见第四节）</td></tr>
+      </table>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-v">🏛 官方文件</span>来源：《劳动合同法》第四十、四十六、四十七、四十八、八十七条——<a href="https://flk.npc.gov.cn/">国家法律法规数据库</a>检索 · 《职工带薪年休假条例》——<a href="https://www.gov.cn/">中国政府网</a>检索 · <a href="https://www.mohrss.gov.cn/">人力资源社会保障部官网</a></div>
+    </article>
+
+    <article class="view">
+      <h3>话术陷阱："自愿离职"一分钱都没有</h3>
+      <p class="ctx">裁员谈判中，一些公司会使用各种话术让你以对自己不利的方式离开，最常见的一类是诱导你把离职性质写成"个人原因"。必须刻在脑子里的因果链：<strong>"自愿离职/个人原因辞职"=放弃经济补偿（第四十六条里公司提出协商或依法解除才有 N）+丧失失业保险金资格（"非因本人意愿中断就业"是法定条件之一）</strong>——一次签字，两份权利同时清零。常见的诱导话术包括："写个人原因对你找下家好看"（离职原因怎么写对背调的影响远小于你的想象，而放弃的钱是真金白银）、"先签了这个，补偿下个月单独走流程给你"（口头承诺无法执行，所有条款必须在同一份协议里）、"大家都能拿 N，就你不签的话公司只能按辞退流程走、对你更难看"（依法辞退同样要给 N，走仲裁违法解除还可能 2N，吓唬话术经不起推敲）、"今天签可以多给一点，明天就只有底线了"（期限施压是最经典的谈判手法，法定权利不因你今天没签而消失）。</p>
+      <p class="ctx">应对原则就三条：<strong>第一，离职性质的表述只认客观事实</strong>——"用人单位提出，双方协商一致解除"（第三十六条口径），绝不写"个人原因""自愿申请"；<strong>第二，所有承诺必须落在你要签的那份协议里</strong>——金额、支付时间、支付方式、离职证明出具时间、社保公积金缴纳截止月份，缺一项就先不签；<strong>第三，拿不准就停下来问</strong>——打 12333（人社部门咨询）或 12348（公共法律服务，免费），或者咨询专业劳动法律师，很多地方工会（12351）也提供免费法律援助。被裁已经够难受了，不要在信息不对称的会议室里独自对抗一个有备而来的谈判方。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-v">🏛 官方文件</span>来源：《劳动合同法》第四十六条（应付经济补偿情形）、《社会保险法》第四十五条（失业金条件）——<a href="https://flk.npc.gov.cn/">国家法律法规数据库</a>检索 · <a href="https://www.court.gov.cn/zixun/xiangqing/319161.html">最高人民法院与人社部劳动人事争议典型案例（"自愿离职"认定相关裁判口径）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s3">
+    <h2 class="chapter-title">三、谈判清单：带着计算表去，带着协议回</h2>
+    <p class="chapter-sub">补偿谈判的目标不是"赢"，是把每一项法定权利换算成协议条款</p>
+
+    <article class="view">
+      <h3>基数五算与协议必备条款</h3>
+      <p class="ctx">进谈判室之前，先把自己的账算清楚——一张自制的计算表，是你谈判桌上最重要的文件。<strong>基数五算</strong>：①算前十二个月平均应发工资（含奖金津贴补贴，年终奖摊入，用工资条或银行流水核对，别凭记忆）；②算工龄对应的 N（满一年一个月、六个月以上不满一年按一年、不满六个月半个月）；③算未休年假折算（当年应休未休天数×日工资×300%，其中 100% 是正常工作期间工资已含，实际额外拿 200%；日工资=月工资÷21.75）；④算当月工资与加班费截止到最后工作日；⑤核对社保公积金缴纳到哪个月（解除当月应缴，很多争议源于公司提前停缴影响医保和购房购车资格）。五项加总，再对照公司方案，缺口在哪一目了然。</p>
+      <p class="ctx">协商解除协议（俗称"离职协议"）的必备条款清单：<strong>解除性质</strong>（写明"用人单位提出、双方协商一致解除"及解除日期）、<strong>补偿明细</strong>（经济补偿、代通知金、年假折算、当月工资分项列明或至少总额明确，避免"一揽子"糊账）、<strong>支付时间与方式</strong>（具体到日期和账户，法定口径是办结工作交接时支付，第五十条）、<strong>离职证明</strong>（出具时间，措辞客观中性）、<strong>社保公积金</strong>（缴纳截止月份、档案转移安排）、<strong>期权股权</strong>（如有，按授予协议约定处理——已归属/未归属的区别、行权窗口期，谈判时可争取加速归属或延长行权期，这部分是纯协商空间）、<strong>竞业限制</strong>（是否启动、启动则补偿标准按月支付——不启动最好书面明确"放弃竞业限制要求"）。协议里出现"双方再无任何争议"之类的兜底条款是正常的，但前提是上述所有款项都已列清。</p>
+      <blockquote class="q">谈判日行动清单（示例）：出发前——打印计算表（基数五算）+ 劳动合同 + 近12个月工资流水 + 年假记录，各两份；带录音笔或手机（自己作为对话一方的录音在劳动争议中被广泛采信，各地裁判口径有差异，稳妥做法是同时做书面记录）。会中——只听只问只记，不承诺不争吵；对方方案与你的计算表逐项核对，缺口当场指出并要求书面回应；所有"回头补给你"的口头承诺，回复统一话术："麻烦写进协议，写在协议里我才好签。"会后——24小时内整理会议纪要（时间、在场人、对方原话、方案数字），通过邮件或微信向对方复述确认；协议文本拿回家至少隔夜再签，拿不准打 12333 / 12348 / 12351 咨询；签字版双方各执一份原件，拍照留存。<span class="qsrc">—— 依据《劳动合同法》第三十六、四十七、五十条及劳动争议调解仲裁实践整理的自查清单（示例）</span></blockquote>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-m">📘 权威手册</span>来源：《劳动合同法》第四十七、五十条（补偿基数与支付时点）、《职工带薪年休假条例》第五条——<a href="https://flk.npc.gov.cn/">国家法律法规数据库</a>检索 · <a href="https://hbr.org/topic/subject/difficult-conversations">哈佛商业评论 Difficult Conversations 专题（谈判与艰难对话的准备原则，英文，商业科普）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>谈不拢怎么办：调解、仲裁与诉讼的正路</h3>
+      <p class="ctx">如果协商破裂，法律给了明确的争议解决通道，全部免费或低成本，不需要任何"闹"的手段。<strong>第一步，协商与调解</strong>：可以继续与公司谈，也可以向本单位劳动争议调解委员会、依法设立的基层调解组织或乡镇街道调解组织申请调解——调解达成的协议可申请司法确认，具备强制力。<strong>第二步，劳动仲裁</strong>：协商调解不成的，向劳动合同履行地或用人单位所在地的劳动争议仲裁委员会申请仲裁——这是提起诉讼的前置程序，<strong>不收费</strong>，时效为知道或应当知道权利被侵害之日起一年（劳动关系存续期间拖欠劳动报酬的争议不受一年限制），一般四十五日内结案，复杂案件可延长。需要的材料：仲裁申请书、身份证明、劳动关系证明（劳动合同、工资流水、社保记录、工牌均可）、解除相关文件。很多地区支持线上申请（当地人社局官网或政务平台）。<strong>第三步，诉讼</strong>：对仲裁裁决不服的，十五日内向人民法院起诉；部分小额和标准明确的案件（如追索劳动报酬、经济补偿不超过当地月最低工资标准十二个月金额的）实行"一裁终局"，劳动者不服仍可起诉，用人单位则受限。</p>
+      <p class="ctx">三个务实提醒：①仲裁不收费、流程标准化，标的清晰的案件（有劳动合同、有工资流水、有解除通知）劳动者完全可以自行办理，不必被"必须请律师"的说法吓退；案情复杂或标的大时，可先打 12348 免费咨询，符合条件可申请法律援助，工会（12351）也提供职工法律援助；②证据意识贯穿始终——从被约谈第一天起的记录、文件、聊天记录，都是仲裁时的证据，这也是第一节"带纸笔进会议室"的深层原因；③理性评估成本收益：仲裁耗时数月，期间你可能已在推进求职，把维权和再就业当作两条并行线管理（第六节），而不是"打赢了才敢找工作"。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-v">🏛 官方文件</span>来源：《劳动争议调解仲裁法》（仲裁前置、时效、免费、一裁终局）——<a href="https://flk.npc.gov.cn/">国家法律法规数据库</a>检索 · <a href="https://www.court.gov.cn/zixun/xiangqing/319161.html">最高人民法院与人社部劳动人事争议典型案例</a> · <a href="https://www.mohrss.gov.cn/">人力资源社会保障部官网</a>（劳动仲裁办事指南）</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s4">
+    <h2 class="chapter-title">四、失业保险：你交了很多年的那份保险</h2>
+    <p class="chapter-sub">被裁员属于"非因本人意愿中断就业"——这是你缴费换来的法定权利</p>
+
+    <article class="view">
+      <h3>三个条件与申领渠道</h3>
+      <p class="ctx">《社会保险法》第四十五条规定，失业人员领取失业保险金须同时满足三个条件：<strong>①失业前用人单位和本人已经缴纳失业保险费满一年；②非因本人意愿中断就业；③已经进行失业登记，并有求职要求</strong>。被裁员、合同到期公司不续签、公司提出协商解除，都属于"非因本人意愿中断就业"；只有自己主动辞职（个人原因）才不符合条件——这正是第二节话术陷阱卡里"自愿离职"要命的第二个原因。金额与期限：失业保险金标准由各省、自治区、直辖市确定（一般低于当地最低工资标准、高于城市居民最低生活保障标准），领取期限与累计缴费年限挂钩——缴满一年不足五年的最长领十二个月，满五年不足十年的最长十八个月，十年以上的最长二十四个月。</p>
+      <p class="ctx">申领渠道已经高度线上化：<strong>国家社会保险公共服务平台</strong>（si.12333.gov.cn）、电子社保卡（APP/小程序）、掌上12333 APP，或参保地失业保险经办机构窗口，凭身份证或社保卡即可申领，失业登记可同步线上办理。两个常见疑问：<strong>其一，领失业金影响以后找工作吗？</strong>——不影响。失业保险金是社会保险待遇，不是社会救助，新单位背调接触不到你的社保领取明细，"领失业金丢人"是没有依据的心理包袱。<strong>其二，领失业金期间医保断吗？</strong>——不断。《社会保险法》第四十八条明确：失业人员在领取失业保险金期间，参加职工基本医疗保险，<strong>应当缴纳的基本医疗保险费从失业保险基金中支付，个人不缴费</strong>。养老保险则会中断，缴费年限累计计算不受影响，介意的可以以灵活就业人员身份自行续缴（费用自理，量力而行）。另外注意：领取期间重新就业的，停止领取；剩余期限保留，下次失业时符合条件可合并计算。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-v">🏛 官方文件</span>来源：《社会保险法》第四十五、四十八条——<a href="https://flk.npc.gov.cn/">国家法律法规数据库</a>检索 · <a href="https://www.mohrss.gov.cn/">人力资源社会保障部官网</a>（失业保险金申领"畅通领、安全办"便民口径与国家社保平台入口）</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s5">
+    <h2 class="chapter-title">五、心理恢复：先稳住人，再稳住事</h2>
+    <p class="chapter-sub">失业的心理冲击是有规律的——知道规律，就不会被它吓倒</p>
+
+    <article class="view">
+      <h3>你的反应是正常的：失业冲击的心理常识</h3>
+      <p class="ctx">被裁之后出现这些体验，都属正常应激反应，不是你"脆弱"：最初的震惊与麻木（"怎么会是我"）、随之而来的愤怒或羞耻（觉得被否定、不敢告诉家人朋友）、睡眠紊乱与食欲变化、注意力涣散（看招聘信息半小时就读不进去任何字）、以及对未来的灾难化想象（"我完了""再也找不到工作了"）。工作不只是一份收入，还承载着身份认同、日常结构和社交关系——失去它相当于同时失去三样东西，所以冲击感远大于"换个班"。心理学研究对失业与心理健康的负相关有长期一致的发现，世界卫生组织在职业健康相关材料中也明确指出：工作不安全感与失业是心理健康风险因素，而<strong>职业倦怠</strong>（burnout）已被 WHO 列入《国际疾病分类》第十一版（ICD-11）作为职业现象——这些权威口径共同说明一件事：<strong>失业带来的心理反应是有科学记录的普遍现象，求助和自救都是正当的，硬扛"显得没事"反而延缓恢复</strong>。</p>
+      <p class="ctx">情绪的时间线通常也有规律：前一到两周是急性期（震惊、失眠、反刍思维），之后进入波动期（好三天坏两天，投简历没回音时特别低谷），大多数人会在两到三个月内随着"新结构"的建立（规律作息、求职节奏、社交恢复）逐步回稳。知道这个时间线本身就有帮助——第三周的绝望感里，你至少能对自己说："这是波动期，按规律它会过去。"而如果<strong>超过两个月</strong>，你仍持续失眠早醒、情绪低落无法自行缓解、对一切失去兴趣、或出现"活着没意思"这类念头，这就超出了"正常应激"的范围，应当寻求专业帮助——这不是矫情，是和骨折了要接骨一样的医学常识。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://www.who.int/news/item/28-05-2019-burn-out-an-occupational-phenomenon-international-classification-of-diseases">世界卫生组织：倦怠列入 ICD-11 的官方说明（英文）</a> · <a href="https://scholar.google.com/scholar?q=unemployment+mental+health+meta-analysis+Paul+Moser">Paul &amp; Moser（2009）失业与心理健康元分析（Google Scholar 检索链接，英文）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>自我支持系统：作息、运动、社交三根支柱</h3>
+      <p class="ctx">失业期心理恢复最有效的干预，恰恰是最朴素的三件事，它们的共同点是<strong>重建结构感</strong>——工作被拿走后，日常结构出现真空，而真空会被反刍思维和昼夜颠倒迅速填满。<strong>支柱一：规律作息</strong>——固定起床和睡觉时间（起床时间比睡觉时间更重要），把求职当"上班"来排班：例如上午九点到十二点投递与面试准备、下午两小时学习充电、其余时间明确"下班"；给每一天一个可见的完成清单，哪怕只有三项。<strong>支柱二：规律运动</strong>——每天三十分钟中等强度运动（快走、慢跑、骑行、游泳皆可），运动对抑郁和焦虑情绪的缓解作用有大量研究支持，是性价比最高的"自助药物"；户外日照同步调节睡眠节律。<strong>支柱三：社交不断线</strong>——失业者最常见的错误是"等我找到工作再见人"，把自己隔离起来；恰恰相反，每周保持至少两次真实社交（和家人吃饭、约朋友散步、参加行业社群活动），社交既是情绪支持，也是第15章讲过的求职信息渠道——大量机会本来就在弱关系网络里流动。</p>
+      <p class="ctx">还有两个专门针对失业期的建议：其一，<strong>把"身份"和"岗位"解绑</strong>——练习用"我是做 X 的人，目前正在看机会"替代"我失业了"的自我描述，前者是状态，后者是判决；向新朋友介绍自己时同样如此。其二，<strong>控制信息输入</strong>——少刷"裁员惨案""就业寒冬"类渲染焦虑的内容，它们不提供任何可行动信息，只放大灾难化思维；需要的宏观事实（第20章会讲怎么读就业形势），国家统计局的月度数据比自媒体靠谱得多。企业员工帮助计划（EAP，Employee Assistance Program）的概念也值得知道：很多公司购买此类服务为员工提供免费心理咨询，在职时可留意自己公司有没有；离职后的心理支持则可以通过公立医院心理科、精神专科医院门诊、正规心理咨询机构获得，费用与渠道请自行核实比较。</p>
+      <div class="fig"><img src="../assets/img-17-1.png" alt="心理恢复示意图：一个抽象无脸人物在清晨的窗边伸展身体，窗外是上升的朝阳，室内有日历、跑鞋和一杯水，整体氛围平静而有秩序" onerror="var f=this.closest('.fig');if(f)f.style.display='none';"><div class="cap">插画 · AI 生成</div></div>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://www.who.int/news-room/fact-sheets/detail/physical-activity">世界卫生组织关于身体活动与心理健康的口径（英文）</a> · <a href="https://scholar.google.com/scholar?q=exercise+depression+meta-analysis+Schuch+2016">Schuch 等（2016）运动干预抑郁的元分析（Google Scholar 检索链接，英文）</a> · 国家卫生健康委：全国统一心理援助热线 <strong>12356</strong>（官方文字口径）</div>
+    </article>
+
+    <article class="view">
+      <h3>何时寻求专业帮助：12356 和求助阶梯</h3>
+      <p class="ctx">把求助当成一个分级阶梯，每一级都是正当选择，不存在"还没严重到那个地步"的门槛焦虑。<strong>第一级：自助</strong>——上一张卡的三支柱方法坚持两到四周；<strong>第二级：倾诉</strong>——向信任的家人朋友完整讲出来（讲出来本身就是干预，孤立反刍才是危险的），或拨打心理援助热线；<strong>第三级：热线与咨询</strong>——<strong>12356 是全国统一心理援助热线</strong>（国家卫生健康委推进建设，2025 年起在各地陆续开通），提供 24 小时心理援助服务，接线人员为专业人员；也可以预约正规心理咨询；<strong>第四级：医疗</strong>——出现持续失眠、无法正常工作生活、明显的抑郁或焦虑症状（对照第五节第19章将展开的识别信号），或出现自伤念头，直接前往公立医院心理科/精神科或精神专科医院就诊——抑郁焦虑是有明确诊疗方案的疾病，早期干预恢复快得多。</p>
+      <p class="ctx">需要立即行动的信号（出现任何一条，不要等，当天就联系专业资源）：连续多日几乎无法入睡或早醒后无法再睡；完全无法进行求职和日常自理；出现"活着没有意义""消失就好了"的念头；用酒精或其他物质麻痹情绪的频次明显上升。<strong>如果出现自杀念头或计划，请立即拨打 12356 心理援助热线，或前往最近的医院急诊，或告诉身边任何一个人陪伴你</strong>——这类念头是疾病状态的症状，不是事实判断，更不是你的错，它随着治疗会消退。给家人的话也放在这里：如果家人正经历失业，你能做的最有价值的事不是催他找工作，而是维持家里的日常结构（一起吃饭、一起散步）、肯定他的价值与岗位无关、以及在他出现上述信号时坚决陪他就医。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-v">🏛 官方文件</span>来源：国家卫生健康委：全国统一心理援助热线 12356（官方发布口径，2025 年开通） · <a href="https://www.who.int/health-topics/mental-health">世界卫生组织心理健康专题（英文）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s6">
+    <h2 class="chapter-title">六、再就业节奏：把找工作当成一份工作</h2>
+    <p class="chapter-sub">头两周稳结构，之后按周迭代——求职是马拉松配速</p>
+
+    <article class="view">
+      <h3>两周行动清单：从"被裁的人"到"求职的人"</h3>
+      <p class="ctx">失业后的头两周，目标不是"海投一百份简历"，而是完成五件打基础的事，把混乱感换成掌控感。<strong>第一周：文件与钱</strong>——①收齐三份文件：离职证明、解除协议（核对补偿到账日期）、社保公积金缴纳记录；②做一张资金表：补偿金+存款+失业金（已申领）÷ 每月刚性支出 = 你有多少个月的跑道，跑道长度决定你的求职策略激进程度（跑道长可以挑，跑道短先就业再择业）；③更新简历（第2章方法直接用），重点是把最近一段经历的成果数字化。<strong>第二周：网络与节奏</strong>——④启动弱关系（第15章）：列出二十个可能知道机会的人（前同事、行业社群、校友），每天联系三五个，用第15章的求助消息模板，如实说"公司业务调整，我的部门被裁撤，正在看 X 方向的机会"；⑤建立每周节奏：固定的投递时段、面试准备时段、学习时段，像上班一样打卡——结构感既是心理支柱（上一节），也是效率保障。</p>
+      <blockquote class="q">再就业两周启动清单（示例）：第1-2天——离职证明/协议/社保记录归档，补偿到账日写进日历；第3天——资金跑道测算（月数=可用资金÷月刚性支出），确定策略档位（跑道>9个月：可挑方向；6-9个月：正常推进；<6个月：先就业再择业，同步看灵活收入）；第4-5天——简历更新+求职渠道铺开（招聘平台、公司官网、内推）；第6-10天——弱关系名单20人，每天联系3-5个；第11-14天——每周复盘模板上线：投递数/回复率/面试数/面试反馈，按数据调整（回复率低改简历，面试挂得多练表达）；全程——三支柱不断线（固定起床时间、每日运动、每周两次社交）。<span class="qsrc">—— 再就业启动自查清单（示例，结合第2、15章方法）</span></blockquote>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：《你的降落伞是什么颜色》（鲍利斯，"求职是全职工作"方法与信息访谈体系，文字引用） · <a href="https://hbr.org/topic/subject/job-search">哈佛商业评论 Job Searching 相关主题文章（英文）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>面试中被问"为什么离开上家"：事实叙事框架</h3>
+      <p class="ctx">被裁经历在面试中如何表述，是再就业阶段最高频的焦虑点。原则和空窗期叙事一致（第16章）：<strong>如实、简短、不悲情、不控诉</strong>。三句话框架：<strong>事实</strong>（"公司业务线调整，我所在的部门整体裁撤，涉及 X 人，依法拿到了补偿、完成了交接"）→ <strong>不归因</strong>（不把前公司骂一遍，也不自我贬低——"这不是个人绩效原因，是业务决策"，必要时可以坦然说明部门裁撤的规模，规模本身就是最有力的说明）→ <strong>现状</strong>（"这段经历让我重新梳理了方向，我接下来希望在 X 领域深耕，贵司这个岗位正好匹配我的 A、B 能力"）。整个回答控制在三十秒内，说完自然地把话题引向岗位本身——面试官真正想确认的不是你为什么被裁（市场环境下大家都懂），而是你处理逆境的方式是否成熟、状态是否已经恢复。</p>
+      <p class="ctx">三个细节：①口径全局一致——简历（离职原因栏写"业务调整/部门裁撤"即可）、面试回答、背调时前公司的说法（离职证明上的表述），三处对齐，这是第16章背调规则的延伸；②不要主动过度解释——回答完三句话就停，补充越多越显得没消化好；③如果遇到对裁员经历明显不尊重的面试官或公司（追问隐私、言语轻慢），把它当作双向选择的信号，第16章的尽调框架反过来用：这家公司值不值得你，它此刻的表现就是数据。市场有波动，<a href="https://www.stats.gov.cn/">国家统计局</a>月度发布的调查失业率与就业数据也在持续跟踪——求职周期比预期长时，回到资金跑道表调整策略档位，而不是陷入自我怀疑；关于 AI 时代的技能布局，参见<a href="../20-future/">第20章</a>。</p>
+      <div class="fig"><img src="../assets/img-17-2.png" alt="再就业示意图：一个抽象无脸人物站在一条向上的阶梯前，手中拿着一份文件夹，阶梯每一级分别放着日历、放大镜、对话气泡和星星等符号，远处有柔和的日出光晕" onerror="var f=this.closest('.fig');if(f)f.style.display='none';"><div class="cap">插画 · AI 生成</div></div>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://www.stats.gov.cn/">国家统计局</a>（城镇调查失业率月度发布） · <a href="https://hbr.org/topic/subject/job-search">哈佛商业评论求职主题文章（英文）</a> · 《你的降落伞是什么颜色》（鲍利斯，文字引用）</div>
+    </article>
+
+    <article class="view">
+      <h3>低谷期的复盘：把这次经历变成职业资产</h3>
+      <p class="ctx">找到下家、情绪回稳之后，还有一步多数人跳过、但价值很高的动作：<strong>复盘这次低谷</strong>。三个问题：①我的四盏灯（第16章）在被裁前是什么状态——如果成长灯早就黄了，说明被动离开恰好终止了一段停滞，接下来该做的是主动的能力规划（第20章）；②我的抗风险结构暴露了哪些短板——资金缓冲够不够（第19章/理财专题的应急金概念）、技能是否过度绑定单一雇主、人脉是否只在现公司（第15章）；③这次处理过程中哪些动作是对的、哪些下次要改——谈判时有没有算清账、心理恢复用了多久、求职节奏是否合理。复盘的产出不是自责清单，而是一份"个人抗风险检查表"：应急金月数、每年技能更新动作、弱关系维护频率——把一次被动的危机，转化为一套主动的防御体系。</p>
+      <p class="ctx">这也是本章标题"恢复指南"的完整含义：恢复不只是"找到下一份工作"，而是带着更强的结构回来——财务上有缓冲、能力上有更新、网络上有储备、心理上有韧性。职业生涯长达三四十年，几乎没有人能全程顺遂，真正的差别不在于是否跌落，而在于跌落后用多久、以什么姿势站起来。你不需要感谢这段经历，但你可以把它用尽。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://hbr.org/topic/subject/career-transitions">哈佛商业评论 Career Transitions 专题（职业挫折与复盘，英文，商业科普）</a> · 《你的降落伞是什么颜色》（鲍利斯，职业韧性章节，文字引用）</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s7">
+    <h2 class="chapter-title">七、谣言粉碎：关于裁员的四个流行说法</h2>
+    <p class="chapter-sub">恐慌中最容易上当，先把这四个说法拆了</p>
+
+    <article class="view">
+      <h3>谣言粉碎：被裁=能力不行、补偿是闹出来的、拿补偿亏名声、大龄被裁找不到工作</h3>
+      <p class="ctx"><strong>误区一："被裁说明能力不行。"</strong>经济性裁员的法律定义就否定了这个说法：第四十一条的适用情形是破产重整、经营严重困难、转产调整等<strong>企业层面的经济原因</strong>，裁撤单位是业务线和部门，不是"末位名单"。现实中被裁的常常是整个团队、整条产品线，绩效优秀者同样在列。把公司业务决策翻译成个人能力判决，是失业期认知扭曲的典型样本（第五节）——事实是：你的岗位没了，不是你的能力没了，这两者的区别就是再就业的全部基础。</p>
+      <p class="ctx"><strong>误区二："补偿都是闹出来的，老实人拿不到。"</strong>恰恰相反：N、N+1、2N 是《劳动合同法》白纸黑字的法定标准，正规公司的裁员方案默认按法定口径执行，因为违法解除的代价（2N 赔偿金、仲裁败诉记录）远高于依法补偿。你拿到足额补偿靠的不是"闹"，而是三样东西：算得清（第二节计算表）、签得对（拒绝话术陷阱）、走得通（谈不拢走免费仲裁）。真正"闹"的手段——拉横幅、网络爆料泄愤、堵门——不仅无助于补偿（补偿标准是法定的，闹不提高它），还可能把自己从"占理的一方"变成"违法的一方"。依法、留痕、并行推进仲裁与求职，才是对普通人最有利的路径。</p>
+      <p class="ctx"><strong>误区三："拿了补偿、走了仲裁，会亏名声，下家不敢要。"</strong>两个层面拆开：其一，依法主张权利的记录不是污点——劳动仲裁文书在裁判文书网上的公开有明确规则，且新雇主背调的常规范围是任职信息、离职原因、有无竞业与保密纠纷，"依法拿了自己该拿的补偿"根本不在负面清单里，成熟的雇主反而会把"处理争议的方式是否专业"看作职业素养的样本；其二，离职证明的法定内容就是客观信息（任职期限、岗位、解除时间），公司无权在证明里写负面评价，写了你有权要求重开。为"莫须有的名声损失"放弃真金白银的法定权利，是被话术驯化的表现。</p>
+      <p class="ctx"><strong>误区四："大龄被裁就再也找不到工作了。"</strong>这个说法把第16章批判过的"35岁叙事"推到了极端。事实层面：大龄求职者的周期确实更长、可选池确实更窄，这不必粉饰；但"再也找不到"与数据和常识都不符——大量三十五岁以上的被裁者通过弱关系内推、行业纵深经验和降维匹配（大公司的资深执行者去中型公司做管理）实现再就业，而且经验密集型行业（制造、医疗、专业服务、企业管理）对年龄的敏感度远低于互联网初级岗位。真正决定再就业结果的三个变量是：资金跑道撑不撑得住正确的策略档位、弱关系网络平时有没有维护（第15章）、技能有没有跟上行业变化（第20章）——这三个都是你可以主动经营的，而"年龄"这个你控制不了的变量，恰恰是四个里权重最低的。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-v">🏛 官方文件</span>来源：《劳动合同法》第四十一、八十七条——<a href="https://flk.npc.gov.cn/">国家法律法规数据库</a>检索 · <a href="https://www.court.gov.cn/zixun/xiangqing/319161.html">最高人民法院与人社部劳动人事争议典型案例</a> · <a href="https://www.stats.gov.cn/">国家统计局</a>（分年龄段就业数据）</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s8">
+    <h2 class="chapter-title">八、本章自测</h2>
+    <p class="chapter-sub">能用大白话讲出来、能在真实场景用出来，才算学会了</p>
+    <div class="checklist">
+      <h4>📋 裁员应对自测（讲给家人听试试）</h4>
+      <ul>
+        <li>四种解除方式分别是什么？各自的补偿口径（N / N+1 / 2N）是什么？</li>
+        <li>经济性裁员的四种法定情形、规模门槛和两道程序是什么？程序违法的后果？</li>
+        <li>第四十二条的六类"不得解除"保护人群你能说出几类？三期女职工被裁属于什么性质？</li>
+        <li>被约谈当天的三个动作和一个禁忌是什么？为什么"不当场签字"如此重要？</li>
+        <li>N 的三要素（年限、基数、封顶）分别怎么算？"平均应得工资"包含什么？</li>
+        <li>N+1 里的"+1"是什么？什么情况下才有？2N 和 N+1 能叠加吗？</li>
+        <li>为什么签"自愿离职"会同时损失两份权利？分别依据哪部法律？</li>
+        <li>四种常见诱导话术是什么？各自的反驳逻辑是什么？</li>
+        <li>基数五算分别是哪五项？日工资折算的分母是多少？</li>
+        <li>协商解除协议的必备条款有哪七八项？期权和竞业条款分别怎么谈？</li>
+        <li>谈判日行动清单里，"所有承诺写进协议"的对应话术是什么？</li>
+        <li>劳动争议解决三步（调解→仲裁→诉讼）各自的成本和时效是什么？哪些案件一裁终局？</li>
+        <li>失业保险金的三个法定条件是什么？领取期间医保谁来缴？</li>
+        <li>失业心理反应的急性期、波动期各有多久？超过多久无缓解应寻求专业帮助？</li>
+        <li>自我支持三支柱是什么？它们的共同作用机制是什么？</li>
+        <li>求助阶梯四级分别是什么？12356 是什么热线？哪些信号需要当天行动？</li>
+        <li>两周启动清单的五件事是什么？资金跑道怎么决定策略档位？</li>
+        <li>面试中"被裁叙事"三句话框架是什么？为什么回答控制在三十秒内？</li>
+        <li>低谷复盘的三个问题是什么？产出物是什么？</li>
+        <li>四大谣言各自的破法一句话版本是什么？</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="note">
+    <strong>📌 本章要点速览（一段话带走）：</strong>被裁第一天＝问清性质（协商36条/无过失40条/经济性裁员41条/违法解除48+87条）＋三个动作一个禁忌（带纸笔记录、索要书面文件、确认时间节点；绝不当场签字）；补偿口径＝N（47条：年限×前12个月平均应得工资，高收入三倍社平封顶+12年上限）、N+1（仅40条未提前30日通知时的代通知金）、2N（仅违法解除，与N+1互斥）＋年假折算（未休按日工资300%，额外实得200%）；话术陷阱＝"自愿离职"同时清零经济补偿与失业金资格，离职性质只认"用人单位提出、协商一致解除"，所有承诺必须写进同一份协议；谈不拢＝调解→仲裁（免费、一年时效、45日左右）→诉讼，12333/12348/12351 免费咨询；失业金＝缴费满一年+非因本人意愿+已登记失业三条件，国家社保平台线上领，期间医保由基金代缴（社保法48条）；心理恢复＝冲击反应是正常应激（WHO 口径），三支柱重建结构（作息/运动/社交），超两个月无缓解找专业帮助，12356 全国心理援助热线 24 小时，自伤念头当天行动；再就业＝两周清单（文件+跑道+简历+弱关系+周节奏），被裁叙事三句话（事实→不归因→现状），口径三处一致；复盘＝把危机变成个人抗风险检查表（应急金、技能更新、人脉维护）。你不需要感谢低谷，但可以把它用尽。
+  </div>
+
+  <nav class="pager">
+    <a href="../16-change/"><span class="dir">← 第16章</span>跳槽与转行：决策框架</a>
+    <a href="../18-side/"><span class="dir">第18章 →</span>副业与第二曲线</a>
+  </nav>
+
+</main>
+
+<footer>
+  <p>职场进阶课 · 第17章 · 依据《中华人民共和国劳动合同法》（第三十六、四十、四十一、四十二、四十五、四十六、四十七、四十八、五十、八十七条，国家法律法规数据库）、《中华人民共和国社会保险法》（第四十五、四十八条）、《中华人民共和国劳动争议调解仲裁法》、《职工带薪年休假条例》、最高人民法院与人社部劳动人事争议典型案例、世界卫生组织 ICD-11 倦怠口径、国家统计局就业数据及 Paul &amp; Moser（2009）、Schuch 等（2016）研究与《你的降落伞是什么颜色》等著作整理 · 内容更新至 2026 年 10 月</p>
+  <p>本站仅供职业发展教育参考，不构成法律建议或心理诊疗 · 劳动争议以法律法规与官方渠道为准 · 人社咨询 12333 · 公共法律服务 12348 · 职工服务 12351 · 心理援助热线 12356 · <a href="../../think.html">返回课程首页</a></p>
+</footer>
+
+<!-- 赞助/捐赠（页脚） -->
+<style>
+.sponsor-box{margin-top:18px;padding:16px;border:1px dashed #be185d;border-radius:12px;background:#fdf2f8;text-align:center;}
+.sponsor-box .sp-title{font-size:14px;color:#9d174d;font-weight:600;margin-bottom:4px;}
+.sponsor-box .sp-sub{font-size:12.5px;color:#6b7280;margin-bottom:10px;}
+.sp-btns{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:flex-start;}
+.sp-qr-item img{width:150px;max-width:40vw;border-radius:8px;background:#fff;padding:6px;border:1px solid #e5e7eb;display:block;}
+.sp-qr-label{font-size:13px;font-weight:600;margin-top:6px;}
+.sp-link{display:inline-block;background:#fff;color:#be185d;border:1.5px solid #be185d;border-radius:18px;padding:6px 16px;font-size:13px;text-decoration:none;}
+.sponsor-box .sp-qr-tip{font-size:12.5px;color:#6b7280;margin-top:10px;}
+</style>
+<div class="sponsor-box">
+  <div class="sp-title">☕ 如果这门课帮到了你</div>
+  <div class="sp-sub">本站不卖课、不带货、不接商业广告。你的随手支持，是它持续更新的唯一动力。</div>
+  <div class="sp-btns"><div class="sp-qr-item"><img src="https://zhaochenyang.github.io/work/assets/sponsor-wechat.png" alt="微信赞赏码" loading="lazy"><div class="sp-qr-label" style="color:#07c160">微信赞赏</div></div></div>
+  <div class="sp-qr-tip">扫码赞赏，金额随意，心意无价</div>
+</div>
+<!-- Giscus 评论 -->
+<script src="https://giscus.app/client.js"
+ data-repo="zhaochenyang/zhaochenyang.github.io"
+ data-repo-id="MDEwOlJlcG9zaXRvcnkxNDgyNjI5NjA="
+ data-category="General"
+ data-category-id="DIC_kwDOCNZQMM4DGzTf"
+ data-mapping="pathname" data-strict="0" data-reactions-enabled="1"
+ data-emit-metadata="0" data-input-position="top"
+ data-theme="preferred_color_scheme" data-lang="zh-CN"
+ crossorigin="anonymous" async></script>
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+<!-- 分享按钮（右上角悬浮，含 GA4 share 事件统计） -->
+<style>
+#share-fab{position:fixed;top:112px;right:12px;z-index:998;display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+#share-btn{background:#be185d;color:#fff;border:none;border-radius:20px;padding:8px 14px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#share-btn:hover{opacity:1;}
+#share-panel{display:none;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.15);min-width:160px;}
+#share-panel.open{display:block;}
+#share-panel .sp-item{display:block;width:100%;background:none;border:none;color:#be185d;font-size:13.5px;padding:8px 10px;cursor:pointer;border-radius:8px;text-align:left;}
+#share-panel .sp-item:hover{background:#fdf2f8;}
+#share-qr{width:150px;height:150px;display:none;margin:6px auto 0;}
+#share-tip{font-size:12px;color:#6b7280;margin-top:6px;display:none;text-align:center;}
+@media (max-width:700px){#share-fab{top:100px;right:8px;}#share-btn{padding:6px 12px;font-size:12.5px;}}
+</style>
+<div id="share-fab">
+  <button id="share-btn" aria-label="分享本页">↗ 分享</button>
+  <div id="share-panel">
+    <div style="font-size:12px;color:#6b7280;padding:2px 10px 8px;border-bottom:1px solid #f0f0f0;margin-bottom:6px;">💡 谁正被职场消耗，就把对应章节转发给 ta</div>
+    <button class="sp-item" data-m="wechat">💬 微信扫码分享</button>
+    <button class="sp-item" data-m="copy">🔗 复制链接</button>
+    <button class="sp-item" data-m="weibo">🌐 分享到微博</button>
+    <img id="share-qr" alt="本页二维码">
+    <div id="share-tip"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('share-btn'),panel=document.getElementById('share-panel'),
+      qr=document.getElementById('share-qr'),tip=document.getElementById('share-tip');
+  function track(m){ if(typeof window.gtag==='function'){ gtag('event','share',{method:m,page_title:document.title,page_location:location.href}); } }
+  function showTip(s){ tip.textContent=s; tip.style.display='block'; }
+  btn.addEventListener('click',function(e){ e.stopPropagation(); panel.classList.toggle('open'); });
+  document.addEventListener('click',function(e){ if(e.target!==btn&&!panel.contains(e.target)){ panel.classList.remove('open'); } });
+  var items=panel.querySelectorAll('.sp-item');
+  for(var i=0;i<items.length;i++){
+    items[i].addEventListener('click',function(){
+      var m=this.getAttribute('data-m'); track(m);
+      if(m==='wechat'){ if(navigator.share){ navigator.share({title:document.title,text:document.title,url:location.href}).catch(function(){}); } else { qr.src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(location.href); qr.style.display='block'; showTip('微信扫一扫，分享给好友'); } }
+      else if(m==='copy'){ if(navigator.clipboard){ navigator.clipboard.writeText(location.href).then(function(){ showTip('链接已复制，快去粘贴吧'); }); } else { showTip(location.href); } }
+      else if(m==='weibo'){ window.open('https://service.weibo.com/share/share.php?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'_blank','width=700,height=520'); }
+    });
+  }
+})();
+</script>
+<!-- 全站搜索（右上角悬浮，含 GA4 search 事件统计） -->
+<style>
+#search-fab{position:fixed;top:64px;right:12px;z-index:999;}
+#search-btn{background:#9d174d;color:#fff;border:none;border-radius:20px;padding:8px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#search-btn:hover{opacity:1;}
+#search-mask{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:1000;padding:12vh 16px 16px;}
+#search-mask.open{display:block;}
+#search-box{max-width:560px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.25);overflow:hidden;}
+#search-input{width:100%;box-sizing:border-box;border:none;border-bottom:2px solid #be185d;padding:15px 18px;font-size:15.5px;outline:none;}
+#search-results{max-height:52vh;overflow-y:auto;padding:6px;}
+.sr-item{display:block;padding:9px 12px;border-radius:8px;text-decoration:none;color:#1f2937;font-size:14px;line-height:1.45;}
+.sr-item:hover{background:#fdf2f8;}
+.sr-item .sr-c{display:block;font-size:12px;color:#be185d;margin-bottom:1px;}
+.sr-empty{padding:18px;text-align:center;color:#9ca3af;font-size:13.5px;}
+@media (max-width:700px){#search-fab{top:56px;right:8px;}#search-btn{padding:6px 11px;font-size:12.5px;}#search-mask{padding:8vh 10px 10px;}}
+</style>
+<div id="search-fab"><button id="search-btn" aria-label="全站搜索">🔍 搜索</button></div>
+<div id="search-mask">
+  <div id="search-box">
+    <input id="search-input" placeholder="搜索主题 / 场景 / 方法，如：面试、晋升、裁员、跳槽、汇报…" autocomplete="off">
+    <div id="search-results"><div class="sr-empty">输入关键词，全站 20 章即搜即达</div></div>
+  </div>
+</div>
+<script>
+(function(){
+  var BASE=location.pathname.replace(/\/work\/.*/,'/work/');
+  var mask=document.getElementById('search-mask'),input=document.getElementById('search-input'),
+      res=document.getElementById('search-results'),IDX=null;
+  function track(q){ if(typeof window.gtag==='function'){ gtag('event','search',{search_term:q}); } }
+  function render(q){
+    if(!IDX){res.innerHTML='<div class="sr-empty">索引加载中…</div>';return;}
+    q=q.trim().toLowerCase();
+    if(!q){res.innerHTML='<div class="sr-empty">输入关键词，全站 20 章即搜即达</div>';return;}
+    var hits=[];
+    for(var i=0;i<IDX.length&&hits.length<40;i++){
+      var it=IDX[i];
+      if(it.t.toLowerCase().indexOf(q)>=0||(it.c&&it.c.toLowerCase().indexOf(q)>=0)) hits.push(it);
+    }
+    if(!hits.length){res.innerHTML='<div class="sr-empty">没有找到「'+q.replace(/</g,'&lt;')+'」，试试其他关键词</div>';return;}
+    res.innerHTML=hits.map(function(it){
+      return '<a class="sr-item" href="'+BASE+it.u+'"><span class="sr-c">'+it.c+'</span>'+it.t.replace(/</g,'&lt;')+'</a>';
+    }).join('');
+  }
+  var sc=document.createElement('script');
+  sc.src=BASE+'assets/search-index.js';
+  sc.onload=function(){ IDX=window.WORK_INDEX||[]; };
+  document.head.appendChild(sc);
+  document.getElementById('search-btn').addEventListener('click',function(){ mask.classList.add('open'); input.focus(); });
+  mask.addEventListener('click',function(e){ if(e.target===mask){ mask.classList.remove('open'); } });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') mask.classList.remove('open'); });
+  var deb;
+  input.addEventListener('input',function(){ var q=this.value; clearTimeout(deb); deb=setTimeout(function(){ render(q); if(q.trim()) track(q.trim()); },200); });
+})();
+</script>
+<!-- 回到主站按钮（右上角悬浮） -->
+<style>
+#home-fab{position:fixed;top:160px;right:12px;z-index:997;}
+#home-btn{display:block;background:#fff;color:#be185d;border:1.5px solid #be185d;border-radius:20px;padding:7px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;text-decoration:none;}
+#home-btn:hover{opacity:1;background:#fdf2f8;}
+@media (max-width:700px){#home-fab{top:144px;right:8px;}#home-btn{padding:5px 11px;font-size:12.5px;}}
+</style>
+<div id="home-fab"><a id="home-btn" href="https://zhaochenyang.github.io/" aria-label="回到主站">🏠 主站</a></div>
+<div class="busuanzi-box" style="margin-top:8px;font-size:12.5px;">
+<span id="busuanzi_container_site_pv" style="display:none">本站总访问量 <span id="busuanzi_value_site_pv"></span> 次</span>
+<span id="busuanzi_container_site_uv" style="display:none"> · 本站访客 <span id="busuanzi_value_site_uv"></span> 人</span>
+</div>
+<div class="visitor-map-box" style="margin-top:12px;text-align:center;">
+<div style="font-size:12.5px;margin-bottom:6px;">🌍 访客来源分布 · <a href="https://www.ip2map.com" alt="Map IP Address" style="font-size:12.5px;">访客地图（最近 20 位访客位置）</a></div>
+<a href="https://info.flagcounter.com/ObnJ"><img src="https://s01.flagcounter.com/count2/ObnJ/bg_FFFFFF/txt_000000/border_CCCCCC/columns_2/maxflags_12/viewers_0/labels_0/pageviews_0/flags_1/percent_0/" alt="Flag Counter" border="0" loading="lazy" style="max-width:100%;"></a>
+<a alt="Map IP Address" href="https://www.ip2map.com"><img border="0" alt="IP2Map 访客地图" src="https://www.ip2map.com/ip2map.gif" loading="lazy"></a>
+</div>
+</body>
+</html>

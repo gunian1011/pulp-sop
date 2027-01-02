@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第6章 汇报与表达：让工作被看见 — 职场进阶课</title>
+<style>
+  :root{--accent:#be185d;--accent-deep:#9d174d;--ink:#1f2328;--muted:#57606a;--line:#d0d7de;--bg-soft:#f6f8fa;--green:#1a7f37;--amber:#9a6700;--red:#b42318;}
+  *{box-sizing:border-box;}
+  body{margin:0;color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.8;}
+  header.masthead{background:linear-gradient(135deg,var(--accent-deep),var(--accent));color:#fff;padding:40px 20px;text-align:center;}
+  header.masthead .tag{font-size:13px;letter-spacing:3px;opacity:.85;margin-bottom:8px;}
+  header.masthead h1{margin:0 0 8px;font-size:28px;}
+  header.masthead p{margin:4px 0;font-size:14.5px;opacity:.95;}
+  header.masthead a{color:#fff;}
+  nav.chapter-nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 3px rgba(27,31,36,.05);}
+  nav.chapter-nav .inner{max-width:960px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13.5px;}
+  nav.chapter-nav a{color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:6px;white-space:nowrap;}
+  nav.chapter-nav a:hover{color:var(--accent);background:var(--bg-soft);}
+  nav.chapter-nav .home{color:var(--accent);font-weight:700;}
+  nav.chapter-nav .anchor{color:var(--muted);font-size:12.5px;}
+  main{max-width:900px;margin:0 auto;padding:30px 20px 40px;}
+  section.chapter{margin-bottom:34px;}
+  h2.chapter-title{font-size:21px;border-left:6px solid var(--accent);padding-left:12px;margin:34px 0 6px;scroll-margin-top:60px;}
+  .chapter-sub{color:var(--muted);font-size:14px;margin:0 0 16px 18px;}
+  article.view{border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:16px 0;background:#fff;box-shadow:0 1px 3px rgba(27,31,36,.04);scroll-margin-top:60px;}
+  article.view h3{margin:0 0 10px;font-size:17px;color:var(--accent-deep);}
+  blockquote.q{margin:10px 0;padding:10px 16px;border-left:4px solid var(--accent);background:var(--bg-soft);border-radius:0 8px 8px 0;font-size:15px;color:var(--ink);}
+  blockquote.q .qsrc{display:block;margin-top:4px;font-size:12.5px;color:var(--muted);}
+  p.ctx{margin:8px 0;font-size:14.5px;color:var(--ink);}
+  .fig{margin:14px 0;text-align:center;}
+  .fig img{max-width:100%;border-radius:10px;border:1px solid var(--line);}
+  .fig .cap{font-size:12.5px;color:var(--muted);margin-top:6px;}
+  .meta-row{font-size:13px;color:var(--muted);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;}
+  .meta-row a{color:var(--accent);text-decoration:none;}
+  .meta-row a:hover{text-decoration:underline;}
+  .c-badge{display:inline-block;font-size:11.5px;border-radius:4px;padding:0 7px;margin-right:6px;vertical-align:1px;white-space:nowrap;}
+  .c-v{background:#dafbe1;color:var(--green);border:1px solid #aceebb;}
+  .c-m{background:#fce7f3;color:#9d174d;border:1px solid #fbcfe8;}
+  .c-a{background:#fff8c5;color:var(--amber);border:1px solid #eed88a;}
+  .c-p{background:var(--bg-soft);color:var(--muted);border:1px solid var(--line);}
+  .note{background:#fff8c5;border:1px solid #eed88a;border-radius:8px;padding:12px 16px;font-size:14px;margin:16px 0;}
+  .disclaimer{background:#fff1f0;border:1px solid #ffccc7;border-radius:8px;padding:12px 16px;font-size:13.5px;margin:16px 0;}
+  .checklist{background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:16px 22px;margin:16px 0;font-size:14.5px;}
+  .checklist h4{margin:0 0 8px;font-size:15px;color:var(--accent-deep);}
+  .checklist ul{margin:0;padding-left:22px;}
+  nav.pager{display:flex;justify-content:space-between;gap:12px;margin:36px 0 10px;}
+  nav.pager a{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:12px 10px;text-decoration:none;color:var(--ink);font-size:14px;background:#fff;}
+  nav.pager a:hover{border-color:var(--accent);color:var(--accent);}
+  nav.pager .dir{display:block;font-size:12px;color:var(--muted);}
+  footer{max-width:900px;margin:0 auto;padding:18px 20px 46px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);}
+  footer a{color:var(--accent);}
+  @media (max-width:700px){
+    header.masthead h1{font-size:22px;}
+    main{padding:20px 14px 30px;}
+    article.view{padding:16px 16px;}
+  }
+</style>
+<!-- Google Analytics (GA4)：请将 G-XXXXXXXXXX 替换为你的测量 ID -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="tag">职场进阶课 · 第6章 · 做事与产出</div>
+  <h1>汇报与表达：让工作被看见</h1>
+  <p>汇报的本质是帮上级做决策，不是展示辛苦——本章给你从金字塔原理到周报模板的完整表达系统，让真实的工作被准确看见</p>
+</header>
+
+<nav class="chapter-nav">
+  <div class="inner">
+    <a class="home" href="../../think.html">🏠 课程首页</a>
+    <a href="../05-rookie/">← 第5章：新人存活指南</a>
+    <a href="../07-time/">第7章：时间与精力管理 →</a>
+    <span class="anchor">本页：</span>
+    <a class="anchor" href="#s1">汇报悖论</a>
+    <a class="anchor" href="#s2">金字塔原理</a>
+    <a class="anchor" href="#s3">书面模板</a>
+    <a class="anchor" href="#s4">口头汇报</a>
+    <a class="anchor" href="#s5">数据与证据</a>
+    <a class="anchor" href="#s6">汇报线</a>
+    <a class="anchor" href="#s7">可见度管理</a>
+    <a class="anchor" href="#s8">边界与谣言</a>
+    <a class="anchor" href="#s9">自测</a>
+  </div>
+</nav>
+
+<main>
+
+  <div class="disclaimer">
+    <strong>⚠️ 免责声明：</strong>本章为职业发展教育科普，仅供学习与参考，不构成法律或投资建议。涉及劳动权益的问题，以《劳动法》《劳动合同法》及官方渠道（12333 人社服务热线、劳动仲裁、劳动监察、工会）为准。本课程不教任何造假与权术操纵，汇报技巧只服务于真实的工作成果。各节观点均标注权威来源，以来源原文为准；内容更新至 2026 年 10 月。
+  </div>
+
+  <div class="note">
+    <strong>本章目标（约25分钟）：</strong>学完你能——①说清汇报的本质为什么是"帮上级做决策"而不是"展示辛苦"；②用金字塔原理把任何一件事组织成"结论先行"的表达；③直接套用周报四段模板、一页纸汇报和电梯陈述；④掌握 PREP 即兴发言结构，被突然点名时不再大脑空白；⑤分清"如实呈现"与"夸大造假"的边界，用数据说话而不被数据反噬；⑥理解汇报线规则，知道什么时候必须越级、什么时候绝不越级；⑦建立"可见度管理"的长期习惯：工作日志、成果归档、公平归因。
+    <p style="margin:8px 0 0;"><strong>怎么用本章：</strong>建议先读第一、二节建立认知框架，然后把第三节的周报模板抄进你的笔记工具，本周五就试着用"结果-进展-风险-请求"四段写一次周报；第四节的 PREP 结构适合在下次部门会议发言前默念一遍。第七节的工作日志习惯，是第 10 章晋升答辩的原材料，越早开始越值钱。</p>
+  </div>
+
+  <section class="chapter" id="s1">
+    <h2 class="chapter-title">一、汇报悖论：为什么干得好不一定被看见</h2>
+    <p class="chapter-sub">可见度差距不是不公平的偶然，而是信息结构决定的必然——理解它，才能不委屈也不投机</p>
+
+    <article class="view">
+      <h3>周五晚上的挣扎：汇报是没人系统教过的必修课</h3>
+      <p class="ctx">周五晚上七点，你盯着空白的周报文档发呆（示例）：这周明明很忙——改了四版方案、跟进了三个客户、帮同事救了一次火——但落到文档上，却只憋出"本周推进了相关工作"八个字。与此同时，隔壁工位的同事用三行字写清了自己的成果，还顺手在周一早会上做了两分钟同步，季度评优时名字出现在名单上。你心里冒出一句话：<strong>"干得好不如说得好。"</strong></p>
+      <p class="ctx">这句话对一半，错一半。对的一半是：在任何一个超过几个人协作的组织里，<strong>没有被表达的工作，对决策者来说约等于没有发生</strong>——这不是世态炎凉，而是信息带宽的物理限制。错的一半是：很多人因此得出结论"表达比实干重要"，把精力从做事转向表演，这条路走不远，本章第八节会专门讲为什么。正确的结论是：<strong>实干与表达是乘法关系，不是加法关系</strong>——表达是那个乘数，实绩是被乘数，乘数为零结果为零，被乘数为零，乘数再大也是零。</p>
+      <p class="ctx">麻烦在于，中国教育体系里几乎没有"职场汇报"这门课：我们学过写作文，但没人教过怎么给一个时间稀缺、同时管着八个人、只给你三十秒注意力的上级同步工作。这一章要补的就是这门课——它不是话术课，而是<strong>结构化思维课</strong>：先想清楚，才能说清楚。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://www.gallup.com/workplace/349484/state-of-the-global-workplace.aspx">Gallup《State of the Global Workplace》年度调查（英文，员工投入度与"沉默的大多数"现象）</a> · <a href="https://hbr.org/">Harvard Business Review 沟通与向上管理专题（英文，站内检索 "communication" / "managing up"）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>可见度差距：投入的员工是少数，会表达的更少</h3>
+      <p class="ctx">盖洛普覆盖上百个国家和地区的《全球职场状态》年度调查显示，全球范围内处于"投入"（engaged）状态的员工长期只有约五分之一到四分之一，其余大多数处于"不投入"或"主动不投入"状态。这个数字每年因口径与年份略有浮动，但它揭示了一个稳定结构：<strong>组织里大部分人处于"默默干活、情绪游离"的状态</strong>，而其中相当一部分并不是能力不行，而是陷入了"我干了这么多，反正也没人看见"的消极循环——看不见导致不投入，不投入导致产出与表达双降，双降导致更看不见。</p>
+      <p class="ctx">打破这个循环的起点，不是"更努力地表现"，而是理解一个组织行为学的基本事实：<strong>你的上级对你的工作细节的了解程度，远低于你的想象</strong>。管理学对管理者角色的经典研究（Mintzberg 的管理者角色理论，文字引用：Henry Mintzberg《The Nature of Managerial Work》，1973）发现，管理者的工作时间被切割成大量碎片：会议、电话、审批、突发状况，真正能安静了解每个下属工作细节的时间少得可怜。他们依赖的不是你做了什么，而是<strong>他们知道</strong>你做了什么。</p>
+      <p class="ctx">所以"干得好自然被看见"是一个需要条件的命题：只有当你的成果进入了上级的信息流，它才存在。汇报，就是你主动把自己接入上级信息流的动作。这个认知转变很重要——<strong>汇报不是讨好，而是履职</strong>：让决策者掌握准确信息，本来就是执行者的责任的一部分。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://www.gallup.com/workplace/349484/state-of-the-global-workplace.aspx">Gallup《State of the Global Workplace》（英文，全球员工投入度数据）</a> · Henry Mintzberg《The Nature of Managerial Work》(1973)：管理者工作碎片化的经典研究（英文，文字引用）</div>
+    </article>
+
+    <article class="view">
+      <h3>汇报的本质：回答上级的三个问题</h3>
+      <p class="ctx">把所有汇报场景抽象一层，你的上级在听你说话时，脑子里其实只有三个问题：<strong>①现状如何</strong>——事情推进到哪一步了，和计划比是超前、正常还是落后？<strong>②风险在哪</strong>——有没有可能翻车的地方，有没有需要他出面协调或拍板的事？<strong>③要我做什么</strong>——你需要我给资源、给决策，还是只需要知悉？</p>
+      <p class="ctx">对照这三个问题，就能诊断出大多数糟糕汇报的病因：<strong>流水账式汇报</strong>只讲"我做了什么"（过程），不讲"事情到哪了"（状态），上级听完还要自己翻译一遍；<strong>表功式汇报</strong>只讲成绩不讲风险，上级在别处听到坏消息时，对你的信任直接清零；<strong>开放式汇报</strong>讲了一堆信息却不说"我需要你做什么"，上级听完最常见的反应是"所以呢？"。</p>
+      <p class="ctx">一个实用的自检办法：写完或想完你的汇报，把三个问题拿出来对一遍——<strong>每一部分信息，是在回答其中哪一个？</strong>回答不了任何一个问题的内容，大概率是上级不需要听的。这不是让你变得功利，而是让你的表达尊重对方的时间：管理者的注意力是组织里最稀缺的资源之一，谁能用最少的时间给上级最准确的信息，谁就在积累最硬的职业信用。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://book.douban.com/subject/1020644/">Barbara Minto《金字塔原理》（结构化表达经典，豆瓣条目）</a> · <a href="https://hbr.org/">Harvard Business Review 向上管理经典文章（英文，站内检索 "managing up"）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s2">
+    <h2 class="chapter-title">二、金字塔原理：结论先行的表达结构</h2>
+    <p class="chapter-sub">麦肯锡四十年来训练顾问的第一课：任何一个复杂信息，都可以组织成一座金字塔</p>
+
+    <article class="view">
+      <h3>四个基本原则：结论先行、以上统下、归类分组、逻辑递进</h3>
+      <p class="ctx">芭芭拉·明托（Barbara Minto）在麦肯锡公司工作期间总结出"金字塔原理"（The Pyramid Principle），后来成为全球咨询业与商界结构化写作的事实标准教材。它的核心主张只有一句话：<strong>先给结论，再给支撑结论的理由，理由之下再挂证据</strong>——整篇表达像一座金字塔，塔尖是中心结论，中间层是分论点，底层是事实与数据。</p>
+      <p class="ctx">四个基本原则拆开看：<strong>结论先行</strong>——一次表达只有一个中心思想，并且放在最前面，因为听者的记忆与注意力从第一秒就开始衰减，把结论放最后等于赌对方能坚持听完；<strong>以上统下</strong>——上一层的每个观点，必须是下一层内容的概括，下一层必须能支撑上一层，不能出现"论据撑不起论点"的悬空层；<strong>归类分组</strong>——同一层的内容必须属于同一逻辑范畴，"进度、风险、资源需求"是一组，"进度、心情、天气"就不是；<strong>逻辑递进</strong>——同组内容按某种顺序排列：时间顺序（第一步第二步）、结构顺序（按部门按模块）或重要性顺序（最关键的先说），并且让对方能感知到这个顺序。</p>
+      <p class="ctx">为什么"结论先行"反直觉却有效？因为人类表达的自然顺序是叙事顺序（先讲过程再揭晓结果，讲故事都这样），而<strong>决策者需要的是检索顺序</strong>——先知道"这件事的结论是什么"，再决定要不要深入了解细节。结论先行不是不讲故事，而是把故事的结局放在开头，让对方带着框架去听过程。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://book.douban.com/subject/1020644/">Barbara Minto《金字塔原理》（豆瓣条目，含版本与目录信息）</a> · <a href="https://hbr.org/">Harvard Business Review 商务写作与表达类文章（英文，站内检索 "pyramid principle" / "business writing"）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>SCQA 开场：三十秒把事情讲清楚</h3>
+      <p class="ctx">金字塔原理还给出了一个组织开场的经典框架——SCQA：<strong>Situation（情境）</strong>大家都同意的事实背景；<strong>Complication（冲突）</strong>在这个背景下出现了什么变化或问题；<strong>Question（疑问）</strong>因此产生了什么需要回答的问题；<strong>Answer（回答）</strong>你的结论与方案。SCQA 的妙处在于，它用一两句话就能让对方和你站在同一个起点上，然后自然滑向你的结论。</p>
+      <p class="ctx">举个例子（示例）：向老板申请增加一个人手，普通说法是"我们组太忙了，能不能加个人"——这是从自己的处境出发。SCQA 说法是："我们组目前负责华东区全部客户的月度报告（S），本季度客户数从 40 家增加到 65 家，报告周期没变（C），按现有人手，下月起报告交付会延迟 3-5 天，已有两家客户抱怨（Q 引出的风险）。我测算过，增加一名外包支持可以把交付拉回周期内，月成本约八千元，低于延期可能损失的客户续约金额（A）。"同一个诉求，第二种说法给了对方做决策需要的全部要素：背景、变化、后果、方案、成本、收益对比。</p>
+      <blockquote class="q">汇报开场黄金句式（SCQA 压缩版）："背景是____，最近的变化是____，由此带来的问题是____，我的建议/结论是____，需要你____。"<span class="qsrc">—— 依据 Barbara Minto《金字塔原理》SCQA 框架整理的示意句式（教学示例）</span></blockquote>
+      <p class="ctx">日常汇报不必每次都完整走一遍 SCQA——当对方已经了解背景时，直接从 A（结论）开始即可。SCQA 真正的价值是在<strong>坏消息、新提案、跨部门说服</strong>这三类高风险场景：对方没有心理准备或立场不同，你需要先铺垫共同事实，再给出你的结论。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://book.douban.com/subject/1020644/">Barbara Minto《金字塔原理》（SCQA 序章结构，豆瓣条目）</a> · <a href="https://www2.deloitte.com/us/en/pages/consulting/articles/global-human-capital-trends.html">Deloitte《Global Human Capital Trends》（英文，组织沟通与协作趋势）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>同一座金字塔的三种缩放：30秒版、3分钟版、完整版</h3>
+      <p class="ctx">很多人以为汇报只有"简短版"和"详细版"两种，其实专业的做法是：<strong>同一件事准备三层缩放</strong>，像地图一样逐级放大。第一层是 30 秒电梯版：一句话结论+一句话依据+一句话请求——"华东客户报告项目建议增加一名外包支持，月成本八千，可避免交付延期影响续约，需要您本周内批准"；第二层是 3 分钟会议版：结论+三个分论点（为什么需要、方案对比、成本收益）+风险与应对；第三层是完整版文档：所有数据、测算过程、备选方案，供对方事后查阅或转发给他的上级。</p>
+      <p class="ctx">三层缩放的关键纪律是：<strong>每一层都自成一体，且上层能自然展开为下层</strong>。30 秒版被打断，对方已经拿到了决策所需的最小信息；对方追问细节，你能立刻下钻到 3 分钟版的对应分支；对方说"发个材料我看看"，你五分钟内能发出完整版——因为他已经在电梯里听过结论，材料的阅读成本大幅降低。</p>
+      <p class="ctx">这个习惯还有一个隐藏收益：<strong>逼你想清楚</strong>。如果你写不出一句话结论，往往说明你自己还没想明白这件事的核心；如果你列不出三个并列的分论点，说明你的方案结构还是混沌的。金字塔原理表面是表达工具，实质是思考工具——这也是它成为咨询业入门第一课的原因：先有金字塔式的思考，才有金字塔式的表达。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://book.douban.com/subject/1020644/">Barbara Minto《金字塔原理》（豆瓣条目）</a> · <a href="https://psycnet.apa.org/record/2002-10928-005">Locke &amp; Latham (2002)《Building a Practically Useful Theory of Goal Setting and Task Motivation》American Psychologist（英文，明确的目标结构提升任务表现）</a></div>
+    </article>
+
+    <article class="view">
+      <div class="fig">
+        <img src="../assets/img-06-1.png" alt="抽象金字塔结构汇报示意：塔尖一个发光的结论节点，向下分出三个理由节点，再向下连到数据方块，一位无脸人物在塔前整理文件" onerror="var f=this.closest('.fig');if(f)f.style.display='none';">
+        <div class="cap">插画 · AI 生成</div>
+      </div>
+      <h3>常见反模式：四种让上级头疼的汇报</h3>
+      <p class="ctx">对照金字塔原理，职场里最典型的四种汇报反模式是：<strong>①悬疑片式</strong>——从背景讲到细节，层层铺垫，最后才抛出结论，上级在前两分钟里一直在猜"你到底想说什么"；<strong>②散弹枪式</strong>——没有中心结论，把一周做的事平铺成十几条并列流水账，每条都重要等于每条都不重要；<strong>③谜语式</strong>——只抛问题不给建议，"这个事您看怎么办？"，把思考完全上交，上级雇你是为了让你带着方案来的；<strong>④鸵鸟式</strong>——报喜不报忧，风险捂着不说，直到捂不住的那天一次性爆炸，上级从别的渠道先听到你的坏消息，是信任崩塌最快的方式。</p>
+      <p class="ctx">四种反模式的共同根源只有一个：<strong>站在自己的视角组织信息，而不是站在听者的决策视角</strong>。悬疑片式照顾的是你的叙事舒适，散弹枪式照顾的是你的"我都很重要"，谜语式推卸的是你的思考责任，鸵鸟式保护的是你的短期形象。把视角掉转过来——"对方要做什么决策？做这个决策最少需要哪些信息？"——四种反模式自然消失。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://book.douban.com/subject/1020644/">Barbara Minto《金字塔原理》（豆瓣条目）</a> · <a href="https://hbr.org/">Harvard Business Review 沟通失误与管理类文章（英文，站内检索 "communication mistakes"）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s3">
+    <h2 class="chapter-title">三、书面汇报工具箱：周报、一页纸与邮件</h2>
+    <p class="chapter-sub">书面汇报是职场信用的存折：格式稳定、信息密度高、可追溯</p>
+
+    <article class="view">
+      <h3>周报四段模板：结果-进展-风险-请求</h3>
+      <p class="ctx">周报是最普遍的书面汇报，也是被浪费得最厉害的汇报：大多数人把它写成"本周工作记录"，而它的正确定位是"<strong>给上级的每周决策简报</strong>"。一个经过大量实践检验的四段结构是：<strong>结果（Results）</strong>——本周交付了什么，用可验证的完成态表述（"完成 A 方案第二版并发出评审"而不是"推进 A 方案"）；<strong>进展（Progress）</strong>——进行中的关键事项到了哪个节点，与计划相比是超前、正常还是落后（落后要写落后多少、原因、追赶措施）；<strong>风险（Risks）</strong>——未来一到两周可能出问题的点，以及你的预案；<strong>请求（Asks）</strong>——需要上级决策、协调或知悉的事项，每条请求写清楚"需要你在什么时间前做什么"。</p>
+      <blockquote class="q">周报四段模板（可直接套用）：<br><strong>【结果】</strong>本周交付：①…②…③…（每条带可验证的完成态与关键数字）<br><strong>【进展】</strong>进行中：事项A（节点3/5，正常）；事项B（落后2天，原因：…，追赶措施：…）<br><strong>【风险】</strong>下周风险：①…（预案：…）②…（预案：…）<br><strong>【请求】</strong>需要您：①周三前确认X方案预算（二选一，见附件对比表）②知悉：客户Y的交付时间调整<span class="qsrc">—— 依据金字塔原理"结论先行、归类分组"原则整理的示意模板（教学示例）</span></blockquote>
+      <p class="ctx">四段结构的隐含逻辑正好对应上级的三个问题：结果与进展回答"现状如何"，风险回答"风险在哪"，请求回答"要我做什么"。坚持写四段式周报三个月，你在上级那里的标签会从"干活的人"变成"<strong>让人放心的人</strong>"——这个标签在晋升评议里的分量，远超一次漂亮的述职。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://book.douban.com/subject/1020644/">Barbara Minto《金字塔原理》（归类分组与结构化写作，豆瓣条目）</a> · <a href="https://hbr.org/">Harvard Business Review 职场写作类文章（英文，站内检索 "status report" / "business writing"）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>一页纸汇报：A4 纸上的完整决策包</h3>
+      <p class="ctx">当你要推动一个决策——立项、加人、改流程、采购——最有效的书面形式往往不是三十页的 PPT，而是<strong>一页纸备忘录</strong>。一页纸的物理限制强迫你做减法：只有真正支撑决策的信息才配占版面。经典结构是六段：背景（一句话）、问题（发生了什么，为什么现在必须处理）、建议方案（结论先行，一句话能说清）、理由（三条，各配一个关键证据）、备选方案与否决理由（证明你考虑过其他路径）、下一步与所需支持（谁、何时、要什么）。</p>
+      <p class="ctx">"备选方案"一段最容易被省略，却最能体现专业度：它向上级证明你的建议不是拍脑袋，而是比较之后的选择；同时它也预防了上级问出"为什么不直接用 XX 方案"时你的哑口无言。亚马逊等公司以"叙事体备忘录+会议静读"取代 PPT 的做法被商业媒体广泛报道（文字引用，标🏷口径）——其背后的原理与一页纸一致：<strong>完整的句子和段落逼着写作者把逻辑链条补全，而要点式 PPT 允许逻辑漏洞被漂亮的排版掩盖</strong>。</p>
+      <p class="ctx">写一页纸的实操建议：先写长版（把所有想说的写出来），再砍到一页（删掉不支撑决策的内容），最后打磨第一句（背景句要让不了解上下文的人也能看懂）。删减时的心法是问自己："如果上级只看这一句就拍板，这句够不够？"不够就重写，够了就删掉其他冗余。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://book.douban.com/subject/1020644/">Barbara Minto《金字塔原理》（书面表达结构，豆瓣条目）</a> · 亚马逊"六页纸备忘录"实践：见 Harvard Business Review 及主流商业媒体相关报道（英文，文字引用，🏷 商业科普口径）</div>
+    </article>
+
+    <article class="view">
+      <h3>邮件与即时消息：标题带结论，正文分三层</h3>
+      <p class="ctx">邮件没有被即时通讯取代，反而在正式场合更重要：它是<strong>职场里具有存证效力的书面记录</strong>。写职场邮件的三条核心纪律：<strong>标题写结论不写话题</strong>——"【需周三前确认】华东项目外包预算方案（二选一）"远好于"关于预算的一些想法"，前者让对方在收件箱列表里就能判断优先级与动作；<strong>正文三层结构</strong>——第一段给结论与请求（对方只读这一段也能行动），第二段给关键理由（三行以内），第三段给细节或附件指引（需要深读的人才往下走）；<strong>一封邮件只说一件事</strong>——两件事塞一封邮件，最常见的结局是两件都被遗漏一半。</p>
+      <p class="ctx">即时通讯（微信、钉钉、飞书类）场景下的汇报要适应"碎片阅读"：结论放第一条消息的第一句；长内容拆成"结论条+详情条"；需要对方决策的，明确写出"请在今天下班前回复 A 或 B"——<strong>没有明确动作与截止时间的消息，会被默认为不需要处理</strong>。另一个容易忽视的细节：重要口头沟通后补一条书面确认（"刚才我们对齐了三点：……如有出入请指正"），这条消息既是你的护身符，也是对方的备忘录，第九节与第 8 章会反复用到这个技巧。</p>
+      <p class="ctx">工具礼仪同样影响你的专业形象：深夜与周末的非紧急消息使用"定时发送"；@所有人之前想清楚是否真的需要所有人；转发长邮件链时在最上方写三行摘要——这些细节成本极低，但它们构成了别人对你"靠不靠谱"的直觉判断材料。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://hbr.org/">Harvard Business Review 邮件与职场沟通类文章（英文，站内检索 "email etiquette"）</a> · <a href="https://book.douban.com/subject/1020644/">Barbara Minto《金字塔原理》（结论先行原则在邮件中的应用，豆瓣条目）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>文档与 PPT 的分工：给读的和给讲的</h3>
+      <p class="ctx">一个常见的混乱是把 PPT 当文档写、把文档当 PPT 排。清晰的分工是：<strong>文档是"给读的"</strong>——它必须自成一体，读者不在场也能完全理解，所以要写完整的句子、补齐逻辑链条、标注数据来源；<strong>PPT 是"给讲的"</strong>——它是你口头表达的视觉辅助，每页一个观点、图表优先于文字、细节留给你的嘴和你的备注页。判断标准很简单：把文件单独发给一个没听过你讲的人，如果文档他看不懂，是文档失职；如果 PPT 他看不懂，是正常现象——但 PPT 若需要单独发送，就应该改造成"可阅读版"（补充文字说明）。</p>
+      <p class="ctx">制作汇报材料的顺序也值得校准：<strong>先写大纲（金字塔），再填内容，最后才是排版美化</strong>。很多人的顺序反过来了：先挑模板、调字体、找配图，最后发现逻辑撑不起来，用视觉元素掩盖结构空洞——上级或许当场不拆穿，但"讲得挺花，听完不知道要干嘛"的评价会留在心里。数据可视化的基本原则同理：一张图只回答一个问题，坐标轴不从中间截断（那会夸大变化幅度），关键数字直接标注在图上而不是让人对着图例换算。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://book.douban.com/subject/1020644/">Barbara Minto《金字塔原理》（演示呈现篇，豆瓣条目）</a> · <a href="https://hbr.org/">Harvard Business Review 演示与数据可视化类文章（英文，站内检索 "presentation" / "data visualization"）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s4">
+    <h2 class="chapter-title">四、口头汇报与会议发言：被点名时不慌</h2>
+    <p class="chapter-sub">口头表达没有撤回键，结构就是你的安全绳</p>
+
+    <article class="view">
+      <h3>PREP：即兴发言的万能结构</h3>
+      <p class="ctx">会议里最让人心跳加速的时刻不是准备好的述职，而是突然被点名："小周，你怎么看？"大脑空白的根源不是没想法，而是<strong>想法太多且没有出口结构</strong>。PREP 结构就是那个出口：<strong>Point（观点）</strong>——第一句话直接给出你的立场或结论；<strong>Reason（理由）</strong>——为什么这么看，一到两条；<strong>Example（例证）</strong>——一个具体的数据、案例或亲身经历；<strong>Point（重申）</strong>——把观点再说一遍，收尾。</p>
+      <blockquote class="q">PREP 即兴发言模板（30-60秒）：<br><strong>P：</strong>"我的看法是，这个方案应该推迟两周上线。"<br><strong>R：</strong>"因为压测还没覆盖峰值场景，而上线窗口正好撞上大促。"<br><strong>E：</strong>"去年同类项目就是压测不全，上线当天出了两小时故障。"<br><strong>P：</strong>"所以我的建议是：推迟两周，补齐峰值压测再上。"<span class="qsrc">—— PREP（Point-Reason-Example-Point）为通行的商务表达训练框架（示意模板，教学示例）</span></blockquote>
+      <p class="ctx">PREP 的三个实战要点：<strong>第一句必须是观点</strong>——很多人紧张时习惯先铺垫"这个问题我得从三个方面说……"，铺垫越长越容易迷路；<strong>理由不超过两条</strong>——即兴状态下第三条理由的质量通常断崖式下降，两条讲透胜过四条讲散；<strong>例证要具体</strong>——"去年同类项目"永远比"一般来说"有说服力。平时可以低成本练习：每天挑一个工作话题，用手机录一段 60 秒 PREP，听回放找毛病，两周就有明显变化。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://hbr.org/">Harvard Business Review 即兴表达与会议发言类文章（英文，站内检索 "impromptu speaking" / "speaking up in meetings"）</a> · <a href="https://book.douban.com/subject/1020644/">Barbara Minto《金字塔原理》（口头表达的逻辑结构，豆瓣条目）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>会议发言的时机与礼仪：早说、短说、不重复</h3>
+      <p class="ctx">会议发言有几个反直觉但被反复验证的经验：<strong>早说比晚说好</strong>——会议前三分之一时间的发言获得回应与记录的概率最高，越到后面，议题已定型、注意力已耗尽，你的观点再对也容易被"下次再议"；<strong>短说比长说好</strong>——90 秒内的结构化发言，比 5 分钟的漫游更容易被采纳，想讲的内容多，就先给结论再问"需要我展开哪部分"；<strong>不重复别人</strong>——"我同意刚才 X 的观点，补充一个新角度/新数据"是最高效的发言方式，既建立同盟又提供增量。</p>
+      <p class="ctx">如果你性格偏内向，害怕在多人会议上抢话，两个低门槛策略：<strong>会前准备一条</strong>——看议程，提前想好一个你最有把握的议题的观点，会议到该议题时按 PREP 说出即可，"准备过的即兴"难度下降一个量级；<strong>用书面补位</strong>——会上没机会说或没说好的，会后半小时内发一条消息或邮件补充你的观点，书面表达给了你组织语言的时间，而且留了记录。会议发言能力本质上是练习量的函数，不是性格的函数——组织行为学对"发言声音"（voice）的研究表明，员工是否发声更多受心理安全感与习惯影响，而非外向性（文字引用：Morrison, E. W. (2011). Employee Voice Behavior, Academy of Management Annals，英文）。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-p">🏷 商业科普</span>来源：Morrison, E. W. (2011)《Employee Voice Behavior: Integration and Directions for Future Research》Academy of Management Annals（英文，文字引用） · <a href="https://hbr.org/">Harvard Business Review 会议效率类文章（英文，站内检索 "meetings"）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>坏消息第一时间，好消息按节点</h3>
+      <p class="ctx">汇报时机有一条几乎无例外的铁律：<strong>坏消息越快越好，好消息按节点走</strong>。坏消息的价值随时间递减、破坏力随时间递增：项目要延期，在延期发生前两周上报，上级还有腾挪空间（调资源、改承诺、打招呼），你是"预警者"；拖到延期前一天才说，上级只能被动挨打，你是"隐瞒者"——同一件事，同一个结果，你的角色定性完全不同。管理实践中常说的"no surprise 原则"（不要让上级从别人嘴里听到你的坏消息）就是这个意思。</p>
+      <p class="ctx">报坏消息的正确姿势不是低头认错，而是<strong>带着结构去报</strong>：发生了什么（事实，一段话）→ 影响是什么（对进度/成本/质量的量化影响）→ 原因是什么（如实，包括自己的部分，但不展开自我批判）→ 我的补救方案是什么（至少一个，最好两个备选）→ 需要你做什么（协调资源/对外沟通/拍板选择）。这个结构把"事故汇报"转化成了"决策请求"，上级的注意力自然从"怎么搞的"转向"怎么办"。</p>
+      <p class="ctx">好消息为什么反而要"按节点"？两个原因：一是防止信用透支——每完成 20% 就报一次喜，到真正交付时上级已经免疫了；二是保留节奏感——在关键里程碑、复盘会、晋升窗口这些"有听众、有记录"的节点集中呈现成果，传播效率远高于日常碎片式表功。一句话概括：<strong>风险上报抢时间，成果展示挑场合</strong>。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://hbr.org/">Harvard Business Review 向上沟通与坏消息上报类文章（英文，站内检索 "bad news" / "managing up"）</a> · <a href="https://www.gallup.com/workplace/349484/state-of-the-global-workplace.aspx">Gallup《State of the Global Workplace》（英文，管理者信息透明度与员工投入度的关联）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>被突然问"现在什么状态"：三句话公式</h3>
+      <p class="ctx">电梯里、走廊上、会议开始前，上级突然问："那个项目现在怎么样了？"这种场景没有准备时间，但依然有结构可用——<strong>三句话公式：总体状态 + 关键进展/风险 + 下一步或所需动作</strong>。示例（示例）："总体正常，比计划快两天（状态）；本周完成了与法务的合同评审，唯一风险是对方付款流程可能拖到月底（进展+风险）；我周四前会给您一版收款时间表的更新，如果延迟超过一周可能需要您和对方负责人打个招呼（动作+预案）。"三十秒，信息完整，动作明确。</p>
+      <p class="ctx">三句话公式能脱口而出的前提，是你对项目的<strong>状态有实时的结构化掌握</strong>：进度到哪、风险是什么、下一步是什么，这三个答案平时就在你脑子里挂着。这就是为什么第七节要讲"工作日志"——不是为了记录而记录，而是为了让任何时刻的"突然提问"都有备而来。反过来说，如果你发现自己被问住时只能含糊其辞，那要补的不是话术，而是对工作的掌控度本身。</p>
+      <p class="ctx">还有一个高阶细节：<strong>主动校准上级的关注点</strong>。汇报完可以补一句"您最近更关心进度还是成本？我下次同步时把这块讲细一点"——这句话一方面确认了信息供给的方向，另一方面把"我在认真管理你的预期"这个信号传递了出去。向上管理（managing up）的学术定义正是如此：有意识地与上级协作，让双方对工作目标、进度与需求保持同步（文字引用：Gabarro &amp; Kotter, "Managing Your Boss", Harvard Business Review 经典篇目，英文）。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://hbr.org/">Gabarro &amp; Kotter《Managing Your Boss》Harvard Business Review 经典篇目（英文，站内可检索）</a> · <a href="https://book.douban.com/subject/1020644/">Barbara Minto《金字塔原理》（结论先行的即兴应用，豆瓣条目）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s5">
+    <h2 class="chapter-title">五、数据与证据：让事实替你说话</h2>
+    <p class="chapter-sub">量化的表达有力量，但力量的前提是真实——夸大是可见度的高利贷</p>
+
+    <article class="view">
+      <h3>量化表达三要素：动作、数字、对比基线</h3>
+      <p class="ctx">"显著提升了效率"是无效表达，"报告制作时间从 3 天缩短到 1 天"才有效。量化表达有三个要素：<strong>动作</strong>（做了什么，用动词开头：缩短、降低、提升、覆盖、挽回）；<strong>数字</strong>（绝对值或百分比，能被验证）；<strong>对比基线</strong>（和什么比：和上月比、和同行比、和目标比——没有基线的数字没有意义，"完成了 50 单"不知道是好是坏，"完成 50 单，目标 40 单，超额 25%"才是信息）。写成果句时可以套一个句式：<strong>通过[动作]，使[指标]从[基线]变为[结果]，[影响/意义]</strong>。</p>
+      <p class="ctx">量化不等于只有 KPI 数字才算数。职能类、支持类工作同样可以量化，只是维度不同：处理量（本周响应 42 个工单，平均响应时间 2 小时）、质量（交付文档一次通过率 90%）、覆盖（完成 8 个部门的流程访谈）、节流（差旅报销流程线上化后，人均报销耗时减少约 40 分钟）。找不到任何量化维度的工作，往往说明这份工作本身需要重新设计——这也是量化思维的另一重价值。</p>
+      <p class="ctx">数字的诚实纪律同样重要：<strong>口径要一致，来源要可查</strong>。同一份汇报里，"用户数"一会儿指注册数一会儿指活跃数，被抓住一次，你所有数字的信用都要打折；引用外部数据注明出处与年份（"据国家统计局 2025 年发布的口径"），引用内部数据能说清计算方式。上级的上级也会看你的材料，数字经不起追问，比数字不好看更糟。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://www.stats.gov.cn/">国家统计局官网（引用宏观数据时的官方口径入口）</a> · <a href="https://book.douban.com/subject/1020644/">Barbara Minto《金字塔原理》（论据支撑论点原则，豆瓣条目）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>如实呈现的边界：可以呈现，不可以编造</h3>
+      <p class="ctx">汇报中存在大量合法的"呈现技巧"：选择最能说明问题的对比基线（前提是真实且口径一致）、把复杂成果拆成听众能理解的语言、在完整如实的前提下调整讲述顺序与详略。<strong>这些是表达，不是造假</strong>。造假的边界非常清晰：虚构没有发生的事实、篡改数字、隐瞒已知的重大风险与损失、把别人的成果说成自己的。表达技巧让真实的工作被准确理解，造假则制造一个经不起检验的假象——两者的区别，就像化妆和伪造身份证的区别。</p>
+      <p class="ctx">为什么造假的代价被普遍低估？因为它的暴露有<strong>滞后性与连带性</strong>：数字造假往往在季度对账、客户回访、接手人核查时才暴露，届时你已无法解释；而一旦暴露，受损的不只这一件事，而是你的全部历史记录——组织对人的信任是整体折价的，一处造假，处处存疑。若造假涉及对外披露、财务数据或投标材料，还可能触及法律红线，性质完全不同于"汇报技巧"。</p>
+      <p class="ctx">对不利数据的正确处理方式只有一种：<strong>主动、完整、带方案地呈现</strong>。"本月转化率下滑 0.8 个百分点，主因是渠道 A 的流量质量下降，我已和渠道组对齐了两个测试方案，下周给您对比结果"——这样的汇报不会让你显得失败，反而展示了你对业务的掌控力。上级评价下属的维度从来不是"有没有问题"，而是"面对问题时是否可靠"。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://hbr.org/">Harvard Business Review 职场诚信与信任类文章（英文，站内检索 "integrity" / "trust"）</a> · <a href="https://www.gallup.com/workplace/349484/state-of-the-global-workplace.aspx">Gallup《State of the Global Workplace》（英文，信任与敬业度关联）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s6">
+    <h2 class="chapter-title">六、汇报线与多线场景：对谁汇报、怎么留痕</h2>
+    <p class="chapter-sub">组织结构决定了信息流向，看清流向才知道话该对谁说、字该落在哪</p>
+
+    <article class="view">
+      <h3>汇报线的默认规则与越级的例外</h3>
+      <p class="ctx">绝大多数组织默认<strong>逐级汇报</strong>：你的信息先进入你的直接上级，由他决定哪些继续向上。这个规则的价值在于效率与秩序——直接上级最了解你的工作上下文，也承担着向上传递的管理责任。随意越级汇报（跳过直接上级向更高层报告日常工作）会破坏这条信息链，让你的直接上级处于"从别人那里听说自己团队情况"的尴尬位置，这在任何组织文化里都是负面信号。</p>
+      <p class="ctx">但逐级不是绝对的，存在少数<strong>正当的越级例外</strong>：①涉及直接上级本人的违规违法行为（贪腐、性骚扰、数据造假等），此时应通过合规部门、纪检渠道、工会或监管渠道反映，而不是向上级本人的上级"打招呼"了事；②重大安全风险或合规风险，逐级汇报通道明显失效或来不及（例如你报告的风险被压下且事态在恶化）；③组织明确设置的越级沟通机制（skip-level meeting、匿名合规热线、董事长信箱），按机制使用不算违规。判断标准可以概括为一句话：<strong>为工作便利越级是忌讳，为风险与合规越级是责任</strong>——后者注意保留书面记录与证据，具体维权与合规通道见第 14 章。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://www.12333.gov.cn/">全国人社政务服务平台（劳动权益咨询官方渠道）</a> · <a href="https://hbr.org/">Harvard Business Review 组织沟通与合规文化类文章（英文，站内检索 "skip-level" / "speak up culture"）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>留痕文化：口头指令要变成书面确认</h3>
+      <p class="ctx">职场里大量纠纷的源头是"我记得你说过"与"我没说过"的对峙。防御方法简单且正当：<strong>重要口头沟通后补一条书面确认</strong>。形式可以很轻：会议后十分钟发出纪要（"今天对齐了三点：①…②…③…，如有出入请指正"）；走廊里接到口头指令后发条消息（"确认一下，您的意思是 X 按方案 B 执行，本周五前给您结果，对吗？"）。这条确认消息的三重作用：帮你自己记准任务（人的记忆会重构）、给双方一个可对账的版本（出错时厘清责任边界）、让指令方有机会纠正口误（他可能真的说错了）。</p>
+      <p class="ctx">留痕的分寸感：确认消息的语气是"对齐"而非"取证"，用"如有出入请指正"结尾，把它变成协作动作；不需要对每件小事都确认，抓三类事——<strong>涉及资源承诺的</strong>（加人、加预算）、<strong>涉及责任转移的</strong>（"这事你先顶着"）、<strong>涉及方向变更的</strong>（推翻之前定过的方案）。这三类事没有书面记录，日后翻车时你连自证的起点都没有。</p>
+      <p class="ctx">留痕对组织同样有价值：会议纪要与书面确认积累起来，就是项目的<strong>决策历史</strong>——新人接手时能快速理解"为什么当时选了方案 B"，复盘时能定位问题出在决策还是执行。一个成熟团队的标志之一，就是重要决策都有可追溯的书面记录，而这往往从最普通成员的确认消息习惯开始。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://hbr.org/">Harvard Business Review 会议纪要与协作类文章（英文，站内检索 "meeting notes"）</a> · <a href="https://www2.deloitte.com/us/en/pages/consulting/articles/global-human-capital-trends.html">Deloitte《Global Human Capital Trends》（英文，组织协作与文档化趋势）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>远程与混合办公：书面优先，异步为主</h3>
+      <p class="ctx">远程与混合办公改变了汇报的默认介质：见面机会减少后，<strong>书面表达从辅助技能变成主要通道</strong>。远程场景的汇报三原则：<strong>书面优先</strong>——能写清楚的不开会，写下来的内容可以被检索、转发、沉淀，口头信息在分布式团队里衰减极快；<strong>异步为主</strong>——不要求对方即时响应，但要求每条消息自带完整上下文（背景+结论+请求+截止时间），让对方在任何时间打开都能直接处理；<strong>同步会议提纯</strong>——省下来的会议时间只用于真正需要实时交互的事：争论、头脑风暴、敏感反馈。</p>
+      <p class="ctx">远程办公还有一个可见度陷阱要警惕：物理在场本身就是一种被动的可见度（领导路过看到你还在加班），远程后这种被动信号消失了，<strong>可见度完全依赖主动的结构化输出</strong>——定期书面同步、清晰的文档沉淀、会议里有质量的发言。对远程工作者来说，本章的周报模板与留痕习惯不是加分项，而是生存必需。疫情期间大规模远程办公的实践研究也提示，远程协作的产出质量与书面沟通规范程度高度相关（文字引用：可检索 Harvard Business Review 及学术期刊关于 remote/hybrid work 的实证综述，英文）。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://hbr.org/">Harvard Business Review 远程与混合办公专题（英文，站内检索 "remote work" / "hybrid work"）</a> · <a href="https://www.ilo.org/">国际劳工组织 ILO 远程工作报告（英文，官方口径）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s7">
+    <h2 class="chapter-title">七、可见度管理：让工作被看见，而不是表演</h2>
+    <p class="chapter-sub">可见度是长期信用工程：七成靠实绩，三成靠呈现，顺序不能反</p>
+
+    <article class="view">
+      <div class="fig">
+        <img src="../assets/img-06-2.png" alt="抽象天平示意：一端是发光的成果方块堆，另一端是放大镜与扩音器几何图形，一位无脸人物在中间校准平衡，洋红主色调" onerror="var f=this.closest('.fig');if(f)f.style.display='none';">
+        <div class="cap">插画 · AI 生成</div>
+      </div>
+      <h3>工作日志：给未来的自己存证据</h3>
+      <p class="ctx">可见度管理的第一个习惯是<strong>工作日志</strong>：每天下班前花五分钟，记录今天完成的关键事项（完成态+数字）、推进的节点、解决的问题、收到的正反馈。每周五花十五分钟，把日志浓缩成周报四段。这个习惯的收益在三个时间尺度上兑现：<strong>短期</strong>，周报不再靠周五晚上回忆挤牙膏；<strong>中期</strong>，季度复盘与考核自评时，你有完整的事实清单，不用凭印象给自己打分；<strong>长期</strong>，晋升答辩（第 10 章）与跳槽面试（第 3 章）需要的所有"具体案例"，都从日志里直接调用——STAR 法则里最难现编的就是细节，而细节恰恰是日志最擅长的。</p>
+      <p class="ctx">工作日志不是绩效表，不需要给别人看，所以可以写得诚实：搞砸的事、被批评的点、没想明白的问题都记下来——这些是复盘的原材料（第 8 章会讲复盘方法）。记录的形式完全中立：笔记软件、纸质本、表格里的一行都行，<strong>关键是当天记</strong>，隔夜的记忆就开始失真。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://psycnet.apa.org/record/2002-10928-005">Locke &amp; Latham (2002) 目标设定理论综述（英文，自我记录与反馈对任务表现的作用）</a> · David Allen《Getting Things Done》(2001/2015修订版)：收集与回顾机制（英文，文字引用）</div>
+    </article>
+
+    <article class="view">
+      <h3>公平归因：说"我们"，但要点名贡献</h3>
+      <p class="ctx">可见度管理的第二个习惯是<strong>归因的公平</strong>：汇报团队成果时，用"我们"开头，但在关键节点点名具体贡献者——"方案框架是老王定的，数据模型小李搭的，我负责整体推进和客户沟通"。公平归因在三个方向上同时为你积累信用：对被点名者，你成了"不抢功的人"，下次协作他愿意全力配合；对上级，你展示了团队视角与管理潜质（能看清每个人贡献的人，才具备带人的基础）；对你自己，你把"自己做了什么"说得清清楚楚，既不稀释也不冒领。</p>
+      <p class="ctx">两个极端都要避免：<strong>抢功</strong>——把团队成果说成个人成果，短期获利，长期是社交性死亡，组织里消息流通比你想象的快；<strong>过度谦虚</strong>——"都是大家做的，我没做什么"，听起来高尚，实际效果是上级真的不知道你的贡献边界在哪，考核时只能凭模糊印象。正确的姿势是既不独占也不消失：<strong>团队的归团队，自己的归自己，都讲清楚</strong>。</p>
+      <p class="ctx">还有一个经常被忽视的场景：<strong>替下属和协作者向上背书</strong>。在上级面前提到"这个数据多亏小陈核了三遍"，成本是一句话，收益是小陈的可见度和你的格局评价。当你开始带人（第 11 章的向上管理会呼应这一点），你会发现你的上级也在用同样的方式评估你：一个只让自己发光的下属，天花板很快可见。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://hbr.org/">Harvard Business Review 团队协作与认可类文章（英文，站内检索 "giving credit" / "team recognition"）</a> · <a href="https://www.gallup.com/workplace/349484/state-of-the-global-workplace.aspx">Gallup《State of the Global Workplace》（英文，认可与敬业度数据）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>可见度的比例：七成实绩，三成呈现</h3>
+      <p class="ctx">把本章的方法收拢成一个比例感：<strong>长期职业信用约七成由实绩决定，三成由呈现决定</strong>——这是经验性的示意比例，重点不在数字精确，而在结构：呈现是放大器，只能放大存在的东西。三成呈现里，包含本章讲的全部技巧：金字塔结构、四段周报、PREP 发言、量化表达、留痕确认、工作日志、公平归因。这些技巧的共同特征是：<strong>全部服务于信息的准确传递，没有一个依赖虚构</strong>。</p>
+      <p class="ctx">剩下七成实绩没有捷径，但可以提效——这正是第 7 章（时间与精力管理）和第 8 章（跨部门协作与项目推进）要解决的问题：把时间投入到高价值产出上，把跨部门的事情真正推成。可见度管理的完整公式因此是：<strong>做对的事（第7章）+ 把事做成（第8章）+ 让做成的事被准确看见（本章）</strong>。三个环节缺一，链条就断：只做不说被埋没，只说不做被识破，说做都乱则两头落空。</p>
+      <p class="ctx">最后一个长期主义视角：你的汇报记录会跟着你。跳槽时的背景调查、行业里的口碑流转、前同事成为新公司的面试官——职场比想象的小，信用比想象的持久。把每一次汇报当作往信用账户里存钱，而不是往形象气球里打气：存钱的人越老越值钱，打气的人随时可能爆炸。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://www.gallup.com/workplace/349484/state-of-the-global-workplace.aspx">Gallup《State of the Global Workplace》（英文，敬业度与组织信任）</a> · <a href="https://hbr.org/">Harvard Business Review 职业信用与长期主义类文章（英文，站内检索 "reputation" / "career capital"）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s8">
+    <h2 class="chapter-title">八、边界与红线：汇报技巧服务于真实</h2>
+    <p class="chapter-sub">所有表达技巧都有一条不可逾越的底线：不制造与事实不符的印象</p>
+
+    <article class="view">
+      <h3>三条红线：不虚构、不隐瞒、不冒领</h3>
+      <p class="ctx">本章教的所有方法，都建立在"内容真实"的前提上。三条红线值得单独强调：<strong>不虚构</strong>——不编造没发生的事实、没产生的数据、没获得的授权；虚构一旦进入书面汇报，性质就从"表达失误"变成"书面造假"，在涉及财务、对外披露、招投标等场景可能直接触及法律责任，劳动合同层面，严重失职与造假行为也是用人单位依法单方解除劳动合同的法定情形之一（《劳动合同法》第三十九条口径，具体认定以法律条文与司法实践为准）。<strong>不隐瞒</strong>——已知的重大风险、损失、失误必须按"坏消息第一时间"原则上报，故意隐瞒导致损失扩大的，责任会完整落到隐瞒者头上。<strong>不冒领</strong>——他人的成果、团队的成果、上级的资源支持，在汇报中如实归因，冒领是最容易被戳穿也最损伤信用的行为。</p>
+      <p class="ctx">还有一个更隐蔽的灰区要警惕：<strong>选择性呈现到误导的程度</strong>。只报增长曲线不报基数、只报成功案例不报失败样本、用口径切换制造改善假象——单次看每句话都"真"，拼起来却制造了整体假象。判断标准回到意图：你的呈现是为了帮助对方准确理解，还是为了诱导对方得出你需要的结论？前者是专业，后者是操纵。本课程的一贯立场是：<strong>技巧用来降低真实信息的传递损耗，不用来制造虚假信息的传递增益</strong>。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://www.gjxfj.gov.cn/gjxfj/xxgk/fgwj/flfg/webinfo/2016-03-1460585589931971.htm">《中华人民共和国劳动合同法》全文（第三十九条：用人单位可单方解除的法定情形）</a> · <a href="https://flk.npc.gov.cn/">国家法律法规数据库（现行法律文本权威检索入口）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>谣言粉碎：关于汇报的四个流行误区</h3>
+      <p class="ctx"><strong>误区一："干得好自然会被看见。"</strong>证据：管理者的注意力是碎片化的稀缺资源（Mintzberg 对管理者工作时间的经典观察显示，管理工作被切割成大量短暂、多变的任务），你的工作细节只有进入其信息流才存在。"自然被看见"需要恰好被巡视、恰好被提起、恰好被抽查——把职业押在三个"恰好"上，不是淡泊，是失职。<br><strong>误区二："周报写得越长越显得认真。"</strong>证据：周报的功能是决策简报而非工作量证明，上级阅读周报的平均时间以分钟计（多位管理者的公开访谈与 HBR 沟通类文章的共识口径）；冗长周报的实际信号是"抓不住重点"，四段结构+关键数字的信息密度远高于千字流水账。<br><strong>误区三："坏消息能捂就捂，捂住就没事了。"</strong>证据：坏消息的破坏力随时间递增、上报价值随时间递减，"no surprise"是管理实践的基本共识；捂住的坏消息几乎总会以更大的形态暴露（对账、客户投诉、事故），届时你从"遇到问题的执行者"变成"隐瞒问题的人"，后者在任何组织都是重罪。<br><strong>误区四："会汇报就是会来事儿、拍马屁。"</strong>证据：本章的全部方法是结构化思维与信息准确传递——金字塔原理源自咨询公司训练分析师写报告的教材，PREP 是商务表达训练的通用框架，与迎合、奉承无关；把"好好说话"污名化为"来事儿"，是实干者为自己的表达短板找的心理安慰，代价由自己的职业买单。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://book.douban.com/subject/1020644/">Barbara Minto《金字塔原理》（咨询业结构化写作教材，豆瓣条目）</a> · <a href="https://hbr.org/">Harvard Business Review 沟通与管理类文章库（英文）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s9">
+    <h2 class="chapter-title">九、本章自测</h2>
+    <p class="chapter-sub">能用大白话讲出来、能在下次汇报里想起来，才算真的学会了</p>
+    <div class="checklist">
+      <h4>📋 理解性自测（讲给同事听试试）</h4>
+      <ul>
+        <li>为什么说"没有被表达的工作对决策者约等于没有发生"？这是世态炎凉还是信息结构问题？</li>
+        <li>上级听汇报时脑子里的三个问题是什么？流水账式汇报错在没回答哪一个？</li>
+        <li>金字塔原理的四个基本原则分别是什么？为什么"结论先行"反直觉却有效？</li>
+        <li>SCQA 四个字母各代表什么？用你自己的一个真实诉求造一个 SCQA 开场。</li>
+        <li>"三种缩放"指哪三层？为什么 30 秒版被打断也不亏？</li>
+        <li>周报四段模板的四段是什么？各对应上级的哪个问题？</li>
+        <li>一页纸备忘录里"备选方案与否决理由"一段的作用是什么？</li>
+        <li>职场邮件标题为什么应该"写结论不写话题"？举一个好标题的例子。</li>
+        <li>PREP 结构的四个环节是什么？即兴发言时理由为什么不建议超过两条？</li>
+        <li>"坏消息第一时间，好消息按节点"背后的逻辑分别是什么？</li>
+        <li>报坏消息的五步结构是什么？它如何把"事故汇报"转化为"决策请求"？</li>
+        <li>量化表达三要素是什么？把"显著提升了效率"改写成合格的成果句。</li>
+        <li>合法的"呈现技巧"与"造假"的边界在哪里？判断选择性呈现是否越界的意图标准是什么？</li>
+        <li>正当越级汇报的三种例外是什么？"为工作便利越级"与"为风险合规越级"的区别何在？</li>
+        <li>哪三类事情必须在口头沟通后补书面确认？确认消息的语气分寸怎么把握？</li>
+        <li>工作日志在短、中、长三个时间尺度上分别兑现什么收益？</li>
+        <li>公平归因时哪两个极端都要避免？替协作者向上背书为什么是低成本高收益动作？</li>
+        <li>《劳动合同法》第三十九条与汇报造假有什么关系？（提示：严重失职与造假的解除后果）</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="note">
+    <strong>📌 本章要点速览（一张对照表带走）：</strong>汇报的本质是回答上级三问（现状/风险/要我做什么），是履职不是讨好。结构工具：金字塔原理（结论先行、以上统下、归类分组、逻辑递进）+ SCQA 开场 + 三层缩放（30秒/3分钟/完整版）。书面模板：周报四段（结果-进展-风险-请求）、一页纸六段（背景-问题-方案-理由-备选-下一步）、邮件标题写结论。口头工具：PREP 即兴发言、会议早说短说不重复、三句话公式应对突然提问。时机铁律：坏消息第一时间带方案，好消息按节点集中呈现。数据纪律：动作+数字+对比基线，口径一致来源可查；可以呈现，不可编造。组织场景：逐级为默认，为风险与合规越级是责任；重要口头沟通补书面确认；远程办公书面优先异步为主。长期习惯：工作日志当天记、公平归因点名贡献、七成实绩三成呈现。三条红线：不虚构、不隐瞒、不冒领——技巧只降低真实信息的传递损耗。
+  </div>
+
+  <nav class="pager">
+    <a href="../05-rookie/"><span class="dir">← 第5章</span>新人存活指南：头90天</a>
+    <a href="../07-time/"><span class="dir">第7章 →</span>时间与精力管理</a>
+  </nav>
+
+</main>
+
+<footer>
+  <p>职场进阶课 · 第6章 · 依据 Barbara Minto《金字塔原理》、Harvard Business Review 沟通与向上管理经典篇目（英文）、Gallup《State of the Global Workplace》（英文）、Locke &amp; Latham (2002, American Psychologist)、《中华人民共和国劳动合同法》（国家法律法规数据库口径）及组织行为学相关研究整理 · 内容更新至 2026 年 10 月</p>
+  <p>本站仅供职业发展教育参考，不构成法律建议 · 劳动权益问题请拨打 12333 或通过劳动仲裁、劳动监察、工会等官方渠道解决 · 心理困扰严重时可拨打 12356 心理援助热线 · <a href="../../think.html">返回课程首页</a></p>
+</footer>
+
+<!-- 赞助/捐赠（页脚） -->
+<style>
+.sponsor-box{margin-top:18px;padding:16px;border:1px dashed #be185d;border-radius:12px;background:#fdf2f8;text-align:center;}
+.sponsor-box .sp-title{font-size:14px;color:#9d174d;font-weight:600;margin-bottom:4px;}
+.sponsor-box .sp-sub{font-size:12.5px;color:#6b7280;margin-bottom:10px;}
+.sp-btns{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:flex-start;}
+.sp-qr-item img{width:150px;max-width:40vw;border-radius:8px;background:#fff;padding:6px;border:1px solid #e5e7eb;display:block;}
+.sp-qr-label{font-size:13px;font-weight:600;margin-top:6px;}
+.sp-link{display:inline-block;background:#fff;color:#be185d;border:1.5px solid #be185d;border-radius:18px;padding:6px 16px;font-size:13px;text-decoration:none;}
+.sponsor-box .sp-qr-tip{font-size:12.5px;color:#6b7280;margin-top:10px;}
+</style>
+<div class="sponsor-box">
+  <div class="sp-title">☕ 如果这门课帮到了你</div>
+  <div class="sp-sub">本站不卖课、不带货、不接商业广告。你的随手支持，是它持续更新的唯一动力。</div>
+  <div class="sp-btns"><div class="sp-qr-item"><img src="https://zhaochenyang.github.io/work/assets/sponsor-wechat.png" alt="微信赞赏码" loading="lazy"><div class="sp-qr-label" style="color:#07c160">微信赞赏</div></div></div>
+  <div class="sp-qr-tip">扫码赞赏，金额随意，心意无价</div>
+</div>
+<!-- Giscus 评论 -->
+<script src="https://giscus.app/client.js"
+ data-repo="zhaochenyang/zhaochenyang.github.io"
+ data-repo-id="MDEwOlJlcG9zaXRvcnkxNDgyNjI5NjA="
+ data-category="General"
+ data-category-id="DIC_kwDOCNZQMM4DGzTf"
+ data-mapping="pathname" data-strict="0" data-reactions-enabled="1"
+ data-emit-metadata="0" data-input-position="top"
+ data-theme="preferred_color_scheme" data-lang="zh-CN"
+ crossorigin="anonymous" async></script>
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+<!-- 分享按钮（右上角悬浮，含 GA4 share 事件统计） -->
+<style>
+#share-fab{position:fixed;top:112px;right:12px;z-index:998;display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+#share-btn{background:#be185d;color:#fff;border:none;border-radius:20px;padding:8px 14px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#share-btn:hover{opacity:1;}
+#share-panel{display:none;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.15);min-width:160px;}
+#share-panel.open{display:block;}
+#share-panel .sp-item{display:block;width:100%;background:none;border:none;color:#be185d;font-size:13.5px;padding:8px 10px;cursor:pointer;border-radius:8px;text-align:left;}
+#share-panel .sp-item:hover{background:#fdf2f8;}
+#share-qr{width:150px;height:150px;display:none;margin:6px auto 0;}
+#share-tip{font-size:12px;color:#6b7280;margin-top:6px;display:none;text-align:center;}
+@media (max-width:700px){#share-fab{top:100px;right:8px;}#share-btn{padding:6px 12px;font-size:12.5px;}}
+</style>
+<div id="share-fab">
+  <button id="share-btn" aria-label="分享本页">↗ 分享</button>
+  <div id="share-panel">
+    <div style="font-size:12px;color:#6b7280;padding:2px 10px 8px;border-bottom:1px solid #f0f0f0;margin-bottom:6px;">💡 谁正被职场消耗，就把对应章节转发给 ta</div>
+    <button class="sp-item" data-m="wechat">💬 微信扫码分享</button>
+    <button class="sp-item" data-m="copy">🔗 复制链接</button>
+    <button class="sp-item" data-m="weibo">🌐 分享到微博</button>
+    <img id="share-qr" alt="本页二维码">
+    <div id="share-tip"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('share-btn'),panel=document.getElementById('share-panel'),
+      qr=document.getElementById('share-qr'),tip=document.getElementById('share-tip');
+  function track(m){ if(typeof window.gtag==='function'){ gtag('event','share',{method:m,page_title:document.title,page_location:location.href}); } }
+  function showTip(s){ tip.textContent=s; tip.style.display='block'; }
+  btn.addEventListener('click',function(e){ e.stopPropagation(); panel.classList.toggle('open'); });
+  document.addEventListener('click',function(e){ if(e.target!==btn&&!panel.contains(e.target)){ panel.classList.remove('open'); } });
+  var items=panel.querySelectorAll('.sp-item');
+  for(var i=0;i<items.length;i++){
+    items[i].addEventListener('click',function(){
+      var m=this.getAttribute('data-m'); track(m);
+      if(m==='wechat'){ if(navigator.share){ navigator.share({title:document.title,text:document.title,url:location.href}).catch(function(){}); } else { qr.src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(location.href); qr.style.display='block'; showTip('微信扫一扫，分享给好友'); } }
+      else if(m==='copy'){ if(navigator.clipboard){ navigator.clipboard.writeText(location.href).then(function(){ showTip('链接已复制，快去粘贴吧'); }); } else { showTip(location.href); } }
+      else if(m==='weibo'){ window.open('https://service.weibo.com/share/share.php?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'_blank','width=700,height=520'); }
+    });
+  }
+})();
+</script>
+<!-- 全站搜索（右上角悬浮，含 GA4 search 事件统计） -->
+<style>
+#search-fab{position:fixed;top:64px;right:12px;z-index:999;}
+#search-btn{background:#9d174d;color:#fff;border:none;border-radius:20px;padding:8px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#search-btn:hover{opacity:1;}
+#search-mask{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:1000;padding:12vh 16px 16px;}
+#search-mask.open{display:block;}
+#search-box{max-width:560px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.25);overflow:hidden;}
+#search-input{width:100%;box-sizing:border-box;border:none;border-bottom:2px solid #be185d;padding:15px 18px;font-size:15.5px;outline:none;}
+#search-results{max-height:52vh;overflow-y:auto;padding:6px;}
+.sr-item{display:block;padding:9px 12px;border-radius:8px;text-decoration:none;color:#1f2937;font-size:14px;line-height:1.45;}
+.sr-item:hover{background:#fdf2f8;}
+.sr-item .sr-c{display:block;font-size:12px;color:#be185d;margin-bottom:1px;}
+.sr-empty{padding:18px;text-align:center;color:#9ca3af;font-size:13.5px;}
+@media (max-width:700px){#search-fab{top:56px;right:8px;}#search-btn{padding:6px 11px;font-size:12.5px;}#search-mask{padding:8vh 10px 10px;}}
+</style>
+<div id="search-fab"><button id="search-btn" aria-label="全站搜索">🔍 搜索</button></div>
+<div id="search-mask">
+  <div id="search-box">
+    <input id="search-input" placeholder="搜索主题 / 场景 / 方法，如：面试、晋升、裁员、跳槽、汇报…" autocomplete="off">
+    <div id="search-results"><div class="sr-empty">输入关键词，全站 20 章即搜即达</div></div>
+  </div>
+</div>
+<script>
+(function(){
+  var BASE=location.pathname.replace(/\/work\/.*/,'/work/');
+  var mask=document.getElementById('search-mask'),input=document.getElementById('search-input'),
+      res=document.getElementById('search-results'),IDX=null;
+  function track(q){ if(typeof window.gtag==='function'){ gtag('event','search',{search_term:q}); } }
+  function render(q){
+    if(!IDX){res.innerHTML='<div class="sr-empty">索引加载中…</div>';return;}
+    q=q.trim().toLowerCase();
+    if(!q){res.innerHTML='<div class="sr-empty">输入关键词，全站 20 章即搜即达</div>';return;}
+    var hits=[];
+    for(var i=0;i<IDX.length&&hits.length<40;i++){
+      var it=IDX[i];
+      if(it.t.toLowerCase().indexOf(q)>=0||(it.c&&it.c.toLowerCase().indexOf(q)>=0)) hits.push(it);
+    }
+    if(!hits.length){res.innerHTML='<div class="sr-empty">没有找到「'+q.replace(/</g,'&lt;')+'」，试试其他关键词</div>';return;}
+    res.innerHTML=hits.map(function(it){
+      return '<a class="sr-item" href="'+BASE+it.u+'"><span class="sr-c">'+it.c+'</span>'+it.t.replace(/</g,'&lt;')+'</a>';
+    }).join('');
+  }
+  var sc=document.createElement('script');
+  sc.src=BASE+'assets/search-index.js';
+  sc.onload=function(){ IDX=window.WORK_INDEX||[]; };
+  document.head.appendChild(sc);
+  document.getElementById('search-btn').addEventListener('click',function(){ mask.classList.add('open'); input.focus(); });
+  mask.addEventListener('click',function(e){ if(e.target===mask){ mask.classList.remove('open'); } });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') mask.classList.remove('open'); });
+  var deb;
+  input.addEventListener('input',function(){ var q=this.value; clearTimeout(deb); deb=setTimeout(function(){ render(q); if(q.trim()) track(q.trim()); },200); });
+})();
+</script>
+<!-- 回到主站按钮（右上角悬浮） -->
+<style>
+#home-fab{position:fixed;top:160px;right:12px;z-index:997;}
+#home-btn{display:block;background:#fff;color:#be185d;border:1.5px solid #be185d;border-radius:20px;padding:7px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;text-decoration:none;}
+#home-btn:hover{opacity:1;background:#fdf2f8;}
+@media (max-width:700px){#home-fab{top:144px;right:8px;}#home-btn{padding:5px 11px;font-size:12.5px;}}
+</style>
+<div id="home-fab"><a id="home-btn" href="https://zhaochenyang.github.io/" aria-label="回到主站">🏠 主站</a></div>
+<div class="busuanzi-box" style="margin-top:8px;font-size:12.5px;">
+<span id="busuanzi_container_site_pv" style="display:none">本站总访问量 <span id="busuanzi_value_site_pv"></span> 次</span>
+<span id="busuanzi_container_site_uv" style="display:none"> · 本站访客 <span id="busuanzi_value_site_uv"></span> 人</span>
+</div>
+<div class="visitor-map-box" style="margin-top:12px;text-align:center;">
+<div style="font-size:12.5px;margin-bottom:6px;">🌍 访客来源分布 · <a href="https://www.ip2map.com" alt="Map IP Address" style="font-size:12.5px;">访客地图（最近 20 位访客位置）</a></div>
+<a href="https://info.flagcounter.com/ObnJ"><img src="https://s01.flagcounter.com/count2/ObnJ/bg_FFFFFF/txt_000000/border_CCCCCC/columns_2/maxflags_12/viewers_0/labels_0/pageviews_0/flags_1/percent_0/" alt="Flag Counter" border="0" loading="lazy" style="max-width:100%;"></a>
+<a alt="Map IP Address" href="https://www.ip2map.com"><img border="0" alt="IP2Map 访客地图" src="https://www.ip2map.com/ip2map.gif" loading="lazy"></a>
+</div>
+</body>
+</html>

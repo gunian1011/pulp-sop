@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第14章 界限与维权：加班、骚扰与劳动法 — 职场进阶课</title>
+<style>
+  :root{--accent:#be185d;--accent-deep:#9d174d;--ink:#1f2328;--muted:#57606a;--line:#d0d7de;--bg-soft:#f6f8fa;--green:#1a7f37;--amber:#9a6700;--red:#b42318;}
+  *{box-sizing:border-box;}
+  body{margin:0;color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.8;}
+  header.masthead{background:linear-gradient(135deg,var(--accent-deep),var(--accent));color:#fff;padding:40px 20px;text-align:center;}
+  header.masthead .tag{font-size:13px;letter-spacing:3px;opacity:.85;margin-bottom:8px;}
+  header.masthead h1{margin:0 0 8px;font-size:28px;}
+  header.masthead p{margin:4px 0;font-size:14.5px;opacity:.95;}
+  header.masthead a{color:#fff;}
+  nav.chapter-nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 3px rgba(27,31,36,.05);}
+  nav.chapter-nav .inner{max-width:960px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13.5px;}
+  nav.chapter-nav a{color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:6px;white-space:nowrap;}
+  nav.chapter-nav a:hover{color:var(--accent);background:var(--bg-soft);}
+  nav.chapter-nav .home{color:var(--accent);font-weight:700;}
+  nav.chapter-nav .anchor{color:var(--muted);font-size:12.5px;}
+  main{max-width:900px;margin:0 auto;padding:30px 20px 40px;}
+  section.chapter{margin-bottom:34px;}
+  h2.chapter-title{font-size:21px;border-left:6px solid var(--accent);padding-left:12px;margin:34px 0 6px;scroll-margin-top:60px;}
+  .chapter-sub{color:var(--muted);font-size:14px;margin:0 0 16px 18px;}
+  article.view{border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:16px 0;background:#fff;box-shadow:0 1px 3px rgba(27,31,36,.04);scroll-margin-top:60px;}
+  article.view h3{margin:0 0 10px;font-size:17px;color:var(--accent-deep);}
+  blockquote.q{margin:10px 0;padding:10px 16px;border-left:4px solid var(--accent);background:var(--bg-soft);border-radius:0 8px 8px 0;font-size:15px;color:var(--ink);}
+  blockquote.q .qsrc{display:block;margin-top:4px;font-size:12.5px;color:var(--muted);}
+  p.ctx{margin:8px 0;font-size:14.5px;color:var(--ink);}
+  .fig{margin:14px 0;text-align:center;}
+  .fig img{max-width:100%;border-radius:10px;border:1px solid var(--line);}
+  .fig .cap{font-size:12.5px;color:var(--muted);margin-top:6px;}
+  .meta-row{font-size:13px;color:var(--muted);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;}
+  .meta-row a{color:var(--accent);text-decoration:none;}
+  .meta-row a:hover{text-decoration:underline;}
+  .c-badge{display:inline-block;font-size:11.5px;border-radius:4px;padding:0 7px;margin-right:6px;vertical-align:1px;white-space:nowrap;}
+  .c-v{background:#dafbe1;color:var(--green);border:1px solid #aceebb;}
+  .c-m{background:#fce7f3;color:#9d174d;border:1px solid #fbcfe8;}
+  .c-a{background:#fff8c5;color:var(--amber);border:1px solid #eed88a;}
+  .c-p{background:var(--bg-soft);color:var(--muted);border:1px solid var(--line);}
+  .note{background:#fff8c5;border:1px solid #eed88a;border-radius:8px;padding:12px 16px;font-size:14px;margin:16px 0;}
+  .disclaimer{background:#fff1f0;border:1px solid #ffccc7;border-radius:8px;padding:12px 16px;font-size:13.5px;margin:16px 0;}
+  .checklist{background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:16px 22px;margin:16px 0;font-size:14.5px;}
+  .checklist h4{margin:0 0 8px;font-size:15px;color:var(--accent-deep);}
+  .checklist ul{margin:0;padding-left:22px;}
+  nav.pager{display:flex;justify-content:space-between;gap:12px;margin:36px 0 10px;}
+  nav.pager a{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:12px 10px;text-decoration:none;color:var(--ink);font-size:14px;background:#fff;}
+  nav.pager a:hover{border-color:var(--accent);color:var(--accent);}
+  nav.pager .dir{display:block;font-size:12px;color:var(--muted);}
+  footer{max-width:900px;margin:0 auto;padding:18px 20px 46px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);}
+  footer a{color:var(--accent);}
+  @media (max-width:700px){
+    header.masthead h1{font-size:22px;}
+    main{padding:20px 14px 30px;}
+    article.view{padding:16px 16px;}
+  }
+</style>
+<!-- Google Analytics (GA4)：请将 G-XXXXXXXXXX 替换为你的测量 ID -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="tag">职场进阶课 · 第14章 · 关系与权益</div>
+  <h1>界限与维权：加班、骚扰与劳动法</h1>
+  <p>知道自己有哪些法定权利、证据怎么留、渠道怎么走——这份底气平时不用，用时不慌</p>
+</header>
+
+<nav class="chapter-nav">
+  <div class="inner">
+    <a class="home" href="../../think.html">🏠 课程首页</a>
+    <a href="../13-conflict/">← 第13章：职场冲突处理</a>
+    <a href="../15-network/">第15章：人脉与个人品牌 →</a>
+    <span class="anchor">本页：</span>
+    <a class="anchor" href="#s1">工时红线</a>
+    <a class="anchor" href="#s2">加班费</a>
+    <a class="anchor" href="#s3">识别操纵</a>
+    <a class="anchor" href="#s4">性骚扰界定</a>
+    <a class="anchor" href="#s5">取证与投诉</a>
+    <a class="anchor" href="#s6">仲裁全流程</a>
+    <a class="anchor" href="#s7">被迫离职</a>
+    <a class="anchor" href="#s8">谣言粉碎</a>
+    <a class="anchor" href="#s9">自测</a>
+  </div>
+</nav>
+
+<main>
+
+  <div class="disclaimer">
+    <strong>⚠️ 免责声明：</strong>本章为劳动法普法科普，不构成法律意见；具体个案请咨询执业律师、当地劳动人事争议仲裁委员会或拨打 12333（人社咨询）、12348（公共法律服务）。法律条文以《中华人民共和国劳动法》《劳动合同法》《劳动争议调解仲裁法》《民法典》《妇女权益保障法》等现行官方文本为准（可在国家法律法规数据库检索）。遭遇性骚扰或人身安全威胁，请立即报警（110）或求助工会（12351）、妇联（12338）；心理援助请拨打 12356 热线。本章只介绍合法维权渠道，不鼓励、不教授任何伪造证据、网络曝光他人隐私、聚众闹访等违法方式。虚构情境均已标注"示例"。
+  </div>
+
+  <div class="note">
+    <strong>本章目标（约25分钟）：</strong>学完你能——①背出工时制度的三条法定红线（每日8小时/每周40小时/每月加班不超过36小时），知道"996"在最高法与人社部口径下是什么性质；②算清加班费的三档标准（150%/200%/300%），识破"包薪制""奋斗者协议"为什么不豁免加班费；③识别"职场PUA"式精神操纵的三类话术，掌握不辩论、留记录、找支持源的应对方法；④说出性骚扰的法律界定（《民法典》第1010条与《妇女权益保障法》2022修订），分清维权不等于"小题大做"；⑤按顺序走完取证与投诉链：证据保全→内部投诉→工会/妇联/公安/法院；⑥讲清劳动仲裁全流程：时效一年、申请免费、举证要点、裁决与起诉；⑦理解"被迫离职"也能拿经济补偿的法定情形（《劳动合同法》第38、46条）。
+    <p style="margin:8px 0 0;"><strong>怎么用本章：</strong>本章依据为现行法律官方文本（国家法律法规数据库可逐条检索）、最高人民法院与人社部联合发布的典型案例（含"996严重违法"口径）及全国妇联、卫健委等官方渠道信息。第一次读建议通读建立地图；真遇到具体情形（被要求签奋斗者协议、遭遇骚扰、准备仲裁）时，回到对应小节按清单操作，并在行动前拨打 12333/12348 或咨询执业律师核实最新口径——法律会修订，本章内容更新至 2026 年 10 月。</p>
+  </div>
+
+  <section class="chapter" id="s1">
+    <h2 class="chapter-title">一、工时红线：法律给你的三把尺子</h2>
+    <p class="chapter-sub">8小时/40小时/36小时——这三个数字是硬约束，不是"行业惯例"能覆盖的</p>
+
+    <article class="view">
+      <h3>法定工时制度：三条红线一次说清</h3>
+      <p class="ctx">中国工时制度的骨架写在《劳动法》里，三条红线值得每个职场人背下来：<strong>红线一，每日工作时间不超过8小时</strong>（第36条，标准工时制）；<strong>红线二，平均每周工作时间不超过40小时</strong>（第36条及国务院《关于职工工作时间的规定》）；<strong>红线三，每月延长工作时间不得超过36小时</strong>（第41条，且加班需与工会和劳动者协商）。三条红线之外还有两条配套规则：用人单位应保证劳动者<strong>每周至少休息一日</strong>（第38条）；加班安排受"一般每日不得超过一小时，特殊原因每日不得超过三小时"的分档约束（第41条）。</p>
+      <p class="ctx">很多人以为"公司规定9点上班9点下班、一周六天"是双方你情我愿——法律口径不是这样：工时标准是<strong>强制性规定</strong>，不因员工"自愿"或合同约定而豁免（放弃法定权利的约定本身无效，见第二节）。2021年8月，最高人民法院与人社部联合发布超时加班典型案例，明确<strong>"996"工作制严重违反法律关于延长工作时间上限的规定，应认定无效</strong>（最高法官网可查该批案例）。这是官方给出的最清晰信号：超长加班不是"奋斗文化"，是违法状态。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-v">🏛 官方文件</span>来源：<a href="https://flk.npc.gov.cn/">国家法律法规数据库（《中华人民共和国劳动法》第36/38/41条全文检索）</a> · <a href="https://www.court.gov.cn/zixun/xiangqing/319161.html">最高人民法院 · 人社部联合发布超时加班典型案例（"996"严重违法口径）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>特殊工时制不是"随便加班"的挡箭牌</h3>
+      <p class="ctx">除了标准工时制，法律还允许两种特殊工时：<strong>综合计算工时制</strong>（以周/月/季/年为周期综合计算，平均下来仍需符合法定标准，常见于交通、旅游等连续作业行业）与<strong>不定时工作制</strong>（因生产特点、工作性质无法按标准时间衡量，常见于高管、外勤、推销等岗位）。两个关键认知：<strong>其一，特殊工时制须经人社部门审批</strong>，不是公司发个通知、员工签个字就能生效——单位声称"我们是不定时工时所以没有加班费"，你可以要求查看审批文件；<strong>其二，即便获批特殊工时，健康底线仍在</strong>：综合工时制下周期内总工时超标部分仍算加班；不定时工时制虽一般不适用加班费规定，但用人单位仍应采取适当方式保障劳动者的休息休假权利（人社部相关复函口径）。</p>
+      <p class="ctx">还有一类灰色说法要识破："弹性工作制"。<strong>弹性指的是上下班时间可浮动，不是总工时可以不封顶</strong>——"10点上班、晚上十点下班、大小周"的所谓弹性，按标准工时制折算早已突破每月36小时的加班上限。判断自己处境的最简办法：连续两周如实记录每天实际工作时间（打卡记录、系统日志、工作群消息时间戳都算），拿总数对照8/40/36三条红线——数字不会陪你说场面话。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://www.mohrss.gov.cn/">人力资源社会保障部官网（特殊工时审批与工时制度政策口径）</a> · <a href="https://flk.npc.gov.cn/">国家法律法规数据库（《劳动法》第39条检索）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>长期超时加班的代价：倦怠是官方承认的职业现象</h3>
+      <p class="ctx">工时红线不是纸面条款，它背后是健康账。世界卫生组织（WHO）在《国际疾病分类》第11次修订本（ICD-11）中，将<strong>职业倦怠（burn-out）列为"职业现象"</strong>，特征是三个维度：能量耗竭感、对工作的心理距离与消极情绪、职业效能下降。倦怠在 ICD-11 中虽不作为疾病诊断，但官方将其明确归因于"未被成功管理的慢性职场压力"——换句话说，它是工作环境问题，不是个人意志力问题。研究显示长期超时工作与睡眠障碍、心血管疾病风险上升、抑郁焦虑症状相关（详见<a href="../19-balance/">第19章</a>工作与生活的平衡）。</p>
+      <p class="ctx">把这条放进本章的用意是：<strong>维权不只是钱的问题，也是健康的问题</strong>。很多人容忍超长加班的心理账本是"钱给到位就行"，但倦怠的代价常常不在当期结算——它以离职、身体垮掉、长期状态低迷的形式延后支付。当一份工作的工时状态持续越过红线且无法改变时，"用脚投票"（换工作）与"依法主张"（要求改正、主张加班费）都是正当选项，两者的决策框架见<a href="../17-jump/">第17章</a>跳槽方法论。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://www.who.int/news/item/28-05-2019-burn-out-an-occupational-phenomenon-international-classification-of-diseases">世界卫生组织 · burn-out 列入 ICD-11 官方说明（英文）</a> · Maslach &amp; Leiter, Understanding the burnout experience（2016，World Psychiatry，英文，文字引用） · 12356 心理援助热线（卫健委口径，文字说明）</div>
+      <div class="fig"><img src="../assets/img-14-1.png" alt="一个抽象无脸人物站在一条发光的水平线旁，线的一侧是整齐排列的几何方块代表正常工作时段，另一侧不断堆积溢出的方块被一只手温和而坚定地挡住，象征守住工时红线" onerror="var f=this.closest('.fig');if(f)f.style.display='none';"><div class="cap">插画 · AI 生成</div></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s2">
+    <h2 class="chapter-title">二、加班费：三档标准与那些无效协议</h2>
+    <p class="chapter-sub">150%/200%/300%怎么算；"包薪制""奋斗者协议"为什么不能让你白白加班</p>
+
+    <article class="view">
+      <h3>三档加班费的官方算法</h3>
+      <p class="ctx">《劳动法》第44条给出三档标准：<strong>工作日延长工作时间</strong>（平时晚上加班），支付不低于工资的<strong>150%</strong>；<strong>休息日安排工作又不能安排补休</strong>（周末加班），支付不低于<strong>200%</strong>——注意休息日加班可以用补休替代加班费，这是唯一一档允许补休的；<strong>法定休假日安排工作</strong>（春节、国庆等法定节假日），支付不低于<strong>300%</strong>，且法定节假日加班<strong>不能用补休替代</strong>。计算基数是你的正常工作时间工资（劳动合同约定的本人工资标准，各地细则略有差异，以当地人社部门口径为准），月计薪天数按 21.75 天折算（人社部口径：年工作日 250 天、月计薪天数 21.75 天）。</p>
+      <p class="ctx">举个例子（示例）：月薪 10000 元的小张，小时工资约为 10000 ÷ 21.75 ÷ 8 ≈ 57.5 元。某个工作日加班 2 小时，应得加班费约 57.5 × 2 × 150% ≈ 172 元；某个周六加班 8 小时且单位不安排补休，应得约 57.5 × 8 × 200% ≈ 920 元；国庆节当天加班 8 小时，应得约 57.5 × 8 × 300% ≈ 1380 元。单次金额看着不大，但按"每月加班30小时、持续两年"累计，就是数万元量级——这就是为什么加班费争议在劳动仲裁中长期占据大头，也是为什么留好加班证据（下节与第五节）如此重要。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://flk.npc.gov.cn/">国家法律法规数据库（《中华人民共和国劳动法》第44条全文检索）</a> · <a href="https://www.mohrss.gov.cn/">人力资源社会保障部官网（月计薪天数21.75天与加班工资计算口径）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>"包薪制""奋斗者协议"：签了也大概率无效</h3>
+      <p class="ctx">现实中单位规避加班费的常见手法有三种，逐个拆。<strong>手法一："包薪制"</strong>——合同约定"月薪 X 元已包含所有加班费"。最高法与人社部2021年联合发布的典型案例明确：用人单位与劳动者约定实行包薪制，<strong>不能免除其依法支付加班费的义务</strong>；折算后若正常工作时间工资低于当地最低工资标准，或包薪额度覆盖不了实际加班时长，差额部分仍需补足。<strong>手法二："奋斗者协议"/"自愿放弃加班费承诺书"</strong>——让员工签字"自愿奋斗、放弃加班费与年假"。《劳动合同法》第26条规定，用人单位免除自己的法定责任、排除劳动者权利的条款<strong>无效</strong>；劳动者事后仍可依法主张加班费——签字不等于放弃，因为这类权利是法律强制保障、不允许事先放弃的。<strong>手法三："加班需审批，没审批就不算加班"</strong>——单位以内部审批制度否认加班事实。司法实践中的关键看<strong>加班是否由单位安排或默许</strong>：领导在下班后布置限时任务、工作群深夜点名要求处理，即使没走审批流程，结合考勤与任务记录，仲裁与法院也可能认定为加班。</p>
+      <p class="ctx">给你的实操结论：<strong>遇到要求签"放弃加班费"类文件时，签或不签都不改变你的法定权利</strong>——但签了会给日后主张增加解释成本。稳妥做法：签字前拍照留存全文，可注明"对其中放弃法定权利的条款持保留意见"；更重要的是日常就按第五节的方法留好工时与任务证据，让"事实加班"有据可查。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-v">🏛 官方文件</span>来源：<a href="https://www.court.gov.cn/zixun/xiangqing/319161.html">最高人民法院 · 人社部超时加班典型案例（包薪制不免除加班费义务）</a> · <a href="https://flk.npc.gov.cn/">国家法律法规数据库（《劳动合同法》第26条检索）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s3">
+    <h2 class="chapter-title">三、识别精神操纵："职场PUA"话术与应对</h2>
+    <p class="chapter-sub">持续贬低、责任转移、隔离支持源——识别它不是为了对抗，而是为了不被它改写自我评价</p>
+
+    <article class="view">
+      <h3>什么是"职场PUA"：三类标志话术</h3>
+      <p class="ctx">"职场PUA"是流行说法（源于 pick-up artist 的缩写被借用于精神控制语境），在管理与心理学文献中对应的概念更接近<strong>职场精神操纵与滥用型督导</strong>（abusive supervision，Tepper 2000 提出）。它的本质不是"领导严厉"，而是<strong>通过系统性的心理手段瓦解对方的自我判断，使其顺从</strong>。识别看三类标志话术。<strong>其一，持续贬低</strong>：不是就事论事的批评，而是对人格与能力的全盘否定——"你这种水平出去根本没人要""你能有今天全靠我"；严厉的管理者批评你的产出并给出改进路径，操纵者否定你这个人且不给出路。<strong>其二，责任转移</strong>：功劳归自己、过错归你——"我什么时候说过这个？是你自己理解错了"（尽管有记录在案），出错时"我对你这么信任，你太让我失望了"，把管理责任翻译成你的道德亏欠。<strong>其三，隔离支持源</strong>：切断你的外部参照——"别听其他部门瞎说""你同事都在背后议论你，只有我还愿意带你"，让你在信息孤立中只能依赖操纵者的评价体系。</p>
+      <p class="ctx">三者的共同结构：<strong>让你怀疑自己的判断（gaslighting 煤气灯效应），并只信任对方</strong>。区分"要求高的好领导"与"操纵者"的最简测试：好领导的反馈让你知道自己哪里可以做得更好，并且随着你改进，评价会变化；操纵者的反馈让你觉得自己一无是处，而且无论你如何改进，否定永远在继续——因为否定本身就是目的（维持控制），不是手段（帮你成长）。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威手册</span>来源：Tepper, Consequences of Abusive Supervision（2000，Academy of Management Journal，英文，文字引用） · <a href="https://hbr.org/topic/subject/difficult-conversations">Harvard Business Review · Difficult Conversations 栏目（英文）</a> · <a href="https://www.apa.org/topics/bullying">美国心理学会 APA · bullying 主题页（英文）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>应对三步：不辩论、留记录、找支持源</h3>
+      <p class="ctx">已经识别出精神操纵后，应对原则有三个，顺序很重要。<strong>第一步，不辩论</strong>：操纵话术的设计目的就是拉你进入"自证循环"——你解释"我不是这样的"，对方就赢了，因为辩论本身承认了对方有资格审判你。正确反应是降低情绪供给、把对话拉回事实与流程："这个项目的数据我发您邮箱了，我们以记录为准。"不反驳、不解释、不恳求认可。<strong>第二步，留记录</strong>：与操纵者的关键沟通尽量书面化；口头布置后补一条消息复述（"确认一下您刚才的要求是……"）；贬低性言论若发生在邮件、聊天记录中，及时截图保存（保存自己参与的对话属正当取证，注意不越界获取他人隐私）。记录有双重作用：万一升级到投诉或仲裁，它是证据；日常它也是你的"现实校准器"——当你开始自我怀疑时，翻看记录会提醒你事实是什么。<strong>第三步，找支持源</strong>：主动维持被隔离的外部连接——信任的同事、跨部门伙伴、行业朋友、家人；必要时寻求专业心理支持（12356 心理援助热线，或正规心理咨询）。操纵的效力依赖信息孤立，支持源就是你的解毒剂。</p>
+      <p class="ctx">最后校准预期：这三步的目标是<strong>保护自己、恢复判断力</strong>，不是"战胜"对方。若操纵伴随实际的权益侵害（克扣绩效、逼迫离职、侮辱诽谤），那就不再只是心理问题，而是可以走第五至七节正式渠道的法律问题；若环境整体有毒且无法改变，离开是正当且常常是最优的选择（评估框架见<a href="../12-peer/">第12章</a>有毒环境评估卡）——离开操纵性环境不是失败，止损本身就是胜利。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://www.apa.org/topics/bullying">美国心理学会 APA · bullying 主题页（英文）</a> · <a href="https://hbr.org/topic/subject/difficult-conversations">Harvard Business Review · Difficult Conversations 栏目（英文）</a> · 12356 心理援助热线（卫健委口径，文字说明）</div>
+      <div class="fig"><img src="../assets/img-14-2.png" alt="一个抽象无脸人物手持一面发光的盾牌，盾牌上映出清晰的几何刻度，对面飘来几团模糊扭曲的暗色云雾试图笼罩人物，被刻度光芒挡在外面，象征用事实与记录抵御精神操纵" onerror="var f=this.closest('.fig');if(f)f.style.display='none';"><div class="cap">插画 · AI 生成</div></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s4">
+    <h2 class="chapter-title">四、性骚扰的法律界定：不是"玩笑"，是违法</h2>
+    <p class="chapter-sub">《民法典》第1010条与《妇女权益保障法》2022修订：界定、单位义务与你的权利</p>
+
+    <article class="view">
+      <h3>法律怎么定义性骚扰</h3>
+      <p class="ctx">《民法典》第1010条给出了基础定义：<strong>违背他人意愿，以言语、文字、图像、肢体行为等方式对他人实施性骚扰的，受害人有权依法请求行为人承担民事责任</strong>。三个要点：其一，判断标准是"违背他人意愿"——以受害人的主观意愿为准，不以行为者"只是开玩笑"的自我辩解为准；其二，形式覆盖言语（黄色笑话、评论身材）、文字与图像（骚扰信息、发送不雅图片）、肢体行为（不必要的身体接触）；其三，该条同时规定<strong>机关、企业、学校等单位应当采取合理的预防、受理投诉、调查处置等措施</strong>，防止和制止利用职权、从属关系等实施性骚扰——单位不作为本身可能构成责任。2022年修订的《妇女权益保障法》进一步细化：明确禁止违背妇女意愿实施性骚扰，列举了具有性含义的言语文字图像、肢体行为等情形，要求用人单位建立投诉处理机制、采取必要安保措施等，并规定受害妇女可向有关单位和国家机关投诉、可向公安机关报案、可向人民法院提起民事诉讼。</p>
+      <p class="ctx">两个常见误区要澄清。<strong>误区一："利用职权、从属关系"才算</strong>——不是，同事之间、客户对员工、甚至下级对上级都可能构成性骚扰，职权关系只是加重情形与单位重点防范场景。<strong>误区二："男性不会遇到/不值得计较"</strong>——《民法典》第1010条保护的是"他人"，不限性别；"是不是太敏感"由受害人的意愿界定，不由旁观者的舒适度界定。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-v">🏛 官方文件</span>来源：<a href="https://flk.npc.gov.cn/">国家法律法规数据库（《中华人民共和国民法典》第1010条全文检索）</a> · <a href="https://flk.npc.gov.cn/">国家法律法规数据库（《中华人民共和国妇女权益保障法》2022年修订版检索）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>遇到骚扰的第一时间：安全优先，不必自责</h3>
+      <p class="ctx">现场应对的第一原则是<strong>人身安全优先</strong>：如果情境有升级风险（独处、对方有肢体动作、饮酒场合），先脱离环境再处理——离开不是软弱，是战术。<strong>第二原则，明确表达拒绝</strong>（在安全的前提下）：一句清晰、严肃、不带笑容的"请不要这样，我不接受"有双重作用——它可能直接终止行为（部分骚扰者在试探边界，明确的拒绝会提高其成本），也为后续认定"违背意愿"留下关键证据。<strong>第三原则，不必自责也不必当场完美应对</strong>：冻结反应（愣住、说不出话、甚至下意识赔笑）是应激状态下的正常生理心理反应，不构成"默许"——法律认定看的是意愿与行为性质，不是受害人当时的反应是否"够强硬"。这一点对旁观者同样适用：不要用"她当时也没拒绝"来质疑受害人。</p>
+      <p class="ctx">骚扰发生后的24小时内，做三件事：<strong>①写下经过</strong>（时间、地点、对方言行、在场人、你的回应），趁记忆新鲜形成书面记录；<strong>②保存载体</strong>（聊天记录截图、邮件、监控可申请单位保全——单位有法定调查处置义务）；<strong>③告诉一个你信任的人</strong>——既是心理支持，也是未来可能的证人。之后的正式投诉路径见下一节。最后强调：<strong>是否维权、何时维权、走到哪一步，决定权完全在你</strong>——本章给的是地图，不是义务清单。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://www.women.org.cn/">全国妇联官网（妇女维权渠道与12338热线说明）</a> · <a href="https://flk.npc.gov.cn/">国家法律法规数据库（《妇女权益保障法》受害妇女投诉报案诉讼权利条款检索）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s5">
+    <h2 class="chapter-title">五、取证与投诉链：从证据保全到正式渠道</h2>
+    <p class="chapter-sub">证据怎么留、找谁投诉、各渠道管什么——一张顺序图</p>
+
+    <article class="view">
+      <h3>证据保全：合法、及时、成体系</h3>
+      <blockquote class="q">证据保全清单（按优先级）：①<strong>书面记录</strong>：劳动合同、offer、工资条/银行流水、考勤记录、加班审批单、绩效考核文件——拍照或导出保存到自己可控的载体；②<strong>沟通载体</strong>：布置超时任务的邮件与聊天记录、骚扰言论的截图（带时间戳与对方身份信息）、录音录像（<strong>自己作为对话参与方的录音，司法实践中一般可作为证据；窃听他人之间的对话则不行</strong>）；③<strong>时间线文档</strong>：按日期整理事件经过（何时被要求加班/被骚扰/被谈话，你的回应，在场人），自己写、持续更新；④<strong>证人信息</strong>：知情同事的联系方式（是否请其作证由对方自愿，不施压）；⑤<strong>医疗记录</strong>：因加班或骚扰导致的就诊记录、诊断证明（身心伤害的客观证据）。<span class="qsrc">清单 · 综合《劳动争议调解仲裁法》举证规则与实务口径整理，个案请咨询律师或12348</span></blockquote>
+      <p class="ctx">三条纪律：<strong>合法</strong>——只保存自己参与的沟通与自己有权接触的文件，不窃取公司机密、不安装窃听设备、不伪造变造任何材料（伪造证据是违法行为，会让原本有理的一方满盘皆输）；<strong>及时</strong>——聊天记录会撤、监控会被覆盖（一般保存期30天上下）、同事会离职，证据保全动作越早越好；<strong>成体系</strong>——零散截图不如一条完整时间线，仲裁员与法官看的是"证据链"：主张什么事实、哪份证据对应哪个环节。另外记住举证责任的特殊规则：与争议事项有关的证据属于用人单位掌握管理的（如考勤记录），用人单位应当提供，不提供的承担不利后果（《劳动争议调解仲裁法》第6条）——这意味着考勤类证据你拿不到原件不是死局，但你自己有的（聊天、邮件、照片）一定要自己留好。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://flk.npc.gov.cn/">国家法律法规数据库（《劳动争议调解仲裁法》第6条举证责任检索）</a> · <a href="https://www.mohrss.gov.cn/">人力资源社会保障部官网（劳动维权指南栏目）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>投诉链顺序图：内部→工会/妇联→行政→司法</h3>
+      <p class="ctx">各渠道的分工与顺序（可并行，不是单行道）：<strong>①单位内部</strong>：向 HR、合规部门或工会提交书面投诉——《妇女权益保障法》明确要求单位建立性骚扰投诉处理机制，内部投诉既是解决通道，也是"单位知情后是否作为"的证据（单位不作为可成为后续追责的依据）。<strong>②工会与妇联</strong>：工会（12351 职工服务热线）可出面协调劳动争议、提供法律援助指引；妇联（12338 妇女维权公益服务热线）受理妇女权益侵害投诉，提供法律咨询与心理支持，并可协助向有关部门反映。<strong>③行政渠道</strong>：超时加班、欠薪、不缴社保等违法用工，向当地人社部门的劳动保障监察机构投诉举报（可拨 12333 询问管辖与材料）——行政查处不收费、不需要你"打官司"，对事实清楚的欠薪类问题常常是更快路径。<strong>④公安</strong>：性骚扰违反《治安管理处罚法》的（如猥亵、发送淫秽信息干扰正常生活），可拨打110或到派出所报案，由公安机关依法处理；构成强制猥亵等犯罪的，追究刑事责任。<strong>⑤法院</strong>：性骚扰受害人可依据《民法典》第1010条直接提起民事诉讼索赔；劳动争议则一般先经仲裁（见下一节）。</p>
+      <p class="ctx">顺序选择的两个经验法则：<strong>诉求决定渠道</strong>——要钱（加班费、补偿）走仲裁或监察，要制止与追责（骚扰）走投诉+公安+法院，要心理支持与法律咨询走工会/妇联/12348；<strong>时效决定先后</strong>——仲裁时效一年（下节详述），治安处罚追究时效六个月（《治安管理处罚法》口径），有硬时限的先启动，没有时限压力的可以慢慢走内部流程。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://www.women.org.cn/">全国妇联官网（12338热线与维权渠道说明）</a> · <a href="https://www.mohrss.gov.cn/">人力资源社会保障部官网（劳动保障监察投诉举报口径）</a> · <a href="https://flk.npc.gov.cn/">国家法律法规数据库（《妇女权益保障法》《治安管理处罚法》检索）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s6">
+    <h2 class="chapter-title">六、劳动仲裁全流程：时效、费用与每一步</h2>
+    <p class="chapter-sub">仲裁不收费、时效一年、多数劳动争议的必经之路——它没有传说中那么可怕</p>
+
+    <article class="view">
+      <h3>从申请到裁决：七个步骤走一遍</h3>
+      <blockquote class="q">劳动仲裁流程（示例时间线，依据《劳动争议调解仲裁法》）：①<strong>确认管辖</strong>——向劳动合同履行地或用人单位所在地的劳动人事争议仲裁委员会申请（两地不一致时，履行地优先）；②<strong>提交申请</strong>——书面仲裁申请书（写明请求事项、事实理由）+身份证+劳动关系证据，<strong>申请仲裁不收费</strong>；③<strong>受理</strong>——仲裁委5日内决定是否受理；④<strong>调解前置</strong>——仲裁庭会先行调解，调解达成协议的制作调解书（与裁决书同等效力）；⑤<strong>开庭审理</strong>——双方举证、质证、辩论；⑥<strong>裁决</strong>——一般自受理之日起45日内结案，案情复杂可延长15日；⑦<strong>不服起诉</strong>——对裁决不服的，可自收到裁决书之日起15日内向人民法院起诉（部分小额与标准明确的裁决为终局裁决，用人单位起诉受限、劳动者仍可起诉）。<span class="qsrc">流程框 · 依据《劳动争议调解仲裁法》现行条文整理，个案以当地仲裁委指引为准</span></blockquote>
+      <p class="ctx">三个高频疑问直接回答。<strong>问：时效多久？</strong>答：一年，自知道或应当知道权利被侵害之日起算；拖欠劳动报酬的争议在职期间不受一年限制，但离职后应在一年内提出。这是全章最硬的数字——<strong>犹豫和"再等等"是维权的头号敌人</strong>，拿不准时先把申请交上去占住时效，受理后可以撤回。<strong>问：请不起律师怎么办？</strong>答：仲裁程序相对亲民，事实清楚、证据扎实的个案（欠薪、未签合同双倍工资、违法解除赔偿金）自己应诉完全可行；可先拨 12348 公共法律服务热线免费咨询，或向当地法律援助中心、工会（12351）申请法律援助（符合条件的免费指派律师）。<strong>问：会不会被行业"拉黑"？</strong>答：仲裁记录不进入公开的征信或背调渠道，规范企业的背调关注履约与诚信事实；这个担心在第八节谣言粉碎里展开。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://flk.npc.gov.cn/">国家法律法规数据库（《中华人民共和国劳动争议调解仲裁法》全文检索：时效/管辖/免费/审理期限条款）</a> · <a href="https://www.mohrss.gov.cn/">人力资源社会保障部官网（劳动人事争议仲裁服务指引）</a> · 12348 公共法律服务热线（司法部口径，文字说明）</div>
+    </article>
+
+    <article class="view">
+      <h3>开庭之前：请求、证据与预期的准备</h3>
+      <p class="ctx">仲裁的质量在开庭前就决定了大半。<strong>第一，把请求写准</strong>：仲裁请求要具体到金额与依据（"请求支付2024年X月至Y月休息日加班费共计人民币XXXX元，依据《劳动法》第44条"），漏写的请求仲裁庭不会主动帮你加；拿不准怎么算，12348 与仲裁委立案窗口都可以问。<strong>第二，把证据编号成册</strong>：按第五节的清单整理，每份证据标注"证明什么"（证据目录），时间线文档放在最前——仲裁员每天看大量案件，清晰的证据册本身就是说服力。<strong>第三，校准预期</strong>：多数案件在调解阶段解决，调解不是"输了"，用可接受的折中换回时间与确定性常常是理性选择；裁决支持率与证据完整度高度相关，证据扎实的欠薪与加班费类案件，劳动者胜诉是常态而非奇迹（各地仲裁委与法院年度报告有公开的结案与调撤率数据）。</p>
+      <p class="ctx">心态上最后说一句：仲裁庭上没有戏剧性的"对峙"，更多是程序性的举证与陈述——它更像一场有规则的业务流程，而不是想象中的"撕破脸大战"。把第五节的证据、本节的要求准备好，按流程走就行；紧张是正常的，但流程会托住你。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://flk.npc.gov.cn/">国家法律法规数据库（《劳动争议调解仲裁法》调解与裁决条款检索）</a> · <a href="https://www.mohrss.gov.cn/">人力资源社会保障部官网（仲裁申请文书与流程指引）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s7">
+    <h2 class="chapter-title">七、被迫离职：单位违法时，你可以解除合同并要补偿</h2>
+    <p class="chapter-sub">《劳动合同法》第38条与第46条：不是只有被辞退才有补偿</p>
+
+    <article class="view">
+      <h3>第38条：劳动者可以"被迫解除"的法定情形</h3>
+      <p class="ctx">很多人以为只有"被辞退"才谈得上补偿，其实法律给了劳动者一把主动的钥匙：《劳动合同法》第38条规定，用人单位有下列情形之一的，劳动者<strong>可以解除劳动合同</strong>——①未按照劳动合同约定提供劳动保护或劳动条件；②<strong>未及时足额支付劳动报酬</strong>（拖欠克扣工资）；③未依法缴纳社会保险费；④规章制度违反法律法规、损害劳动者权益；⑤以欺诈胁迫等手段致使劳动合同无效；⑥法律规定的其他情形。更重的两款：<strong>以暴力、威胁或非法限制人身自由的手段强迫劳动，或违章指挥、强令冒险作业危及人身安全的，劳动者可以立即解除、不需事先告知</strong>。而依据第46条，劳动者依照第38条解除劳动合同的，用人单位<strong>应当向劳动者支付经济补偿</strong>——这就是实务中所说的"被迫离职/推定解雇"补偿：表面上是你辞职，法律上视同单位的过错逼你走，补偿责任照算。</p>
+      <p class="ctx">经济补偿的标准（第47条）：按劳动者在本单位工作的年限，每满一年支付一个月工资；六个月以上不满一年按一年计；不满六个月支付半个月工资。月工资指解除前十二个月的平均工资，高于当地社平工资三倍的按三倍封顶且年限最高十二年。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-v">🏛 官方文件</span>来源：<a href="https://flk.npc.gov.cn/">国家法律法规数据库（《中华人民共和国劳动合同法》第38/46/47条全文检索）</a> · <a href="https://www.mohrss.gov.cn/">人力资源社会保障部官网（经济补偿政策口径）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>被迫离职的操作要点：程序做对，权利才落袋</h3>
+      <p class="ctx">第38条是实体权利，但要落袋，程序细节决定成败。<strong>要点一，解除通知要写明依据</strong>：以书面形式（EMS快递、电子邮件等可留痕方式）向单位送达解除劳动合同通知，<strong>明确写上"依据《劳动合同法》第38条，因公司未及时足额支付劳动报酬/未依法缴纳社保……，本人解除劳动合同"</strong>——这一句是日后仲裁的锚点。最常见的翻车方式：通知书上写"个人原因辞职"，或只在口头/微信上说"我不干了"——一旦按普通辞职处理，经济补偿的主张难度陡增。<strong>要点二，先固定单位的违法事实</strong>：欠薪的银行流水与工资条、未缴社保的缴费记录（可在当地社保官方渠道自助查询打印）、强迫加班的任务记录——解除之前证据到手，顺序不能反。<strong>要点三，注意时效与衔接</strong>：解除后一年内申请仲裁主张经济补偿与拖欠的报酬；同时办好工作交接（交接义务不因单位违法而免除，干净的交接让你无懈可击），索要离职证明（《劳动合同法》第50条，单位应当在解除时出具——离职证明是你领失业保险与入职下家的必要文件，单位拒开可向劳动监察投诉）。</p>
+      <p class="ctx">一个务实提醒：被迫离职意味着你主动结束收入来源，<strong>行动前做好三个月以上的现金流预案</strong>（应急资金框架见<a href="../05-salary/">第5章</a>与理财专题）；如果单位的违法行为尚可协商纠正（例如短期资金周转导致的延迟发薪并有明确补发计划），先发书面催告、给合理期限，再决定是否解除——权利的行使讲时机，也讲成本收益。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://flk.npc.gov.cn/">国家法律法规数据库（《劳动合同法》第38/50条检索）</a> · <a href="https://www.court.gov.cn/zixun/xiangqing/462311.html">最高人民法院 · 劳动争议典型案例发布（裁判口径参考）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s8">
+    <h2 class="chapter-title">八、谣言粉碎</h2>
+    <p class="chapter-sub">关于加班、骚扰与维权的五个流行说法，逐条对照法律与官方口径</p>
+
+    <article class="view">
+      <h3>谣言粉碎：加班是奋斗？骚扰是玩笑？仲裁毁名声？</h3>
+      <p class="ctx"><strong>谣言一："加班是奋斗，计较加班费是没格局。"</strong>粉碎：奋斗是个人选择，工时红线是法律强制——最高法与人社部2021年典型案例明确"996"严重违法，把违法状态包装成价值观，是让员工为单位的违法成本买单；且法律口径下，"自愿加班"的约定不能免除单位支付加班费的义务（第38条配套的第41条协商程序+第44条支付标准都是强制性规定）。真正值得尊敬的奋斗是劳动者在合法边界内的自主投入，不是被迫超时后的自我说服。<strong>谣言二："那只是开个玩笑，别太敏感。"</strong>粉碎：《民法典》第1010条的判断标准是"违背他人意愿"，界定权在受害人不在行为人；《妇女权益保障法》2022修订明确列举了禁止的性骚扰情形并要求单位建立防治机制——"玩笑"不是法律上的抗辩事由，单位的防治义务也不因"没造成实际后果"而豁免。<strong>谣言三："申请仲裁会被行业拉黑，以后找不到工作。"</strong>粉碎：劳动仲裁记录不进入央行征信，也不存在所谓行业共享的"维权黑名单"（组织这类名单本身涉嫌违法）；背调的合法边界是核实履职事实与诚信记录，规范企业普遍将"依法主张权利"视为中性事实；恰恰相反，容忍欠薪与违法加班的"好名声"，代价是你自己真金白银的损失。<strong>谣言四："签了奋斗者协议/自愿放弃加班费承诺，就真的没得主张了。"</strong>粉碎：《劳动合同法》第26条规定，免除单位法定责任、排除劳动者权利的条款无效——这类协议签了也大概率无效，你事后仍可依法主张加班费（第二节详述），最高法典型案例口径亦明确包薪制不免除支付义务。<strong>谣言五："没签劳动合同就没法维权。"</strong>粉碎：事实劳动关系同样受法律保护——工资流水、考勤记录、工牌、工作群记录、同事证言都可以证明劳动关系；而且未签书面合同对单位是更重的风险：用工之日起超过一个月不满一年未签书面合同的，单位应支付<strong>二倍工资</strong>（《劳动合同法》第82条），满一年视为已订立无固定期限合同。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-v">🏛 官方文件</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://www.court.gov.cn/zixun/xiangqing/319161.html">最高人民法院 · 人社部超时加班典型案例（"996"严重违法、包薪制口径）</a> · <a href="https://flk.npc.gov.cn/">国家法律法规数据库（《民法典》第1010条、《劳动合同法》第26/82条检索）</a> · <a href="https://www.women.org.cn/">全国妇联官网（性骚扰防治宣传口径）</a></div>
+    </article>
+
+    <article class="view">
+      <h3>谣言粉碎："职场PUA"是你玻璃心？维权只能靠曝光？</h3>
+      <p class="ctx"><strong>谣言六："说你两句就受不了，是你玻璃心、抗压差。"</strong>粉碎：批评与精神操纵有可辨识的分界（第三节）——就事论事、给出改进路径、评价随改进而变化的，是管理；持续否定人格、转移责任、隔离你的支持源、无论你如何改进否定都继续的，是操纵。心理学研究（Tepper 2000 及其后续）表明，长期暴露于滥用型督导与抑郁焦虑症状、离职倾向显著相关——把系统性心理伤害重新包装成"你太脆弱"，正是操纵话术本身的特征之一（受害者有罪论），识别它。<strong>谣言七："正规渠道没用，维权只能靠网上曝光。"</strong>粉碎：监察投诉、仲裁、诉讼与工会/妇联渠道每年处理大量个案，欠薪与加班费类争议劳动者胜诉/调解到位是常态（第6节）；相反，网络曝光有真实的法律风险——内容若超出事实范围可能构成名誉侵权，公布对方隐私信息违反《个人信息保护法》，情节严重的可能触及治安处罚甚至刑事责任；曝光还可能污染你后续的法律程序（对方以"舆论施压"为由对抗）。正确顺序永远是：<strong>先固定证据、走法定渠道，穷尽之后仍无解的，在事实与法律边界内表达</strong>——合法渠道不是"没用的形式"，它是有强制执行力的那条路。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-v">🏛 官方文件</span>来源：Tepper, Consequences of Abusive Supervision（2000，Academy of Management Journal，英文，文字引用） · <a href="https://flk.npc.gov.cn/">国家法律法规数据库（《中华人民共和国个人信息保护法》检索）</a> · <a href="https://www.mohrss.gov.cn/">人力资源社会保障部官网（劳动监察与仲裁年度数据口径）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s9">
+    <h2 class="chapter-title">九、本章自测</h2>
+    <p class="chapter-sub">能用大白话讲出来，才算真的学会了</p>
+    <div class="checklist">
+      <h4>📋 理解性自测（讲给朋友听试试）</h4>
+      <ul>
+        <li>工时制度的三条法定红线是什么？分别对应《劳动法》哪几条？</li>
+        <li>"996"在最高法与人社部的官方口径下是什么性质？在哪份文件里明确？</li>
+        <li>综合工时制与不定时工时制的生效前提是什么？单位说"我们是不定时无加班费"，你第一步查什么？</li>
+        <li>"弹性工作制"与超时加班怎么区分？判断自己处境的最简办法是什么？</li>
+        <li>WHO 对职业倦怠的界定是什么？为什么说它是环境问题而不是意志力问题？</li>
+        <li>加班费三档标准（150%/200%/300%）各对应什么情形？哪一档可以用补休替代？</li>
+        <li>月计薪天数 21.75 天怎么来的？用月薪 10000 元演算一次周末加班 8 小时的加班费。</li>
+        <li>"包薪制"为什么不豁免加班费？"奋斗者协议"无效的法律依据是哪一条？</li>
+        <li>"加班需审批"的制度能否否认事实加班？司法实践看什么？</li>
+        <li>"职场PUA"式操纵的三类标志话术是什么？区分"严领导"与"操纵者"的测试是什么？</li>
+        <li>应对精神操纵的三步是什么？为什么"不辩论"排在第一步？</li>
+        <li>《民法典》第1010条对性骚扰的界定三要点是什么？单位的法定义务是什么？</li>
+        <li>遭遇骚扰后的第一时间三原则与24小时内三件事分别是什么？</li>
+        <li>证据保全清单有哪五类？三条纪律（合法/及时/成体系）各防什么问题？</li>
+        <li>投诉链五个渠道各管什么？12351、12338、12333、12348、12356 分别是什么热线？</li>
+        <li>仲裁时效多久？欠薪争议在职与离职时时效怎么算？为什么说"再等等"是头号敌人？</li>
+        <li>仲裁流程七步骤是什么？哪些环节是免费的？对裁决不服怎么办？</li>
+        <li>《劳动合同法》第38条列举的被迫解除情形有哪些？经济补偿怎么计算（第47条）？</li>
+        <li>被迫离职的三个操作要点是什么？为什么解除通知上写"个人原因"会翻车？</li>
+        <li>七个流行谣言各自的粉碎依据是什么？为什么"网上曝光"排在法定渠道之后且有法律风险？</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="note">
+    <strong>📌 本章要点速览（一张工具表带走）：</strong>工时三红线=日≤8小时/周≤40小时/月加班≤36小时（劳动法36/41条），每周至少休一日；"996"=最高法+人社部2021典型案例明确严重违法；特殊工时须人社审批，弹性≠无上限；WHO 将倦怠列为 ICD-11"职业现象"；加班费=工作日150%/休息日200%（唯一可补休档）/法定节假日300%（不可补休），月计薪21.75天折算；包薪制不豁免加班费（典型案例）、奋斗者协议/放弃承诺无效（劳动合同法26条）、"没审批"不否认事实加班（看安排与默许）；"职场PUA"三话术=持续贬低+责任转移+隔离支持源，区分测试=改进后评价是否变化，应对三步=不辩论/留记录/找支持源；性骚扰=违背意愿+言语文字图像肢体（民法典1010条），单位有防治义务，妇女权益保障法2022细化；第一时间=安全优先/明确拒绝/不必自责，24小时=写经过/存载体/告诉信任的人；证据五类=书面记录/沟通载体/时间线/证人/医疗，纪律=合法+及时+成体系，单位掌握的证据单位有义务提供（仲裁法6条）；投诉链=内部HR工会→12351工会/12338妇联→12333劳动监察→110公安→法院，12348免费咨询、12356心理援助；仲裁=履行地或单位所在地仲裁委、免费、时效1年（欠薪在职不受限）、5日受理、先行调解、45+15日结案、不服15日内起诉；被迫离职=38条六情形（欠薪/未缴社保/无劳动保护…）+暴力威胁强迫劳动可立即解除，46条应支付经济补偿=每满一年一个月工资（47条），操作三要点=通知写明38条依据/先固定违法事实/一年时效内仲裁+交接干净+索要离职证明（50条）；未签合同≠没法维权：事实劳动关系可证，超一个月未签书面合同单位付二倍工资（82条）；谣言粉碎=加班是奋斗✗、骚扰是玩笑✗、仲裁毁名声✗、签了协议就没救✗、没合同没法维权✗、说你两句是抗压差✗、维权靠曝光✗。
+  </div>
+
+  <nav class="pager">
+    <a href="../13-conflict/"><span class="dir">← 第13章</span>职场冲突处理</a>
+    <a href="../15-network/"><span class="dir">第15章 →</span>人脉与个人品牌</a>
+  </nav>
+
+</main>
+
+<footer>
+  <p>职场进阶课 · 第14章 · 依据《劳动法》《劳动合同法》《劳动争议调解仲裁法》《民法典》《妇女权益保障法》《个人信息保护法》现行文本、最高人民法院与人社部超时加班典型案例、世界卫生组织 ICD-11 口径、全国妇联与人社部官方渠道信息及 Tepper（2000）等学术研究整理 · 内容更新至 2026 年 10 月</p>
+  <p>本站为劳动法普法科普，不构成法律意见 · 个案请咨询执业律师或拨打 12333 / 12348 · 遭遇骚扰或人身威胁请立即报警（110） · <a href="../../think.html">返回课程首页</a></p>
+</footer>
+
+<!-- 赞助/捐赠（页脚） -->
+<style>
+.sponsor-box{margin-top:18px;padding:16px;border:1px dashed #be185d;border-radius:12px;background:#fdf2f8;text-align:center;}
+.sponsor-box .sp-title{font-size:14px;color:#9d174d;font-weight:600;margin-bottom:4px;}
+.sponsor-box .sp-sub{font-size:12.5px;color:#6b7280;margin-bottom:10px;}
+.sp-btns{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:flex-start;}
+.sp-qr-item img{width:150px;max-width:40vw;border-radius:8px;background:#fff;padding:6px;border:1px solid #e5e7eb;display:block;}
+.sp-qr-label{font-size:13px;font-weight:600;margin-top:6px;}
+.sp-link{display:inline-block;background:#fff;color:#be185d;border:1.5px solid #be185d;border-radius:18px;padding:6px 16px;font-size:13px;text-decoration:none;}
+.sponsor-box .sp-qr-tip{font-size:12.5px;color:#6b7280;margin-top:10px;}
+</style>
+<div class="sponsor-box">
+  <div class="sp-title">☕ 如果这门课帮到了你</div>
+  <div class="sp-sub">本站不卖课、不带货、不接商业广告。你的随手支持，是它持续更新的唯一动力。</div>
+  <div class="sp-btns"><div class="sp-qr-item"><img src="https://zhaochenyang.github.io/work/assets/sponsor-wechat.png" alt="微信赞赏码" loading="lazy"><div class="sp-qr-label" style="color:#07c160">微信赞赏</div></div></div>
+  <div class="sp-qr-tip">扫码赞赏，金额随意，心意无价</div>
+</div>
+<!-- Giscus 评论 -->
+<script src="https://giscus.app/client.js"
+ data-repo="zhaochenyang/zhaochenyang.github.io"
+ data-repo-id="MDEwOlJlcG9zaXRvcnkxNDgyNjI5NjA="
+ data-category="General"
+ data-category-id="DIC_kwDOCNZQMM4DGzTf"
+ data-mapping="pathname" data-strict="0" data-reactions-enabled="1"
+ data-emit-metadata="0" data-input-position="top"
+ data-theme="preferred_color_scheme" data-lang="zh-CN"
+ crossorigin="anonymous" async></script>
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+<!-- 分享按钮（右上角悬浮，含 GA4 share 事件统计） -->
+<style>
+#share-fab{position:fixed;top:112px;right:12px;z-index:998;display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+#share-btn{background:#be185d;color:#fff;border:none;border-radius:20px;padding:8px 14px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#share-btn:hover{opacity:1;}
+#share-panel{display:none;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.15);min-width:160px;}
+#share-panel.open{display:block;}
+#share-panel .sp-item{display:block;width:100%;background:none;border:none;color:#be185d;font-size:13.5px;padding:8px 10px;cursor:pointer;border-radius:8px;text-align:left;}
+#share-panel .sp-item:hover{background:#fdf2f8;}
+#share-qr{width:150px;height:150px;display:none;margin:6px auto 0;}
+#share-tip{font-size:12px;color:#6b7280;margin-top:6px;display:none;text-align:center;}
+@media (max-width:700px){#share-fab{top:100px;right:8px;}#share-btn{padding:6px 12px;font-size:12.5px;}}
+</style>
+<div id="share-fab">
+  <button id="share-btn" aria-label="分享本页">↗ 分享</button>
+  <div id="share-panel">
+    <div style="font-size:12px;color:#6b7280;padding:2px 10px 8px;border-bottom:1px solid #f0f0f0;margin-bottom:6px;">💡 谁正被职场消耗，就把对应章节转发给 ta</div>
+    <button class="sp-item" data-m="wechat">💬 微信扫码分享</button>
+    <button class="sp-item" data-m="copy">🔗 复制链接</button>
+    <button class="sp-item" data-m="weibo">🌐 分享到微博</button>
+    <img id="share-qr" alt="本页二维码">
+    <div id="share-tip"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('share-btn'),panel=document.getElementById('share-panel'),
+      qr=document.getElementById('share-qr'),tip=document.getElementById('share-tip');
+  function track(m){ if(typeof window.gtag==='function'){ gtag('event','share',{method:m,page_title:document.title,page_location:location.href}); } }
+  function showTip(s){ tip.textContent=s; tip.style.display='block'; }
+  btn.addEventListener('click',function(e){ e.stopPropagation(); panel.classList.toggle('open'); });
+  document.addEventListener('click',function(e){ if(e.target!==btn&&!panel.contains(e.target)){ panel.classList.remove('open'); } });
+  var items=panel.querySelectorAll('.sp-item');
+  for(var i=0;i<items.length;i++){
+    items[i].addEventListener('click',function(){
+      var m=this.getAttribute('data-m'); track(m);
+      if(m==='wechat'){ if(navigator.share){ navigator.share({title:document.title,text:document.title,url:location.href}).catch(function(){}); } else { qr.src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(location.href); qr.style.display='block'; showTip('微信扫一扫，分享给好友'); } }
+      else if(m==='copy'){ if(navigator.clipboard){ navigator.clipboard.writeText(location.href).then(function(){ showTip('链接已复制，快去粘贴吧'); }); } else { showTip(location.href); } }
+      else if(m==='weibo'){ window.open('https://service.weibo.com/share/share.php?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'_blank','width=700,height=520'); }
+    });
+  }
+})();
+</script>
+<!-- 全站搜索（右上角悬浮，含 GA4 search 事件统计） -->
+<style>
+#search-fab{position:fixed;top:64px;right:12px;z-index:999;}
+#search-btn{background:#9d174d;color:#fff;border:none;border-radius:20px;padding:8px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#search-btn:hover{opacity:1;}
+#search-mask{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:1000;padding:12vh 16px 16px;}
+#search-mask.open{display:block;}
+#search-box{max-width:560px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.25);overflow:hidden;}
+#search-input{width:100%;box-sizing:border-box;border:none;border-bottom:2px solid #be185d;padding:15px 18px;font-size:15.5px;outline:none;}
+#search-results{max-height:52vh;overflow-y:auto;padding:6px;}
+.sr-item{display:block;padding:9px 12px;border-radius:8px;text-decoration:none;color:#1f2937;font-size:14px;line-height:1.45;}
+.sr-item:hover{background:#fdf2f8;}
+.sr-item .sr-c{display:block;font-size:12px;color:#be185d;margin-bottom:1px;}
+.sr-empty{padding:18px;text-align:center;color:#9ca3af;font-size:13.5px;}
+@media (max-width:700px){#search-fab{top:56px;right:8px;}#search-btn{padding:6px 11px;font-size:12.5px;}#search-mask{padding:8vh 10px 10px;}}
+</style>
+<div id="search-fab"><button id="search-btn" aria-label="全站搜索">🔍 搜索</button></div>
+<div id="search-mask">
+  <div id="search-box">
+    <input id="search-input" placeholder="搜索主题 / 场景 / 方法，如：面试、晋升、裁员、跳槽、汇报…" autocomplete="off">
+    <div id="search-results"><div class="sr-empty">输入关键词，全站 20 章即搜即达</div></div>
+  </div>
+</div>
+<script>
+(function(){
+  var BASE=location.pathname.replace(/\/work\/.*/,'/work/');
+  var mask=document.getElementById('search-mask'),input=document.getElementById('search-input'),
+      res=document.getElementById('search-results'),IDX=null;
+  function track(q){ if(typeof window.gtag==='function'){ gtag('event','search',{search_term:q}); } }
+  function render(q){
+    if(!IDX){res.innerHTML='<div class="sr-empty">索引加载中…</div>';return;}
+    q=q.trim().toLowerCase();
+    if(!q){res.innerHTML='<div class="sr-empty">输入关键词，全站 20 章即搜即达</div>';return;}
+    var hits=[];
+    for(var i=0;i<IDX.length&&hits.length<40;i++){
+      var it=IDX[i];
+      if(it.t.toLowerCase().indexOf(q)>=0||(it.c&&it.c.toLowerCase().indexOf(q)>=0)) hits.push(it);
+    }
+    if(!hits.length){res.innerHTML='<div class="sr-empty">没有找到「'+q.replace(/</g,'&lt;')+'」，试试其他关键词</div>';return;}
+    res.innerHTML=hits.map(function(it){
+      return '<a class="sr-item" href="'+BASE+it.u+'"><span class="sr-c">'+it.c+'</span>'+it.t.replace(/</g,'&lt;')+'</a>';
+    }).join('');
+  }
+  var sc=document.createElement('script');
+  sc.src=BASE+'assets/search-index.js';
+  sc.onload=function(){ IDX=window.WORK_INDEX||[]; };
+  document.head.appendChild(sc);
+  document.getElementById('search-btn').addEventListener('click',function(){ mask.classList.add('open'); input.focus(); });
+  mask.addEventListener('click',function(e){ if(e.target===mask){ mask.classList.remove('open'); } });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') mask.classList.remove('open'); });
+  var deb;
+  input.addEventListener('input',function(){ var q=this.value; clearTimeout(deb); deb=setTimeout(function(){ render(q); if(q.trim()) track(q.trim()); },200); });
+})();
+</script>
+<!-- 回到主站按钮（右上角悬浮） -->
+<style>
+#home-fab{position:fixed;top:160px;right:12px;z-index:997;}
+#home-btn{display:block;background:#fff;color:#be185d;border:1.5px solid #be185d;border-radius:20px;padding:7px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;text-decoration:none;}
+#home-btn:hover{opacity:1;background:#fdf2f8;}
+@media (max-width:700px){#home-fab{top:144px;right:8px;}#home-btn{padding:5px 11px;font-size:12.5px;}}
+</style>
+<div id="home-fab"><a id="home-btn" href="https://zhaochenyang.github.io/" aria-label="回到主站">🏠 主站</a></div>
+<div class="busuanzi-box" style="margin-top:8px;font-size:12.5px;">
+<span id="busuanzi_container_site_pv" style="display:none">本站总访问量 <span id="busuanzi_value_site_pv"></span> 次</span>
+<span id="busuanzi_container_site_uv" style="display:none"> · 本站访客 <span id="busuanzi_value_site_uv"></span> 人</span>
+</div>
+<div class="visitor-map-box" style="margin-top:12px;text-align:center;">
+<div style="font-size:12.5px;margin-bottom:6px;">🌍 访客来源分布 · <a href="https://www.ip2map.com" alt="Map IP Address" style="font-size:12.5px;">访客地图（最近 20 位访客位置）</a></div>
+<a href="https://info.flagcounter.com/ObnJ"><img src="https://s01.flagcounter.com/count2/ObnJ/bg_FFFFFF/txt_000000/border_CCCCCC/columns_2/maxflags_12/viewers_0/labels_0/pageviews_0/flags_1/percent_0/" alt="Flag Counter" border="0" loading="lazy" style="max-width:100%;"></a>
+<a alt="Map IP Address" href="https://www.ip2map.com"><img border="0" alt="IP2Map 访客地图" src="https://www.ip2map.com/ip2map.gif" loading="lazy"></a>
+</div>
+</body>
+</html>
