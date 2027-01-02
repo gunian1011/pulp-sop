@@ -1,5 +1,5 @@
 // --- START OF FILE reader.js ---
-/* reader.js - V17.30 经典精读核心逻辑（省流80% Token / 离线听书 / 章内搜词 / 注释弹窗 / 记忆本互通 / 统一AI调度） */
+/* reader.js - V17.31 经典精读核心逻辑（省流80% Token / 离线听书 / 章内搜词 / 注释弹窗 / 记忆本互通 / 统一AI调度） */
 const $=id=>document.getElementById(id);
 const esc=s=>s==null?"":String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 function toast(m){const t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add("hidden"),2600);}
@@ -286,9 +286,31 @@ function splitDaoDeJing(md){
   return out.length<10?[{id:"ddj_all",title:"道德经全本",content:clean}]:out;
 }
 
+
+/* ============ 书架网格（由 BOOKS 动态生成，新增书自动排整齐） ============ */
+const LS_TOTALS="sop_reader_book_totals_v1";
+function getBookTotals(){try{return JSON.parse(localStorage.getItem(LS_TOTALS)||"{}");}catch(e){return {};}}
+function saveBookTotal(bookId,n){if(!bookId||!n)return;try{const t=getBookTotals();if(t[bookId]!==n){t[bookId]=n;localStorage.setItem(LS_TOTALS,JSON.stringify(t));}}catch(e){}}
+function renderBooks(){
+  const box=$("booksTabs"); if(!box)return;
+  const vis=getVisited(), totals=getBookTotals();
+  box.innerHTML=Object.values(BOOKS).map(b=>{
+    const total=b.id===curBookId&&curChapters.length?curChapters.length:(totals[b.id]||0);
+    let read=0; Object.keys(vis).forEach(k=>{if(k.indexOf(b.id+"|")===0)read++;});
+    const pct=total?Math.min(100,Math.round(read*100/total)):0;
+    const sub=(b.title.match(/[（(]([^）)]+)[）)]/)||[])[1]||"";
+    const prog=total?`已读 ${read}/${total} 节 · ${pct}%`:(read?`已读 ${read} 节`:"未开始");
+    return `<button type="button" class="bcard ${b.id===curBookId?"on":""}" onclick="switchBook('${b.id}')">`
+      +`<span class="bc-t">📖 ${esc(b.short)}</span>`
+      +(sub?`<span class="bc-s">${esc(sub)}</span>`:"")
+      +`<span class="bc-p">${prog}</span>`
+      +`<span class="bc-bar"><i style="width:${pct}%"></i></span></button>`;
+  }).join("");
+}
+
 async function switchBook(bookId,targetChapIdx,targetScrollPct){
   stopTTS(); curBookId=bookId; cfg.lastBook=bookId; saveCfg();
-  $("tab_zz").classList.toggle("on",bookId==="zizhitongjian"); $("tab_dd").classList.toggle("on",bookId==="daodejing"); $("tab_mx").classList.toggle("on",bookId==="maoxuan"); const t7=$("tab_mx7"); if(t7)t7.classList.toggle("on",bookId==="maoxuan7");
+  renderBooks();
   $("styleSubGrp").style.display=(bookId==="maoxuan"||bookId==="maoxuan7")?"none":"inline-flex";
   const book=BOOKS[bookId]; $("curBookTitle").textContent=book.title;
   $("tocList").innerHTML=`<div style="padding:16px;font-size:12.5px;color:var(--mu)">⏳ 正在加载《${esc(book.short)}》目录...</div>`;
@@ -328,13 +350,14 @@ function saveChapChars(bookId,chapId,n){
   try{const m=loadChars();m[bookId+"|"+chapId]=n;localStorage.setItem(LS_CHARS,JSON.stringify(m));}catch(e){}
 }
 function tocGroupOf(c,i){
+  if(c&&(c.group||c.volume))return String(c.group||c.volume);
   const t=(c&&c.title||"").trim();
   const m=t.match(/^(第[一二三四五六七八九十百零〇0-9]+卷)/);
   if(m)return m[1]+(t.length>m[1].length?" …":"");
-  if(curBookId==="maoxuan7"&&c&&c.sub)return c.sub;
+  if(c&&c.sub)return c.sub;
   if(curBookId==="maoxuan"){const m2=t.match(/^(第[一二三四五六七八九十]+(?:卷|编|部分|章))/);if(m2)return m2[1];}
-  if(curBookId==="daodejing")return "第 "+(Math.floor(i/20)+1)+" 卷（第"+(i+1)+"-"+Math.min(curChapters.length,(Math.floor(i/20)+1)*20)+"章）";
-  return "全部章节";
+  const per=curBookId==="daodejing"?20:50;
+  return "第 "+(Math.floor(i/per)+1)+" 组（第"+(i+1)+"-"+Math.min(curChapters.length,(Math.floor(i/per)+1)*per)+"节）";
 }
 function togTocGrp(k){
   const el=document.getElementById("tg_"+k); if(!el)return;
@@ -349,6 +372,7 @@ function renderToc(){
   const pct=curChapters.length?Math.round(readCnt*100/curChapters.length):0;
   $("tocStat").textContent=`📖 本书进度：已读 ${readCnt} / ${curChapters.length} 节（${pct}%）`;
   const bar=$("tocProgBar"); if(bar)bar.style.width=pct+"%";
+  saveBookTotal(curBookId,curChapters.length); renderBooks();
   const groups=[], gIdx={};
   curChapters.forEach((c,i)=>{
     const g=tocGroupOf(c,i);
@@ -811,7 +835,7 @@ function chgFs(d){cfg.fs=Math.max(14,Math.min(24,(cfg.fs||17)+d));saveCfg();appl
 function cycleTheme(){const arr=["warm","day","night"];cfg.theme=arr[(arr.indexOf(cfg.theme)+1)%arr.length];saveCfg();applyPrefs();}
 function togToc(f){const el=$("tocDrawer"),mk=$("mask"),on=typeof f==="boolean"?f:!el.classList.contains("open");el.classList.toggle("open",on);mk.classList.toggle("on",on);syncScrollLock();syncBackGuard();}
 
-function rdVersionText(){return (window.APP_VERSION?"V"+window.APP_VERSION:"V17.30");}
+function rdVersionText(){return (window.APP_VERSION?"V"+window.APP_VERSION:"V17.31");}
 function rdBuildSettings(){
   let p=document.getElementById("rdSetPanel");
   if(p)return p;
@@ -1010,9 +1034,9 @@ async function rdExportAll(){
     aiCfg:(()=>{try{return JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");}catch(e){return {};}})(),
     aiCfgEnc:localStorage.getItem("sop_gai_cfg_enc")||"",
     readerProgress:getProg(), readerBookmarks:getBms(), readerCfg:cfg,
-    author:"经典精读", exportAt:new Date().toISOString(), version:window.APP_VERSION||"17.30"
+    author:"经典精读", exportAt:new Date().toISOString(), version:window.APP_VERSION||"17.31"
   });
-  const d=new Date(),fn=`经典精读全量备份_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}_V${window.APP_VERSION||"17.30"}.json`;
+  const d=new Date(),fn=`经典精读全量备份_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}_V${window.APP_VERSION||"17.31"}.json`;
   const blob=new Blob([JSON.stringify(bundle,null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
