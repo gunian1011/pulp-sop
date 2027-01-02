@@ -114,7 +114,52 @@ function checkHtml(items,prefix){
     return '<button class="opt'+(on?" sel":"")+'" onclick="growCheck(\''+prefix+'\','+i+')">'+(on?"✅ ":"⬜ ")+esc(t)+'</button>';
   }).join("");
 }
-function growCheck(prefix,i){S.growCheck[prefix+i]=!S.growCheck[prefix+i];renderGrow();}
+function growCheck(prefix,i){S.growCheck[prefix+i]=!S.growCheck[prefix+i];try{localStorage.setItem("sop_think_grow_check",JSON.stringify(S.growCheck));}catch(e){}renderGrow();}
+try{S.growCheck=JSON.parse(localStorage.getItem("sop_think_grow_check")||"{}");}catch(e){}
+function growSaveDraft(k,v){try{var d=JSON.parse(localStorage.getItem("sop_think_grow_draft")||"{}");d[k]=v;localStorage.setItem("sop_think_grow_draft",JSON.stringify(d));}catch(e){}}
+function growDraft(k){try{return (JSON.parse(localStorage.getItem("sop_think_grow_draft")||"{}"))[k]||"";}catch(e){return "";}}
+var BOOK_DETAIL={
+"《界限》":[["界限是我的责任范围，不是自私","说不之前先分清：这是谁的事","拒绝时给理由但不辩护，辩护=给对方谈判筹码"],"同事临时甩活：这是他的排班责任，你帮是情分不是本分。","写下最近一次想拒绝却答应的事，标出责任本该是谁的。"],
+"《关键对话》":[["先分清事实与故事：我看到的 vs 我猜的","对方沉默或激动=对话已不安全，先恢复安全感","先问对方看法再亮自己观点"],"和班长谈排班：先摆事实（连上两夜），别猜他针对你。","选一件憋着没说的事，用事实-感受-请求写三句。"],
+"《谈判力》":[["谈利益不谈立场：对方要的背后是什么","BATNA决定底气，谈前先备退路","用客观标准（制度/数据）定分歧"],"争代班：对方要的是休息，你要的是公平，交换班次两全。","下次谈条件前，写下你的退路和对方的真实需求。"],
+"《被讨厌的勇气》":[["课题分离：别人的评价是别人的课题","不寻求认可，人生才开始","共同体感觉：贡献感代替被表扬"],"拒绝后对方不高兴，那是他的情绪课题，不必你来背。","记录一次因怕被讨厌而答应的事，写下课题归谁。"],
+"《原则》":[["把反复出现的判断写成原则，下次直接套","极度求真：先看事实再看面子","痛苦+反思=进步，复盘要留痕"],"代班原则写死：每月最多2夜、连夜不接，临场不用纠结。","写下你的3条拒绝原则，贴进事件复盘。"],
+"《学会提问》":[["论点与理由分开看","证据质量决定结论可信度","警惕歧义与隐藏假设"],"供应商说浆料好：问证据（检测数据）还是只给结论。","拿一段广告/汇报，用12维扫一遍。"],
+"《思考，快与慢》":[["系统1快而偏，系统2慢而准","锚定、框架、损失厌恶天天在影响你","重要决定强制启动系统2：写下来算"],"报价谈判先独立估价，不被对方第一个数锚住。","回想一次冲动决定，标出中了哪条偏差。"],
+"《逻辑学导论》":[["论证=前提+结论，查前提真假与推理有效性","谬误多是结构错误而非观点错误","定义先行，词义不清争论无意义"],"开会争论先定义「质量达标」到底指哪个指标。","做本板块谬误识别题10道，错题进复习。"],
+"《毛泽东选集》":[["矛盾分析抓主要矛盾","没有调查就没有发言权","实事求是、群众路线"],"纸病攻关先定主要矛盾，别十个问题一起打。","在经典精读读一篇，标出它用的模型。"],
+"《穷查理宝典》":[["多元思维模型格栅，单模型必盲","逆向思考：先想怎么失败","能力圈：不懂的不下注"],"改工艺前逆向想：怎样改会出大事故，逐条堵。","从模型库挑一个模型，用到本周一件事上。"],
+"《金字塔原理》":[["结论先行，听众先知道你要说什么","归类分组，每组不超过7条","逻辑顺序：时间/结构/重要性"],"向领导汇报先说结论：建议降速，再给三条理由。","把上次汇报改写成结论+三理由。"],
+"《非暴力沟通》":[["观察不评判：说事实不贴标签","感受背后是未满足的需要","请求要具体、可执行"],"对下属：不说「你粗心」，说「抄表栏空着，我需要数据」。","用观察-感受-需要-请求写一句反馈。"],
+"《演讲的力量》":[["演讲是给听众的礼物，先想他们带走什么","结构：钩子-主体-落点","讲故事胜过堆数据"],"班前会讲安全：一个真实事故故事胜过十条规定。","准备一个90秒发言：观点+故事+落点。"],
+"《沟通的艺术》":[["听比说难：复述确认再回应","非语言信号占大半信息","冲突先对事不对人"],"交接班复述对方要点，确认无误再接。","今天一次对话只复述不反驳，记效果。"],
+"《文案的基本修养》":[["先想清对谁说、要他做什么","短句、动词、删形容词","一句话只装一个意思"],"写通知：删掉一半字，意思不变才合格。","把一条群通知改短一半。"],
+"《卓有成效的管理者》":[["时间是最稀缺资源，先记录再管理","要事优先，砍掉低价值事务","用人之长，不求全才"],"班长一天先定一件要事，其余排后。","记录今天时间去向，标出可砍项。"],
+"《领导梯队》":[["从管事到管人，技能要换挡","授权不是放手不管，要设检查点","培养下属是领导的本职"],"骨干能独立调浆后，你只看关键节点。","列一件可授权的事，写目标/边界/检查点。"],
+"《赋能》":[["信任先行，控制后置","信息透明，决策下沉","容错但不容隐瞒"],"让操作工自己决定小调整，异常必须上报。","选一件小事完全授权，只复盘不干预。"],
+"《团队协作的五大障碍》":[["缺乏信任是根，怕冲突、缺承诺、逃责任、漠视结果层层叠","建设性冲突是好事","集体结果高于个人面子"],"班组会上鼓励说真问题，不秋后算账。","下次班会主动问：谁对方案有不同意见？"],
+"《奈飞文化手册》":[["坦诚反馈当面说，不背后说","自由与责任并行","只招成年人：自律者"],"反馈当天给，不攒到考核时算总账。","今天给一位同事一条具体反馈。"]};
+function bookHtml(){
+  var h='<p class="mut">点任意一本展开精读卡：核心观点、车间应用、一道小练习。练完点下方「学完了」进复习。</p>';
+  BOOKLIST.forEach(function(g){
+    h+='<h3>'+esc(g[0])+'类（5本）</h3>';
+    g[1].forEach(function(b){
+      var d=BOOK_DETAIL[b[0]]||[[b[1]],"对应目标："+b[2],"挑一个观点本周用一次。"];
+      h+='<details class="five"><summary style="cursor:pointer"><b>'+esc(b[0])+'</b> <span class="mut">'+esc(b[1])+'｜对应：'+esc(b[2])+'</span></summary>'
+        +'<div style="margin-top:8px">'+d[0].map(function(x){return '<div>• '+esc(x)+'</div>';}).join("")
+        +'<div class="reply" style="margin-top:6px">🏭 车间应用：'+esc(d[1])+'</div>'
+        +'<div class="fb ok" style="margin-top:6px">✏️ 小练习：'+esc(d[2])+'</div></div></details>';
+    });
+  });
+  return h;
+}
+function fsrsDemo(){
+  var it={fsrs:1,stability:3,difficulty:5,interval:3};
+  var names=["忘了","模糊","记得","很熟"];
+  return '<h3>试一试：同一条记录（稳定性3天）四种自评的下次间隔</h3><div class="row">'
+    +names.map(function(n,g){return '<button class="btn" onclick="toast(\'自评「'+n+'」→ '+fsrsNext(it,g)+' 天后复习\')">'+n+' → '+fsrsNext(it,g)+'天</button>';}).join("")
+    +'</div><p class="mut">点按钮看间隔：忘了最短、很熟最长，这就是FSRS在替你排期。</p>';
+}
 
 /* ---------- 1 拒绝边界包 ---------- */
 var REFUSE7=[
@@ -259,9 +304,9 @@ function renderGrowItem(){
   if(it.id==="g6"){
     h+=cardList(FRAME3);
     h+='<h3>对比练习：同一题目「建议降车速保质量」用三框架各写一句</h3>'
-      +'<label class="fl">PREP版</label><textarea rows="2" placeholder="观点→理由→例子→重申"></textarea>'
-      +'<label class="fl">SCQA版</label><textarea rows="2" placeholder="背景→冲突→问题→方案"></textarea>'
-      +'<label class="fl">STAR版</label><textarea rows="2" placeholder="情境→任务→行动→结果"></textarea>';
+      +'<label class="fl">PREP版</label><textarea rows="2" placeholder="观点→理由→例子→重申" oninput="growSaveDraft(\'prep\',this.value)">'+esc(growDraft("prep"))+'</textarea>'
+      +'<label class="fl">SCQA版</label><textarea rows="2" placeholder="背景→冲突→问题→方案" oninput="growSaveDraft(\'scqa\',this.value)">'+esc(growDraft("scqa"))+'</textarea>'
+      +'<label class="fl">STAR版</label><textarea rows="2" placeholder="情境→任务→行动→结果" oninput="growSaveDraft(\'star\',this.value)">'+esc(growDraft("star"))+'</textarea>';
   }
   if(it.id==="g7"){
     h+=cardList(FEEDBACK2);
@@ -286,7 +331,7 @@ function renderGrowItem(){
     var s=schedGet(),n=Object.keys(s).length;
     h+='<p class="mut">复习调度已升级为真FSRS（FSRS-4.5参数）：每条记录维护稳定性（记忆能撑多久）、难度（1-10）、可提取性（现在还记得的概率），按目标保持率90%算下次间隔。四自评按钮不变：忘了/模糊/记得/很熟。旧队列自动迁移（旧间隔≈稳定性、旧ease换算难度），当前队列共 '+n+' 条。</p>';
     h+='<div class="fb ok">效果：记得牢的间隔拉得更长，难记的排得更密，不再一刀切。</div>';
-    h+='<div class="row"><button class="btn a" onclick="switchTab(\'learn\')">🔁 去学习页看待复习</button></div>';
+    h+=fsrsDemo();h+='<div class="row"><button class="btn a" onclick="switchTab(\'learn\')">🔁 去学习页看待复习</button></div>';
   }
   if(it.id==="g12"){
     var c=S.growCalc;
@@ -302,12 +347,7 @@ function renderGrowItem(){
     h+='<p class="mut">已补进思维模型库，现共 '+MODELS.length+' 个（原79＋新20），每个新模型标了失效条件。先看这20个：</p>'+cardList(MODELS_EXTRA.map(function(m){return [m[1]+"（"+m[0]+"类）",m[2]+"｜何时用："+m[3],"例："+m[4]+"｜失效："+m[5]];}));
     h+='<div class="row"><button class="btn a" onclick="switchTab(\'learn\');S.learnView=\'models\';renderLearn()">🧩 打开思维模型库</button></div>';
   }
-  if(it.id==="g14"){
-    BOOKLIST.forEach(function(g){
-      h+='<h3>'+esc(g[0])+'类（5本）</h3>'+cardList(g[1].map(function(b){return [b[0],b[1],"对应目标："+b[2]];}));
-    });
-    h+='<p class="mut">只列书名与读它的理由，不放电子书文件。挑一本和你当前目标最贴的先读。</p>';
-  }
+  if(it.id==="g14"){h+=bookHtml();}
   h+=growFoot(it);
   el.innerHTML=h;
   if(it.id==="g12")growCalcOut();

@@ -1,5 +1,5 @@
 // --- START OF FILE mao_method_ai.js ---
-/* mao_method_ai.js — V17.41 方法论页「AI 能力」独立模块
+/* mao_method_ai.js — V17.42 方法论页「AI 能力」独立模块
    ── 默认全部走全站统一的 ai_router.js（role = "method"，默认智谱 GLM + Cloudflare 代理），
       可随时在「AI 配置中心」切换为走 Supabase 中转或更换方法论专属模型，不影响造纸台账与精读页
    ── 仅在用户显式勾选「本页独立备用配置」时，才启用旧版独立 Key/接口兜底，且请求仍经 ai_router.js 中转防跨域 */
