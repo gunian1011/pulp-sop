@@ -1,7 +1,10 @@
 // --- START OF FILE ai_chat.js ---
-/* ai_chat.js - V17.23 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
+/* ai_chat.js - V17.24 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
 
 const VERSION_LOGS=[
+  {v:"V17.24",d:"2027-01-02",items:[
+    "中转代理放行 mp.weixin.qq.com，造纸学习抓微信文章可走自建中转"
+  ]},
   {v:"V17.23",d:"2027-01-02",items:[
     "智谱Base只填glm Worker根域名时自动补 /api/paas/v4 路径，修复405"
   ]},

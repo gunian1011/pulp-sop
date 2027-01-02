@@ -8,7 +8,8 @@ const ALLOW = [
   "api.siliconflow.cn",
   "api.moonshot.cn",
   "api.qnaigc.com",
-  "api.deepseek.com"
+  "api.deepseek.com",
+  "mp.weixin.qq.com"
 ];
 const CORS = {
   "Access-Control-Allow-Origin": "*",
