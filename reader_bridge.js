@@ -134,6 +134,8 @@
     sel.innerHTML=`<option value="">跟随 AI顾问（当前：${esc(ledger)}）</option>`+AIRouter.modelOptionsHtml(cur);
     sel.value=cur;
   }
+  let memAiCtrl=null, memAiTimer=null;
+  function memAiStop(){ if(memAiCtrl){ try{memAiCtrl.abort();}catch(e){} } }
   async function callMemAi(prompt,st){
     if(typeof callGai!=="function") throw new Error("AI 模块未就绪");
     const R=window.AIRouter, chosen=memAiModel();
@@ -147,26 +149,34 @@
     const usable=cand.filter(c=>{ try{ return !R||!!R.resolve(c.role,{mod:c.mod}).key; }catch(e){ return true; } });
     const list=usable.length?usable:cand;
     let lastErr=null; const tried=[];
+    memAiCtrl=new AbortController();
+    const t0=Date.now(); let curMod=list[0]?list[0].mod:"", curIdx=0;
+    const tick=()=>{ if(st) st.textContent="⏳ 正在用 "+curMod+" 处理（第"+(curIdx+1)+"/"+list.length+"个模型 · 已等 "+Math.round((Date.now()-t0)/1000)+" 秒）…再点一次按钮可停止"; };
+    tick(); memAiTimer=setInterval(tick,1000);
+    try{
     for(let i=0;i<list.length;i++){
-      const c=list[i]; tried.push(c.mod);
-      if(st) st.textContent=(i===0?"⏳ 正在用 "+c.mod+" 处理...":"⚠ 上一个通道不通，换 "+c.mod+" 重试（第"+(i+1)+"个）...");
+      const c=list[i]; tried.push(c.mod); curMod=c.mod; curIdx=i; tick();
+      if(memAiCtrl.signal.aborted) throw Object.assign(new Error("已手动停止"),{ko:"abort"});
       try{
-        return await callGai(prompt,[],{role:c.role,expectJson:true,think:"LOW",overrideCfg:{mod:c.mod}});
+        return await callGai(prompt,[],{role:c.role,expectJson:true,think:"LOW",signal:memAiCtrl.signal,overrideCfg:{mod:c.mod}});
       }catch(e){
+        if(memAiCtrl.signal.aborted||e.name==="AbortError") throw Object.assign(new Error("已手动停止"),{ko:"abort"});
         lastErr=e;
         if(!["region","channel","net","proxy","key","model","auth","quota"].includes(e.ko)) throw e;
       }
     }
+    }finally{ clearInterval(memAiTimer); memAiTimer=null; memAiCtrl=null; }
     const err=new Error((lastErr?lastErr.message:"AI 调用失败")+"（已依次试："+tried.join(" → ")+"）");
     if(lastErr){ err.ko=lastErr.ko; err.hint=lastErr.hint; }
     throw err;
   }
   window.aiAnalyzeSplitMem = async function(){
+    if(memAiCtrl){ memAiStop(); return; }
     const raw = $("msNewBody").value.trim();
     if(!raw) return alert("先把问题或现象写到内容框，再点 AI分析");
     const btn=$("msAiAnaBtn"), st=$("msAiSumSt");
     const cats=(memScope==="reading"?READ_CATS:PAPER_CATS).filter(c=>c!=="全部");
-    if(btn){btn.disabled=true;btn.textContent="⏳ AI分析中...";}
+    if(btn){btn.textContent="⏹ AI分析中…点此停止";}
     if(st) st.textContent="⏳ AI 正在分析判断、原因与建议，请稍等...";
     try{
       const guide=memScope==="reading"
@@ -191,16 +201,17 @@
       if(st) st.textContent="❌ AI分析失败："+e.message+"。可改点「直接保存」，或检查 AI配置 后重试。";
       toast("AI分析失败，未归档",1);
     }finally{
-      if(btn){btn.disabled=false;btn.textContent="🔍 AI分析后归档";}
+      if(btn){btn.textContent="🔍 AI分析后归档";}
     }
   };
   window.aiSummarizeSplitMem = async function(){
+    if(memAiCtrl){ memAiStop(); return; }
     const raw = $("msNewBody").value.trim();
     if(!raw) return alert("先把复制的文字粘贴到内容框，再点 AI总结");
     const btn=$("msAiSumBtn"), st=$("msAiSumSt");
     const cats=(memScope==="reading"?READ_CATS:PAPER_CATS).filter(c=>c!=="全部");
     const scopeTxt=memScope==="reading"?"经典阅读笔记":"造纸工艺经验";
-    if(btn){btn.disabled=true;btn.textContent="⏳ AI总结中...";}
+    if(btn){btn.textContent="⏹ AI总结中…点此停止";}
     if(st) st.textContent="⏳ AI 正在提炼标题、分类与要点，请稍等...";
     try{
       if(typeof callGai!=="function") throw new Error("AI 模块未就绪");
@@ -223,7 +234,7 @@
       if(st) st.textContent="❌ AI总结失败："+e.message+"。可改点「直接保存」，或检查 AI配置 后重试。";
       toast("AI总结失败，未归档",1);
     }finally{
-      if(btn){btn.disabled=false;btn.textContent="🤖 AI总结后归档";}
+      if(btn){btn.textContent="🤖 AI总结后归档";}
     }
   };
   window.svSplitMem = function(){
