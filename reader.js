@@ -1,5 +1,5 @@
 // --- START OF FILE reader.js ---
-/* reader.js - V17.31 经典精读核心逻辑（省流80% Token / 离线听书 / 章内搜词 / 注释弹窗 / 记忆本互通 / 统一AI调度） */
+/* reader.js - V17.32 经典精读核心逻辑（省流80% Token / 离线听书 / 章内搜词 / 注释弹窗 / 记忆本互通 / 统一AI调度） */
 const $=id=>document.getElementById(id);
 const esc=s=>s==null?"":String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 function toast(m){const t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add("hidden"),2600);}
@@ -819,6 +819,97 @@ function writeReadingMemory(title,cat,content,quote){
 function saveSelectionQuote(){const txt=getSelectedText();if(!txt)return toast("请先选中段落");const book=BOOKS[curBookId].short,chap=curChapters[curChapIdx]?.title||"";writeReadingMemory(`${book}·${chap.slice(0,18)}`,book,`【原文摘录】\n${txt}`,txt);}
 function saveAiToReadingMem(idx,withQuote){const m=loadAiMsgs()[idx];if(!m)return;const book=BOOKS[curBookId].short,chap=curChapters[curChapIdx]?.title||"",st=(!m.struct||hasBrokenJsonInStruct(m.struct))?parseReaderStruct(m.raw||m.text):m.struct,cleanAns=structToPlainText(st,m.text);writeReadingMemory(`${book}·${chap.slice(0,18)}`,book,(withQuote&&m.quote)?`【经典原文】\n${m.quote.slice(0,800)}\n\n${cleanAns}`:cleanAns,m.quote||"");}
 
+/* ============ 阅读工具：记忆卡/举例/三问/金句墙/人物卡/一句话总结 ============ */
+const LS_ENTITY="sop_reader_entity_v1";
+function openTool(title,html){$("toolTitle").textContent=title;$("toolBody").innerHTML=html;$("toolModal").classList.remove("hidden");syncScrollLock();syncBackGuard();}
+function toolLoading(msg){openTool("⏳ "+(msg||"AI 生成中"),'<div style="padding:18px;text-align:center;color:var(--mu)">⏳ AI 正在生成，请稍候…</div>');}
+function toolErr(e){openTool("❌ 生成失败",`<div style="color:#b91c1c;padding:10px">❌ ${esc(e&&e.message||e||"未知错误")}<br><span style="color:var(--mu);font-size:12px">请检查 AI 配置（模型/Key/中转）后重试。</span></div>`);}
+async function aiPlain(prompt){if(!window.AIRouter)throw new Error("ai_router.js 未加载，无法调用 AI");return AIRouter.call({role:"reader",prompt:prompt});}
+function bookCat(){const b=BOOKS[curBookId].short;return RD_MEM_READ_CATS.includes(b)?b:(b.includes("毛")?"毛泽东选集":"其他");}
+async function saveMemCard(){
+  const txt=getSelectedText();if(!txt)return toast("请先选中一段文字");
+  toolLoading("生成记忆卡");
+  try{
+    const ans=await aiPlain(`为下面《${BOOKS[curBookId].short}·${curChapters[curChapIdx]?.title||""}》的选段做一张记忆卡，输出三部分：【白话解释】一两句大白话；【工作/生活例子】用造纸车间或班组管理场景举例；【记住一句话】提炼口诀。\n选段：\n${txt.slice(0,1200)}`);
+    writeReadingMemory(`${BOOKS[curBookId].short}·记忆卡`,bookCat(),`【原文】\n${txt}\n\n${ans}`,txt);
+    openTool("🃏 记忆卡已存入记忆本",`<div style="white-space:pre-wrap;font-size:13.5px;line-height:1.7">${esc(ans)}</div>`);
+  }catch(e){toolErr(e);}
+}
+async function openExample(){
+  const txt=getSelectedText()||getCleanBodyText(1200);if(!txt)return toast("请先打开一章或选中段落");
+  toolLoading("举例说明");
+  try{
+    const ans=await aiPlain(`用造纸车间/班组管理的真实场景，给下面这段《${BOOKS[curBookId].short}》内容举例说明：先一句话讲清道理，再给一个车间场景例子，最后说现场怎么做。\n内容：\n${txt.slice(0,1200)}`);
+    window._lastExample={txt,ans};
+    openTool("🏭 车间举例",`<div style="white-space:pre-wrap;font-size:13.5px;line-height:1.7">${esc(ans)}</div><div style="margin-top:10px"><button class="btn p" onclick="saveExample()">💾 存入记忆本</button></div>`);
+  }catch(e){toolErr(e);}
+}
+function saveExample(){const d=window._lastExample;if(!d)return;writeReadingMemory(`${BOOKS[curBookId].short}·车间举例`,bookCat(),`【原文】\n${d.txt.slice(0,600)}\n\n【举例】\n${d.ans}`,d.txt);cls('toolModal');}
+let quizQs=[];
+async function openQuiz(){
+  const txt=getCleanBodyText(2600);if(!txt)return toast("请先打开一章");
+  toolLoading("本章三问");
+  try{
+    const ans=await aiPlain(`基于下面《${BOOKS[curBookId].short}·${curChapters[curChapIdx]?.title||""}》出3道思考题，每题一行，依次是：1.主旨题 2.关键句题 3.应用题（联系工作生活）。只输出3行题目，不要答案。\n正文：\n${txt}`);
+    quizQs=ans.split("\n").map(x=>x.trim()).filter(x=>x.length>4).slice(0,3);
+    if(!quizQs.length)throw new Error("AI 未返回题目，请重试");
+    openTool("❓ 本章三问",quizQs.map((q,i)=>`<div style="margin-bottom:12px"><strong>${esc(q)}</strong><textarea class="inp" id="quizA${i}" rows="2" style="width:100%;margin-top:5px" placeholder="写下你的回答…"></textarea></div>`).join("")+`<button class="btn p" onclick="submitQuiz()">✅ 提交 AI 点评</button><div id="quizResult" style="margin-top:10px"></div>`);
+  }catch(e){toolErr(e);}
+}
+async function submitQuiz(){
+  const as=quizQs.map((q,i)=>`题${i+1}：${q}\n答：${($("quizA"+i)?.value||"").trim()||"（未答）"}`).join("\n\n");
+  $("quizResult").innerHTML="⏳ AI 点评中…";
+  try{
+    const ans=await aiPlain(`你是陪读老师。针对下面3题及回答逐题点评并打分（每题10分），指出答对与不足，最后给总分和一句鼓励。\n${as}\n参考正文：\n${getCleanBodyText(1800)}`);
+    $("quizResult").innerHTML=`<div style="white-space:pre-wrap;font-size:13.5px;line-height:1.7;border-top:1px dashed var(--bd);padding-top:8px">${esc(ans)}</div><button class="btn p" style="margin-top:8px" onclick="saveQuiz()">💾 存入记忆本</button>`;
+    window._lastQuiz=as+"\n\n【AI点评】\n"+ans;
+  }catch(e){$("quizResult").innerHTML=`<span style="color:#b91c1c">❌ ${esc(e.message||e)}</span>`;}
+}
+function saveQuiz(){if(!window._lastQuiz)return;writeReadingMemory(`${BOOKS[curBookId].short}·本章三问`,bookCat(),window._lastQuiz,"");cls('toolModal');}
+function quoteList(){
+  const fromMem=readAllMems().filter(m=>m&&m.scope==="reading"&&(m.quote||/【原文/.test(m.content||""))).map(m=>({text:(m.quote||"").trim()||String(m.content).split("\n").slice(1,3).join(""),src:`${m.book||""} ${m.chapter||""}`.trim()}));
+  const fromBm=getBms().map(b=>({text:b.excerpt||"",src:`${b.bookTitle||""} ${b.chapTitle||""}`.trim()}));
+  const seen=new Set();return [...fromMem,...fromBm].filter(q=>q.text&&q.text.length>=4&&!seen.has(q.text)&&seen.add(q.text));
+}
+function openQuoteWall(){
+  const list=quoteList();
+  if(!list.length)return openTool("✨ 金句摘抄墙",'<div style="padding:16px;color:var(--mu)">暂无摘抄。选中文字点「💾 存原文」或「🃏 存记忆卡」后，这里会自动汇总。</div>');
+  const today=list[new Date().getDate()%list.length];
+  window._quoteList=list;
+  openTool("✨ 金句摘抄墙",`<div style="background:rgba(2,132,199,.1);border-radius:8px;padding:12px;margin-bottom:12px"><div style="font-size:12px;color:#0369a1;font-weight:700">🌅 今日金句</div><div style="font-size:15px;line-height:1.7;margin-top:4px">${esc(today.text)}</div><div style="font-size:12px;color:var(--mu)">${esc(today.src)}</div></div>`+list.map((q,i)=>`<div style="border-bottom:1px dashed var(--bd);padding:9px 0"><div style="line-height:1.7">${esc(q.text)}</div><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:var(--mu)">${esc(q.src)}</span><button class="btn" style="padding:2px 8px;font-size:11px" onclick="copyQuote(${i})">📋 复制</button></div></div>`).join(""));
+}
+function copyQuote(i){const q=(window._quoteList||[])[i];if(!q)return;navigator.clipboard?.writeText(q.text+(q.src?`\n——${q.src}`:"")).then(()=>toast("📋 已复制")).catch(()=>alert(q.text));}
+async function openEntityCard(){
+  let word=(getSelectedText()||"").trim();
+  if(!word||word.length>30){word=(prompt("输入人名或概念（如：韩信、矛盾论）：",word.slice(0,10))||"").trim();}
+  if(!word)return;
+  let cache={};try{cache=JSON.parse(localStorage.getItem(LS_ENTITY)||"{}");}catch(e){}
+  if(cache[word])return openTool("👤 "+word,`<div style="white-space:pre-wrap;font-size:13.5px;line-height:1.7">${esc(cache[word])}</div><div style="font-size:11px;color:var(--mu);margin-top:6px">本地缓存</div>`);
+  toolLoading("人物/概念卡片");
+  try{
+    const ans=await aiPlain(`简述「${word}」（结合《${BOOKS[curBookId].short}》语境）：【是谁/是什么】一两句；【关键事迹/核心含义】3条；【关联人物/概念】列出并简述关系。`);
+    cache[word]=ans;try{localStorage.setItem(LS_ENTITY,JSON.stringify(cache));}catch(e){}
+    openTool("👤 "+word,`<div style="white-space:pre-wrap;font-size:13.5px;line-height:1.7">${esc(ans)}</div>`);
+  }catch(e){toolErr(e);}
+}
+function openOneLine(){
+  openTool("✍️ 读后一句话总结",`<div style="font-size:13px;color:var(--mu);margin-bottom:8px">《${esc(BOOKS[curBookId].short)}·${esc(curChapters[curChapIdx]?.title||"")}》读完，用一句话写下收获：</div><textarea class="inp" id="oneLineInp" rows="3" style="width:100%" placeholder="例如：先分清主要矛盾，改纸先抓最影响质量的那一个问题。"></textarea><div style="margin-top:10px;display:flex;gap:6px"><button class="btn p" onclick="submitOneLine()">✨ AI 润色并保存</button><button class="btn" onclick="openMonthSummary()">📅 本月总结</button></div>`);
+}
+async function submitOneLine(){
+  const v=($("oneLineInp")?.value||"").trim();if(!v)return toast("先写一句话");
+  toolLoading("润色总结");
+  try{
+    const ans=await aiPlain(`把这句读书收获润色成一句有力、好记的话（只输出润色后的一句，不要解释）：${v}`);
+    writeReadingMemory(`${BOOKS[curBookId].short}·一句话总结`,bookCat(),`【我的原话】${v}\n【润色】${ans.trim()}`,"");
+    openTool("✍️ 已保存",`<div style="font-size:15px;line-height:1.8">${esc(ans.trim())}</div><div style="font-size:12px;color:var(--mu);margin-top:6px">已存入记忆本，可在「📅 本月总结」查看。</div>`);
+  }catch(e){toolErr(e);}
+}
+function openMonthSummary(){
+  const now=new Date(),ym=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
+  const list=readAllMems().filter(m=>m&&m.scope==="reading"&&/一句话总结/.test(m.title||"")&&String(m.date||"").startsWith(ym));
+  openTool("📅 本月一句话总结",list.length?list.map(m=>`<div style="border-bottom:1px dashed var(--bd);padding:9px 0"><div style="font-size:12px;color:var(--mu)">${esc(m.date||"")} · ${esc(m.book||"")} ${esc(m.chapter||"")}</div><div style="white-space:pre-wrap;line-height:1.7">${esc(m.content||"")}</div></div>`).join(""):'<div style="padding:16px;color:var(--mu)">本月还没有一句话总结，读完一章点「✍️ 一句话总结」写第一条。</div>');
+}
+
 /* ============ 主题 / 样式 / 统一设置 ============ */
 function setReadStyle(st){cfg.readStyle=st;saveCfg();applyPrefs();if(curChapText)$("articleBody").innerHTML=renderMarkdown(curChapText);}
 function applyPrefs(){
@@ -835,7 +926,7 @@ function chgFs(d){cfg.fs=Math.max(14,Math.min(24,(cfg.fs||17)+d));saveCfg();appl
 function cycleTheme(){const arr=["warm","day","night"];cfg.theme=arr[(arr.indexOf(cfg.theme)+1)%arr.length];saveCfg();applyPrefs();}
 function togToc(f){const el=$("tocDrawer"),mk=$("mask"),on=typeof f==="boolean"?f:!el.classList.contains("open");el.classList.toggle("open",on);mk.classList.toggle("on",on);syncScrollLock();syncBackGuard();}
 
-function rdVersionText(){return (window.APP_VERSION?"V"+window.APP_VERSION:"V17.31");}
+function rdVersionText(){return (window.APP_VERSION?"V"+window.APP_VERSION:"V17.32");}
 function rdBuildSettings(){
   let p=document.getElementById("rdSetPanel");
   if(p)return p;
@@ -1034,9 +1125,9 @@ async function rdExportAll(){
     aiCfg:(()=>{try{return JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");}catch(e){return {};}})(),
     aiCfgEnc:localStorage.getItem("sop_gai_cfg_enc")||"",
     readerProgress:getProg(), readerBookmarks:getBms(), readerCfg:cfg,
-    author:"经典精读", exportAt:new Date().toISOString(), version:window.APP_VERSION||"17.31"
+    author:"经典精读", exportAt:new Date().toISOString(), version:window.APP_VERSION||"17.32"
   });
-  const d=new Date(),fn=`经典精读全量备份_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}_V${window.APP_VERSION||"17.31"}.json`;
+  const d=new Date(),fn=`经典精读全量备份_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}_V${window.APP_VERSION||"17.32"}.json`;
   const blob=new Blob([JSON.stringify(bundle,null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);

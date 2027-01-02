@@ -1,5 +1,5 @@
 // --- START OF FILE ai_chat.js ---
-/* ai_chat.js - V17.31 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
+/* ai_chat.js - V17.32 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
 
 const VERSION_LOGS=[
   {v:"V17",d:"2027-01-02",items:[

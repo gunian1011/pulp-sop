@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="经典精读" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<link rel="manifest" href="manifest.json?v=17.31" />
+<link rel="manifest" href="manifest.json?v=17.32" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 <title>经典精读 · 资治通鉴 / 道德经 / 毛选</title>
@@ -256,6 +256,9 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
         <button class="btn" onclick="addBookmarkHere()">🔖 加书签</button>
         <button class="btn" onclick="openBookmarks()">📚 书签库</button>
         <button class="btn am" onclick="openOrigSite()">🗺️ 原版交互</button>
+        <button class="btn pu" onclick="openQuiz()">❓ 本章三问</button>
+        <button class="btn" onclick="openQuoteWall()">✨ 金句墙</button>
+        <button class="btn" onclick="openMonthSummary()">📅 本月总结</button>
       </div>
       <div class="tools-row">
         <span id="styleSubGrp" style="display:inline-flex;gap:4px;flex-wrap:wrap">
@@ -280,6 +283,7 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
         <div class="chap-nav">
           <button class="btn" id="prevChapBtn" onclick="stepChap(-1)">← 上一章</button>
           <button class="btn te" onclick="openAiWithChapter()">✨ AI 总结本章</button>
+          <button class="btn pu" onclick="openOneLine()">✍️ 一句话总结</button>
           <button class="btn p" id="nextChapBtn" onclick="stepChap(1)">下一章 →</button>
         </div>
       </div>
@@ -292,6 +296,9 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
       <button class="btn pu" onclick="askAiSelection('growth')">🚀 能力提升</button>
       <button class="btn" onclick="speakSelected()">🔊 朗读</button>
       <button class="btn p" onclick="saveSelectionQuote()">💾 存原文</button>
+      <button class="btn pu" onclick="saveMemCard()">🃏 存记忆卡</button>
+      <button class="btn a" onclick="openExample()">🏭 举例</button>
+      <button class="btn" onclick="openEntityCard()">👤 人物/概念</button>
       <button class="btn w" onclick="clearSelection()">✕</button>
     </div>
   </main>
@@ -422,6 +429,13 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
   </div>
 </div>
 
+<div class="mbk hidden" id="toolModal">
+  <div class="md">
+    <div class="mdh"><h3 id="toolTitle">工具</h3><button class="btn" onclick="cls('toolModal')">✕</button></div>
+    <div class="mdb" id="toolBody"></div>
+  </div>
+</div>
+
 <div class="mbk hidden" id="bmModal">
   <div class="md">
     <div class="mdh"><h3>🔖 我的阅读书签</h3><button class="btn" onclick="cls('bmModal')">✕</button></div>
@@ -451,9 +465,9 @@ html.rd-lock body{position:fixed!important;left:0;right:0;width:100%;top:calc(-1
   </div>
 </div>
 
-<script src="mao_quotes.js?v=17.31"></script>
-<script src="sop_boot.js?v=17.31"></script>
-<script src="ai_router.js?v=17.31"></script>
-<script src="reader.js?v=17.31"></script>
+<script src="mao_quotes.js?v=17.32"></script>
+<script src="sop_boot.js?v=17.32"></script>
+<script src="ai_router.js?v=17.32"></script>
+<script src="reader.js?v=17.32"></script>
 </body>
 </html>
