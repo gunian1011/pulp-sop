@@ -191,3 +191,54 @@ function teamSave(){
     localStorage.setItem("sop_think_team_log",JSON.stringify(log));}catch(e){}
   toast("✅ 今日打卡 "+n+"/"+TEAM_LIST.length+" 已保存");renderGrow();
 }
+
+/* 第三批 */
+Object.assign(DEEP1,{
+g10:{learn:[
+["矛盾分析法","抓主要矛盾，一分为二。问题一堆时先定哪个是主要矛盾，集中力量解决它，次要矛盾随之缓解。","断纸、汽耗、质量一堆问题，先查数据定主要矛盾，别平均用力。"],
+["实践认识循环/调查研究","没有调查就没有发言权；实践→认识→再实践，认识在实践中深化。","改工艺前蹲点三班看真实数据，试一版再调整。"],
+["持久战略/根据地","分阶段积小胜为大胜；先占薄弱环节建根据地，再攻坚。","降本分三阶段；先攻最易纸病建立信心和数据。"],
+["统一战线/群众路线","团结一切可团结力量；从群众中来、到群众中去。","改革先争取班长骨干；排班先听操作工意见再定。"]],
+quiz:[
+{q:"问题一堆时第一步？",opts:["平均用力","定主要矛盾","先做最难的"],ans:1,why:"抓主要矛盾。"},
+{q:"改工艺前先蹲点三班，是？",opts:["调查研究","统一战线","纸老虎论"],ans:0,why:"没有调查没有发言权。"},
+{q:"先攻最易纸病建信心，是？",opts:["根据地思路","速胜论","平均用力"],ans:0,why:"薄弱环节建根据地。"}],
+use:["g10","例：班组总抢好浆，怎么破","毛选思维分析","deepUseG10"]},
+g13:{learn:MODELS_EXTRA.slice(0,6).map(function(m){return [m[1],m[2]+"。何时用："+m[3]+"。失效条件："+m[5]+"。","例："+m[4]];}),
+quiz:[
+{q:"接活前算概率×收益，是哪个模型？",opts:["期望值思维","基础概率","回归均值"],ans:0,why:"期望值。"},
+{q:"某班产量冲新高别急照搬，是？",opts:["回归均值","临界点","路径依赖"],ans:0,why:"极端后回平均。"},
+{q:"指标成目标就变形，是？",opts:["古德哈特定律","帕金森定律","康威定律"],ans:0,why:"古德哈特。"},
+{q:"延期项目再加人更延期，是？",opts:["布鲁克斯定律","帕金森定律","红皇后"],ans:0,why:"布鲁克斯。"}],
+use:["g13","例：要不要换浆料供应商","选模型分析","deepUseG13"]},
+g14:{learn:[
+["判断拒绝类","《界限》课题分离、《关键对话》先恢复安全感、《谈判力》BATNA、《被讨厌的勇气》不背别人情绪、《原则》把判断写成原则。共同点：拒绝是责任划分，不是伤人。","同事甩活：这是他的排班责任，你帮是情分。写下每月最多代2夜的原则。"],
+["逻辑类","《学会提问》12维、《思考快与慢》偏差、《逻辑学导论》谬误、《毛选》矛盾分析、《穷查理宝典》多元模型。共同点：先怀疑自己的第一反应。","供应商说浆好：问证据，不看结论。"],
+["表达领导力类","《金字塔原理》结论先行、《非暴力沟通》观察感受需要请求、《卓有成效的管理者》要事优先、《领导梯队》管事到管人。共同点：先想对方需要什么。","汇报先结论；反馈谈行为不贴标签。"]],
+quiz:[
+{q:"《界限》核心？",opts:["课题分离","讨好所有人","忍耐"],ans:0,why:"分清谁的责任。"},
+{q:"《金字塔原理》核心？",opts:["结论先行","细节先行","情绪先行"],ans:0,why:"结论先行。"},
+{q:"《思考，快与慢》讲什么？",opts:["认知偏差","演讲技巧","谈判"],ans:0,why:"系统1与2、偏差。"},
+{q:"《卓有成效的管理者》核心？",opts:["要事优先","事必躬亲","加班"],ans:0,why:"时间与要事。"}],
+use:["g14","例：我最想先改拒绝难开口","推荐先读哪本+读法","deepUseG14"]}
+});
+function deepUseG10(){var q=document.getElementById("deepIn_g10").value.trim();if(!q)return toast("先输入问题");deepAI("g10","用毛选思维（主要矛盾/一分为二/调查研究/根据地/统一战线/持久战）分析："+q+"。输出主要矛盾、第一步打哪里、忌什么。250字内。");}
+function deepUseG13(){var q=document.getElementById("deepIn_g13").value.trim();if(!q)return toast("先输入问题");deepAI("g13","从思维模型（期望值/基础概率/回归均值/事前验尸/二阶思维/古德哈特等）选2-3个分析："+q+"，注明失效条件。200字内。");}
+function deepUseG14(){var q=document.getElementById("deepIn_g14").value.trim();if(!q)return toast("先输入目标");deepAI("g14","根据目标从书单（界限/关键对话/谈判力/被讨厌的勇气/原则/学会提问/思考快与慢/金字塔原理/非暴力沟通/卓有成效的管理者等）推荐先读1本，给7天读法和练习："+q+"。200字内。");}
+/* g11 队列总览 */
+var _deepRender3=renderGrowItem;
+renderGrowItem=function(){
+  var it=GROW_ITEMS.filter(function(x){return x.id===S.growId;})[0];
+  _deepRender3();
+  if(it&&it.id==="g11"){
+    var el=document.getElementById("tab-grow"),s=schedGet(),today=todayStr();
+    var due=0,next7=[0,0,0,0,0,0,0];
+    Object.keys(s).forEach(function(k){var d=s[k].due||s[k].next||today;
+      var diff=Math.round((new Date(d)-new Date(today))/864e5);
+      if(diff<=0)due++;else if(diff<7)next7[diff]++;});
+    var div=document.createElement("div");div.className="card";
+    div.innerHTML='<h3>📊 复习队列总览</h3><p>今日到期 <b>'+due+'</b> 条，队列共 '+Object.keys(s).length+' 条。</p>'
+      +'<p class="mut">未来7天分布：'+next7.map(function(n,i){return (i+1)+'天后 '+n;}).join('｜')+'</p>';
+    el.appendChild(div);
+  }
+};
