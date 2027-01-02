@@ -1,5 +1,5 @@
 // --- START OF FILE ai_router.js ---
-/* ai_router.js — V17.25 全项目独立 AI 配置中心与多中转路由调度引擎
+/* ai_router.js — V17.26 全项目独立 AI 配置中心与多中转路由调度引擎
    ----------------------------------------------------------------------------
    彻底解耦四层：
    1) 中转通道层 (channels):
@@ -25,7 +25,7 @@
 (function (g) {
   "use strict";
 
-  var VER = "17.25";
+  var VER = "17.26";
   var LS_CFG = "sop_ai_router_v2";
   var LS_GAI = "sop_gai_cfg";
   var LS_METHOD = "mk.settings.v1";
@@ -827,7 +827,16 @@
     } catch (e) {
       return Promise.reject(e);
     }
-    return run(res, req);
+    return run(res, req).catch(function (e) {
+      /* Gemini 新模型免费档常 503/429 过载：自动降级到稳定的 3.5-flash-lite 再试一次 */
+      if (res.kind === "gemini" && !/lite/i.test(res.model) && e && (e.status === 503 || e.status === 429) && !req._liteFallback) {
+        req._liteFallback = true;
+        var r2 = Object.assign({}, res, { model: "gemini-3.5-flash-lite" });
+        r2.target = endpointOf(r2, !!req.stream);
+        return run(r2, req);
+      }
+      throw e;
+    });
   }
 
   function callRaw(req) {
@@ -1421,9 +1430,13 @@
       root.querySelectorAll("[data-rtest]").forEach(function (b) {
         b.onclick = function () {
           var rid = b.getAttribute("data-rtest"), box = el(root, "aic_rtest_" + rid);
-          if (box) box.innerHTML = '<span style="color:#0369a1">⏳ 测试中…</span>';
           save({ silent: true });
+          var t0 = Date.now(), _res = null; try { _res = resolve(rid); } catch (e) {} var info = { model: _res ? _res.model : rid, via: _res ? ((CHANNELS[(chainOf(_res)[0] || {}).id] || {}).short || (chainOf(_res)[0] || {}).id || "") : "" };
+          var tick = function () { if (box) box.innerHTML = '<span style="color:#0369a1">⏳ 测试中… ' + esc(info.model) + ' · ' + esc(info.via) + ' · 已等 ' + Math.round((Date.now() - t0) / 1000) + ' 秒</span>'; };
+          tick();
+          var timer = setInterval(tick, 1000);
           test(rid).then(function (r) {
+            clearInterval(timer);
             if (!box) return;
             if (r.ok) box.innerHTML = '<span style="color:#15803d">✅ 通！' + r.ms + ' ms ｜ 路线：' + esc(r.via) + '</span>';
             else box.innerHTML = '<span style="color:#b91c1c">❌ ' + esc(r.msg) + (r.hint ? '<br><span style="color:#64748b">💡 ' + esc(r.hint) + '</span>' : '') + '</span>';
