@@ -160,8 +160,8 @@ th{background:var(--bgl);color:var(--p);font-weight:700;text-align:center}.pmt t
   .sb{position:fixed;left:0;top:0;height:100dvh;box-shadow:4px 0 24px rgba(0,0,0,.28)}
   .tb{flex-direction:column;align-items:stretch;gap:6px;padding:7px 10px}
   .tbl{flex:none;width:100%;min-width:0}
-  .tba{width:100%;gap:5px}
-  .tba .btn{padding:5px 8px;font-size:11.5px}
+  .tba{width:100%;gap:4px;flex-wrap:nowrap}
+  .tba .btn{padding:5px 4px;font-size:11.5px;flex:1 1 0;min-width:0}
   body.in-chat .tb{flex-direction:row;align-items:center;padding:4px 8px;gap:4px}
   body.in-chat .tbl{width:auto;flex:0 0 auto}
   body.in-chat .tbl strong{display:none}
