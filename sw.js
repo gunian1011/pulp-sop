@@ -19,29 +19,29 @@ var SHELL = [
   "./think.html",
   "./version.js",
   "./manifest.json?v=" + V,
-  "./style.css?v=" + V,
-  "./sop_boot.js?v=" + V,
-  "./mao_quotes.js?v=" + V,
-  "./ai_router.js?v=" + V,
-  "./app.js?v=" + V,
-  "./cloud_sync.js?v=" + V,
-  "./pwa_ui.js?v=" + V,
-  "./kb_mem.js?v=" + V,
-  "./ai_core.js?v=" + V,
-  "./ai_scan.js?v=" + V,
-  "./ai_chat.js?v=" + V,
-  "./reader_bridge.js?v=" + V,
-  "./paper_pro.js?v=" + V,
-  "./search_link.js?v=" + V,
-  "./reader.js?v=" + V,
-  "./mao_method_ai.js?v=" + V,
-  "./think.js?v=" + V,
-  "./think_grow.js?v=" + V,
-  "./icon-192.png",
-  "./icon-512.png",
-  "./icon-maskable-192.png",
-  "./icon-maskable-512.png",
-  "./apple-touch-icon-180.png"
+  "./css/style.css?v=" + V,
+  "./js/sop_boot.js?v=" + V,
+  "./js/mao_quotes.js?v=" + V,
+  "./js/ai_router.js?v=" + V,
+  "./js/app.js?v=" + V,
+  "./js/cloud_sync.js?v=" + V,
+  "./js/pwa_ui.js?v=" + V,
+  "./js/kb_mem.js?v=" + V,
+  "./js/ai_core.js?v=" + V,
+  "./js/ai_scan.js?v=" + V,
+  "./js/ai_chat.js?v=" + V,
+  "./js/reader_bridge.js?v=" + V,
+  "./js/paper_pro.js?v=" + V,
+  "./js/search_link.js?v=" + V,
+  "./js/reader.js?v=" + V,
+  "./js/mao_method_ai.js?v=" + V,
+  "./js/think.js?v=" + V,
+  "./js/think_grow.js?v=" + V,
+  "./assets/icon-192.png",
+  "./assets/icon-512.png",
+  "./assets/icon-maskable-192.png",
+  "./assets/icon-maskable-512.png",
+  "./assets/apple-touch-icon-180.png"
 ];
 
 var STATIC_RE = /\.(?:js|css|json|png|jpg|jpeg|webp|gif|svg|ico|woff2?|ttf)$/i;
@@ -143,7 +143,7 @@ self.addEventListener("fetch", function (e) {
 
   if (url.origin !== self.location.origin) return;
   try { if (req.headers.get("range")) return; } catch (err) {}
-  if (url.pathname.indexOf("mao_kb.json") >= 0) return;
+  if (url.pathname.indexOf("js/mao_kb.json") >= 0) return;
 
   if (req.mode === "navigate" || req.destination === "document" || /\.html?$/i.test(url.pathname)) {
     e.respondWith(cacheFirstDoc(req));

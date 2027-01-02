@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="方法论拆书">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <script src="version.js"></script>
 <link rel="manifest" href="manifest.json?v=17.43" />
 <title>毛泽东方法论 · 拆书知识库</title>
@@ -273,11 +273,11 @@ window.addEventListener("error", function (e) {
       : "<b>页面脚本没有跑起来。</b><br>原因：" + msg) + "</div>";
 });
 </script>
-<script src="ai_router.js?v=17.43"></script>
-<script src="mao_method_ai.js?v=17.43"></script>
+<script src="js/ai_router.js?v=17.43"></script>
+<script src="js/mao_method_ai.js?v=17.43"></script>
 <script>
-window.__MAO_KB_URL = "./mao_kb.js";
-window.__MAO_KB_JSON = "./mao_kb.json";
+window.__MAO_KB_URL = "./js/mao_kb.js";
+window.__MAO_KB_JSON = "./js/mao_kb.json";
 </script>
 <script>
 (function () {
@@ -760,7 +760,7 @@ function viewSettings() {
   const cur = P(CFG.provider);
   const sealed = hasSeal();
   const r = window.AIRouter ? AIRouter.resolve("method") : null;
-  const routeTxt = window.AIRouter ? AIRouter.statusText("method") : "ai_router.js 未加载";
+  const routeTxt = window.AIRouter ? AIRouter.statusText("method") : "js/ai_router.js 未加载";
   const hasK = !!(r && window.AIRouter && AIRouter.keyOf(r.provId));
 
   return `<section style="padding-top:40px">
@@ -841,7 +841,7 @@ function bindSettings() {
   const qt = $("#mmQuickTest");
   if (qt) qt.onclick = async () => {
     const out = $("#mmTestOut");
-    if (!window.AIRouter) { out.textContent = "ai_router.js 未加载"; return; }
+    if (!window.AIRouter) { out.textContent = "js/ai_router.js 未加载"; return; }
     out.innerHTML = `<span style="color:#8c8477">⏳ 正在测试（${esc(AIRouter.roleModel("method"))} · ${esc(AIRouter.statusText("method"))}）…</span>`;
     const r = await AIRouter.test("method");
     if (r.ok) out.innerHTML = `<span style="color:#2e7d4f">● 通了（${r.ms} ms · ${esc(r.via)}）</span>`;
@@ -1069,7 +1069,7 @@ window.MK = { KB: KB, CFG, callLLM, buildPrompt, parseJSON, validate, QUOTES, se
 function kbStatusHTML() {
   var err = kbState === "error";
   var title = err ? "知识库没加载成功" : "知识库加载中…";
-  var body = err ? `${esc(kbErrText || "mao_kb.js 没能加载。")}` : "正在读取知识库（首次约 1.5MB，装好后本机离线缓存）。";
+  var body = err ? `${esc(kbErrText || "js/mao_kb.js 没能加载。")}` : "正在读取知识库（首次约 1.5MB，装好后本机离线缓存）。";
   var hint = err ? "请确认 mao_kb.json / mao_kb.js 与 mao_method.html 在同一目录。" : "请稍候片刻…";
   return `<section style="max-width:680px;margin:52px auto;padding:0 18px">
     <div style="border:1px solid #e0d8c8;background:#fffdf8;padding:20px 22px">
@@ -1090,7 +1090,7 @@ function kbFail(text) {
   render();
 }
 function injectKB() {
-  var url = window.__MAO_KB_URL || "./mao_kb.js";
+  var url = window.__MAO_KB_URL || "./js/mao_kb.js";
   var sep = url.indexOf("?") >= 0 ? "&" : "?";
   var s = document.createElement("script");
   s.src = url + sep + "v=" + (window.APP_VERSION || "0");
@@ -1099,10 +1099,10 @@ function injectKB() {
     if (kbTimer) { clearTimeout(kbTimer); kbTimer = null; }
     var raw = window.KB;
     if (raw && Array.isArray(raw.methods)) { setKB(raw); ensureInit(); return; }
-    kbFail("mao_kb.js 下载完成，但内容为空。");
+    kbFail("js/mao_kb.js 下载完成，但内容为空。");
   };
-  s.onerror = function () { kbFail("mao_kb.js 加载失败。"); };
-  kbTimer = setTimeout(function () { if (!kbReady()) kbFail("mao_kb.js 加载超时。"); }, 20000);
+  s.onerror = function () { kbFail("js/mao_kb.js 加载失败。"); };
+  kbTimer = setTimeout(function () { if (!kbReady()) kbFail("js/mao_kb.js 加载超时。"); }, 20000);
   kbScript = s;
   document.head.appendChild(s);
 }
@@ -1112,7 +1112,7 @@ async function kbCacheOpen() {
   try { if (!window.caches || location.protocol === "file:") return null; return await caches.open(kbCacheName()); } catch (e) { return null; }
 }
 async function loadKBFromJson() {
-  var url = (window.__MAO_KB_JSON || "./mao_kb.json") + kbVerQ();
+  var url = (window.__MAO_KB_JSON || "./js/mao_kb.json") + kbVerQ();
   var c = await kbCacheOpen();
   if (c) {
     try {
