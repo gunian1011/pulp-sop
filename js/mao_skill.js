@@ -53,13 +53,13 @@ function renderMaoSkill(){
 function maoSkillAsk(){
   var inp=document.getElementById("maoSkillIn"),out=document.getElementById("maoSkillOut");
   var q=(inp&&inp.value||"").trim();if(!q){toast("先输入问题");return;}
-  out.classList.remove("hidden");out.textContent="🔥 分析中…";
+  out.classList.remove("hidden");var t0=Date.now();out.textContent="🔥 分析中…（台账模型）";var tm=setInterval(function(){out.textContent="🔥 分析中…已等"+Math.round((Date.now()-t0)/1000)+"秒（台账模型，慢多半是模型/通道排队）";},1000);
   var prompt="你是毛选.skill，用毛选思维框架分析问题：矛盾分析法（抓主要矛盾、一分为二）、实践认识循环（没有调查就没有发言权）、持久战略、农村包围城市（根据地）、统一战线、群众路线、纸老虎论。表达风格：先分析矛盾，再给策略，善用类比但不堆语录。问题："+q+"\n输出结构：主要矛盾是什么→一分为二看→根据地/突破口在哪→第一步行动→忌什么。简体中文，400字内。";
   if(!window.AIRouter){out.textContent="AI未加载";return;}
   var got="";AIRouter.call({role:"ledger",prompt:prompt,stream:true,onDelta:function(t){got=t;out.textContent=t;}})
-    .then(function(a){var txt=String(a||got);out.textContent=txt;
+    .then(function(a){clearInterval(tm);var txt=String(a||got);out.textContent=txt;
       try{var d=JSON.parse(localStorage.getItem("sop_think_grow_use")||"[]");
         d.unshift({uid:Date.now(),date:new Date().toISOString().slice(0,10),key:"maoSkill",text:q+"\n"+txt});
         localStorage.setItem("sop_think_grow_use",JSON.stringify(d.slice(0,100)));toast("✅ 分析已保存");}catch(e){}})
-    .catch(function(e){out.textContent="失败："+(e.message||e);});
+    .catch(function(e){clearInterval(tm);out.textContent="失败："+(e.message||e);});
 }
