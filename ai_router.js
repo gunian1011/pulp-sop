@@ -1,5 +1,5 @@
 // --- START OF FILE ai_router.js ---
-/* ai_router.js — V17.29 全项目独立 AI 配置中心与多中转路由调度引擎
+/* ai_router.js — V17.30 全项目独立 AI 配置中心与多中转路由调度引擎
    ----------------------------------------------------------------------------
    彻底解耦四层：
    1) 中转通道层 (channels):
@@ -25,7 +25,7 @@
 (function (g) {
   "use strict";
 
-  var VER = "17.29";
+  var VER = "17.30";
   var LS_CFG = "sop_ai_router_v2";
   var LS_GAI = "sop_gai_cfg";
   var LS_METHOD = "mk.settings.v1";
@@ -1250,7 +1250,7 @@
         + '      <input class="aic-inp" id="aic_ch_supabase" placeholder="https://你的项目ID.supabase.co/functions/v1/ai-proxy" value="' + esc(c.channels.supabase) + '" />'
         + '    </div>'
         + '    <div class="aic-row full"><label>Supabase anon key（若 Edge Function 关闭了 JWT 验证可留空；未关闭则填这里）</label>'
-        + '      <input class="aic-inp" type="password" id="aic_ch_supabaseKey" placeholder="留空或填 eyJ..." value="' + esc(c.channels.supabaseKey) + '" />'
+        + '      <input class="aic-inp" type="text" autocomplete="off" data-lpignore="true" style="-webkit-text-security:disc" id="aic_ch_supabaseKey" placeholder="留空或填 eyJ..." value="' + esc(c.channels.supabaseKey) + '" />'
         + '    </div>'
         + '  </div>'
         + '  <div id="aic_probe_supabase" style="font-size:12px;margin-top:5px"></div>'
@@ -1310,7 +1310,7 @@
           + '  </div>'
           + '  <div class="aic-grid">'
           + '    <div class="aic-row"><label>API Key <button type="button" class="aic-btn" style="padding:1px 6px;font-size:11px" data-eye="' + pid + '">👁️ 显示</button></label>'
-          + '      <input class="aic-inp" type="password" id="aic_pk_' + pid + '" autocomplete="new-password" placeholder="' + esc(p.keyHint) + '" value="' + esc(pv.key) + '" /></div>'
+          + '      <input class="aic-inp" type="text" autocomplete="off" data-lpignore="true" style="-webkit-text-security:disc" id="aic_pk_' + pid + '" autocomplete="new-password" placeholder="' + esc(p.keyHint) + '" value="' + esc(pv.key) + '" /></div>'
           + '    <div class="aic-row"><label>该平台默认走哪条中转</label>'
           + '      <select class="aic-inp" id="aic_pr_' + pid + '">' + rOpts + '</select></div>'
           + '    <div class="aic-row full"><label>自定义 Base URL（留空用官方地址：<code>' + esc(p.base || "需手填") + '</code>）</label>'
@@ -1428,8 +1428,8 @@
         b.onclick = function () {
           var inp = el(root, "aic_pk_" + b.getAttribute("data-eye"));
           if (!inp) return;
-          var show = inp.type === "password";
-          inp.type = show ? "text" : "password";
+          var show = inp.style.webkitTextSecurity !== "none";
+          inp.style.webkitTextSecurity = show ? "none" : "disc";
           b.textContent = show ? "🙈 隐藏" : "👁️ 显示";
         };
       });

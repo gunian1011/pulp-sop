@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <script src="version.js"></script>
-<link rel="manifest" href="manifest.json?v=17.29" />
+<link rel="manifest" href="manifest.json?v=17.30" />
 <title>毛泽东方法论 · 拆书知识库</title>
 <meta name="description" content="把《毛泽东选集》拆成「原话 → 历史史实 → 可迁移方法」，并能输入你遇到的困难，用对应方法论给出应对方案。">
 <style>
@@ -273,8 +273,8 @@ window.addEventListener("error", function (e) {
       : "<b>页面脚本没有跑起来。</b><br>原因：" + msg) + "</div>";
 });
 </script>
-<script src="ai_router.js?v=17.29"></script>
-<script src="mao_method_ai.js?v=17.29"></script>
+<script src="ai_router.js?v=17.30"></script>
+<script src="mao_method_ai.js?v=17.30"></script>
 <script>
 window.__MAO_KB_URL = "./mao_kb.js";
 window.__MAO_KB_JSON = "./mao_kb.json";
@@ -507,8 +507,8 @@ function askPassword() {
     m.innerHTML = `<div class="mbox">
       <h4>${hasSeal() ? "解锁本地 Key" : "设置本地密码"}</h4>
       <p>${hasSeal() ? "Key 加密存在本机，需要密码解开。" : "Key 将加密存在本机。"}</p>
-      <input class="inp" id="pw1" type="password" placeholder="${hasSeal() ? "输入密码" : "设一个密码，至少 4 位"}" autocomplete="off">
-      ${hasSeal() ? "" : `<input class="inp" id="pw2" type="password" placeholder="再输一次" autocomplete="off" style="margin-top:8px">`}
+      <input class="inp" id="pw1" type="text" autocomplete="off" data-lpignore="true" style="-webkit-text-security:disc" placeholder="${hasSeal() ? "输入密码" : "设一个密码，至少 4 位"}" autocomplete="off">
+      ${hasSeal() ? "" : `<input class="inp" id="pw2" type="text" autocomplete="off" data-lpignore="true" style="-webkit-text-security:disc" placeholder="再输一次" autocomplete="off" style="margin-top:8px">`}
       <div class="err" id="pwerr"></div>
       <div class="acts2"><button class="btn ghost" id="pwcancel">取消</button><button class="btn" id="pwok">${hasSeal() ? "解锁" : "保存并继续"}</button></div>
     </div>`;
@@ -812,7 +812,7 @@ function viewSettings() {
           <div class="setrow">
             <label>独立 Key</label>
             ${sealed ? `<div class="status"><span class="ok">●</span> 已加密保存 ${memoryKey ? "（已解锁）" : "（待解锁）"}<button class="mini" id="resetkey" style="margin-left:auto">重新填</button></div>`
-              : `<div class="keybox"><input class="inp" id="apikey" type="password" placeholder="粘贴 Key..." autocomplete="off"></div>
+              : `<div class="keybox"><input class="inp" id="apikey" type="text" autocomplete="off" data-lpignore="true" style="-webkit-text-security:disc" placeholder="粘贴 Key..." autocomplete="off"></div>
                  <div class="row" style="margin-top:10px">
                    <button class="mini pri" id="saveinmem">先这么用</button>
                    <button class="mini" id="savekey" ${hasSubtle ? "" : "disabled"}>加密保存</button>

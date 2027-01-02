@@ -1,5 +1,5 @@
 // --- START OF FILE ai_core.js ---
-/* ai_core.js - V17.29 全局 AI 同步桥(AES)、插件兼容、图片/数据清洗与调用引擎 */
+/* ai_core.js - V17.30 全局 AI 同步桥(AES)、插件兼容、图片/数据清洗与调用引擎 */
 
 /* ============ 全站唯一模型源（保留用于兼容旧引用；核心清单已统一至 ai_router.js） ============ */
 const AI_MODEL_GROUPS=[
@@ -124,7 +124,7 @@ function renderClAiSyncBox(){
     <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-bottom:7px;cursor:pointer">
       <input type="checkbox" id="clAiSyncChk" /> 随云同步打包 AI 中转通道、各平台 Key 与角色模型
     </label>
-    <div class="fg"><div class="fgr full"><label>可选加密口令（使用 Supabase 建议填；私有 Gist 可留空）</label><input type="password" id="clAiPin" placeholder="留空不加密；填写后云端仅存密文" /></div></div>
+    <div class="fg"><div class="fgr full"><label>可选加密口令（使用 Supabase 建议填；私有 Gist 可留空）</label><input type="text" autocomplete="off" data-lpignore="true" style="-webkit-text-security:disc" id="clAiPin" placeholder="留空不加密；填写后云端仅存密文" /></div></div>
     <div style="display:flex;gap:7px;margin-top:7px;align-items:center;flex-wrap:wrap">
       <button class="btn pu" onclick="svAiSyncOpt()">💾 保存 AI 同步设置</button>
     </div>`;
