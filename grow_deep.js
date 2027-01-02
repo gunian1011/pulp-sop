@@ -120,3 +120,74 @@ renderGrowItem=function(){
   h+=growFoot(it);el.innerHTML=h;
   if(it.id==="g12")growCalcOut();
 };
+
+/* 第二批 */
+Object.assign(DEEP1,{
+g4:{learn:[
+["论点与理由","先分清结论和支撑它的理由。很多话只有结论没有理由，或理由撑不起结论。","供应商：「这浆最好（结论），因为大厂都在用（理由弱）」。追问检测数据。"],
+["证据与假设","证据看来源和样本；隐藏假设是没说出口的前提，往往是漏洞所在。","「降速必提质量」假设了质量问题源于车速，可能源于浆料。"],
+["替代解释","同一现象常有多个解释，先列替代解释再下结论，防假因果。","断纸少了：新浆料？降车速？换了操作工？逐一排除。"]],
+quiz:[
+{q:"「这浆最好，因为大厂都在用」漏洞是？",opts:["证据弱/诉诸大众","论点不清","歧义"],ans:0,why:"理由撑不起结论。"},
+{q:"「降速必提质量」的隐藏假设？",opts:["质量问题源于车速","车速可调","质量重要"],ans:0,why:"未验证的前提。"},
+{q:"换浆后断纸少，同时降了车速，结论应？",opts:["新浆功劳","先排除替代解释","车速功劳"],ans:1,why:"多变量先排除。"}],
+use:["g4","粘贴一段你要判断的话/结论","12维自查分析","deepUseG4"]},
+g5:{learn:[
+["人身攻击族","不驳观点攻击人：人身攻击、稻草人、诉诸动机、贴标签。识别：话里在谈人还是谈事。","「你没上过大学凭什么谈工艺」——谈人，谬误。"],
+["转移焦点族","红鲱鱼、滑坡、虚假二分、循环论证。识别：话题被换了或选项被砍了。","「要么全盘接受要么别干」——砍掉中间选项。"],
+["因果统计族","假因果、以偏概全、样本偏差、幸存者偏差。识别：证据够不够、样本全不全。","三个人说表没用推全厂——样本太小。"]],
+quiz:FALLACY_QUIZ.concat([
+{q:"「他提议降速是想偷懒，不用听。」",opts:["诉诸动机","滑坡","假因果"],ans:0,why:"攻击动机。"},
+{q:"「没人证明这参数错，所以它对。」",opts:["诉诸无知","循环论证","红鲱鱼"],ans:0,why:"无反证≠正确。"},
+{q:"「天然浆料就是好。」",opts:["诉诸自然","诉诸传统","贴标签"],ans:0,why:"天然≠好。"},
+{q:"「平均水分合格，所以每卷都合格。」",opts:["平均数陷阱","以偏概全","歧义"],ans:0,why:"平均掩盖分布。"}]),
+use:["g5","粘贴一句你怀疑有谬误的话","识别谬误","deepUseG5"]},
+g7:{learn:[
+["SBI","情境-行为-影响，只谈可观察行为。贴标签（粗心/态度差）只会激起防御。","错：「你太粗心。」对：「两点抄表空着，今早判断不了浆浓走势。」"],
+["COIN","比SBI多一步共同定下一步，表扬也适用：具体行为+影响+推广。","「断纸3分钟接上，少废两卷，这个手法教一下新人。」"]],
+quiz:[
+{q:"哪句是SBI？",opts:["你态度有问题","两点抄表空着，影响判断走势","再漏扣钱"],ans:1,why:"行为+影响。"},
+{q:"表扬最好哪句？",opts:["你真棒","3分钟接上断纸少废两卷，教一下新人","比夜班强"],ans:1,why:"具体+影响+下一步。"}],
+use:["g7","例：下属又漏抄表，想批评又怕伤人","生成反馈话术","deepUseG7"]},
+g8:{learn:[
+["锚定与镜像","先报合理方案锚定框架；镜像复述对方末尾词+沉默，逼出真实需求。","对方「非你不可」→你「非我不可？」沉默等他说真因。"],
+["交换与退路","让步必换对价；谈前备退路。最后通牒只用于真底线且说到做到。","代周六换对方替周三夜班；连上三夜是安全底线。"]],
+quiz:NEGO_QUIZ,
+use:["g8","例：要和班长谈每月最多代2夜","生成谈判准备清单","deepUseG8"]},
+g9:{learn:[
+["授权四要素","目标、边界、资源、检查点缺一不可。只给目标不给边界叫甩锅，只给边界不给资源叫为难。","让骨干独立调浆：目标水分6.5±0.3，边界不超压榨上限，资源可调浆料，检查点每2小时报一次。"],
+["一对一与反馈","交班三问（最大异常/最担心/需协调）+好行为当场表扬+问题当天私下谈。","每周和骨干聊近况，问题不攒到考核。"]],
+quiz:[
+{q:"授权缺检查点会怎样？",opts:["更自由","失控才发现","效率高"],ans:1,why:"无回看节点。"},
+{q:"交班三问不包括？",opts:["最大异常","最担心什么","谁的错"],ans:2,why:"对事不对人。"}],
+use:null}
+});
+function deepUseG4(){var q=document.getElementById("deepIn_g4").value.trim();if(!q)return toast("先粘贴文本");deepAI("g4","按批判性提问12维（论点/理由/歧义/价值假设/描述假设/谬误/证据/替代解释/数据挑选/类比/夸大/利益方）分析这段话，只指出有问题的维度："+q+"。200字内。");}
+function deepUseG5(){var q=document.getElementById("deepIn_g5").value.trim();if(!q)return toast("先粘贴话");deepAI("g5","识别这句话的逻辑谬误（28种范围内），指出名称、错在哪、怎么回应："+q+"。120字内。");}
+function deepUseG7(){var q=document.getElementById("deepIn_g7").value.trim();if(!q)return toast("先输入事件");deepAI("g7","用SBI/COIN为这个事件生成反馈话术（可直接说）+注意事项："+q+"。150字内。");}
+function deepUseG8(){var q=document.getElementById("deepIn_g8").value.trim();if(!q)return toast("先输入谈判事项");deepAI("g8","为这场谈判生成准备清单：我的底线/退路BATNA/锚定方案/可交换项/对方真实需求猜测："+q+"。200字内。");}
+/* g9 每日打卡 */
+var _deepRender2=renderGrowItem;
+renderGrowItem=function(){
+  var it=GROW_ITEMS.filter(function(x){return x.id===S.growId;})[0];
+  _deepRender2();
+  if(it&&it.id==="g9"){
+    var el=document.getElementById("tab-grow");
+    var today=new Date().toISOString().slice(0,10);
+    var log={};try{log=JSON.parse(localStorage.getItem("sop_think_team_log")||"{}");}catch(e){}
+    var days=Object.keys(log).filter(function(d){return (Date.now()-new Date(d))/864e5<7;});
+    var rate=days.length?Math.round(days.reduce(function(a,d){return a+(log[d]||0);},0)/(days.length*TEAM_LIST.length)*100):0;
+    var div=document.createElement("div");div.className="card";
+    div.innerHTML='<h3>✅ 今日带班组打卡（'+today+'）</h3>'+checkHtml(TEAM_LIST,"team")
+      +'<div class="row"><button class="btn te" onclick="teamSave()">保存今日打卡</button></div>'
+      +'<p class="mut">近7天打卡 '+days.length+' 天，平均完成率 '+rate+'%</p>';
+    el.appendChild(div);
+  }
+};
+function teamSave(){
+  var n=TEAM_LIST.filter(function(_,i){return S.growCheck["team"+i];}).length;
+  try{var log=JSON.parse(localStorage.getItem("sop_think_team_log")||"{}");
+    log[new Date().toISOString().slice(0,10)]=n;
+    localStorage.setItem("sop_think_team_log",JSON.stringify(log));}catch(e){}
+  toast("✅ 今日打卡 "+n+"/"+TEAM_LIST.length+" 已保存");renderGrow();
+}
