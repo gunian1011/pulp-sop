@@ -1,5 +1,5 @@
 // --- START OF FILE think.js ---
-/* think.js - V17.38 判断力训练（基础课 / 案例拆解 / 临场判断 / 逻辑链 / 表达训练 / 事件复盘 / 话术库）
+/* think.js - V17.39 判断力训练（基础课 / 案例拆解 / 临场判断 / 逻辑链 / 表达训练 / 事件复盘 / 话术库）
    独立页面逻辑，记录只存 localStorage，不进云同步。
    AI 点评复用 ai_router.js 的 AIRouter.call（role=ledger，与台账顾问共用配置），失败不影响本地参考。 */
 "use strict";
