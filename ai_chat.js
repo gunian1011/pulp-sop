@@ -1,7 +1,10 @@
 // --- START OF FILE ai_chat.js ---
-/* ai_chat.js - V17.21 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
+/* ai_chat.js - V17.22 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
 
 const VERSION_LOGS=[
+  {v:"V17.22",d:"2027-01-02",items:[
+    "恢复 workers.dev 专用跨域Worker作为自定义Base（智谱glm Worker开代理可用）；仅Supabase中转地址填Base时自动回官方"
+  ]},
   {v:"V17.21",d:"2027-01-02",items:[
     "新增单独「国内中转」通道（①中转通道第4栏）；智谱优化为直走国内中转→Cloudflare→本地，不再走直连/Supabase海外中转"
   ]},

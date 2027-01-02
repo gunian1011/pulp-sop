@@ -1,5 +1,5 @@
 // --- START OF FILE ai_router.js ---
-/* ai_router.js — V17.21 全项目独立 AI 配置中心与多中转路由调度引擎
+/* ai_router.js — V17.22 全项目独立 AI 配置中心与多中转路由调度引擎
    ----------------------------------------------------------------------------
    彻底解耦四层：
    1) 中转通道层 (channels):
@@ -25,7 +25,7 @@
 (function (g) {
   "use strict";
 
-  var VER = "17.21";
+  var VER = "17.22";
   var LS_CFG = "sop_ai_router_v2";
   var LS_GAI = "sop_gai_cfg";
   var LS_METHOD = "mk.settings.v1";
@@ -381,8 +381,8 @@
     var p = PROVIDERS[provId] || PROVIDERS.custom;
     var pCfg = cfg().providers[provId] || { key: "", route: p.defRoute, base: "" };
     var base = trim(ov.url) || trim(pCfg.base) || trim(md.base) || trim(p.base);
-    /* 自定义 Base 填成 workers.dev 中转地址会把请求绕到海外被地区拦，自动忽略回官方地址 */
-    if (/(workers\.dev|supabase\.co)/i.test(base) && trim(p.base)) base = trim(p.base);
+    /* 自定义 Base 填成 Supabase 中转地址会把请求绕到海外被地区拦，自动忽略回官方地址；workers.dev 专用跨域Worker作Base则保留 */
+    if (/supabase\.co/i.test(base) && trim(p.base)) base = trim(p.base);
     var key = trim(ov.key) || trim(pCfg.key) || "";
     var domestic = ["zhipu", "qwen", "deepseek", "kimi", "siliconflow"].indexOf(provId) >= 0;
     var allowDirect = true; /* 直连永远进路线链兜底：国内模型直连出口为本机IP不被地区拦，海外模型不依赖中转名单 */
@@ -432,7 +432,7 @@
     var pref = res.preferredRoute;
     /* 国内模型：直连优先（本机国内IP，避开海外中转地区拦截），中转兜底；
        海外模型：首选通道优先，其余通道+直连依次兜底，不再全押一条中转 */
-    var order = res.provId === "zhipu" ? ["relay", "cf", "local"] : res.domestic ? ["relay", "direct", "cf", "local", pref, "supabase"] : [pref, "cf", "local", "supabase", "direct"];
+    var order = /workers\.dev/i.test(res.base || "") ? ["direct"] : res.provId === "zhipu" ? ["relay", "cf", "local"] : res.domestic ? ["relay", "direct", "cf", "local", pref, "supabase"] : [pref, "cf", "local", "supabase", "direct"];
     var out = [], seen = {};
     order.forEach(function (id) {
       if (!id || seen[id]) return;
