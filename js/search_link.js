@@ -70,12 +70,5 @@ async function processInbox(){
 }
 window.processWechatInbox=processInbox;
 setTimeout(processInbox,3000);
-document.addEventListener("click",async function once(){document.removeEventListener("click",once);
- try{var t=await navigator.clipboard.readText();var m=t&&t.match(/https?:\/\/mp\.weixin\.qq\.com\/[^\s]+/);
- if(m&&localStorage.getItem("sop_clip_seen")!==m[0]){localStorage.setItem("sop_clip_seen",m[0]);
-  if(confirm("📋 检测到剪贴板有微信文章链接，归档到造纸学习？")){
-   var art=await fetchArticleByUrl(m[0]);var kb=ls("sop_kb_data",[]);if(!Array.isArray(kb))kb=[];
-   kb.unshift({id:"kb"+Date.now(),title:art.title||m[0],cat:"其他",url:m[0],content:String(art.content).slice(0,18000),date:new Date().toISOString().slice(0,10),src:"剪贴板"});
-   localStorage.setItem("sop_kb_data",JSON.stringify(kb));if(window.toast)toast("✅ 已归档到造纸学习");}}}catch(e){}});
 
 })();

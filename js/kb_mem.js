@@ -36,7 +36,7 @@ function fmtRichHtml(raw){
 }
 
 // 造纸学习文章舒展分块排版（按【小标题】自动切分独立区块，避免文字挤成一团）
-function fmtArticleHtml(raw){
+function fmtArticleHtml(raw){raw=String(raw||"").replace(/!\[[^\]]*\]\((https?:[^)]+)\)/g,'\n<img src="$1" referrerpolicy="no-referrer" style="max-width:100%;border-radius:8px;margin:8px 0" loading="lazy">\n');
   const lines=String(raw==null?"":raw).replace(/\r/g,"").split("\n");
   const secs=[];
   let cur={title:"",lines:[]};
@@ -51,7 +51,7 @@ function fmtArticleHtml(raw){
   if(cur.title||cur.lines.length) secs.push(cur);
   if(!secs.length) return '<p style="color:#94a3b8">（空内容）</p>';
   return secs.map(s=>{
-    const body=fmtRichHtml(s.lines.join("\n"));
+    let body=fmtRichHtml(s.lines.join("\n"));body=body.replace(/&lt;img src=&quot;(https?:[^&]+)&quot;[^&]*&gt;/g,'<img src="$1" referrerpolicy="no-referrer" style="max-width:100%;border-radius:8px;margin:8px 0" loading="lazy">');
     if(s.title) return `<div class="kb-sec"><div class="kb-sec-t">📌 ${esc(s.title)}</div><div>${body}</div></div>`;
     return `<div style="margin:6px 0">${body}</div>`;
   }).join("");
@@ -141,6 +141,8 @@ function extractHtmlArticle(html,url){
   const dedup=[]; blocks.forEach(b=>{if(dedup[dedup.length-1]!==b) dedup.push(b);});
   let content=dedup.join("\n").trim();
   if(!content&&root) content=root.textContent.replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();
+  const imgs=[];root?.querySelectorAll("img").forEach(im=>{const src=im.getAttribute("data-src")||im.getAttribute("data-original")||im.getAttribute("src")||"";if(/^https?:\/\//.test(src)&&!imgs.includes(src))imgs.push(src);});
+  if(imgs.length)content+="\n\n【原文图片】\n"+imgs.map(u=>"![图]("+u+")").join("\n");
   return {title:title||url,content};
 }
 
@@ -152,7 +154,7 @@ function cleanJinaMarkdown(txt,url){
     if(!inContent&&/^(URL Source|Published Time|Warning):/i.test(l)) continue;
     if(/^Markdown Content:/i.test(l)){inContent=true;continue;}
     if(!inContent&&/^={3,}$/.test(l)) continue;
-    if(/^!\[.*?\]\(.*?\)$/.test(l.trim())) continue;
+    
     body.push(l.replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,"$1"));
   }
   return {title:title||url,content:body.join("\n").replace(/\n{3,}/g,"\n\n").trim()};
