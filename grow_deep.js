@@ -40,7 +40,7 @@ function deepAI(key,prompt){
 function learnBlock(title,principle,caseText){
   return '<details class="five"><summary style="cursor:pointer"><b>'+esc(title)+'</b></summary>'
     +'<div class="mut" style="margin-top:6px">'+esc(principle)+'</div>'
-    +'<div class="reply" style="margin-top:6px">🏭 案例拆解：'+esc(caseText)+'</div></details>';
+    +'<div class="reply" style="margin-top:6px">💡 案例拆解：'+esc(caseText)+'</div></details>';
 }
 /* 第一批内容 */
 var DEEP1={

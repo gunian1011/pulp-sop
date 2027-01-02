@@ -37,7 +37,7 @@ function renderEq(){
     c.lessons.forEach(function(L,li){
       var pick=EQ_PICK[c.id+li];
       h+='<div style="margin-top:10px"><b>'+esc(L[0])+'</b><div class="mut" style="margin-top:4px">'+esc(L[1])+'</div>'
-        +'<div class="reply" style="margin-top:6px">🏭 '+esc(L[2])+'</div>'
+        +'<div class="reply" style="margin-top:6px">💡 '+esc(L[2])+'</div>'
         +'<div style="margin-top:8px"><b>练习：'+esc(L[3].q)+'</b>'
         +L[3].opts.map(function(o,j){var cls="opt"+(pick===j?" sel":"")+(pick!=null?(j===L[3].ans?" good":(pick===j?" bad":"")):"");
           return '<button class="'+cls+'" onclick="EQ_PICK[\''+c.id+li+'\']='+j+';renderEq()">'+esc(o)+'</button>';}).join("")
@@ -46,6 +46,15 @@ function renderEq(){
     });
     h+='<div class="row"><button class="btn te" onclick="progMark(K_GROW,\''+c.id+'\');schedReview(\'grow\',\''+c.id+'\');toast(\'✅ 已学完，进复习队列\');renderEq()">本章学完了，进复习 ✓</button></div></details>';
   });
+  h+='<div class="card"><h3>🌿 生活情商场景练</h3>'
+    +[['朋友借钱不还','先共情再谈钱：「知道你最近紧，但这笔我下月要用，咱们定个还款日？」把催债变成共同计划。'],
+      ['家人催婚/催生','不硬顶：先接情绪「你们是担心我」，再给边界「这事我自己节奏，有消息第一时间说」。'],
+      ['聚餐被劝酒','给台阶+替代：「我开车，以茶代酒陪你们喝尽兴。」拒绝事不拒绝人。'],
+      ['邻里噪音','先善意提醒给面子：「最近装修辛苦，晚上十点后能小点声吗，孩子要睡。」'],
+      ['伴侣冷战','先破冰不翻旧账：「我不想冷着，刚才我语气重了，咱们把事说清。」'],
+      ['被当众开玩笑下不来台','笑着接+轻轻划线：「这个梗过啦，换个话题。」不翻脸也不硬忍。']]
+      .map(function(x){return '<details class="five"><summary style="cursor:pointer"><b>'+esc(x[0])+'</b></summary><div class="reply" style="margin-top:6px">'+esc(x[1])+'</div></details>';}).join("")
+    +'</div>';
   h+='<p class="mut">改编自《人生沟通必修课》（zhaochenyang.github.io/eq），仅署名，内容为改写摘要。</p></div>';
   el.innerHTML=h;
 }
