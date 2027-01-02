@@ -108,3 +108,46 @@ function injectRelated(){
 }
 setInterval(injectRelated,4000);
 })();
+
+/* 微信收件箱自动归档：打开台账时拉取 pending 链接，抓正文→存造纸学习→标记 done */
+(function(){
+"use strict";
+var BASE="https://cyoqxlxfpzgxqzgihbhk.supabase.co";
+var ANON=""; /* 台账云同步里填的 anon key 复用 */
+function anonKey(){
+  try{var c=JSON.parse(localStorage.getItem("sop_ai_cfg_v2")||"{}");return (c.channels&&c.channels.supabaseKey)||"";}catch(e){return "";}
+}
+function toast2(m){if(window.toast)toast(m);}
+async function processInbox(){
+  var key=anonKey(); if(!key)return;
+  var rows;
+  try{
+    var r=await fetch(BASE+"/rest/v1/wechat_inbox?status=eq.pending&order=created_at.asc&limit=10",
+      {headers:{apikey:key,Authorization:"Bearer "+key}});
+    if(!r.ok)return; rows=await r.json();
+  }catch(e){return;}
+  if(!Array.isArray(rows)||!rows.length)return;
+  toast2("📥 微信收件箱 "+rows.length+" 篇，自动归档中…");
+  for(var i=0;i<rows.length;i++){
+    var row=rows[i], ok=false;
+    try{
+      var art=await fetchArticleByUrl(row.url);
+      var kb=[];try{kb=JSON.parse(localStorage.getItem("sop_kb_data")||"[]");}catch(e){}
+      kb.unshift({id:"kb"+Date.now(),title:art.title||row.url,cat:(window.guessKbCat?guessKbCat(art.title,art.content):"其他"),
+        url:row.url,content:(window.autoFormatText?autoFormatText(String(art.content).slice(0,18000)):art.content),
+        date:new Date().toISOString().slice(0,10),src:"微信收件箱"});
+      localStorage.setItem("sop_kb_data",JSON.stringify(kb));
+      if(window.autoP)autoP();
+      ok=true;
+    }catch(e){}
+    try{
+      await fetch(BASE+"/rest/v1/wechat_inbox?id=eq."+row.id,{method:"PATCH",
+        headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},
+        body:JSON.stringify({status:ok?"done":"failed"})});
+    }catch(e){}
+    toast2(ok?"✅ 已归档到造纸学习":"❌ 一篇抓取失败，已标记可重试");
+  }
+}
+window.processWechatInbox=processInbox;
+setTimeout(processInbox,3000);
+})();
