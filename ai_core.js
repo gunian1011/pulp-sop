@@ -1,5 +1,5 @@
 // --- START OF FILE ai_core.js ---
-/* ai_core.js - V17.17 全局 AI 同步桥(AES)、插件兼容、图片/数据清洗与调用引擎 */
+/* ai_core.js - V17.18 全局 AI 同步桥(AES)、插件兼容、图片/数据清洗与调用引擎 */
 
 /* ============ 全站唯一模型源（保留用于兼容旧引用；核心清单已统一至 ai_router.js） ============ */
 const AI_MODEL_GROUPS=[
@@ -34,6 +34,7 @@ const AI_MODEL_GROUPS=[
     {id:"glm-5.4",name:"glm-5.4 (智谱旗舰·支持识图) · 付费"},
     {id:"glm-5.3-flash",name:"glm-5.3-flash (多模态·高速高性价比) · 付费"},
     {id:"glm-5v-turbo",name:"glm-5v-turbo (视觉专精) · 付费"},
+    {id:"glm-4.7",name:"glm-4.7 (智谱主力·文本) · 付费"},
     {id:"glm-4.7-flash",name:"glm-4.7-flash (轻量高速) · 免费"},
     {id:"glm-4-flash",name:"glm-4-flash (经典免费文本) · 免费"},
     {id:"glm-4v-plus",name:"glm-4v-plus (兼容旧版视觉) · 付费"},

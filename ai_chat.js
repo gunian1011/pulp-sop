@@ -1,7 +1,10 @@
 // --- START OF FILE ai_chat.js ---
-/* ai_chat.js - V17.17 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
+/* ai_chat.js - V17.18 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
 
 const VERSION_LOGS=[
+  {v:"V17.18",d:"2027-01-02",items:[
+    "平台测速改用各家免费/轻量模型（智谱 glm-4.7-flash，不再拿 glm-5.4 测）；模型库新增 glm-4.7，方法论页默认模型改 glm-4.7"
+  ]},
   {v:"V17.17",d:"2027-01-02",items:[
     "补齐中转代理代码文件 supabase_ai_proxy.ts 与 worker_zhipu.js（此前部署指引引用但仓库缺失），放行 Gemini/ChatGPT/智谱/千问/硅基/Kimi/DeepSeek 接口域名"
   ]},

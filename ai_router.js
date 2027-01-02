@@ -1,5 +1,5 @@
 // --- START OF FILE ai_router.js ---
-/* ai_router.js — V17.17 全项目独立 AI 配置中心与多中转路由调度引擎
+/* ai_router.js — V17.18 全项目独立 AI 配置中心与多中转路由调度引擎
    ----------------------------------------------------------------------------
    彻底解耦四层：
    1) 中转通道层 (channels):
@@ -25,7 +25,7 @@
 (function (g) {
   "use strict";
 
-  var VER = "17.17";
+  var VER = "17.18";
   var LS_CFG = "sop_ai_router_v2";
   var LS_GAI = "sop_gai_cfg";
   var LS_METHOD = "mk.settings.v1";
@@ -112,6 +112,7 @@
     { id: "glm-5.4", prov: "zhipu", label: "glm-5.4 (智谱旗舰·支持识图) · 付费" },
     { id: "glm-5.3-flash", prov: "zhipu", label: "glm-5.3-flash (多模态·高速高性价比) · 付费" },
     { id: "glm-5v-turbo", prov: "zhipu", label: "glm-5v-turbo (视觉专精) · 付费" },
+    { id: "glm-4.7", prov: "zhipu", label: "glm-4.7 (智谱主力·文本) · 付费" },
     { id: "glm-4.7-flash", prov: "zhipu", label: "glm-4.7-flash (轻量高速) · 免费" },
     { id: "glm-4-flash", prov: "zhipu", label: "glm-4-flash (经典免费文本) · 免费" },
     { id: "glm-4v-plus", prov: "zhipu", label: "glm-4v-plus (兼容旧版视觉) · 付费" },
@@ -140,7 +141,7 @@
     scan:   { id: "scan",   name: "👷 岗位与复盘分析", tip: "岗位职责分析、跨班次复盘、AI更新分析", def: "gemini-3.8-flash" },
     ledger: { id: "ledger", name: "💬 台账 AI 顾问",   tip: "台账右侧/全屏 AI 顾问对话、造纸学习提炼", def: "gemini-3.8-flash" },
     reader: { id: "reader", name: "📖 经典精读助手",   tip: "资治通鉴 / 道德经 / 毛选精读解读", def: "gemini-3.8-flash" },
-    method: { id: "method", name: "🧠 毛泽东方法论",   tip: "方法论页困难拆解（如智谱 GLM）", def: "glm-5.4" }
+    method: { id: "method", name: "🧠 毛泽东方法论",   tip: "方法论页困难拆解（如智谱 GLM）", def: "glm-4.7" }
   };
 
   var SAFETY = [
@@ -1069,9 +1070,10 @@
       show('<span style="color:#b45309">请先填入 API Key 再测</span>');
       return Promise.resolve({ ok: false });
     }
-    /* 找该供应商下的第一个推荐模型来做真实连通测速 */
-    var mod = "";
-    for (var i = 0; i < MODELS.length; i++) {
+    /* 测速用各家免费/轻量模型，避免拿旗舰付费模型测（智谱用 glm-4.7-flash，不用 glm-5.4） */
+    var TEST_MOD = { zhipu: "glm-4.7-flash", qwen: "qwen-turbo", silicon: "Qwen/Qwen2.5-7B-Instruct", gemini: "gemini-3.5-flash-lite", openai: "gpt-4o-mini", deepseek: "deepseek-chat", kimi: "moonshot-v1-8k" };
+    var mod = TEST_MOD[pid] || "";
+    if (!mod) for (var i = 0; i < MODELS.length; i++) {
       if (MODELS[i].prov === pid) { mod = MODELS[i].id; break; }
     }
     if (!mod) mod = pid === "custom" ? "gpt-4o-mini" : "gpt-4o";
