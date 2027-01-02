@@ -1,5 +1,5 @@
 // --- START OF FILE reader.js ---
-/* reader.js - V17.33 经典精读核心逻辑（省流80% Token / 离线听书 / 章内搜词 / 注释弹窗 / 记忆本互通 / 统一AI调度） */
+/* reader.js - V17.34 经典精读核心逻辑（省流80% Token / 离线听书 / 章内搜词 / 注释弹窗 / 记忆本互通 / 统一AI调度） */
 const $=id=>document.getElementById(id);
 const esc=s=>s==null?"":String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 function toast(m){const t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add("hidden"),2600);}
@@ -939,7 +939,7 @@ function chgFs(d){cfg.fs=Math.max(14,Math.min(24,(cfg.fs||17)+d));saveCfg();appl
 function cycleTheme(){const arr=["warm","day","night"];cfg.theme=arr[(arr.indexOf(cfg.theme)+1)%arr.length];saveCfg();applyPrefs();}
 function togToc(f){const el=$("tocDrawer"),mk=$("mask"),on=typeof f==="boolean"?f:!el.classList.contains("open");el.classList.toggle("open",on);mk.classList.toggle("on",on);syncScrollLock();syncBackGuard();}
 
-function rdVersionText(){return (window.APP_VERSION?"V"+window.APP_VERSION:"V17.33");}
+function rdVersionText(){return (window.APP_VERSION?"V"+window.APP_VERSION:"V17.34");}
 function rdBuildSettings(){
   let p=document.getElementById("rdSetPanel");
   if(p)return p;
@@ -1138,9 +1138,9 @@ async function rdExportAll(){
     aiCfg:(()=>{try{return JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");}catch(e){return {};}})(),
     aiCfgEnc:localStorage.getItem("sop_gai_cfg_enc")||"",
     readerProgress:getProg(), readerBookmarks:getBms(), readerCfg:cfg,
-    author:"经典精读", exportAt:new Date().toISOString(), version:window.APP_VERSION||"17.33"
+    author:"经典精读", exportAt:new Date().toISOString(), version:window.APP_VERSION||"17.34"
   });
-  const d=new Date(),fn=`经典精读全量备份_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}_V${window.APP_VERSION||"17.33"}.json`;
+  const d=new Date(),fn=`经典精读全量备份_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}_V${window.APP_VERSION||"17.34"}.json`;
   const blob=new Blob([JSON.stringify(bundle,null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
@@ -1345,6 +1345,135 @@ async function sendCompanion(){
   renderCompanion();
 }
 setTimeout(refreshReviewBanner,800);
+
+
+/* ============ 阅读工具三：背景/关键句/辩论/关系/注音 ============ */
+const LS_BG="sop_reader_bg_v1",LS_PINYIN="sop_reader_pinyin_v1";
+function chapKey(){return curBookId+"|"+(curChapters[curChapIdx]?.id||curChapters[curChapIdx]?.title||curChapIdx);}
+function chapName(){return `《${BOOKS[curBookId].short}·${curChapters[curChapIdx]?.title||""}》`;}
+
+/* 1 时代背景卡 */
+async function openBackground(){
+  if(!curChapText)return toast("请先打开一章");
+  const cache=lsJson(LS_BG,{}),k=chapKey();
+  const show=(ans,cached)=>{window._lastBg=ans;openTool("🏛 时代背景",`<div style="white-space:pre-wrap;font-size:13.5px;line-height:1.8">${esc(ans)}</div>${cached?'<div style="font-size:11px;color:var(--mu);margin-top:6px">本地缓存</div>':""}<div style="margin-top:10px"><button class="btn p" onclick="saveBackground()">💾 存入记忆本</button></div>`);};
+  if(cache[k])return show(cache[k],true);
+  toolLoading("生成时代背景");
+  try{
+    const ans=await aiPlain(`讲${chapName()}的时代背景，帮读者读前懂语境，分三部分：【当时局势】写作/事件发生时的社会与政治形势；【针对什么问题】作者写这一章要解决什么问题、批驳什么错误；【作者处境】作者当时的位置、经历与心境。不确定的细节说明不确定，不要编造。\n本章正文节选：\n${getCleanBodyText(1500)}`);
+    cache[k]=ans;lsSet(LS_BG,cache);show(ans,false);
+  }catch(e){toolErr(e);}
+}
+function saveBackground(){if(!window._lastBg)return;writeReadingMemory(`${BOOKS[curBookId].short}·时代背景`,bookCat(),window._lastBg,"");cls('toolModal');}
+
+/* 2 关键句标黄 */
+async function openKeySentences(){
+  const txt=getCleanBodyText(3500);if(!txt)return toast("请先打开一章");
+  toolLoading("挑关键句");
+  try{
+    const ans=await aiPlain(`从下面${chapName()}正文中挑出最重要3-5句，必须逐字摘录原文原句（不要改写、不要加引号），每句一行，只输出原句本身。\n正文：\n${txt}`);
+    const sents=ans.split("\n").map(x=>x.replace(/^[\d\.\、\-\*\s]+/,"").replace(/^[「『"“]|["」』”]$/g,"").trim()).filter(x=>x.length>=6).slice(0,5);
+    if(!sents.length)throw new Error("AI 未返回关键句，请重试");
+    window._keySents=sents;
+    let hit=0;
+    document.querySelectorAll("#articleBody .rd-p").forEach(p=>{
+      sents.forEach(s=>{
+        if(p.innerHTML.includes("key-hl"))return;
+        const idx=p.textContent.indexOf(s.slice(0,Math.min(30,s.length)));
+        if(idx<0)return;
+        /* 在文本节点中定位并包裹 mark */
+        const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let node;
+        while(node=walker.nextNode()){
+          const i=node.nodeValue.indexOf(s.slice(0,Math.min(30,s.length)));
+          if(i<0)continue;
+          const full=node.nodeValue.indexOf(s)>=0?s:node.nodeValue.slice(i);
+          const mark=document.createElement("mark");mark.className="key-hl";mark.style.cssText="background:#fde68a;color:inherit;border-radius:3px;padding:0 2px";
+          const after=node.splitText(i);after.nodeValue=after.nodeValue.slice(full.length);
+          mark.textContent=full;p.insertBefore(mark,after);hit++;break;
+        }
+      });
+    });
+    openTool("🖍 本章关键句",`<div style="font-size:12px;color:var(--mu);margin-bottom:8px">已在正文中标黄 ${hit} 处${hit<sents.length?"（其余未匹配到原文，列在下方）":""}，关闭弹窗即可查看。</div>`+sents.map(s=>`<div style="background:#fef9c3;border-radius:8px;padding:9px 11px;margin-bottom:8px;line-height:1.7">${esc(s)}</div>`).join("")+`<div style="display:flex;gap:6px;margin-top:6px"><button class="btn p" onclick="saveKeySents()">🃏 全部存记忆卡</button><button class="btn" onclick="clearKeyHl()">清除标黄</button></div>`);
+    const first=document.querySelector("#articleBody .key-hl");if(first)setTimeout(()=>first.scrollIntoView({behavior:"smooth",block:"center"}),300);
+  }catch(e){toolErr(e);}
+}
+function clearKeyHl(){document.querySelectorAll("#articleBody .key-hl").forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));toast("已清除标黄");}
+function saveKeySents(){const s=window._keySents||[];if(!s.length)return;s.forEach(x=>writeReadingMemory(`${BOOKS[curBookId].short}·关键句记忆卡`,bookCat(),`【原文】\n${x}\n\n【出处】${chapName()}`,x));cls('toolModal');toast(`🃏 ${s.length} 句已存记忆卡`);}
+
+/* 3 辩论模式 */
+let debateHist=[],debateTopic="";
+function openDebate(){
+  const def=(getSelectedText()||"").trim().slice(0,200);
+  debateHist=[];debateTopic="";
+  openTool("⚔️ 辩论模式",`<div style="font-size:13px;color:var(--mu);margin-bottom:8px">写下你的观点，AI 持反方跟你辩论，练逻辑与表达。结合${esc(chapName())}。</div><textarea class="inp" id="debateInp" rows="3" style="width:100%" placeholder="例如：我认为先抓主要矛盾不适用于所有情况…">${esc(def)}</textarea><div style="margin-top:10px"><button class="btn p" onclick="startDebate()">⚔️ 开始辩论</button></div><div id="debateBox" style="margin-top:12px"></div>`);
+}
+function renderDebate(){
+  const box=$("debateBox");if(!box)return;
+  box.innerHTML=debateHist.map(m=>`<div style="display:flex;justify-content:${m.role==="user"?"flex-end":"flex-start"};margin-bottom:8px"><div style="max-width:88%;padding:9px 12px;border-radius:12px;line-height:1.7;font-size:13.5px;white-space:pre-wrap;${m.role==="user"?"background:#dbeafe":"background:rgba(2,132,199,.09)"}"><strong>${m.role==="user"?"🙋 我":"⚔️ 反方"}</strong>\n${esc(m.text)}</div></div>`).join("")
+    +`<div style="display:flex;gap:6px;margin-top:6px"><input class="inp" id="debateReply" style="flex:1" placeholder="回应反方…" onkeydown="if(event.key==='Enter')sendDebate()"><button class="btn p" onclick="sendDebate()">回应</button><button class="btn" onclick="sumDebate()">🏁 总结</button></div><div id="debateSum" style="margin-top:10px"></div>`;
+  box.scrollIntoView({block:"end"});
+}
+async function debateTurn(userText){
+  debateHist.push({role:"user",text:userText},{role:"ai",text:"⏳ 反方思考中…"});renderDebate();
+  try{
+    const hist=debateHist.slice(0,-2).slice(-8).map(m=>(m.role==="user"?"正方：":"反方：")+m.text).join("\n");
+    const ans=await aiPlain(`你是辩论反方，针对正方观点提出有力反驳：先指出其逻辑漏洞或前提问题，再给出反例或另一面，最后抛一个问题逼正方回应。语气犀利但不人身攻击，200字内。背景${chapName()}正文节选：\n${getCleanBodyText(1200)}\n${hist?("此前辩论：\n"+hist+"\n"):""}正方最新观点：${userText}`);
+    debateHist[debateHist.length-1]={role:"ai",text:ans};
+  }catch(e){debateHist[debateHist.length-1]={role:"ai",text:"❌ "+(e.message||e)+"，请检查 AI 配置后重试。"};}
+  renderDebate();
+}
+function startDebate(){const v=($("debateInp")?.value||"").trim();if(!v)return toast("先写下你的观点");debateTopic=v;debateTurn(v);}
+function sendDebate(){const inp=$("debateReply"),v=(inp?.value||"").trim();if(!v)return;debateTurn(v);}
+async function sumDebate(){
+  if(debateHist.length<2)return toast("先辩论一轮");
+  const box=$("debateSum");box.innerHTML="⏳ AI 复盘中…";
+  try{
+    const hist=debateHist.map(m=>(m.role==="user"?"正方：":"反方：")+m.text).join("\n");
+    const ans=await aiPlain(`复盘下面这场辩论：【正方逻辑漏洞】逐条指出；【反方逻辑漏洞】逐条指出；【谁更有说服力】及原因；【改进建议】给正方2条表达/逻辑改进。\n${hist}`);
+    window._lastDebate=`【辩题】${debateTopic}\n\n${hist}\n\n【AI复盘】\n${ans}`;
+    box.innerHTML=`<div style="white-space:pre-wrap;font-size:13.5px;line-height:1.8;border-top:1px dashed var(--bd);padding-top:10px">${esc(ans)}</div><button class="btn p" style="margin-top:8px" onclick="saveDebate()">💾 存入记忆本</button>`;
+  }catch(e){box.innerHTML=`<span style="color:#b91c1c">❌ ${esc(e.message||e)}</span>`;}
+}
+function saveDebate(){if(!window._lastDebate)return;writeReadingMemory(`${BOOKS[curBookId].short}·辩论复盘`,bookCat(),window._lastDebate,"");cls('toolModal');}
+
+/* 5 章节关系图 */
+async function openRelations(){
+  if(!curChapText)return toast("请先打开一章");
+  const prev=curChapters[curChapIdx-1]?.title||"（无）",next=curChapters[curChapIdx+1]?.title||"（无）";
+  toolLoading("梳理章节关系");
+  try{
+    const ans=await aiPlain(`梳理${chapName()}的关系网络，用树形文本（缩进+├─ └─）展示：中心是本章核心思想，分支包括【与上一章「${prev}」的承接】【与下一章「${next}」的铺垫】【与本书其他篇章的呼应】【与其他经典（毛选/资治通鉴/道德经中非本书者）的关联】，每条一句话说清关联。只输出树形文本。\n本章正文节选：\n${getCleanBodyText(1800)}`);
+    window._lastRel=ans;
+    openTool("🕸 章节关系图",`<pre style="white-space:pre-wrap;font-size:13px;line-height:1.8;font-family:inherit">${esc(ans)}</pre><button class="btn p" onclick="saveRelations()">💾 存入记忆本</button>`);
+  }catch(e){toolErr(e);}
+}
+function saveRelations(){if(!window._lastRel)return;writeReadingMemory(`${BOOKS[curBookId].short}·章节关系`,bookCat(),window._lastRel,"");cls('toolModal');}
+
+/* 8 生僻字拼音注音 */
+async function openPinyin(){
+  let word=(getSelectedText()||"").trim();
+  const cache=lsJson(LS_PINYIN,{});
+  if(word&&word.length<=60){
+    if(cache[word])return openTool("🔤 注音",`<div style="white-space:pre-wrap;font-size:14px;line-height:1.9">${esc(cache[word])}</div><div style="font-size:11px;color:var(--mu);margin-top:6px">本地缓存</div>`);
+    toolLoading("注音中");
+    try{
+      const ans=await aiPlain(`给下面文字中的生僻字/多音字注音：逐字列出「字（拼音）— 释义」，常见字不用列；若整句有难懂处附一句白话。\n文字：${word}`);
+      cache[word]=ans;lsSet(LS_PINYIN,cache);
+      openTool("🔤 注音",`<div style="white-space:pre-wrap;font-size:14px;line-height:1.9">${esc(ans)}</div>`);
+    }catch(e){toolErr(e);}
+    return;
+  }
+  /* 无选段：本章生僻字批量注音 */
+  if(!curChapText)return toast("请先选中文字或打开一章");
+  const k="chap|"+chapKey();
+  if(cache[k])return openTool("🔤 本章生僻字注音",`<div style="white-space:pre-wrap;font-size:14px;line-height:1.9">${esc(cache[k])}</div><div style="font-size:11px;color:var(--mu);margin-top:6px">本地缓存</div>`);
+  toolLoading("扫描本章生僻字");
+  try{
+    const ans=await aiPlain(`从下面${chapName()}正文中挑出生僻字和易读错的多音字（最多20个），逐行列出「字（拼音）— 本章中的释义」，只输出列表。\n正文：\n${getCleanBodyText(3000)}`);
+    cache[k]=ans;lsSet(LS_PINYIN,cache);
+    openTool("🔤 本章生僻字注音",`<div style="white-space:pre-wrap;font-size:14px;line-height:1.9">${esc(ans)}</div>`);
+  }catch(e){toolErr(e);}
+}
 
 
 applyPrefs();
