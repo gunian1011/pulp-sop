@@ -1,7 +1,10 @@
 // --- START OF FILE ai_chat.js ---
-/* ai_chat.js - V17.16 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
+/* ai_chat.js - V17.17 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
 
 const VERSION_LOGS=[
+  {v:"V17.17",d:"2027-01-02",items:[
+    "补齐中转代理代码文件 supabase_ai_proxy.ts 与 worker_zhipu.js（此前部署指引引用但仓库缺失），放行 Gemini/ChatGPT/智谱/千问/硅基/Kimi/DeepSeek 接口域名"
+  ]},
   {v:"V17.16",d:"2027-01-02",items:[
     "AI通道修复：直连全开兜底——国内模型（智谱/千问/硅基等）直连优先走本机国内IP避开海外中转地区拦截，海外模型（Gemini/ChatGPT）首选通道不通自动依次换其他通道与直连；连通测试也走完整路线链"
   ]},
