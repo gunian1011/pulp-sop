@@ -1,5 +1,5 @@
 // --- START OF FILE reader.js ---
-/* reader.js - V17.32 经典精读核心逻辑（省流80% Token / 离线听书 / 章内搜词 / 注释弹窗 / 记忆本互通 / 统一AI调度） */
+/* reader.js - V17.33 经典精读核心逻辑（省流80% Token / 离线听书 / 章内搜词 / 注释弹窗 / 记忆本互通 / 统一AI调度） */
 const $=id=>document.getElementById(id);
 const esc=s=>s==null?"":String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 function toast(m){const t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add("hidden"),2600);}
@@ -532,12 +532,15 @@ function stepChap(d){const n=curChapIdx+d;if(n>=0&&n<curChapters.length)loadChap
 let ttsPlaying=false, ttsQueue=[], ttsIdx=0;
 function stopTTS(){
   ttsPlaying=false; ttsQueue=[]; ttsIdx=0;
+  document.querySelectorAll(".rd-p.tts-now").forEach(el=>el.classList.remove("tts-now"));
   try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
   const b=$("ttsBtn"); if(b){b.textContent="🔊 听书";b.className="btn te";}
 }
 function speakNextChunk(){
   if(!ttsPlaying||ttsIdx>=ttsQueue.length){stopTTS();return;}
-  const u=new SpeechSynthesisUtterance(ttsQueue[ttsIdx]);
+  const item=ttsQueue[ttsIdx], u=new SpeechSynthesisUtterance(typeof item==="string"?item:item.text);
+  document.querySelectorAll(".rd-p.tts-now").forEach(el=>el.classList.remove("tts-now"));
+  if(item&&item.pidx!=null){const el=$("articleBody").querySelector(`.rd-p[data-pidx="${item.pidx}"]`);if(el){el.classList.add("tts-now");el.scrollIntoView({behavior:"smooth",block:"center"});}}
   u.lang="zh-CN"; u.rate=cfg.ttsRate||1;
   u.onend=()=>{if(ttsPlaying){ttsIdx++;speakNextChunk();}};
   u.onerror=()=>{stopTTS();};
@@ -553,8 +556,18 @@ function startTTSFromText(txt){
   $("ttsBtn").textContent="⏹ 停听"; $("ttsBtn").className="btn w";
   speakNextChunk();
 }
-function toggleTTS(){if(ttsPlaying)stopTTS();else startTTSFromText(getCleanBodyText(0));}
-function speakSelected(){const t=getSelectedText();if(t)startTTSFromText(t);}
+function startTTSParas(paras){
+  if(!window.speechSynthesis)return toast("当前浏览器不支持语音朗读");
+  stopTTS(); const q=[];
+  paras.forEach(x=>{const t=String(x.text||"").replace(/[#>*`]/g," ").trim();for(let i=0;i<t.length;i+=160)q.push({text:t.slice(i,i+160),pidx:x.pidx});});
+  if(!q.length)return toast("暂无可朗读文本");
+  ttsQueue=q;ttsIdx=0;ttsPlaying=true;$("ttsBtn").textContent="⏹ 停听";$("ttsBtn").className="btn w";speakNextChunk();
+}
+function paraList(selOnly){
+  return [...$("articleBody").querySelectorAll(".rd-p")].filter(el=>!selOnly||selParaIdxs.has(Number(el.getAttribute("data-pidx")))).map(el=>({pidx:Number(el.getAttribute("data-pidx")),text:el.textContent.replace(/^(原文|白话)\s*/,"").trim()})).filter(x=>x.text);
+}
+function toggleTTS(){if(ttsPlaying)stopTTS();else{const ps=paraList(false);if(ps.length)startTTSParas(ps);else startTTSFromText(getCleanBodyText(0));}}
+function speakSelected(){const ps=paraList(true);if(ps.length&&!selCustomText)startTTSParas(ps);else{const t=getSelectedText();if(t)startTTSFromText(t);}}
 function cycleTtsRate(){
   const rs=[1,1.25,1.5,0.85], nxt=rs[(rs.indexOf(cfg.ttsRate||1)+1)%rs.length];
   cfg.ttsRate=nxt; saveCfg(); $("ttsRateBtn").textContent=nxt+"x";
@@ -926,7 +939,7 @@ function chgFs(d){cfg.fs=Math.max(14,Math.min(24,(cfg.fs||17)+d));saveCfg();appl
 function cycleTheme(){const arr=["warm","day","night"];cfg.theme=arr[(arr.indexOf(cfg.theme)+1)%arr.length];saveCfg();applyPrefs();}
 function togToc(f){const el=$("tocDrawer"),mk=$("mask"),on=typeof f==="boolean"?f:!el.classList.contains("open");el.classList.toggle("open",on);mk.classList.toggle("on",on);syncScrollLock();syncBackGuard();}
 
-function rdVersionText(){return (window.APP_VERSION?"V"+window.APP_VERSION:"V17.32");}
+function rdVersionText(){return (window.APP_VERSION?"V"+window.APP_VERSION:"V17.33");}
 function rdBuildSettings(){
   let p=document.getElementById("rdSetPanel");
   if(p)return p;
@@ -1125,9 +1138,9 @@ async function rdExportAll(){
     aiCfg:(()=>{try{return JSON.parse(localStorage.getItem("sop_gai_cfg")||"{}");}catch(e){return {};}})(),
     aiCfgEnc:localStorage.getItem("sop_gai_cfg_enc")||"",
     readerProgress:getProg(), readerBookmarks:getBms(), readerCfg:cfg,
-    author:"经典精读", exportAt:new Date().toISOString(), version:window.APP_VERSION||"17.32"
+    author:"经典精读", exportAt:new Date().toISOString(), version:window.APP_VERSION||"17.33"
   });
-  const d=new Date(),fn=`经典精读全量备份_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}_V${window.APP_VERSION||"17.32"}.json`;
+  const d=new Date(),fn=`经典精读全量备份_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}_V${window.APP_VERSION||"17.33"}.json`;
   const blob=new Blob([JSON.stringify(bundle,null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
@@ -1174,6 +1187,165 @@ function importLocalBook(e){
   r.onload=v=>{const txt=String(v.target.result||"");curChapters=splitDaoDeJing(txt);if(curChapters.length===1&&curChapters[0].id==="ddj_all")curChapters=[{id:"loc_"+Date.now(),title:f.name.replace(/\.(md|txt)$/i,""),content:txt}];$("curBookTitle").textContent="本地导入："+f.name;renderToc();loadChapter(0,0);cls("setModal");toast("已导入并打开本地书籍");};
   r.readAsText(f,"UTF-8");e.target.value="";
 }
+
+/* ============ 阅读工具二：注释/导图/跨书/复习/统计/批注/陪读 ============ */
+const LS_GLOSS="sop_reader_gloss_v1",LS_REVIEW="sop_reader_review_v1",LS_STATS="sop_reader_stats_v1",LS_NOTES="sop_reader_notes_v1";
+function lsJson(k,d){try{return JSON.parse(localStorage.getItem(k)||"")||d;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function dayStr(d){d=d||new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function addDays(ds,n){const d=new Date(ds+"T12:00:00");d.setDate(d.getDate()+n);return dayStr(d);}
+
+/* 1 生词/典故注释 */
+async function openGloss(){
+  let word=(getSelectedText()||"").trim();
+  if(!word||word.length>40){word=(prompt("输入要注释的词/典故：",word.slice(0,12))||"").trim();}
+  if(!word)return;
+  const cache=lsJson(LS_GLOSS,{});
+  if(cache[word])return openTool("📖 "+word,`<div style="white-space:pre-wrap;font-size:13.5px;line-height:1.7">${esc(cache[word])}</div><div style="font-size:11px;color:var(--mu);margin-top:6px">本地缓存</div>`);
+  toolLoading("注释生成");
+  try{
+    const ans=await aiPlain(`注释「${word}」（结合《${BOOKS[curBookId].short}》语境）：【释义】大白话讲清；【出处】典故/原文出处，不确定就说不确定；【例句】一个古文或现代例句并简译。`);
+    cache[word]=ans;lsSet(LS_GLOSS,cache);
+    openTool("📖 "+word,`<div style="white-space:pre-wrap;font-size:13.5px;line-height:1.7">${esc(ans)}</div>`);
+  }catch(e){toolErr(e);}
+}
+
+/* 3 章节思维导图 */
+async function openMindMap(){
+  const txt=getCleanBodyText(3000);if(!txt)return toast("请先打开一章");
+  toolLoading("生成思维导图");
+  try{
+    const ans=await aiPlain(`把下面《${BOOKS[curBookId].short}·${curChapters[curChapIdx]?.title||""}》拆成思维导图式的树形文本：第一行是中心论点，下面用缩进和 ├─ └─ 分支展开论据/分论点，最后单列【结论】。只输出树形文本，不要解释。\n正文：\n${txt}`);
+    window._lastMap=ans;
+    openTool("🧠 本章思维导图",`<pre style="white-space:pre-wrap;font-size:13px;line-height:1.7;font-family:inherit">${esc(ans)}</pre><button class="btn p" onclick="saveMindMap()">💾 存入记忆本</button>`);
+  }catch(e){toolErr(e);}
+}
+function saveMindMap(){if(!window._lastMap)return;writeReadingMemory(`${BOOKS[curBookId].short}·思维导图`,bookCat(),window._lastMap,"");cls('toolModal');}
+
+/* 4 跨书对照 */
+function openCrossBook(){
+  openTool("🔀 跨书对照",`<div style="font-size:13px;color:var(--mu);margin-bottom:8px">输入一个主题，AI 并排讲三本书各自的观点与异同：</div><input class="inp" id="crossInp" style="width:100%" placeholder="例如：用人、矛盾、顺势、修身" onkeydown="if(event.key==='Enter')submitCross()"><div style="margin-top:10px"><button class="btn p" onclick="submitCross()">🔀 开始对照</button></div><div id="crossResult" style="margin-top:12px"></div>`);
+}
+async function submitCross(){
+  const v=($("crossInp")?.value||"").trim();if(!v)return toast("先输入主题");
+  $("crossResult").innerHTML="⏳ AI 对照中…";
+  try{
+    const ans=await aiPlain(`围绕主题「${v}」，并排讲三本书的观点：【毛泽东选集】核心观点+代表说法；【资治通鉴】核心观点+代表事例；【道德经】核心观点+代表原文；最后【异同】三者相同与不同之处，各一两句。`);
+    window._lastCross={v,ans};
+    $("crossResult").innerHTML=`<div style="white-space:pre-wrap;font-size:13.5px;line-height:1.7">${esc(ans)}</div><button class="btn p" style="margin-top:10px" onclick="saveCross()">💾 存入记忆本</button>`;
+  }catch(e){$("crossResult").innerHTML=`<span style="color:#b91c1c">❌ ${esc(e.message||e)}，请检查 AI 配置后重试。</span>`;}
+}
+function saveCross(){const d=window._lastCross;if(!d)return;writeReadingMemory(`跨书对照·${d.v}`,"其他",d.ans,"");cls('toolModal');}
+
+/* 5 复习提醒（遗忘曲线 1/3/7/15 天） */
+const REVIEW_GAPS=[1,3,7,15];
+function reviewCards(){
+  const sched=lsJson(LS_REVIEW,{}),today=dayStr();
+  const cards=readAllMems().filter(m=>m&&m.scope==="reading"&&/记忆卡/.test(m.title||""));
+  let dirty=false;
+  cards.forEach(m=>{if(!sched[m.id]){sched[m.id]={stage:0,next:addDays(m.date||today,1)};dirty=true;}});
+  if(dirty)lsSet(LS_REVIEW,sched);
+  return {sched,due:cards.filter(m=>sched[m.id].next<=today)};
+}
+function refreshReviewBanner(){
+  const b=$("reviewBanner");if(!b)return;
+  const n=reviewCards().due.length;
+  b.classList.toggle("hidden",!n);
+  if(n)b.textContent=`🔁 今日待复习 ${n} 张记忆卡，点这里开始复习`;
+}
+let reviewQueue=[],reviewIdx=0,reviewShow=false;
+function openReview(){
+  reviewQueue=reviewCards().due;reviewIdx=0;reviewShow=false;
+  if(!reviewQueue.length)return openTool("🔁 复习",'<div style="padding:16px;color:var(--mu)">🎉 今日没有到期的记忆卡。存新的记忆卡后，会按 1/3/7/15 天提醒复习。</div>');
+  renderReviewCard();
+}
+function renderReviewCard(){
+  const m=reviewQueue[reviewIdx];
+  if(!m){refreshReviewBanner();return openTool("🔁 复习完成",'<div style="padding:16px">🎉 本轮复习完成！记住的卡片已按遗忘曲线排到下个周期。</div>');}
+  const parts=String(m.content||"").split(/\n{2,}/);
+  openTool(`🔁 复习 ${reviewIdx+1}/${reviewQueue.length}`,`<div style="font-size:12px;color:var(--mu)">${esc(m.book||"")} ${esc(m.chapter||"")} · ${esc(m.date||"")}</div><div style="white-space:pre-wrap;font-size:14px;line-height:1.8;margin:10px 0">${esc(m.quote||parts[0]||"")}</div>`+(reviewShow?`<div style="white-space:pre-wrap;font-size:13.5px;line-height:1.7;border-top:1px dashed var(--bd);padding-top:10px">${esc(parts.slice(1).join("\n\n")||m.content||"")}</div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn p" style="flex:1" onclick="gradeReview(true)">✅ 记住了</button><button class="btn w" style="flex:1" onclick="gradeReview(false)">😵 忘了</button></div>`:`<button class="btn p" onclick="reviewShow=true;renderReviewCard()">👀 看答案</button>`));
+}
+function gradeReview(ok){
+  const m=reviewQueue[reviewIdx];if(!m)return;
+  const sched=lsJson(LS_REVIEW,{}),s=sched[m.id]||{stage:0};
+  if(ok){s.stage=Math.min(REVIEW_GAPS.length-1,s.stage+1);s.next=addDays(dayStr(),REVIEW_GAPS[s.stage]);}
+  else{s.stage=0;s.next=addDays(dayStr(),1);}
+  sched[m.id]=s;lsSet(LS_REVIEW,sched);
+  reviewIdx++;reviewShow=false;renderReviewCard();
+}
+
+/* 6 阅读时长统计 */
+let _statChapKey="";
+function statTick(){
+  if(document.hidden)return;
+  const stats=lsJson(LS_STATS,{}),today=dayStr();
+  const d=stats[today]||{sec:0,words:0};
+  d.sec+=10;
+  const key=curBookId+"|"+curChapIdx+"|"+(curChapText||"").length;
+  if(curChapText&&key!==_statChapKey){_statChapKey=key;d.words+=getCleanBodyText(0).replace(/\s/g,"").length;}
+  stats[today]=d;lsSet(LS_STATS,stats);
+}
+setInterval(statTick,10000);
+function openReadStats(){
+  const stats=lsJson(LS_STATS,{}),today=dayStr();
+  const fmt=s=>s>=3600?`${Math.floor(s/3600)}小时${Math.round(s%3600/60)}分`:`${Math.round(s/60)}分钟`;
+  let wSec=0,wWords=0;
+  for(let i=0;i<7;i++){const d=stats[addDays(today,-i)];if(d){wSec+=d.sec||0;wWords+=d.words||0;}}
+  let streak=0;for(let i=0;;i++){const d=stats[addDays(today,-i)];if(d&&(d.sec>0||d.words>0))streak++;else if(i===0)continue;else break;}
+  const t=stats[today]||{sec:0,words:0};
+  openTool("⏱ 阅读统计",`<div style="font-size:14px;line-height:2">📅 今日：${fmt(t.sec||0)} · ${t.words||0} 字<br>🗓 近7天：${fmt(wSec)} · ${wWords} 字<br>🔥 连续打卡：${streak} 天</div><div style="font-size:11px;color:var(--mu);margin-top:6px">时长按阅读页停留累计，字数按打开章节正文累计。</div>`);
+}
+
+/* 7 批注 */
+function openNote(){
+  const txt=getSelectedText();if(!txt)return toast("请先选中一段文字");
+  window._noteQuote=txt;
+  openTool("✏️ 批注",`<div style="white-space:pre-wrap;font-size:13px;line-height:1.7;background:rgba(2,132,199,.08);border-radius:8px;padding:10px">${esc(txt.slice(0,500))}</div><textarea class="inp" id="noteInp" rows="3" style="width:100%;margin-top:10px" placeholder="写下你的想法…"></textarea><div style="margin-top:10px"><button class="btn p" onclick="saveNote()">💾 保存批注</button></div>`);
+}
+function saveNote(){
+  const v=($("noteInp")?.value||"").trim();if(!v)return toast("先写批注内容");
+  const quote=window._noteQuote||"";
+  const notes=lsJson(LS_NOTES,[]);
+  notes.unshift({id:"note_"+Date.now(),bookId:curBookId,chapIdx:curChapIdx,quote,note:v,date:dayStr()});
+  lsSet(LS_NOTES,notes);
+  writeReadingMemory(`${BOOKS[curBookId].short}·批注`,bookCat(),`【原文】\n${quote}\n\n【我的批注】\n${v}`,quote);
+  cls('toolModal');injectNoteMarks();
+}
+function injectNoteMarks(){
+  const notes=lsJson(LS_NOTES,[]).filter(n=>n.bookId===curBookId&&n.chapIdx===curChapIdx);
+  if(!notes.length)return;
+  [...$("articleBody").querySelectorAll(".rd-p")].forEach(el=>{
+    if(el.querySelector(".note-mark"))return;
+    const head=notes.find(n=>n.quote&&el.textContent.includes(n.quote.slice(0,20)));
+    if(head){const m=document.createElement("span");m.className="note-mark";m.textContent="✏️ 批注";m.onclick=e=>{e.stopPropagation();openTool("✏️ 我的批注",`<div style="white-space:pre-wrap;font-size:13px;line-height:1.7;background:rgba(2,132,199,.08);border-radius:8px;padding:10px">${esc(head.quote)}</div><div style="white-space:pre-wrap;font-size:14px;line-height:1.8;margin-top:10px">${esc(head.note)}</div><div style="font-size:11px;color:var(--mu)">${esc(head.date||"")}</div>`);};el.appendChild(m);}
+  });
+}
+new MutationObserver(()=>{clearTimeout(window._noteTm);window._noteTm=setTimeout(injectNoteMarks,300);}).observe($("articleBody"),{childList:true});
+
+/* 8 AI 陪读提问 */
+let companionHist=[];
+function openCompanion(){
+  if(!curChapText)return toast("请先打开一章");
+  openTool("💬 AI 陪读",`<div style="font-size:12px;color:var(--mu)">围绕《${esc(BOOKS[curBookId].short)}·${esc(curChapters[curChapIdx]?.title||"")}》提问，可连续追问。</div><div id="compMsgs" style="margin:10px 0;display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto"></div><div style="display:flex;gap:6px"><input class="inp" id="compInp" style="flex:1" placeholder="这句什么意思？为什么这么说？" onkeydown="if(event.key==='Enter')sendCompanion()"><button class="btn p" onclick="sendCompanion()">发送</button></div>`);
+  renderCompanion();
+}
+function renderCompanion(){
+  const box=$("compMsgs");if(!box)return;
+  box.innerHTML=companionHist.map(m=>`<div style="align-self:${m.role==="user"?"flex-end":"flex-start"};max-width:88%;background:${m.role==="user"?"#dbeafe":"rgba(2,132,199,.08)"};border-radius:10px;padding:8px 11px;white-space:pre-wrap;font-size:13.5px;line-height:1.7">${esc(m.text)}</div>`).join("");
+  box.scrollTop=box.scrollHeight;
+}
+async function sendCompanion(){
+  const inp=$("compInp"),q=(inp?.value||"").trim();if(!q)return;
+  inp.value="";companionHist.push({role:"user",text:q},{role:"ai",text:"⏳ 思考中…"});renderCompanion();
+  try{
+    const hist=companionHist.slice(0,-2).slice(-6).map(m=>(m.role==="user"?"问：":"答：")+m.text).join("\n");
+    const ans=await aiPlain(`你是陪读老师，结合本章内容回答问题，讲清道理并联系工作生活，简洁有重点。\n《${BOOKS[curBookId].short}·${curChapters[curChapIdx]?.title||""}》正文节选：\n${getCleanBodyText(2200)}\n${hist?("此前对话：\n"+hist+"\n"):""}问题：${q}`);
+    companionHist[companionHist.length-1]={role:"ai",text:ans};
+  }catch(e){companionHist[companionHist.length-1]={role:"ai",text:"❌ "+(e.message||e)+"，请检查 AI 配置后重试。"};}
+  renderCompanion();
+}
+setTimeout(refreshReviewBanner,800);
+
 
 applyPrefs();
 
