@@ -4,7 +4,7 @@
   const STATE_KEY = "sop_last_view_v1";
   const PAPER_CATS = ["全部","通用经验","制浆要点","抄纸参数","湿部化工","纸病笔记","AI顾问笔记","文章摘录","其他"];
   const READ_CATS  = ["全部","资治通鉴","道德经","毛泽东选集","造纸映射","生活感悟","能力提升","其他"];
-  let memScope = "paper", memCat = "全部";
+  let memScope = "paper", memCat = "全部", ckOpen = false;
 
   function readMems(){ try{ return JSON.parse(localStorage.getItem(MEM_KEY)||"[]"); }catch(e){ return []; } }
   function saveMems(l){ localStorage.setItem(MEM_KEY, JSON.stringify(l)); try{ if(typeof autoP==="function") autoP(); }catch(e){} }
@@ -36,7 +36,7 @@
           </div>
           <div id="msAddBox" class="cbx hidden">
             <div class="fg">
-              <div class="fgr"><label>标题</label><input id="msNewTit" placeholder="简明标题..." /></div>
+              <div class="fgr"><label>标题（可不填，自动取首句）</label><input id="msNewTit" placeholder="可不填..." /></div>
               <div class="fgr"><label>分类</label><select id="msNewCat"></select></div>
               <div class="fgr full"><label>内容（支持分段排版）</label><textarea id="msNewBody" rows="5" placeholder="粘贴复制的文字，或记下要点、经典金句、实战方法..."></textarea></div>
             </div>
@@ -105,12 +105,18 @@
     try{
       const ck=$("msCheckin");
       if(ck){
-        if(memScope==="reading"&&window.SOP_CHECKIN){ ck.style.display=""; SOP_CHECKIN.render(ck); }
+        if(memScope==="reading"&&window.SOP_CHECKIN){
+          ck.style.display="";
+          const wkN=(window.SOP_CHECKIN.weekCount?SOP_CHECKIN.weekCount():0);
+          ck.innerHTML=`<button class="btn" style="width:100%;text-align:left" onclick="window._togCheckin()">🌱 学以致用打卡（本周 ${wkN} 条）<span style="float:right">${ckOpen?"▴ 收起":"▾ 展开"}</span></button><div id="msCheckinBody" class="${ckOpen?"":"hidden"}" style="margin-top:7px"></div>`;
+          if(ckOpen) SOP_CHECKIN.render($("msCheckinBody"));
+        }
         else{ ck.style.display="none"; ck.innerHTML=""; }
       }
     }catch(e){}
   };
   window._setSplitMemCat = function(c){ memCat = c; rSplitMem(); };
+  window._togCheckin = function(){ ckOpen = !ckOpen; rSplitMem(); };
   window.pasteSplitMem = async function(){
     try{
       const t = await navigator.clipboard.readText();
@@ -130,17 +136,30 @@
   }
   async function callMemAi(prompt,st){
     if(typeof callGai!=="function") throw new Error("AI 模块未就绪");
-    const chosen=memAiModel();
-    try{
-      return await callGai(prompt,[],{role:"ledger",expectJson:true,think:"LOW",overrideCfg:chosen?{mod:chosen}:null});
-    }catch(e1){
-      /* 国内模型被海外中转拦（地区受限/通道不通）时，自动换识图模型（通常是 Gemini）再试一次 */
-      const imgModel=window.AIRouter?AIRouter.roleModel("image"):"";
-      const curModel=chosen||(window.AIRouter?AIRouter.roleModel("ledger"):"");
-      if(!imgModel||imgModel===curModel||!(e1.ko==="region"||e1.ko==="channel"||e1.ko==="net"||e1.ko==="proxy")) throw e1;
-      if(st) st.textContent=`⚠ ${curModel} 通道受限，自动换 ${imgModel} 重试...`;
-      return await callGai(prompt,[],{role:"image",expectJson:true,think:"LOW"});
+    const R=window.AIRouter, chosen=memAiModel();
+    const cand=[];
+    const push=(mod,role)=>{ if(mod&&!cand.some(c=>c.mod===mod)) cand.push({mod,role}); };
+    push(chosen,"ledger");
+    if(R){ push(R.roleModel("image"),"image"); push(R.roleModel("ledger"),"ledger");
+      /* 再补有Key的可用模型：海外优先，其次国内免费文本 */
+      ["gemini-3.5-flash-lite","gpt-4.1-nano","gpt-3.5-turbo","qwen-turbo","Qwen/Qwen2.5-7B-Instruct","glm-4-flash"].forEach(m=>push(m,"ledger"));
     }
+    const usable=cand.filter(c=>{ try{ return !R||!!R.resolve(c.role,{mod:c.mod}).key; }catch(e){ return true; } });
+    const list=usable.length?usable:cand;
+    let lastErr=null; const tried=[];
+    for(let i=0;i<list.length;i++){
+      const c=list[i]; tried.push(c.mod);
+      if(st) st.textContent=(i===0?"⏳ 正在用 "+c.mod+" 处理...":"⚠ 上一个通道不通，换 "+c.mod+" 重试（第"+(i+1)+"个）...");
+      try{
+        return await callGai(prompt,[],{role:c.role,expectJson:true,think:"LOW",overrideCfg:{mod:c.mod}});
+      }catch(e){
+        lastErr=e;
+        if(!["region","channel","net","proxy","key","model","auth","quota"].includes(e.ko)) throw e;
+      }
+    }
+    const err=new Error((lastErr?lastErr.message:"AI 调用失败")+"（已依次试："+tried.join(" → ")+"）");
+    if(lastErr){ err.ko=lastErr.ko; err.hint=lastErr.hint; }
+    throw err;
   }
   window.aiAnalyzeSplitMem = async function(){
     const raw = $("msNewBody").value.trim();
@@ -208,8 +227,9 @@
     }
   };
   window.svSplitMem = function(){
-    const t = $("msNewTit").value.trim(), b = $("msNewBody").value.trim(), c = $("msNewCat").value;
-    if(!t || !b) return alert("请填写标题和内容");
+    const b = $("msNewBody").value.trim(), c = $("msNewCat").value;
+    if(!b) return alert("请填写内容");
+    const t = $("msNewTit").value.trim() || b.split(/\n/)[0].trim().slice(0,24) || "未命名记忆";
     const l = readMems();
     l.unshift({id:"mem_"+Date.now()+"_"+Math.random().toString(36).slice(2,5),scope:memScope,title:t,cat:c,date:typeof todayStr==="function"?todayStr():new Date().toISOString().slice(0,10),pin:false,content:b,updatedAt:Date.now()});
     saveMems(l); $("msNewTit").value = ""; $("msNewBody").value = ""; $("msAddBox").classList.add("hidden");
