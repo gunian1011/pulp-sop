@@ -1,4 +1,4 @@
-/* cloud_sync.js - V17.39 统一云同步 (Supabase + GitHub Gist/REST)、轻量版本探测、防旧盖新合并与快照回退 */
+/* cloud_sync.js - V17.40 统一云同步 (Supabase + GitHub Gist/REST)、轻量版本探测、防旧盖新合并与快照回退 */
 
 function getCl(){return{mode:localStorage.getItem("cl_m")||"gist",token:localStorage.getItem("cl_t")||"",gistId:localStorage.getItem("cl_g")||"",url:localStorage.getItem("cl_u")||"",key:localStorage.getItem("cl_k")||"",auto:localStorage.getItem("cl_a")==="1"};}
 function hasCl(){const c=getCl();return c.mode==="gist"?!!(c.token&&c.gistId):!!c.url;}
@@ -115,8 +115,7 @@ function smartMergeBundles(loc,cld){
       if(mt) merged.think=mt; else delete merged.think;
     }
     if(window.SOP_SYNC&&typeof SOP_SYNC.mergePaper==="function"){
-      const mp=SOP_SYNC.mergePaper(loc.paperPro,cld.paperPro);
-      if(mp) merged.paperPro=mp; else delete merged.paperPro;
+      delete merged.paperPro;
     }
   }catch(e){}
   return merged;
@@ -224,7 +223,6 @@ function mkBundle(sheets,src){
     readerCfg:JSON.parse(localStorage.getItem("sop_reader_cfg_v1")||"{}"),
     ver:(window.APP_VERSION||"")};
   try{ if(window.SOP_SYNC&&typeof SOP_SYNC.collectThink==="function"){ const th=SOP_SYNC.collectThink(); if(th) bd.think=th; } }catch(e){}
-  try{ if(window.SOP_SYNC&&typeof SOP_SYNC.collectPaper==="function"){ const pp=SOP_SYNC.collectPaper(); if(pp) bd.paperPro=pp; } }catch(e){}
   try{ bd.fp=(window.SOP_SYNC&&typeof window.SOP_SYNC.fp==="function")?window.SOP_SYNC.fp(bd):""; }catch(e){ bd.fp=""; }
   return bd;
 }
@@ -261,7 +259,6 @@ async function applyBundle(data,syncPlugins=true){
       if(data.readerCfg&&typeof data.readerCfg==="object"&&!localStorage.getItem("sop_reader_cfg_v1")) localStorage.setItem("sop_reader_cfg_v1",JSON.stringify(data.readerCfg));
     }catch(e){}
     try{ if(data.think&&window.SOP_SYNC&&typeof SOP_SYNC.applyThink==="function") SOP_SYNC.applyThink(data.think); }catch(e){}
-    try{ if(data.paperPro&&window.SOP_SYNC&&typeof SOP_SYNC.applyPaper==="function") SOP_SYNC.applyPaper(data.paperPro); }catch(e){}
     if(data.fp){ try{ localStorage.setItem("sop_fp_base",data.fp); localStorage.setItem("sop_fp_local",data.fp); }catch(e){} }
   }
   all=sortSheets(await dbAll());
@@ -377,7 +374,7 @@ async function sbPush(si,opt={}){
       else openCloudConflictModal("supabase",cloudPayload,bd);
       return;
     }
-    try{ if(cloudPayload&&cloudPayload.think&&window.SOP_SYNC&&typeof SOP_SYNC.mergeThink==="function"){ bd.think=SOP_SYNC.mergeThink(bd.think,cloudPayload.think); if(SOP_SYNC.mergePaper)bd.paperPro=SOP_SYNC.mergePaper(bd.paperPro,cloudPayload.paperPro); bd.fp=SOP_SYNC.fp(bd); bdFp=bd.fp; } }catch(e){}
+    try{ if(cloudPayload&&cloudPayload.think&&window.SOP_SYNC&&typeof SOP_SYNC.mergeThink==="function"){ bd.think=SOP_SYNC.mergeThink(bd.think,cloudPayload.think); delete bd.paperPro; bd.fp=SOP_SYNC.fp(bd); bdFp=bd.fp; } }catch(e){}
     setClB("☁️ 上传中","a");
     if(!si) await saveSyncBackup("supabase","上传前本机备份");
     if(cloudPayload){
@@ -469,7 +466,7 @@ async function pushCl(si,opt={}){
         else openCloudConflictModal("gist",oldData,bd);
         return;
       }
-      try{ if(oldData&&oldData.think&&window.SOP_SYNC&&typeof SOP_SYNC.mergeThink==="function"){ bd.think=SOP_SYNC.mergeThink(bd.think,oldData.think); if(SOP_SYNC.mergePaper)bd.paperPro=SOP_SYNC.mergePaper(bd.paperPro,oldData.paperPro); bd.fp=SOP_SYNC.fp(bd); bdFp=bd.fp; } }catch(e){}
+      try{ if(oldData&&oldData.think&&window.SOP_SYNC&&typeof SOP_SYNC.mergeThink==="function"){ bd.think=SOP_SYNC.mergeThink(bd.think,oldData.think); delete bd.paperPro; bd.fp=SOP_SYNC.fp(bd); bdFp=bd.fp; } }catch(e){}
       setClB("☁️ 上传中","a");
       if(!si) await saveSyncBackup(c.mode,"上传前本机备份");
       const files={"paper_mill_sop_db.json":{content:JSON.stringify(bd)}};
@@ -481,7 +478,7 @@ async function pushCl(si,opt={}){
       setClB("☁️ 上传中","a");
       if(!si) await saveSyncBackup(c.mode,"上传前本机备份");
       const hd={"Content-Type":"application/json"};if(c.key)hd["Authorization"]="Bearer "+c.key;
-      try{ const gr=await fetch(c.url,{headers:hd}); if(gr.ok){ const oldData=await gr.json(); if(oldData&&oldData.think&&window.SOP_SYNC&&typeof SOP_SYNC.mergeThink==="function"){ bd.think=SOP_SYNC.mergeThink(bd.think,oldData.think); if(SOP_SYNC.mergePaper)bd.paperPro=SOP_SYNC.mergePaper(bd.paperPro,oldData.paperPro); bd.fp=SOP_SYNC.fp(bd); bdFp=bd.fp; } } }catch(_){}
+      try{ const gr=await fetch(c.url,{headers:hd}); if(gr.ok){ const oldData=await gr.json(); if(oldData&&oldData.think&&window.SOP_SYNC&&typeof SOP_SYNC.mergeThink==="function"){ bd.think=SOP_SYNC.mergeThink(bd.think,oldData.think); delete bd.paperPro; bd.fp=SOP_SYNC.fp(bd); bdFp=bd.fp; } } }catch(_){}
       const r=await fetch(c.url,{method:"PUT",headers:hd,body:JSON.stringify(bd)});
       if(!r.ok)throw new Error("HTTP "+r.status);
       setCloudBase("gist",bd);

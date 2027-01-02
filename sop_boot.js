@@ -1,5 +1,5 @@
 // --- START OF FILE sop_boot.js ---
-/* sop_boot.js - V17.39 全站共用引导层（台账 index.html 与精读 reader.html 都加载）
+/* sop_boot.js - V17.40 全站共用引导层（台账 index.html 与精读 reader.html 都加载）
    承担 4 件事：
    1) 页脚与标题版本号同步（来自 version.js 的唯一常量 APP_VERSION）
    2) 随机金句卡片（纯本地抽取：内嵌知识库抽句 → 记忆本摘录 → 代码内置精选集）
@@ -107,7 +107,7 @@
     return h1.toString(36) + "-" + h2.toString(36) + "-" + s.length.toString(36);
   }
 
-  var SYNC_FIELDS = ["sheets", "memories", "checkins", "aiCfgEnc", "aiRouter", "readerProgress", "readerBookmarks", "readerCfg", "wetChem", "defects", "chatSessions", "think", "paperPro"];
+  var SYNC_FIELDS = ["sheets", "memories", "checkins", "aiCfgEnc", "aiRouter", "readerProgress", "readerBookmarks", "readerCfg", "wetChem", "defects", "chatSessions", "think"];
 
   /* ---- 判断力训练 think 数据块：收集 / 合并 / 写回（台账与训练页共用） ---- */
   var THINK_ARRAY_KEYS = ["sop_think_scene_log", "sop_think_logic_log", "sop_think_express_log", "sop_think_reviews", "sop_think_dialogue_log", "sop_think_speak_log", "sop_think_review_tombstones", "sop_think_coach_log", "sop_think_week_log", "sop_think_grow_log"];
@@ -217,8 +217,9 @@
 
 
   /* ---- 造纸专业 paperPro 数据块：收集/合并/写回 ---- */
+  try{localStorage.removeItem("sop_paper_pro_v1");localStorage.removeItem("sop_paper_dirty");}catch(e){}
   var PAPER_ARR=["cases","handover","sops","checks","breaks","terms","shifts","stock","notes"];
-  function collectPaper(){var v=lsJson("sop_paper_pro_v1",null);return (v&&typeof v==="object")?v:null;}
+  function collectPaper(){return null;}
   function mergePaper(a,b){
     if(!a&&!b)return null; if(!a)return thinkClone(b); if(!b)return thinkClone(a);
     var out=thinkClone((b.updatedAt||0)>(a.updatedAt||0)?b:a);
@@ -230,7 +231,7 @@
     Object.keys(out.std).forEach(function(g){out.std[g]=Object.assign({},(a.std||{})[g]||{},(b.std||{})[g]||{});});
     out.updatedAt=Math.max(a.updatedAt||0,b.updatedAt||0);return out;
   }
-  function applyPaper(block){if(!block)return collectPaper();var m=mergePaper(collectPaper(),block);if(m)setJson("sop_paper_pro_v1",m);return m;}
+  function applyPaper(block){try{localStorage.removeItem("sop_paper_pro_v1");}catch(e){}return null;}
   function touchPaper(){try{localStorage.setItem("sop_paper_dirty","1");}catch(e){}}
 
   var SOP_SYNC = {
