@@ -1,7 +1,10 @@
 // --- START OF FILE ai_chat.js ---
-/* ai_chat.js - V17.20 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
+/* ai_chat.js - V17.21 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
 
 const VERSION_LOGS=[
+  {v:"V17.21",d:"2027-01-02",items:[
+    "新增单独「国内中转」通道（①中转通道第4栏）；智谱优化为直走国内中转→Cloudflare→本地，不再走直连/Supabase海外中转"
+  ]},
   {v:"V17.20",d:"2027-01-02",items:[
     "自定义 Base URL 若填成 workers.dev 中转地址自动忽略回官方地址，避免国内模型绕海外被地区受限"
   ]},

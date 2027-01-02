@@ -1,5 +1,5 @@
 // --- START OF FILE ai_router.js ---
-/* ai_router.js — V17.20 全项目独立 AI 配置中心与多中转路由调度引擎
+/* ai_router.js — V17.21 全项目独立 AI 配置中心与多中转路由调度引擎
    ----------------------------------------------------------------------------
    彻底解耦四层：
    1) 中转通道层 (channels):
@@ -25,7 +25,7 @@
 (function (g) {
   "use strict";
 
-  var VER = "17.20";
+  var VER = "17.21";
   var LS_CFG = "sop_ai_router_v2";
   var LS_GAI = "sop_gai_cfg";
   var LS_METHOD = "mk.settings.v1";
@@ -35,6 +35,7 @@
     supabase: { id: "supabase", name: "Supabase 中转", short: "Supabase", tip: "国内连通性通常较好，需部署 Edge Function (ai-proxy)" },
     cf:       { id: "cf",       name: "Cloudflare 代理", short: "Cloudflare", tip: "边缘加速+流式稳，可代理智谱解决跨域" },
     local:    { id: "local",    name: "本地代理", short: "本地代理", tip: "本机/局域网自建反代服务" },
+    relay:    { id: "relay",    name: "国内中转", short: "国内中转", tip: "单独中转（国内云函数等），智谱直走这条" },
     direct:   { id: "direct",   name: "浏览器直连", short: "直连", tip: "仅支持已放行 CORS 的接口（如 Gemini/OpenAI）" }
   };
 
@@ -52,7 +53,7 @@
     },
     zhipu: {
       id: "zhipu", name: "智谱 GLM", base: "https://open.bigmodel.cn/api/paas/v4",
-      kind: "openai", direct: false, defRoute: "cf",
+      kind: "openai", direct: false, defRoute: "relay",
       keyHint: "32位.随机串", free: true, note: "无CORS放行头，必须走中转代理"
     },
     deepseek: {
@@ -184,7 +185,7 @@
     Object.keys(ROLES).forEach(function (rid) { roles[rid] = ROLES[rid].def; });
     return {
       v: 3,
-      channels: { supabase: "", supabaseKey: "", cf: "", local: "" },
+      channels: { supabase: "", supabaseKey: "", cf: "", local: "", relay: "" },
       globalMode: "per_provider",   /* per_provider | supabase | cf | local */
       allowFallback: true,
       providers: providers,
@@ -198,14 +199,14 @@
   }
 
   function normRouteId(r, def) {
-    return (r === "supabase" || r === "cf" || r === "local" || r === "direct") ? r : (def || "cf");
+    return (r === "supabase" || r === "cf" || r === "local" || r === "relay" || r === "direct") ? r : (def || "cf");
   }
 
   function hydrateCfg(raw) {
     var base = blankCfg();
     if (!raw || typeof raw !== "object") return base;
     if (raw.channels) {
-      ["supabase", "supabaseKey", "cf", "local"].forEach(function (k) {
+      ["supabase", "supabaseKey", "cf", "local", "relay"].forEach(function (k) {
         if (raw.channels[k] != null) base.channels[k] = trim(raw.channels[k]);
       });
     }
@@ -431,7 +432,7 @@
     var pref = res.preferredRoute;
     /* 国内模型：直连优先（本机国内IP，避开海外中转地区拦截），中转兜底；
        海外模型：首选通道优先，其余通道+直连依次兜底，不再全押一条中转 */
-    var order = res.domestic ? ["direct", "cf", "local", pref, "supabase"] : [pref, "cf", "local", "supabase", "direct"];
+    var order = res.provId === "zhipu" ? ["relay", "cf", "local"] : res.domestic ? ["relay", "direct", "cf", "local", pref, "supabase"] : [pref, "cf", "local", "supabase", "direct"];
     var out = [], seen = {};
     order.forEach(function (id) {
       if (!id || seen[id]) return;
@@ -921,7 +922,7 @@
     if (!rem || typeof rem !== "object") return false;
     var loc = cfg();
     if (rem.channels) {
-      ["supabase", "supabaseKey", "cf", "local"].forEach(function (k) {
+      ["supabase", "supabaseKey", "cf", "local", "relay"].forEach(function (k) {
         if (trim(rem.channels[k])) loc.channels[k] = trim(rem.channels[k]);
       });
     }
@@ -1238,6 +1239,17 @@
         + '    <input class="aic-inp" id="aic_ch_local" placeholder="http://127.0.0.1:8787" value="' + esc(c.channels.local) + '" />'
         + '  </div>'
         + '  <div id="aic_probe_local" style="font-size:12px;margin-top:5px"></div>'
+        + '</div>'
+
+        + '<div class="aic-box">'
+        + '  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">'
+        + '    <strong style="font-size:13px;color:#7c3aed">4️⃣ 国内中转地址（单独中转，智谱直走这条）</strong>'
+        + '    <button type="button" class="aic-btn a" id="aic_probe_btn_relay">🧪 测试国内中转</button>'
+        + '  </div>'
+        + '  <div class="aic-row"><label>国内云函数/服务器中转根地址（只填根地址会自动补 ?url=；出口须为国内IP，智谱才不拦）</label>'
+        + '    <input class="aic-inp" id="aic_ch_relay" placeholder="https://你的国内中转地址" value="' + esc(c.channels.relay || "") + '" />'
+        + '  </div>'
+        + '  <div id="aic_probe_relay" style="font-size:12px;margin-top:5px"></div>'
         + '</div>';
     }
 
@@ -1248,6 +1260,7 @@
           { id: "supabase", name: "走 Supabase 中转" },
           { id: "cf",       name: "走 Cloudflare 代理" },
           { id: "local",    name: "走 本地代理" },
+          { id: "relay",    name: "走 国内中转（单独中转）" },
           { id: "direct",   name: p.direct ? "浏览器直连" : "浏览器直连（此平台会被跨域拦，不建议）" }
         ].map(function (o) {
           return '<option value="' + o.id + '"' + (pv.route === o.id ? " selected" : "") + '>' + esc(o.name) + '</option>';
@@ -1358,11 +1371,11 @@
       if (gm) gm.onchange = function () { c.globalMode = gm.value; save({ silent: false }); };
       var fb = el(root, "aic_fallback");
       if (fb) fb.onchange = function () { c.allowFallback = !!fb.checked; save({ silent: false }); };
-      ["supabase", "supabaseKey", "cf", "local"].forEach(function (k) {
+      ["supabase", "supabaseKey", "cf", "local", "relay"].forEach(function (k) {
         var inp = el(root, "aic_ch_" + k);
         if (inp) inp.oninput = function () { c.channels[k] = trim(inp.value); save({ silent: true }); };
       });
-      ["supabase", "cf", "local"].forEach(function (id) {
+      ["supabase", "cf", "local", "relay"].forEach(function (id) {
         var pb = el(root, "aic_probe_btn_" + id);
         if (pb) pb.onclick = function () { save({ silent: true }); probeChannelUrl(id, root); };
       });
