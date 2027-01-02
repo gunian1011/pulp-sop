@@ -325,6 +325,8 @@ function renderGrowItem(){
   if(it.id==="g10"){
     h+='<h3>7个核心心智模型</h3>'+cardList(MAO_MODELS);
     h+='<h3>10条决策启发式</h3>'+checkHtml(MAO_HEUR,"mao");
+    h+='<h3>毛选.skill 七模型（来源 leezythu/maoxuan-skill，MIT）</h3>'+cardList([["矛盾分析法","抓主要矛盾，一分为二看问题。","例：断纸与汽耗先定主要矛盾。"],["实践认识循环","实践→认识→再实践，认识随实践深化。","例：试新配比→看数据→再调整。"],["持久战略","分阶段、不速胜，积小胜为大胜。","例：降本分三阶段推进。"],["农村包围城市","先占薄弱环节，积蓄力量再攻坚。","例：先攻最易纸病建立信心。"],["统一战线","团结一切可团结力量。","例：改革先争取班长骨干。"],["群众路线","从群众中来，到群众中去。","例：排班先听操作工意见。"],["纸老虎论","战略藐视、战术重视。","例：大检修不怕，但每步认真。"]]);
+    h+='<div class="five"><b>🤖 毛选思维分析</b><div class="mut">输入你的问题，AI按主要矛盾/一分为二/根据地拆解。</div><textarea id="maoIn" rows="2" placeholder="例：班组总抢好浆，怎么破"></textarea><div class="row"><button class="btn a" onclick="maoThink()">分析</button></div><div id="maoOut" class="fb ok hidden"></div></div>';
     h+='<p class="mut">读毛选原文时对照：这篇在用哪个模型？在经典精读里选段存记忆卡时写上模型名。</p>';
   }
   if(it.id==="g11"){
@@ -376,4 +378,14 @@ function aiLogicCrit(){
   AIRouter.call({role:"ledger",prompt:prompt,stream:true,onDelta:function(t){got=t;out.textContent="🤖 AI点评中…已收 "+t.length+" 字\n"+t;}})
   .then(function(ans){out.textContent=String(ans||got||"AI 没有返回内容，请稍后再试。");})
   .catch(function(err){out.textContent="AI 点评失败："+(err&&err.message?err.message:String(err))+"。本地参考链不受影响。";});
+}
+
+function maoThink(){
+  var inp=document.getElementById("maoIn"),out=document.getElementById("maoOut");
+  var q=(inp&&inp.value||"").trim();if(!q){toast("先输入问题");return;}
+  out.classList.remove("hidden");out.textContent="🤖 分析中…";
+  var prompt="用毛选思维框架分析：主要矛盾、一分为二、调查研究、根据地/薄弱环节、统一战线、持久战阶段。问题："+q+"\n输出：主要矛盾是什么、次要矛盾、第一步打哪里、忌什么。简体中文300字内，可引用毛选篇目名对照。";
+  if(!window.AIRouter){out.textContent="AI未加载";return;}
+  var got="";AIRouter.call({role:"ledger",prompt:prompt,stream:true,onDelta:function(t){got=t;out.textContent=t;}})
+    .then(function(a){out.textContent=String(a||got);}).catch(function(e){out.textContent="失败："+(e.message||e);});
 }
