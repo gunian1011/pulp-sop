@@ -1,7 +1,10 @@
 // --- START OF FILE ai_chat.js ---
-/* ai_chat.js - V17.24 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
+/* ai_chat.js - V17.25 AI 造纸顾问(PC/手机自适应)、版本历史、全局钩子与启动入口 */
 
 const VERSION_LOGS=[
+  {v:"V17.25",d:"2027-01-02",items:[
+    "Gemini 4 请求适配：不发 temperature，thinkingLevel 用小写，修复4系调用失败"
+  ]},
   {v:"V17.24",d:"2027-01-02",items:[
     "中转代理放行 mp.weixin.qq.com，造纸学习抓微信文章可走自建中转"
   ]},

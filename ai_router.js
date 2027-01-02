@@ -1,5 +1,5 @@
 // --- START OF FILE ai_router.js ---
-/* ai_router.js — V17.24 全项目独立 AI 配置中心与多中转路由调度引擎
+/* ai_router.js — V17.25 全项目独立 AI 配置中心与多中转路由调度引擎
    ----------------------------------------------------------------------------
    彻底解耦四层：
    1) 中转通道层 (channels):
@@ -25,7 +25,7 @@
 (function (g) {
   "use strict";
 
-  var VER = "17.24";
+  var VER = "17.25";
   var LS_CFG = "sop_ai_router_v2";
   var LS_GAI = "sop_gai_cfg";
   var LS_METHOD = "mk.settings.v1";
@@ -498,10 +498,11 @@
   function bodyOf(res, req, lvl) {
     var model = res.model;
     if (res.kind === "gemini") {
-      var gc = { temperature: pickNum(req.temperature, 0.1), maxOutputTokens: req.maxTokens || 32768 };
+      var gc = { maxOutputTokens: req.maxTokens || 32768 };
+      if (!/^gemini-4/i.test(model)) gc.temperature = pickNum(req.temperature, 0.1);
       if (lvl < 2 && req.expectJson) gc.responseMimeType = "application/json";
       if (lvl === 0 && req.imgs && req.imgs.length) gc.mediaResolution = "MEDIA_RESOLUTION_HIGH";
-      if (lvl === 0 && /^gemini-(3|4)/i.test(model) && !/lite/i.test(model)) gc.thinkingConfig = { thinkingLevel: req.think || "LOW" };
+      if (lvl === 0 && /^gemini-(3|4)/i.test(model) && !/lite/i.test(model)) gc.thinkingConfig = { thinkingLevel: /^gemini-4/i.test(model) ? String(req.think || "low").toLowerCase() : (req.think || "LOW") };
       var b = { contents: geminiContents(req), generationConfig: gc };
       if (lvl < 2) b.safetySettings = SAFETY;
       return b;

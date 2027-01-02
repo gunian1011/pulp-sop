@@ -1,5 +1,5 @@
 // --- START OF FILE pwa_ui.js ---
-/* pwa_ui.js - V17.24 移动端体验增强与 PWA 安装诊断模块
+/* pwa_ui.js - V17.25 移动端体验增强与 PWA 安装诊断模块
    ── 包含：
       1) 滚动锁 (sopScrollLock)
       2) 物理/侧滑返回键关弹窗 (sopBackClose)
