@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第18章 《学会提问》：批判性思维十问 — 认知提升读书课</title>
+<style>
+  :root{--accent:#475569;--accent-deep:#334155;--ink:#1f2328;--muted:#57606a;--line:#d0d7de;--bg-soft:#f6f8fa;--green:#1a7f37;--amber:#9a6700;--red:#b42318;}
+  *{box-sizing:border-box;}
+  body{margin:0;color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.8;}
+  header.masthead{background:linear-gradient(135deg,var(--accent-deep),var(--accent));color:#fff;padding:40px 20px;text-align:center;}
+  header.masthead .tag{font-size:13px;letter-spacing:3px;opacity:.85;margin-bottom:8px;}
+  header.masthead h1{margin:0 0 8px;font-size:28px;}
+  header.masthead p{margin:4px 0;font-size:14.5px;opacity:.95;}
+  header.masthead a{color:#fff;}
+  nav.chapter-nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 3px rgba(27,31,36,.05);}
+  nav.chapter-nav .inner{max-width:960px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13.5px;}
+  nav.chapter-nav a{color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:6px;white-space:nowrap;}
+  nav.chapter-nav a:hover{color:var(--accent);background:var(--bg-soft);}
+  nav.chapter-nav .home{color:var(--accent);font-weight:700;}
+  nav.chapter-nav .anchor{color:var(--muted);font-size:12.5px;}
+  main{max-width:900px;margin:0 auto;padding:30px 20px 40px;}
+  section.chapter{margin-bottom:34px;}
+  h2.chapter-title{font-size:21px;border-left:6px solid var(--accent);padding-left:12px;margin:34px 0 6px;scroll-margin-top:60px;}
+  .chapter-sub{color:var(--muted);font-size:14px;margin:0 0 16px 18px;}
+  article.view{border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:16px 0;background:#fff;box-shadow:0 1px 3px rgba(27,31,36,.04);scroll-margin-top:60px;}
+  article.view h3{margin:0 0 10px;font-size:17px;color:var(--accent-deep);}
+  blockquote.q{margin:10px 0;padding:10px 16px;border-left:4px solid var(--accent);background:var(--bg-soft);border-radius:0 8px 8px 0;font-size:15px;color:var(--ink);}
+  blockquote.q .qsrc{display:block;margin-top:4px;font-size:12.5px;color:var(--muted);}
+  p.ctx{margin:8px 0;font-size:14.5px;color:var(--ink);}
+  .fig{margin:14px 0;text-align:center;}
+  .fig img{max-width:100%;border-radius:10px;border:1px solid var(--line);}
+  .fig .cap{font-size:12.5px;color:var(--muted);margin-top:6px;}
+  table.tb{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px;}
+  table.tb th,table.tb td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+  table.tb th{background:var(--bg-soft);color:var(--accent-deep);white-space:nowrap;}
+  .meta-row{font-size:13px;color:var(--muted);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;}
+  .meta-row a{color:var(--accent);text-decoration:none;}
+  .meta-row a:hover{text-decoration:underline;}
+  .c-badge{display:inline-block;font-size:11.5px;border-radius:4px;padding:0 7px;margin-right:6px;vertical-align:1px;white-space:nowrap;}
+  .c-v{background:#dafbe1;color:var(--green);border:1px solid #aceebb;}
+  .c-m{background:#e2e8f0;color:#334155;border:1px solid #cbd5e1;}
+  .c-a{background:#fff8c5;color:var(--amber);border:1px solid #eed88a;}
+  .c-p{background:var(--bg-soft);color:var(--muted);border:1px solid var(--line);}
+  .note{background:#fff8c5;border:1px solid #eed88a;border-radius:8px;padding:12px 16px;font-size:14px;margin:16px 0;}
+  .disclaimer{background:#fff1f0;border:1px solid #ffccc7;border-radius:8px;padding:12px 16px;font-size:13.5px;margin:16px 0;}
+  .checklist{background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:16px 22px;margin:16px 0;font-size:14.5px;}
+  .checklist h4{margin:0 0 8px;font-size:15px;color:var(--accent-deep);}
+  .checklist ul{margin:0;padding-left:22px;}
+  nav.pager{display:flex;justify-content:space-between;gap:12px;margin:36px 0 10px;}
+  nav.pager a{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:12px 10px;text-decoration:none;color:var(--ink);font-size:14px;background:#fff;}
+  nav.pager a:hover{border-color:var(--accent);color:var(--accent);}
+  nav.pager .dir{display:block;font-size:12px;color:var(--muted);}
+  footer{max-width:900px;margin:0 auto;padding:18px 20px 46px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);}
+  footer a{color:var(--accent);}
+  @media (max-width:700px){
+    header.masthead h1{font-size:22px;}
+    main{padding:20px 14px 30px;}
+    article.view{padding:16px 16px;}
+  }
+</style>
+<!-- Google Analytics (GA4)：请将 G-XXXXXXXXXX 替换为你的测量 ID -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="tag">认知提升读书课 · 第18章 · 第四部分 · 学习法与大历史观</div>
+  <h1>📚 《学会提问》：批判性思维十问——拆穿一篇看似有理的文章</h1>
+  <p>当别人递给你一个结论，你的大脑里应该亮起十个问题——这本书把「多想一步」变成一套可执行的拆弹流程</p>
+</header>
+
+<nav class="chapter-nav">
+  <div class="inner">
+    <a class="home" href="../../think.html">🏠 课程首页</a>
+    <a href="../17-peak/">← 第17章：《刻意练习》</a>
+    <a href="../19-sapiens/">第19章：《人类简史》 →</a>
+    <span class="anchor">本页：</span>
+    <a class="anchor" href="#s1">这本书讲什么</a>
+    <a class="anchor" href="#s2">核心概念</a>
+    <a class="anchor" href="#s3">认知升级点</a>
+    <a class="anchor" href="#s4">实操拆解</a>
+    <a class="anchor" href="#s5">常见误读</a>
+    <a class="anchor" href="#s6">怎么读</a>
+    <a class="anchor" href="#s7">落地练习</a>
+    <a class="anchor" href="#s8">金句与延伸</a>
+    <a class="anchor" href="#s9">自测</a>
+  </div>
+</nav>
+
+<main>
+
+  <div class="disclaimer">
+    <strong>⚠️ 免责声明（请务必先读）：</strong>
+    <ul style="margin:6px 0 0;padding-left:20px;">
+      <li>本章为<strong>思想介绍与阅读方法参考</strong>，不构成投资、医疗、法律建议；书中观点不代表本站立场，凡有争议处文中如实注明。</li>
+      <li>本站尊重版权：只做<strong>短引（不超过50字/句）加评析</strong>，不转载原文；<strong>不提供、不指向任何未经授权的复制渠道</strong>——对“盗版”与“电子书下载”类资源只批判、不传播，请通过正规渠道购买或到图书馆借阅。</li>
+      <li>本站<strong>不推销图书</strong>：全文无购书链接、无版本排名、无“荐书返佣”类合作；提到中文版仅注明出版社事实信息。</li>
+      <li>本章所有拆解示范中的文章均为<strong>自行构造的示例</strong>，不针对任何真实媒体、机构或个人。</li>
+      <li>各节观点均标注来源，以来源原文为准；英文来源注明语言。</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <strong>本章目标（约25分钟）：</strong>学完你能——①说清「海绵式思维」与「淘金式思维」的区别，以及为什么信息越多越需要后者；②背出批判性思维十问的骨架：论题→结论→理由→ ambiguities→假设→证据→对立原因→被省略信息→合理结论；③区分价值性假设与描述性假设，并在一篇文章里各找出一个；④给证据分级：个人经验、见证、权威意见、研究报告、类比的效力差在哪；⑤用「对立原因」问题把一个因果宣称降级成相关观察；⑥完整跟做一遍十问拆解示例，并能在十五分钟内独立拆解一篇你收藏夹里的文章。
+    <p style="margin:8px 0 0;"><strong>怎么用本章：</strong>第四节是本章的心脏——先通读第二节的十问框架，再逐问跟着第四节拆一遍示例文章，然后当天做第七节练习一（拆你自己的收藏夹）。如果你时间紧张，只读第三节的认知升级点对照表和第四节实操，也能带走八成价值。批判性思维的敌人从来不是「不懂逻辑」，而是「懒得启动」——本章的全部设计就是为了降低启动成本。</p>
+  </div>
+
+  <section class="chapter" id="s1">
+    <h2 class="chapter-title">一、这本书讲什么：给「多想一步」装上流程</h2>
+    <p class="chapter-sub">一本四十多年长销的批判性思维入门书，把哲学课堂里的论证分析变成人人可用的十问清单</p>
+
+    <article class="view">
+      <h3>从 1981 年长销到今天：批判性思维的「操作手册」</h3>
+      <p class="ctx">《学会提问》（Asking the Right Questions: A Guide to Critical Thinking）由尼尔·布朗（Neil Browne，博林格林州立大学经济学教授）与斯图尔特·基利（Stuart Keeley，鲍灵格林州立大学心理学背景）合著，英文首版于 1981 年，此后不断修订，通行的是 2018 年前后的第 12 版，由培生（Pearson）出版；中文版常见由机械工业出版社出版（以版权页为准）。它不是学术专著，而是一本刻意写得「可操作」的教科书：全书围绕十个问题展开，每个问题一章，配大量练习与短文示范。四十多年的持续修订本身就是一个信号——<strong>这本书处理的对象（人类论证的常见缺陷）没有过时，而论证出现的场景（社交媒体、短视频文案、营销软文、专家访谈）在指数级增多。</strong></p>
+      <p class="ctx">放到本专栏的结构里看，这本书的位置非常特殊：前十七章教你的所有模型——双系统、概率思维、系统回路、心理表征——都需要一个前提：<strong>你能判断送进大脑的信息质量。</strong>模型再好，喂进去的是垃圾论证，输出的就是垃圾决策。第1章《思考，快与慢》告诉你系统1会走捷径、确认偏误会替你筛选证据；本书接着告诉你：当系统2上场时，它该按什么流程工作。十问就是系统2的检查清单。这也是它与第15章《金字塔原理》的分工：金字塔管「你怎么把想法讲清楚」（输出端），十问管「你怎么判断别人的话可不可信」（输入端）——一进一出，构成完整的思维卫生。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://www.pearson.com/en-us/subject-catalog/p/asking-the-right-questions-a-guide-to-critical-thinking/P200000006897">Pearson《Asking the Right Questions》第12版官方目录页（英文）</a>——版本、作者与章节框架的事实口径 · <a href="https://en.wikipedia.org/wiki/Critical_thinking">Critical thinking 批判性思维条目（英文）</a>——学科定义与研究谱系</div>
+    </article>
+
+    <article class="view">
+      <h3>海绵式思维 vs 淘金式思维：本书的第一个分岔口</h3>
+      <p class="ctx">全书开篇给出一个贯穿始终的比喻：<strong>海绵式思维</strong>像海绵吸水一样被动吸收信息——读得越多越有「获得感」，但吸收进来的东西之间没有结构，谁最后说服你，你就相信谁；<strong>淘金式思维</strong>像淘金者在沙里晃盘子——主动提问、不断筛选，留下来的才是金子，倒掉的是沙。两种思维方式读同一篇文章的差别是具体的：海绵式读者读完记住的是「结论 + 情绪」（「原来每天读书的人收入更高，我也要读书」）；淘金式读者读完记住的是「论证结构 + 漏洞」（「这个结论建立在一份没有对照组的问卷上，样本还是自选的」）。</p>
+      <p class="ctx">为什么信息时代这个区分变得生死攸关？因为<strong>说服性内容的生产速度远远超过了核查内容的生产速度。</strong>写一篇「研究证明」体的软文只要半小时，核查它引用的研究要翻原文、查样本、找反例，可能要一下午。这个不对称意味着：被动吸收的读者，其信念系统实质上是由「谁最会写标题、谁最懂投放」决定的。淘金式思维不是要你怀疑一切（那是另一种懒惰，第五节会批判），而是要你把「相信的程度」和「证据的强度」挂钩——强证据强相信，弱证据弱相信，没有证据就当故事听。这正是批判性思维的学界定义内核：对主张进行有标准、有反思的评估，决定相信什么、做什么。十问清单，就是把「评估」这个抽象动作拆成十个可以逐个执行的步骤。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://www.criticalthinking.org/">批判性思维基金会 Foundation for Critical Thinking（英文，明确标注机构科普）</a>——「有标准的评估」学科口径 · <a href="https://en.wikipedia.org/wiki/Critical_thinking">Critical thinking 条目（英文）</a>——含「批判性思维教学是否可迁移」的研究综述线索</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s2">
+    <h2 class="chapter-title">二、核心概念拆解：十问的完整骨架</h2>
+    <p class="chapter-sub">论题、结论、理由只是前三问——真正拉开差距的是假设、证据与「没说的部分」</p>
+
+    <article class="view">
+      <h3>概念一：论证三件套——论题、结论、理由</h3>
+      <p class="ctx">十问的前三问处理论证的显性骨架。<strong>论题（issue）</strong>：这篇文章在争论什么问题——「该不该」「是不是」「哪个好」，找到论题等于找到靶心；<strong>结论（conclusion）</strong>：作者对论题给出的答案——注意结论经常不直说，藏在标题、结尾或暗示里；<strong>理由（reasons）</strong>：作者用来支撑结论的陈述——「因为」后面的那些话。三件套听起来简单，实操中第一步就难倒多数人：<strong>大量流行文章根本没有可辨认的论证结构</strong>——它们只有情绪渲染（「看完泪目」）、身份站队（「是中国人就转」）或结论复读（同一个观点换五种说法讲五遍）。用三件套一照，这类文章立刻现形：找不到理由的结论不是论证，是断言。</p>
+      <p class="ctx">三件套还有一个反向用法：<strong>检查你自己的表达。</strong>你在会议上的主张、你给家人的建议、你发的朋友圈观点，能不能填进「论题—结论—理由」的格子里？填不进，说明你还没想清楚——这就是第15章金字塔原理「结论先行」的输入端镜像：写不出来往往不是文笔问题，是论证还没成形。前三问之后，真正的深水区才开始：理由本身可靠吗？这就要进入第四到第七问。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://www.pearson.com/en-us/subject-catalog/p/asking-the-right-questions-a-guide-to-critical-thinking/P200000006897">Pearson 第12版官方目录页（英文）</a>——十问框架的章节结构 · <a href="https://www.criticalthinking.org/">批判性思维基金会（英文）</a>——「论证=主张+理由」的学科口径</div>
+    </article>
+
+    <article class="view">
+      <h3>概念二：模糊词语与两类假设——论证的地基检查</h3>
+      <p class="ctx">第四问：<strong>哪些词语意思不明确？</strong>关键术语的歧义能让一个错误结论看起来无懈可击。「读书」是指精读专著还是刷金句卡片？「成功」是收入、职级还是主观满意？「天然」「科学」「传统」这些词在广告语境里几乎从不定义。操作方法是「一词多问」：把关键词替换成它的每种可能含义，看结论是否还成立——如果换成另一种含义结论就塌了，说明作者在利用歧义。第五问与第六问检查<strong>假设（assumptions）</strong>——论证中没有明说、但必须为真结论才成立的信念。书中把假设分成两类：<strong>价值性假设</strong>（value assumptions）是关于「世界应该怎样」的偏好预设，如「效率优先于公平」「个人奋斗重于集体保障」；<strong>描述性假设</strong>（descriptive assumptions）是关于「世界实际怎样」的未验证信念，如「过去有效的做法将来也有效」「这个样本能代表所有人」。</p>
+      <p class="ctx">找假设是十问里技术含量最高的动作，因为<strong>假设之所以是假设，正因为作者觉得它不言自明</strong>——而你觉得不言自明的东西，恰恰是你的图式（第0章讲过的档案柜）在替你做的选择。书中给出的抓手是：在理由和结论之间找「断层」——理由要跨到哪一步才能推出结论，中间垫着的那块看不见的砖就是假设。价值性假设的挖掘尤其能解释「为什么两个人看同样的数据得出相反结论」：他们共享了数据，但没有共享数据之上的优先级排序。识别出对方的价值假设后，争论才能从「谁对谁错」升级为「我们在哪一层分歧」——这是高质量讨论的入场券。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://www.pearson.com/en-us/subject-catalog/p/asking-the-right-questions-a-guide-to-critical-thinking/P200000006897">Pearson 第12版官方目录页（英文）</a>——「价值观假设/描述性假设」章节口径 · <a href="https://en.wikipedia.org/wiki/Confirmation_bias">Confirmation bias 确认偏误条目（英文）</a>——假设为何难以自见的心理机制</div>
+    </article>
+
+    <article class="view">
+      <h3>概念三：证据分级——「研究证明」四个字值多少钱</h3>
+      <p class="ctx">第七问：<strong>证据的效力如何？</strong>这本书最有日常价值的贡献之一，是给常见证据类型排了个效力序列（从弱到强大致为）：<strong>个人经验</strong>（「我亲戚就是这样」——单一案例，无法排除运气与选择效应）；<strong>案例/见证</strong>（«感人故事»类，生动性恰恰是它的危险：鲜活的个案比抽象的统计更能驱动信念，这在心理学上叫可得性启发，见第1章）；<strong>权威意见</strong>（专家说的——要看该专家是否是对口领域、是否有利益冲突、同行是否共识）；<strong>研究报告</strong>（有方法、有数据、可复现——但也要看样本量、对照组、是否同行评审、是否被后续研究复制）；<strong>类比</strong>（「像xx一样」——效力完全取决于两个事物的相关相似度）。流行文章最爱干的事，就是<strong>用弱证据的语气讲强证据的话</strong>：一篇见证合集，写出「科学已经证明」的排面。</p>
+      <p class="ctx">证据分级的实操要领是养成三个条件反射：<strong>第一，看到「研究证明」先找研究</strong>——哪项研究、发在哪里、样本多大、有没有对照组；找不到具体研究的「研究证明」按个人见证处理。<strong>第二，看到惊人数字先问测量方式</strong>——「风险翻倍」是从 0.1% 到 0.2% 还是从 20% 到 40%？相对数字与绝对数字的差异常常是标题党的原料。<strong>第三，对「共识」与「孤证」区别定价</strong>——一个领域的系统性综述与元分析（如第16章讲过的 Dunlosky 2013 综述）效力远高于单篇惊人研究；单篇、未复制、效应巨大的研究，历史上翻车率惊人——心理学复制危机（第1章、第5章都提过）就是全书最好的反面教材。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://doi.org/10.1177/1529100612453266">Dunlosky et al. (2013) 学习技术证据综述（DOI 直达，英文）</a>——「系统性综述如何给证据分级」的范例 · <a href="https://en.wikipedia.org/wiki/Cognitive_bias">Cognitive bias 认知偏误条目（英文）</a>——生动个案为何压过统计（可得性启发）</div>
+    </article>
+
+    <article class="view">
+      <h3>概念四：对立原因、被省略的信息、合理结论——最后三问</h3>
+      <p class="ctx">第八问：<strong>有没有替代原因（rival causes）？</strong>这是十问里对日常判断纠偏力度最大的一问。作者给出的原则是：面对任何「A 导致 B」的宣称，强迫自己构造至少一个同样能解释数据的故事——B 导致 A（反向因果）、C 同时导致 A 和 B（第三变量）、纯属巧合或样本偏差。统计学的老话「相关不等于因果」人人会背，但只有在「给每个相关宣称现场编一个替代故事」的练习里，它才从口号变成肌肉。「读书多的人收入高」——替代原因：收入高的人闲暇多、职业本身要求阅读（反向或第三变量）；「喝红酒的人更长寿」——替代原因：喝得起红酒的人群整体医疗与营养条件更好。能构造替代原因的人，很难被观察性研究的标题吓到或忽悠。</p>
+      <p class="ctx">第九问：<strong>有什么重要信息被省略了？</strong>论证的质量不仅取决于说了什么，还取决于没说什么：负面效果、失败率、对照组数据、利益相关方、不同人群中的差异——省略不需要撒谎，只需要沉默。广告与软文是省略信息的大师：「九成用户表示满意」省略了样本怎么选的、剩下那一成说了什么、不满意的人有没有退款渠道。第十问：<strong>能得出哪些合理的结论？</strong>——收尾动作是把「全信或全不信」的二元开关换成连续刻度：这个证据支持多强的结论？在什么人群、什么条件下成立？十问走完，你输出的不再是「这篇可信/不可信」，而是「这篇在某范围内弱弱地支持某个温和结论」——这种精确的相信，才是认知升级的样子。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威</span>来源：<a href="https://en.wikipedia.org/wiki/Correlation_does_not_imply_causation">Correlation does not imply causation 条目（英文）</a>——替代原因（反向因果/第三变量/巧合）的标准分类 · <a href="https://www.pearson.com/en-us/subject-catalog/p/asking-the-right-questions-a-guide-to-critical-thinking/P200000006897">Pearson 第12版官方目录页（英文）</a>——「被省略的信息」章节口径</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s3">
+    <h2 class="chapter-title">三、认知升级点：读前 vs 读后</h2>
+    <p class="chapter-sub">如果这章只带走一张表，带走这张</p>
+
+    <article class="view">
+      <h3>五个默认反应的更换</h3>
+      <table class="tb">
+        <tr><th>场景</th><th>读前的默认反应</th><th>读后的默认反应</th></tr>
+        <tr><td>看到「观点很有道理」的文章</td><td>有道理=可信，转发收藏</td><td>先找论题-结论-理由三件套，再查理由底下的假设与证据等级</td></tr>
+        <tr><td>看到「批判性思维」四个字</td><td>那是挑毛病、抬杠的人干的事</td><td>批判是对论证的质检流程，且第一个质检对象是自己的既有立场</td></tr>
+        <tr><td>看到「数据显示」</td><td>数据不会说谎</td><td>数据的采集方式（样本、定义、对照组）决定它能说什么；先问「省略了什么」</td></tr>
+        <tr><td>看到「A 导致 B」</td><td>接受因果叙事</td><td>现场构造一个替代原因：反向因果？第三变量？巧合？构造不出再谈因果</td></tr>
+        <tr><td>评估自己相不相信一个说法</td><td>信/不信二元开关</td><td>相信程度与证据强度挂钩：强证据强相信、弱证据弱相信、无证据当故事听</td></tr>
+      </table>
+      <p class="ctx">这张表的共同点是：<strong>十问改变的不是你知道什么，而是你处理「别人告诉你的东西」的默认流程。</strong>用第0章的三层语言说：它不是加格子（知识），是装模型（一套可运行的论证评估程序），并顺带训练元认知（意识到自己正在被说服的过程）。也提醒一句剂量：十问是对付「重要判断」的重武器——买房、转行、给孩子选学校、相信一个健康宣称；对每条微信消息、每句闲聊都跑一遍十问，不是批判性思维，是社交灾难（见第五节误读二）。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://en.wikipedia.org/wiki/Critical_thinking">Critical thinking 条目（英文）</a>——「相信程度与证据挂钩」的学科表述 · <a href="https://en.wikipedia.org/wiki/Confirmation_bias">Confirmation bias 条目（英文）</a>——为什么质检必须优先对准自己</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s4">
+    <h2 class="chapter-title">四、实操示范：用十问拆一篇「看似有理」的文章</h2>
+    <p class="chapter-sub">示例文章为本章自行构造（标注「示例」），不针对任何真实媒体——但你会觉得眼熟，这正是重点</p>
+
+    <article class="view">
+      <h3>示例文章与第一到第五问</h3>
+      <blockquote class="q">
+        <strong>示例文章《一年读50本书的人，收入普遍高出两倍》（本章构造，非真实文章）：</strong>「我们采访了 32 位企业高管，其中 29 位表示自己每年读书超过 50 本。研究证明，阅读量大的人收入更高。比尔·盖茨每年读书 50 本，巴菲特每天的日程八成用来阅读。在这个时代，不读书的人正在被淘汰。每天坚持读书，你也能改变命运。」
+        <span class="qsrc">——示例文本，供教学拆解使用</span>
+      </blockquote>
+      <p class="ctx"><strong>第一问：论题是什么？</strong>表面论题是「读书量与收入的关系」，但文章的说服意图把论题偷换成了「你要不要每天读书」——把描述性问题（是什么关系）悄悄换成规定性问题（该怎么做），是软文的标准动作。<strong>第二问：结论是什么？</strong>「阅读量大导致收入高，所以多读书能改变命运」——注意结论比论据激进得多：论据只谈到相关性，结论直接给了因果与人生处方。<strong>第三问：理由是什么？</strong>三条：32 位高管的采访数据；「研究证明」的匿名研究；盖茨与巴菲特的名人案例。<strong>第四问：哪些词语意思不明确？</strong>「读书」没定义——翻完算读还是精读算读？听书、读行业报告算不算？「收入高出两倍」的比较基线没说明——比谁高？同龄人、同行还是全体？「普遍」在 29/32 的样本里是什么统计含义？关键词全部模糊，结论却斩钉截铁。<strong>第五问：价值性假设是什么？</strong>至少两条：「收入高=值得追求的人生成功」（价值排序）、「个人习惯是收入差异的主要原因」（这同时是描述性假设）——文章从未论证这两块地基。</p>
+      <div class="fig"><img src="../assets/img-18-1.png" alt="一个放大镜照在一段文字上，文字在镜中显出骨架般的论证结构线条的极简插画" onerror="var f=this.closest('.fig');if(f)f.style.display='none';"><div class="cap">插画 · AI 生成</div></div>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://www.pearson.com/en-us/subject-catalog/p/asking-the-right-questions-a-guide-to-critical-thinking/P200000006897">Pearson 第12版官方目录页（英文）</a>——前五问的原书框架 · <a href="https://www.criticalthinking.org/">批判性思维基金会（英文）</a>——「描述性问题与规定性问题」的区分口径</div>
+    </article>
+
+    <article class="view">
+      <h3>第六到第十问：把「改变命运」降级成「温和的相关观察」</h3>
+      <p class="ctx"><strong>第六问：描述性假设是什么？</strong>理由跨到结论之间垫着的砖：①采访到的 32 位高管能代表所有人群（自选样本+幸存者偏差：没人去采访「每年读50本但收入平平」的人和「不读书的高管」）；②读书量是收入的原因而不是结果或副产品。<strong>第七问：证据的效力如何？</strong>按第二节的分级：32 人采访=见证级（且样本由文章作者自选）；「研究证明」=空引用，查无此项；盖茨与巴菲特=名人个案，可得性启发式包装——三条全是弱证据，语气却是「科学已证明」级。<strong>第八问：有没有替代原因？</strong>至少三个：高管职业本身要求大量阅读行业材料（反向因果——是收入与职位带来了阅读量）；高收入人群闲暇时间与教育资源更多（第三变量）；能坚持每年读50本书的人可能同时具备自律、好奇心等特质，真正起作用的是特质而非阅读动作本身（混杂变量）。<strong>第九问：省略了什么？</strong>没有对照组（不读书人群的收入分布）；没有阅读类型区分（读小说、读专业书、读爽文被混为一谈）；没有提及任何反例研究；作者是否卖读书课、是否带货，利益相关未披露。<strong>第十问：能得出哪些合理结论？</strong>「在这篇自选的32人小样本里，高管群体报告了较高阅读量；阅读与收入可能存在某种关联，方向与机制不明」——这就是全部证据能撑住的结论。</p>
+      <p class="ctx">对比一下拆解前后的落差：原文的处方是「每天坚持读书，你也能改变命运」；十问之后剩下的，是一个「方向不明的弱相关观察」。<strong>注意，十问的结论不是「读书无用」</strong>——本专栏二十章都在论证深度阅读的价值，但那个论证走的是完全不同的证据路线（认知科学的检索与图式研究、可核查的机制链条），而不是高管采访加名人轶事。这就是淘金式思维的精髓：同一个结论，可以立在沙子上，也可以立在金子上；<strong>你要的不是结论的对错，而是它立的东西是什么。</strong>把这份十问示范的骨架保存下来，第七节的练习会用它拆你自己的收藏夹。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威</span>来源：<a href="https://en.wikipedia.org/wiki/Correlation_does_not_imply_causation">Correlation does not imply causation 条目（英文）</a>——替代原因三分类 · <a href="https://en.wikipedia.org/wiki/Confirmation_bias">Confirmation bias 条目（英文）</a>——自选样本与幸存者偏差的心理机制 · <a href="https://www.pearson.com/en-us/subject-catalog/p/asking-the-right-questions-a-guide-to-critical-thinking/P200000006897">Pearson 第12版官方目录页（英文）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s5">
+    <h2 class="chapter-title">五、常见误读：批判性思维最容易被读歪的三个地方</h2>
+    <p class="chapter-sub">歪读比不读更糟——这三个误读每一个都能把工具变成凶器</p>
+
+    <article class="view">
+      <h3>误读一与误读二：抬杠化与瘫痪化</h3>
+      <p class="ctx"><strong>误读一：批判性思维=否定一切、逢事抬杠。</strong>很多人学完十问的第一个月，变成了饭桌上最讨厌的人：别人说什么都要「你这证据等级不够」「你犯了滑坡谬误」。这不是批判性思维，是把质检工具当成了社交武器。原书立场恰恰相反：批判性思维的目标是<strong>校准相信的程度</strong>，不是把相信归零；它的第一个应用对象是自己的论证（第三节对照表最后一行），第二个才是重要决策所依赖的外部主张。真正内化了十问的人反而更温和——因为他知道大多数日常陈述既不值得全盘接受，也不值得全盘否定，只需要放在合适的置信度档位上。抬杠者的问题在于只对别人的论证启动系统2，对自己的优越感从不质检。<strong>误读二：对一切信息跑十问。</strong>另一端的翻车是把清单机械化：每条新闻、每个朋友建议、每篇公众号都完整跑十问——结果不是更清醒，而是决策瘫痪加社交孤立。书中清单的设计场景是<strong>重要的说服性主张</strong>：影响你钱、健康、职业、重大关系的论证。日常信息用「三件套快筛」（有论题吗？有理由吗？理由有出处吗？）三秒过一遍即可，快筛不过关的直接降级为故事，不必浪费完整流程。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://www.criticalthinking.org/">批判性思维基金会（英文）</a>——「fair-minded critical thinking」：对自身标准一视同仁的口径 · <a href="https://en.wikipedia.org/wiki/Critical_thinking">Critical thinking 条目（英文）</a>——批判性思维与「怀疑一切」（cynicism）的学科区分</div>
+    </article>
+
+    <article class="view">
+      <h3>谣言粉碎：三句关于「批判」与「数据」的流行话</h3>
+      <p class="ctx"><strong>谣言一：「数据不会说谎。」</strong>数据本身确实不会开口，但采集数据的人会替它说话：样本怎么选、变量怎么定义、时间窗怎么切、哪些结果被发表哪些被抽屉（发表偏倚）——每一步都注入立场。同样的底层事实，换一种采集与呈现方式可以支持相反的标题。正确的话是：数据不会说谎，但数据的采集方式决定了它能说什么——这正是第九问（省略信息）存在的理由。<strong>谣言二：「批判性思维是天生的，有人就是逻辑好。」</strong>不成立。十问本身就是一套可教、可练的程序性技能，原书以教科书+练习的形态存在了四十多年、被无数课程采用，恰恰证明它靠训练获得；认知科学对批判性思维教学的研究结论是：结合具体领域的反复练习能产生可测量的提升（迁移到全新领域则更难，这也提醒练习要贴近你的真实信息环境）。<strong>谣言三：「专家说的总比我查的可靠，所以不用自己提问。」</strong>半对半错。对口领域的专家共识确实是最强的证据形式之一（第二节证据分级），但「专家」三个字被滥用得最狠：跨界发言的专家、拿了赞助的专家、被媒体断章取义的专家都顶着同一个头衔。第七问的操作口径是：查这位专家的领域对口性、利益冲突声明、以及同行共识度——三查之后，你信专家才信得明白，而不是信得盲。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://en.wikipedia.org/wiki/Critical_thinking">Critical thinking 条目（英文）</a>——可教性与迁移研究综述 · <a href="https://en.wikipedia.org/wiki/Cognitive_bias">Cognitive bias 条目（英文）</a>——权威启发与发表偏倚的心理与制度机制 · <a href="https://www.criticalthinking.org/">批判性思维基金会（英文）</a></div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s6">
+    <h2 class="chapter-title">六、怎么读这本书</h2>
+    <p class="chapter-sub">教科书型书籍的正确打开方式：别从头读到尾，带着猎物读</p>
+
+    <article class="view">
+      <h3>阅读路线、耗时与难度</h3>
+      <blockquote class="q">
+        <strong>《学会提问》阅读路线（教科书型）：</strong><br>
+        ① <strong>难度分级：入门</strong>（本专栏二十本里最容易读的一本，无预备知识要求；若先读过<a href="../01-kahneman/">第1章《思考，快与慢》</a>，偏误词汇会让第七问更顺手）；<br>
+        ② <strong>路线</strong>：先读第 1 章（海绵式 vs 淘金式，建立姿态）→ 按十问顺序通读主体各章，每章读完整章末练习（这本书的价值一半在练习题里，跳过练习等于只看了目录）→ 书末的长文示范章精读一遍，对照第四节本章示范找差异；<br>
+        ③ <strong>预计耗时</strong>：主体约 6-8 小时；若只做奇数章练习可压到 5 小时；<br>
+        ④ <strong>精读/略读分配</strong>：假设两章（价值性/描述性）与证据章<strong>精读</strong>——这是十问的技术核心；论题结论理由三章正常读；最后「合理结论」章精读——它决定你的输出是刻度还是开关；<br>
+        ⑤ <strong>配套动作</strong>：读书期间每周挑一篇你本来会转发收藏的文章，用第七节练习一拆解——教科书不配猎物，等于健身不配杠铃。
+        <span class="qsrc">——路线依据原书教科书结构与本专栏「检索式阅读三步法」设计（见<a href="../00-intro/">导论</a>第六节）</span>
+      </blockquote>
+      <p class="ctx">一个提示：这本书的不同版本章节编号略有出入（第 12 版为十问框架的成熟形态），阅读时以「问题」为锚而不是以「章号」为锚——十个问题的顺序（论题→结论→理由→歧义→价值假设→描述假设→证据→替代原因→省略信息→合理结论）本身就是全书地图。图书馆借阅或正规渠道购买皆可；读完不必收藏，工具书的价值在于你用旧它。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://www.pearson.com/en-us/subject-catalog/p/asking-the-right-questions-a-guide-to-critical-thinking/P200000006897">Pearson 第12版官方目录页（英文）</a>——章节结构事实口径 · <a href="https://doi.org/10.1177/1529100612453266">Dunlosky et al. (2013)（DOI 直达，英文）</a>——「练习与检索决定学习效果」的路线设计依据</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s7">
+    <h2 class="chapter-title">七、落地练习：把十问变成手上的老茧</h2>
+    <p class="chapter-sub">两个练习，各约15分钟，第一个今天就能做</p>
+
+    <article class="view">
+      <h3>练习一：拆你收藏夹里的一篇文章（约15分钟）</h3>
+      <blockquote class="q">
+        <strong>步骤：</strong>①打开你的收藏夹/稍后读，选一篇你当时觉得「有道理」并保存过的说服性文章（健康、财富、教育类最佳）；②在笔记里按十问顺序写十行，每行一句话回答（论题？结论？理由？哪个词模糊？价值假设？描述假设？证据等级？替代原因？省略了什么？合理结论应该是什么）——参照第四节示范的写法，每行不超过两句话；③最后写一行「判决」：这篇文章的结论应该被降级为什么强度的说法（确定/大概率/弱相关/纯故事）；④把「判决」和你当初收藏它时的相信程度对比，差多少。
+        <br><br><strong>检查表（三问）：</strong>第八问的替代原因是不是你现场构造的（照抄本章示例不算）？「判决」是不是一个连续刻度而不是信/不信的二元开关？十行里有没有哪一行你写不出来——写不出来的那一问，就是你下次读书要补的洞。
+        <br><br><strong>频率：</strong>第一周每天一篇，之后每周两篇；一个月后你会发现快筛三件套就够用大多数场景，完整十问只留给真正重要的主张。
+      </blockquote>
+      <p class="ctx">为什么指定「你收藏过的」文章？因为拆解自己曾经认同的论证，才能同时训练技能与免疫确认偏误——拆别人的文章练的是技术，拆自己转发过的文章练的是诚实。第一次做大概率会发现：当初打动你的东西，十问之后只剩下情绪。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://en.wikipedia.org/wiki/Confirmation_bias">Confirmation bias 条目（英文）</a>——「对自己立场质检」的设计依据 · <a href="https://en.wikipedia.org/wiki/Testing_effect">Testing effect 检索练习条目（英文）</a>——动手拆解优于重读清单的学习科学口径</div>
+    </article>
+
+    <article class="view">
+      <h3>练习二：给你自己的一个观点跑十问（约15分钟）</h3>
+      <blockquote class="q">
+        <strong>步骤：</strong>①写下一个你坚信且与人争论过的观点（如「孩子就该快乐教育」「大城市机会多值得留下」「xx 行业没前途」）；②把它改写成「论题—结论—理由」三件套——你的理由通常有几条？每条是什么证据等级？③找出这个观点底下的一块价值性假设（你默认了什么优先级？）和一块描述性假设（你默认了世界是怎样运作的？）；④强迫自己写一个替代故事：什么样的证据如果出现，会动摇你的观点？写不出「什么情况会让我改变想法」的观点，本质上是信仰而不是判断；⑤给这个观点重新标定置信度（0-100%），写下一句话：「我目前以__%的置信度相信它，因为__」。
+        <br><br><strong>检查表（三问）：</strong>第②步的理由有没有一条是「大家都这么说」级别的社会认同证据（第10章《影响力》讲过的武器）？第④步的「动摇条件」是不是具体到可观察（「如果有反例」不算，要写清什么样的反例、多大规模）？第⑤步的置信度你敢在争论时公开说出来吗——不敢，说明你还没有真正给这个观点质检过。
+      </blockquote>
+      <p class="ctx">这个练习是十问的镜像用法：质检自己。原书反复强调批判性思维者必须先过自己这一关——确认偏误对每个人都一视同仁，你为别人准备的怀疑，理应先给自己留一份。做完练习二的人普遍报告一个副作用：争论变少了。不是因为观点变了，而是因为你第一次看清自己观点的地基有几层是沙。</p>
+      <div class="fig"><img src="../assets/img-18-2.png" alt="一个筛盘把混杂的沙与金粒分开，金粒在盘中排成小堆的极简插画" onerror="var f=this.closest('.fig');if(f)f.style.display='none';"><div class="cap">插画 · AI 生成</div></div>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威</span>来源：<a href="https://en.wikipedia.org/wiki/Confirmation_bias">Confirmation bias 条目（英文）</a>——自我质检的必要性 · <a href="https://en.wikipedia.org/wiki/Metacognition">Metacognition 元认知条目（英文）</a>——「给自己标定置信度」属于元认知监测训练</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s8">
+    <h2 class="chapter-title">八、金句选讲与延伸书单</h2>
+    <p class="chapter-sub">短引为大意翻译口径，评析才是本章增量；读原书请通过正规渠道</p>
+
+    <article class="view">
+      <h3>金句一：先问「理由是什么」</h3>
+      <blockquote class="q">「当别人递给你一个结论，先问『理由是什么』。」
+        <span class="qsrc">——《学会提问》核心操作口径（中译文为大意翻译）</span>
+      </blockquote>
+      <p class="ctx">这句话的力量在于它把批判性思维从「一种性格」压缩成「一个动作」。多数人不提问，不是因为想不到，而是因为社交默认设置里「追问理由」显得冒犯——于是我们用点头代替核查，用「他说得也有道理」代替「他的理由撑不撑得住」。这一问还有第二层：它同时是对自己的——你脑中的每个「理所当然」，都是别人递给你的结论。「先问理由」养成习惯后，你会发现一个有趣的事实：相当比例的流行观点在被问到理由时会自动解体，因为它们的传播靠的从来不是论证，是重复与情绪。一个只需要多问一句话的人，就比不提问的人难骗得多——这可能是全部二十章里性价比最高的一个动作。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://www.pearson.com/en-us/subject-catalog/p/asking-the-right-questions-a-guide-to-critical-thinking/P200000006897">Pearson 第12版官方目录页（英文）</a>——「理由」章节口径 · <a href="https://www.criticalthinking.org/">批判性思维基金会（英文）</a>——提问作为批判性思维核心动作的学科表述</div>
+    </article>
+
+    <article class="view">
+      <h3>金句二：弱证据与强结论的危险组合</h3>
+      <blockquote class="q">「弱证据撑起的强结论，最危险。」
+        <span class="qsrc">——《学会提问》证据-结论匹配思想的概括（中译文为大意翻译）</span>
+      </blockquote>
+      <p class="ctx">这句话给出了评估论证的一把标尺：<strong>看结论的强度与证据的强度是否匹配。</strong>「32 人采访」撑「改变命运」，是弱证据+强结论；「多项元分析」撑「检索练习平均提升记忆保持」，是强证据+适度结论。危险不在于结论错——弱证据也可能碰巧推出真结论——而在于这种论证方式<strong>系统性地奖励坏思考</strong>：如果惊人结论配上任何证据都能畅销，生产者就没有动力去寻找真证据，读者也没有动力去校准置信度。反过来用这把尺子检验自己：你那些最坚定的信念，证据强度够吗？很多人身上的真实情况是——最弱的证据，配着最强的确信（往往是童年装进去的），这正是练习二要挖的东西。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://en.wikipedia.org/wiki/Critical_thinking">Critical thinking 条目（英文）</a>——「证据与主张强度匹配」的学科口径 · <a href="https://en.wikipedia.org/wiki/Cognitive_bias">Cognitive bias 条目（英文）</a>——确信感与证据强度脱钩的偏误机制</div>
+    </article>
+
+    <article class="view">
+      <h3>延伸书单：接下来读什么</h3>
+      <p class="ctx"><strong>①《思考，快与慢》卡尼曼（本专栏<a href="../01-kahneman/">第1章</a>）</strong>——十问告诉你「该怎么查」，卡尼曼告诉你「为什么你天然不想查」：偏误的心理机制底座，两本互为表里。<strong>②《这才是心理学》斯坦诺维奇（How to Think Straight about Psychology）</strong>——把第七问（证据等级）与第八问（替代原因）升级成学术版：可证伪性、操作化定义、相关因果之辨的完整方法论，适合读完本书想「再深一层」的人。<strong>③批判性思维基金会资源（criticalthinking.org，英文，🏷机构科普）</strong>——免费的思维标准（clarity、accuracy、precision、relevance、logic 等）清单，适合把十问进一步内化成日常自查表。另推荐横向对照：<a href="../15-pyramid/">第15章《金字塔原理》</a>管输出端的结构化表达，与本章输入端的质检构成一对；<a href="../19-sapiens/">第19章《人类简史》</a>则是用十问质检一本畅销书本身的现场示范——下一章马上上演。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-m">📘 权威</span>来源：<a href="https://www.criticalthinking.org/">批判性思维基金会（英文）</a>——思维标准清单 · <a href="https://en.wikipedia.org/wiki/Critical_thinking">Critical thinking 条目（英文）</a>——相关经典文献谱系</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s9">
+    <h2 class="chapter-title">九、本章自测</h2>
+    <p class="chapter-sub">能用大白话讲出来，才算真的学会了</p>
+    <div class="checklist">
+      <h4>📋 理解性自测（讲给朋友听试试）</h4>
+      <ul>
+        <li>海绵式思维与淘金式思维的差别是什么？为什么信息时代后者的必要性在上升？</li>
+        <li>十问的前三问（论题/结论/理由）各自找什么？「找不到理由的结论」应该被归为什么？</li>
+        <li>描述性问题与规定性问题的区别？软文为什么爱把前者偷换成后者？</li>
+        <li>价值性假设与描述性假设各是什么？各举一个第四节的例子。</li>
+        <li>为什么假设难以被看见？「理由与结论之间的断层」这个抓手怎么用？</li>
+        <li>证据效力从弱到强大致怎么排？「生动个案压过统计」背后是哪个启发式？</li>
+        <li>看到「研究证明」四个字，你的三个条件反射是什么？</li>
+        <li>对立原因（rival causes）有哪三类？给「读书多收入高」构造两个替代故事。</li>
+        <li>「省略的信息」通常省略的是什么？广告语的「九成满意」省略了哪三样东西？</li>
+        <li>第十问为什么把「信/不信」换成置信度刻度？这对应第0章讲的哪一层认知升级？</li>
+        <li>批判性思维与抬杠的区别是什么？为什么它的第一个质检对象是自己？</li>
+        <li>什么场景该跑完整十问、什么场景用三件套快筛？</li>
+        <li>「数据不会说谎」这个说法错在哪？</li>
+        <li>练习二里「写不出动摇条件的观点是信仰不是判断」——你自己的哪个观点经不起这一问？</li>
+        <li>本章拆解示例的「判决」是什么？为什么十问的结论不是「读书无用」？</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="note">
+    <strong>📌 本章要点速览：</strong>《学会提问》（Browne &amp; Keeley，1981 首版，通行第 12 版）把批判性思维压缩成十问流程：论题→结论→理由→模糊词语→价值性假设→描述性假设→证据效力→对立原因→被省略的信息→合理结论。核心姿态是淘金式思维：相信程度与证据强度挂钩，而不是信/不信的二元开关。证据分级：个人经验/见证&lt;权威意见&lt;研究报告（综述与元分析更优），「研究证明」无出处按见证处理。对立原因三构造：反向因果、第三变量、巧合或样本偏差——构造不出替代故事再谈因果。省略的信息：对照组、失败率、利益相关、人群差异。三个误读要防：抬杠化（批判的第一个对象是自己）、瘫痪化（十问只用于重要主张，日常用三件套快筛）、「数据不说谎」迷信（采集方式决定数据能说什么）。实操示范已把「一年读50本书收入高两倍」的示例文章从人生处方降级为「方向不明的弱相关观察」。今天可做：练习一，拆你收藏夹里一篇文章，写十行判决。下一章：<a href="../19-sapiens/">第19章·《人类简史》</a>——用十问质检的对象升级成一本全球畅销书本身：虚构故事如何让陌生人大规模协作，以及学界对它提出了哪些批评。
+  </div>
+
+  <nav class="pager">
+    <a href="../17-peak/"><span class="dir">← 第17章</span>《刻意练习》：心理表征与一万小时的真相</a>
+    <a href="../19-sapiens/"><span class="dir">第19章 →</span>《人类简史》：虚构故事与大规模协作</a>
+  </nav>
+
+</main>
+
+<footer>
+  <p>认知提升读书课 · 第18章 · 依据《Asking the Right Questions》原书（Browne &amp; Keeley，Pearson 第12版官方目录页）、批判性思维基金会（criticalthinking.org）、Wikipedia 批判性思维/确认偏误/认知偏误/相关不蕴涵因果条目、Dunlosky et al. (2013) 学习技术证据综述（DOI: 10.1177/1529100612453266）及本章实测链接整理 · 内容更新至 2026 年 10 月</p>
+  <p>本章为思想介绍与阅读方法参考，不构成投资/医疗/法律建议 · 尊重版权：短引（大意翻译）加评析、不转载原文、不提供任何下载渠道 · 示例文章为本章构造，不针对真实媒体 · 无购书链接与返佣合作 · <a href="../../think.html">返回课程首页</a></p>
+</footer>
+
+<!-- 赞助/捐赠（页脚） -->
+<style>
+.sponsor-box{margin-top:18px;padding:16px;border:1px dashed #475569;border-radius:12px;background:#f8fafc;text-align:center;}
+.sponsor-box .sp-title{font-size:14px;color:#334155;font-weight:600;margin-bottom:4px;}
+.sponsor-box .sp-sub{font-size:12.5px;color:#6b7280;margin-bottom:10px;}
+.sp-btns{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:flex-start;}
+.sp-qr-item img{width:150px;max-width:40vw;border-radius:8px;background:#fff;padding:6px;border:1px solid #e5e7eb;display:block;}
+.sp-qr-label{font-size:13px;font-weight:600;margin-top:6px;}
+.sp-link{display:inline-block;background:#fff;color:#475569;border:1.5px solid #475569;border-radius:18px;padding:6px 16px;font-size:13px;text-decoration:none;}
+.sponsor-box .sp-qr-tip{font-size:12.5px;color:#6b7280;margin-top:10px;}
+</style>
+<div class="sponsor-box">
+  <div class="sp-title">☕ 如果这门课帮到了你</div>
+  <div class="sp-sub">本站不卖课、不带货、不接商业广告。你的随手支持，是它持续更新的唯一动力。</div>
+  <div class="sp-btns"><div class="sp-qr-item"><img src="https://zhaochenyang.github.io/books/assets/sponsor-wechat.png" alt="微信赞赏码" loading="lazy"><div class="sp-qr-label" style="color:#07c160">微信赞赏</div></div></div>
+  <div class="sp-qr-tip">扫码赞赏，金额随意，心意无价</div>
+</div>
+<!-- Giscus 评论 -->
+<script src="https://giscus.app/client.js"
+ data-repo="zhaochenyang/zhaochenyang.github.io"
+ data-repo-id="MDEwOlJlcG9zaXRvcnkxNDgyNjI5NjA="
+ data-category="General"
+ data-category-id="DIC_kwDOCNZQMM4DGzTf"
+ data-mapping="pathname" data-strict="0" data-reactions-enabled="1"
+ data-emit-metadata="0" data-input-position="top"
+ data-theme="preferred_color_scheme" data-lang="zh-CN"
+ crossorigin="anonymous" async></script>
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+<!-- 分享按钮（右上角悬浮，含 GA4 share 事件统计） -->
+<style>
+#share-fab{position:fixed;top:112px;right:12px;z-index:998;display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+#share-btn{background:#475569;color:#fff;border:none;border-radius:20px;padding:8px 14px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#share-btn:hover{opacity:1;}
+#share-panel{display:none;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.15);min-width:160px;}
+#share-panel.open{display:block;}
+#share-panel .sp-item{display:block;width:100%;background:none;border:none;color:#475569;font-size:13.5px;padding:8px 10px;cursor:pointer;border-radius:8px;text-align:left;}
+#share-panel .sp-item:hover{background:#f8fafc;}
+#share-qr{width:150px;height:150px;display:none;margin:6px auto 0;}
+#share-tip{font-size:12px;color:#6b7280;margin-top:6px;display:none;text-align:center;}
+@media (max-width:700px){#share-fab{top:100px;right:8px;}#share-btn{padding:6px 12px;font-size:12.5px;}}
+</style>
+<div id="share-fab">
+  <button id="share-btn" aria-label="分享本页">↗ 分享</button>
+  <div id="share-panel">
+    <div style="font-size:12px;color:#6b7280;padding:2px 10px 8px;border-bottom:1px solid #f0f0f0;margin-bottom:6px;">💡 谁正为孩子的教育发愁，就把对应章节转发给 ta</div>
+    <button class="sp-item" data-m="wechat">💬 微信扫码分享</button>
+    <button class="sp-item" data-m="copy">🔗 复制链接</button>
+    <button class="sp-item" data-m="weibo">🌐 分享到微博</button>
+    <img id="share-qr" alt="本页二维码">
+    <div id="share-tip"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('share-btn'),panel=document.getElementById('share-panel'),
+      qr=document.getElementById('share-qr'),tip=document.getElementById('share-tip');
+  function track(m){ if(typeof window.gtag==='function'){ gtag('event','share',{method:m,page_title:document.title,page_location:location.href}); } }
+  function showTip(s){ tip.textContent=s; tip.style.display='block'; }
+  btn.addEventListener('click',function(e){ e.stopPropagation(); panel.classList.toggle('open'); });
+  document.addEventListener('click',function(e){ if(e.target!==btn&&!panel.contains(e.target)){ panel.classList.remove('open'); } });
+  var items=panel.querySelectorAll('.sp-item');
+  for(var i=0;i<items.length;i++){
+    items[i].addEventListener('click',function(){
+      var m=this.getAttribute('data-m'); track(m);
+      if(m==='wechat'){ if(navigator.share){ navigator.share({title:document.title,text:document.title,url:location.href}).catch(function(){}); } else { qr.src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(location.href); qr.style.display='block'; showTip('微信扫一扫，分享给好友'); } }
+      else if(m==='copy'){ if(navigator.clipboard){ navigator.clipboard.writeText(location.href).then(function(){ showTip('链接已复制，快去粘贴吧'); }); } else { showTip(location.href); } }
+      else if(m==='weibo'){ window.open('https://service.weibo.com/share/share.php?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'_blank','width=700,height=520'); }
+    });
+  }
+})();
+</script>
+<!-- 全站搜索（右上角悬浮，含 GA4 search 事件统计） -->
+<style>
+#search-fab{position:fixed;top:64px;right:12px;z-index:999;}
+#search-btn{background:#334155;color:#fff;border:none;border-radius:20px;padding:8px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#search-btn:hover{opacity:1;}
+#search-mask{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:1000;padding:12vh 16px 16px;}
+#search-mask.open{display:block;}
+#search-box{max-width:560px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.25);overflow:hidden;}
+#search-input{width:100%;box-sizing:border-box;border:none;border-bottom:2px solid #475569;padding:15px 18px;font-size:15.5px;outline:none;}
+#search-results{max-height:52vh;overflow-y:auto;padding:6px;}
+.sr-item{display:block;padding:9px 12px;border-radius:8px;text-decoration:none;color:#1f2937;font-size:14px;line-height:1.45;}
+.sr-item:hover{background:#f8fafc;}
+.sr-item .sr-c{display:block;font-size:12px;color:#475569;margin-bottom:1px;}
+.sr-empty{padding:18px;text-align:center;color:#9ca3af;font-size:13.5px;}
+@media (max-width:700px){#search-fab{top:56px;right:8px;}#search-btn{padding:6px 11px;font-size:12.5px;}#search-mask{padding:8vh 10px 10px;}}
+</style>
+<div id="search-fab"><button id="search-btn" aria-label="全站搜索">🔍 搜索</button></div>
+<div id="search-mask">
+  <div id="search-box">
+    <input id="search-input" placeholder="搜索主题 / 年龄 / 场景，如：阅读、青春期、屏幕时间、作业…" autocomplete="off">
+    <div id="search-results"><div class="sr-empty">输入关键词，全站 20 章即搜即达</div></div>
+  </div>
+</div>
+<script>
+(function(){
+  var BASE=location.pathname.replace(/\/books\/.*/,'/books/');
+  var mask=document.getElementById('search-mask'),input=document.getElementById('search-input'),
+      res=document.getElementById('search-results'),IDX=null;
+  function track(q){ if(typeof window.gtag==='function'){ gtag('event','search',{search_term:q}); } }
+  function render(q){
+    if(!IDX){res.innerHTML='<div class="sr-empty">索引加载中…</div>';return;}
+    q=q.trim().toLowerCase();
+    if(!q){res.innerHTML='<div class="sr-empty">输入关键词，全站 20 章即搜即达</div>';return;}
+    var hits=[];
+    for(var i=0;i<IDX.length&&hits.length<40;i++){
+      var it=IDX[i];
+      if(it.t.toLowerCase().indexOf(q)>=0||(it.c&&it.c.toLowerCase().indexOf(q)>=0)) hits.push(it);
+    }
+    if(!hits.length){res.innerHTML='<div class="sr-empty">没有找到「'+q.replace(/</g,'&lt;')+'」，试试其他关键词</div>';return;}
+    res.innerHTML=hits.map(function(it){
+      return '<a class="sr-item" href="'+BASE+it.u+'"><span class="sr-c">'+it.c+'</span>'+it.t.replace(/</g,'&lt;')+'</a>';
+    }).join('');
+  }
+  var sc=document.createElement('script');
+  sc.src=BASE+'assets/search-index.js';
+  sc.onload=function(){ IDX=window.BOOKS_INDEX||[]; };
+  document.head.appendChild(sc);
+  document.getElementById('search-btn').addEventListener('click',function(){ mask.classList.add('open'); input.focus(); });
+  mask.addEventListener('click',function(e){ if(e.target===mask){ mask.classList.remove('open'); } });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') mask.classList.remove('open'); });
+  var deb;
+  input.addEventListener('input',function(){ var q=this.value; clearTimeout(deb); deb=setTimeout(function(){ render(q); if(q.trim()) track(q.trim()); },200); });
+})();
+</script>
+<!-- 回到主站按钮（右上角悬浮） -->
+<style>
+#home-fab{position:fixed;top:160px;right:12px;z-index:997;}
+#home-btn{display:block;background:#fff;color:#475569;border:1.5px solid #475569;border-radius:20px;padding:7px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;text-decoration:none;}
+#home-btn:hover{opacity:1;background:#f8fafc;}
+@media (max-width:700px){#home-fab{top:144px;right:8px;}#home-btn{padding:5px 11px;font-size:12.5px;}}
+</style>
+<div id="home-fab"><a id="home-btn" href="https://zhaochenyang.github.io/" aria-label="回到主站">🏠 主站</a></div>
+<div class="busuanzi-box" style="margin-top:8px;font-size:12.5px;">
+<span id="busuanzi_container_site_pv" style="display:none">本站总访问量 <span id="busuanzi_value_site_pv"></span> 次</span>
+<span id="busuanzi_container_site_uv" style="display:none"> · 本站访客 <span id="busuanzi_value_site_uv"></span> 人</span>
+</div>
+<div class="visitor-map-box" style="margin-top:12px;text-align:center;">
+<div style="font-size:12.5px;margin-bottom:6px;">🌍 访客来源分布 · <a href="https://www.ip2map.com" alt="Map IP Address" style="font-size:12.5px;">访客地图（最近 20 位访客位置）</a></div>
+<a href="https://info.flagcounter.com/ObnJ"><img src="https://s01.flagcounter.com/count2/ObnJ/bg_FFFFFF/txt_000000/border_CCCCCC/columns_2/maxflags_12/viewers_0/labels_0/pageviews_0/flags_1/percent_0/" alt="Flag Counter" border="0" loading="lazy" style="max-width:100%;"></a>
+<a alt="Map IP Address" href="https://www.ip2map.com"><img border="0" alt="IP2Map 访客地图" src="https://www.ip2map.com/ip2map.gif" loading="lazy"></a>
+</div>
+</body>
+</html>

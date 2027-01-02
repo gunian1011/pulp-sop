@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第2章 《超越智商》斯坦诺维奇：理性是可训练的技能 — 认知提升读书课</title>
+<style>
+  :root{--accent:#475569;--accent-deep:#334155;--ink:#1f2328;--muted:#57606a;--line:#d0d7de;--bg-soft:#f6f8fa;--green:#1a7f37;--amber:#9a6700;--red:#b42318;}
+  *{box-sizing:border-box;}
+  body{margin:0;color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.8;}
+  header.masthead{background:linear-gradient(135deg,var(--accent-deep),var(--accent));color:#fff;padding:40px 20px;text-align:center;}
+  header.masthead .tag{font-size:13px;letter-spacing:3px;opacity:.85;margin-bottom:8px;}
+  header.masthead h1{margin:0 0 8px;font-size:28px;}
+  header.masthead p{margin:4px 0;font-size:14.5px;opacity:.95;}
+  header.masthead a{color:#fff;}
+  nav.chapter-nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 3px rgba(27,31,36,.05);}
+  nav.chapter-nav .inner{max-width:960px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13.5px;}
+  nav.chapter-nav a{color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:6px;white-space:nowrap;}
+  nav.chapter-nav a:hover{color:var(--accent);background:var(--bg-soft);}
+  nav.chapter-nav .home{color:var(--accent);font-weight:700;}
+  nav.chapter-nav .anchor{color:var(--muted);font-size:12.5px;}
+  main{max-width:900px;margin:0 auto;padding:30px 20px 40px;}
+  section.chapter{margin-bottom:34px;}
+  h2.chapter-title{font-size:21px;border-left:6px solid var(--accent);padding-left:12px;margin:34px 0 6px;scroll-margin-top:60px;}
+  .chapter-sub{color:var(--muted);font-size:14px;margin:0 0 16px 18px;}
+  article.view{border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:16px 0;background:#fff;box-shadow:0 1px 3px rgba(27,31,36,.04);scroll-margin-top:60px;}
+  article.view h3{margin:0 0 10px;font-size:17px;color:var(--accent-deep);}
+  blockquote.q{margin:10px 0;padding:10px 16px;border-left:4px solid var(--accent);background:var(--bg-soft);border-radius:0 8px 8px 0;font-size:15px;color:var(--ink);}
+  blockquote.q .qsrc{display:block;margin-top:4px;font-size:12.5px;color:var(--muted);}
+  p.ctx{margin:8px 0;font-size:14.5px;color:var(--ink);}
+  .fig{margin:14px 0;text-align:center;}
+  .fig img{max-width:100%;border-radius:10px;border:1px solid var(--line);}
+  .fig .cap{font-size:12.5px;color:var(--muted);margin-top:6px;}
+  table.tb{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px;}
+  table.tb th,table.tb td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+  table.tb th{background:var(--bg-soft);color:var(--accent-deep);white-space:nowrap;}
+  .meta-row{font-size:13px;color:var(--muted);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;}
+  .meta-row a{color:var(--accent);text-decoration:none;}
+  .meta-row a:hover{text-decoration:underline;}
+  .c-badge{display:inline-block;font-size:11.5px;border-radius:4px;padding:0 7px;margin-right:6px;vertical-align:1px;white-space:nowrap;}
+  .c-v{background:#dafbe1;color:var(--green);border:1px solid #aceebb;}
+  .c-m{background:#e2e8f0;color:#334155;border:1px solid #cbd5e1;}
+  .c-a{background:#fff8c5;color:var(--amber);border:1px solid #eed88a;}
+  .c-p{background:var(--bg-soft);color:var(--muted);border:1px solid var(--line);}
+  .note{background:#fff8c5;border:1px solid #eed88a;border-radius:8px;padding:12px 16px;font-size:14px;margin:16px 0;}
+  .disclaimer{background:#fff1f0;border:1px solid #ffccc7;border-radius:8px;padding:12px 16px;font-size:13.5px;margin:16px 0;}
+  .checklist{background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:16px 22px;margin:16px 0;font-size:14.5px;}
+  .checklist h4{margin:0 0 8px;font-size:15px;color:var(--accent-deep);}
+  .checklist ul{margin:0;padding-left:22px;}
+  nav.pager{display:flex;justify-content:space-between;gap:12px;margin:36px 0 10px;}
+  nav.pager a{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:12px 10px;text-decoration:none;color:var(--ink);font-size:14px;background:#fff;}
+  nav.pager a:hover{border-color:var(--accent);color:var(--accent);}
+  nav.pager .dir{display:block;font-size:12px;color:var(--muted);}
+  footer{max-width:900px;margin:0 auto;padding:18px 20px 46px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);}
+  footer a{color:var(--accent);}
+  @media (max-width:700px){
+    header.masthead h1{font-size:22px;}
+    main{padding:20px 14px 30px;}
+    article.view{padding:16px 16px;}
+  }
+</style>
+<!-- Google Analytics (GA4)：请将 G-XXXXXXXXXX 替换为你的测量 ID -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="tag">认知提升读书课 · 第2章 · 第一部分 · 大脑的操作系统</div>
+  <h1>📚 《超越智商》斯坦诺维奇：理性是可训练的技能</h1>
+  <p>智商测试漏掉了什么——聪明人做蠢决定的科学解释，以及「理性商数」这门没被教过的必修课</p>
+</header>
+
+<nav class="chapter-nav">
+  <div class="inner">
+    <a class="home" href="../../think.html">🏠 课程首页</a>
+    <a href="../01-kahneman/">← 第1章：《思考，快与慢》</a>
+    <a href="../03-ariely/">第3章：《怪诞行为学》 →</a>
+    <span class="anchor">本页：</span>
+    <a class="anchor" href="#s1">这本书讲什么</a>
+    <a class="anchor" href="#s2">核心概念</a>
+    <a class="anchor" href="#s3">认知升级点</a>
+    <a class="anchor" href="#s4">常见误读</a>
+    <a class="anchor" href="#s5">怎么读</a>
+    <a class="anchor" href="#s6">落地练习</a>
+    <a class="anchor" href="#s7">金句与延伸</a>
+    <a class="anchor" href="#s8">自测</a>
+  </div>
+</nav>
+
+<main>
+
+  <div class="disclaimer">
+    <strong>⚠️ 免责声明（请务必先读）：</strong>
+    <ul style="margin:6px 0 0;padding-left:20px;">
+      <li>本章为<strong>思想介绍与阅读方法参考</strong>，不构成投资、医疗、法律建议，也不构成任何智力或心理测评服务；书中观点不代表本站立场，争议处已注明。</li>
+      <li>本站尊重版权：只做<strong>短引（不超过50字/句）加评析</strong>，不转载原文；不提供、不指向任何未经授权的复制渠道，请通过正规渠道购买或到图书馆借阅。</li>
+      <li>本章<strong>无购书链接、无版本排名</strong>；中文版由机械工业出版社出版（中文通行版《超越智商》），仅注明事实信息供图书馆检索。</li>
+      <li>「理性可训练」不等于「读完就能变理性」：本章第六节的练习是训练的起点而非终点，本站不承诺任何能力提升的速度与幅度。</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <strong>本章目标（约25分钟）：</strong>学完你能——①说清「智商」和「理性」在心理学上的区别，以及为什么高学历人群照样掉进赌徒谬误；②用「算法心智/反省心智」两层模型解释聪明人做蠢决定的机制；③理解「认知吝啬鬼」与「心智程序缺陷」两种截然不同的理性障碍——一个是不愿想，一个是没得想；④避开对这本书的三个误读（它是教提高智商的/理性=多花时间想/双系统术语可与卡尼曼完全互换）；⑤用「心智程序安装」和「反驳自己」两个练习开始补装学校里没教的那门课。<br>
+    <p style="margin:8px 0 0;"><strong>怎么用本章：</strong>这一章是<a href="../01-kahneman/">第1章《思考，快与慢》</a>的直接续集：卡尼曼给你画了判断系统的缺陷地图，斯坦诺维奇回答一个更扎心的追问——为什么知道了地图，聪明人还是照样翻车。建议两章连着读；如果你只关心「怎么练」，读完第二节核心概念可直接跳第六节。</p>
+  </div>
+
+  <section class="chapter" id="s1">
+    <h2 class="chapter-title">一、这本书讲什么：聪明，和会思考，是两件事</h2>
+    <p class="chapter-sub">一个让所有「聪明人」坐立不安的实证发现，和它背后的三十年研究</p>
+
+    <article class="view">
+      <h3>开场：高智商者的翻车现场</h3>
+      <p class="ctx">先看一类让人困惑的现象（示例）。受过良好教育的人笃信「星座决定性格」；名校毕业的投资者在明显的赌徒谬误里加仓——「已经连跌五天，明天大概率反弹」；能解微积分的人算不清一笔贷款的真实年化利率；智商测试高分者在「琳达问题」（银行出纳员实验）里的表现和低分者相差无几。基思·斯坦诺维奇（Keith E. Stanovich）用三十年的实证研究回答了这类现象：<strong>智商测试测的「聪明」和日常生活中做判断的「理性」，是两个只被弱相关绑在一起的独立维度。</strong>他的《超越智商》（What Intelligence Tests Miss: The Psychology of Rational Thought，耶鲁大学出版社 2009 年出版；中文版《超越智商》由机械工业出版社出版）把这个结论从实验室搬到了大众面前——书名直译就是「智商测试漏掉了什么」。</p>
+      <p class="ctx">这本书的独特立场在于它既不反智也不鸡汤。它不反智：斯坦诺维奇明确承认智力（g 因素）真实存在、可测量、对生活结果有强预测力。它也不鸡汤：全书的论证核心不是「努力就能变聪明」，而是精确指出<strong>智商测试漏掉的那部分认知能力是什么、它由哪些成分构成、其中哪些成分可以通过教育补装</strong>。对认知提升读者来说，这是全专栏最重要的一本「方法论地基」：第1章告诉你判断系统有出厂缺陷，这一章告诉你——缺陷清单本身不能救你，能救你的是补装「心智程序」和训练「反省心智」，而这两件事学校几乎从不教。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://yalebooks.yale.edu/book/9780300123852/what-intelligence-tests-miss/">耶鲁大学出版社官方书页：What Intelligence Tests Miss（英文）</a>——原书定位与内容介绍 · <a href="https://pubmed.ncbi.nlm.nih.gov/11301544/">Stanovich &amp; West (2000) "Individual differences in reasoning: Implications for the rationality debate?", Behavioral and Brain Sciences 23(5):645-665（PubMed，英文）</a>——本书学术内核的奠基论文，被引八千余次</div>
+    </article>
+
+    <article class="view">
+      <h3>这本书的来历：一场持续三十年的「理性大论战」</h3>
+      <p class="ctx">《超越智商》不是凭空写成的通俗读物，它是心理学史上一场著名论战的大众版总结。二十世纪八十年代起，认知心理学内部爆发了「理性大论战」（the rationality debate）：一派以卡尼曼和特沃斯基为代表，用实验记录人类判断的系统性偏差，结论偏向「人类普遍不理性」；另一派（包括进化心理学与生态理性学派，第8章仁泽是其中主力）反驳说，实验室任务本身有缺陷，真实环境中的人类判断远比实验显示的聪明。斯坦诺维奇的位置独特：<strong>他用「个体差异」这把手术刀切入了两派都忽略的问题</strong>——如果人类真的普遍不理性，为什么不同人在偏差任务上的表现差异巨大？如果理性只是环境的错觉，为什么有些人系统性地比其他人更少掉坑？</p>
+      <p class="ctx">2000 年，他与理查德·韦斯特在《Behavioral and Brain Sciences》（行为与脑科学，心理学领域以大规模同行评议著称的期刊）发表了那篇奠基论文，随后引发数十位学者评论——这场公开论战的完整记录本身就是科学自我修正的示范。论文的结论经过三十年检验基本站稳：<strong>推理表现的个体差异与智商只有弱到中等的相关；「理性思维倾向」是独立于智商的真实心理变量。</strong>《超越智商》把这条线索整理成完整理论并给出教育含义。顺带一提作者的背景口径：斯坦诺维奇是多伦多大学荣休教授（任职信息以学校官方口径为准），毕生研究方向就是阅读、推理与理性的个体差异——这本书是他学术生涯的浓缩而非玩票之作。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://pages.ucsd.edu/~mckenzie/StanovichBBS.pdf">Stanovich &amp; West (2000) BBS 论文全文 PDF（UCSD 课程镜像，英文）</a>——「理性大论战」一手文本 · <a href="https://en.wikipedia.org/wiki/Keith_Stanovich">Keith Stanovich 条目（英文）</a>——学术生涯与研究谱系背景</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s2">
+    <h2 class="chapter-title">二、核心概念拆解：五个概念看懂「理性的解剖学」</h2>
+    <p class="chapter-sub">算法心智/反省心智、认知吝啬鬼、心智程序、TASS/分析系统、理性商数——一层层拆开</p>
+
+    <article class="view">
+      <h3>概念一：算法心智与反省心智——智商只测了其中一层</h3>
+      <p class="ctx">斯坦诺维奇把「心智」拆成两层，这是他全部理论的承重墙。<strong>算法心智（algorithmic mind）</strong>负责计算的「硬件性能」：工作记忆容量、加工速度、注意力控制的原始能力——智商测试测的基本就是这一层，它决定你「能算多快、能同时握住多少信息」。<strong>反省心智（reflective mind）</strong>负责目标与调度：它决定<strong>是否</strong>启动耗能的深度思考、思考<strong>多久</strong>才够、当前的目标<strong>该不该</strong>被质疑——它对应的是思维倾向（dispositions）：认知需求（享受思考的程度）、思维开放性、审慎性、对证据的尊重。关键结论：<strong>智商高只保证算法心智强，不保证反省心智联机。</strong>一个算法心智顶级的人，如果反省心智默认「省电模式」，他会用惊人的算力飞快地为一个直觉答案生成辩护理由——聪明反而让错误更精致、更难被戳穿。这就是「聪明人做蠢事」的机制学解释：不是算力不够，是调度失灵。</p>
+      <p class="ctx">与第1章的接口在这里：卡尼曼的系统1/系统2描述的是<strong>加工类型</strong>（自动 vs 受控），斯坦诺维奇的算法/反省描述的是<strong>控制层</strong>——系统2什么时候被调用、调用多久，由反省心智说了算。用他的比喻：算法心智是发动机马力，反省心智是驾驶员的判断——马力再大，驾驶员不看路照样冲沟里。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://pubmed.ncbi.nlm.nih.gov/11301544/">Stanovich &amp; West (2000)（PubMed，英文）</a>——算法/反省心智区分的原始论证 · <a href="https://en.wikipedia.org/wiki/Keith_Stanovich">Keith Stanovich 条目（英文）</a>——双层心智模型在其理论体系中的位置</div>
+    </article>
+
+    <article class="view">
+      <h3>概念二：认知吝啬鬼——大脑的默认设置是省电，不是求真</h3>
+      <p class="ctx">「认知吝啬鬼」（cognitive miser）是斯坦诺维奇与Toplak等人反复使用的核心意象：<strong>人类大脑的默认运行策略是尽可能少花认知资源</strong>——这不是道德缺陷，是进化留下的效率设定：深度思考消耗葡萄糖与时间，在远古环境里「想得够快」比「想得够对」更能活命。吝啬的代价是系统性的：遇到难题时，吝啬鬼大脑的标准动作不是硬算，而是<strong>属性替换</strong>——把难回答的问题偷偷换成一个好回答的问题（「我该买这只股票吗」换成「我对这家公司感觉好吗」；「这个政策有效吗」换成「提出这个政策的人我讨厌吗」）。这与第1章的替代问题机制完全同源，但斯坦诺维克的增量在于个体差异研究：<strong>吝啬程度在人之间差异巨大，且这种差异与智商几乎无关，与「认知需求」（need for cognition）这个人格倾向高度相关。</strong></p>
+      <div class="fig"><img src="../assets/img-02-1.png" alt="一个大脑轮廓内部分成两半：左半边是齿轮组代表算法心智，右半边是一个发光的罗盘代表反省心智，罗盘明显更亮的极简插画" onerror="var f=this.closest('.fig');if(f)f.style.display='none';"><div class="cap">插画 · AI 生成</div></div>
+      <p class="ctx">这里藏着全书最有实践价值的发现之一：<strong>「属性替换」发生在你意识到问题被换掉之前</strong>——反省心智的作用不是算得更好，而是抓住「等一下，我回答的还是原来那个问题吗」这个瞬间。实验中有一个反复验证的现象：给出「认知反思测试」（CRT，如球拍与球问题）高分的人，并非计算能力强于他人，而是<strong>更常暂停并否决直觉答案</strong>。暂停，是理性的第一个动作——这个发现直接催生了第六节的练习二。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://pages.ucsd.edu/~mckenzie/StanovichBBS.pdf">Stanovich &amp; West (2000) 全文（英文）</a>——认知吝啬与属性替换的实验记录 · <a href="https://en.wikipedia.org/wiki/Cognitive_reflection_test">Cognitive reflection test 认知反思测试条目（英文）</a>——CRT 高分者的「暂停否决」机制研究</div>
+    </article>
+
+    <article class="view">
+      <h3>概念三：心智程序与心智程序缺陷——理性需要「安装软件」</h3>
+      <p class="ctx">反省心智解决「愿不愿想」，但还有一个独立问题：<strong>想的时候用什么工具</strong>。斯坦诺维奇把概率规则、逻辑规则、科学方法（对照、可证伪性）、因果推断准则这类知识称为「心智程序」（mindware）——它们是后天习得的认知软件，运行在算法硬件之上。关键洞察：<strong>一个绝顶聪明的人，如果从没被教过「基础比率」「相关不等于因果」「可证伪性」，他在相应问题上的表现不会比普通人好多少——因为缺的不是算力，是程序。</strong>这就是「心智程序缺陷」（mindware gap）：学校教育大量训练算法心智（计算、记忆、解题速度），却几乎不系统安装概率思维、统计推断、科学方法这些理性软件——你学了十年数学，可能从没学过「面对一个健康新闻标题，如何判断证据强度」。</p>
+      <p class="ctx">这个概念是本专栏「可落地」立场的最强理论支撑：心智程序是<strong>可以补装的</strong>——概率、逻辑、批判性思维都有成熟的教学内容（第16章《认知天性》讲怎么装得牢，第18章《学会提问》就是一门现成的心智程序课）。同时它也划清了边界：另一类问题叫「被污染的心智程序」（contaminated mindware）——已安装的错误软件（阴谋论的信念结构、「我永远是对的」这类自我防御规则），它们不仅无用还主动排异正确程序；卸载污染程序比安装新程序难得多，斯坦诺维克的口径是：先靠信念免疫学（识别「不可证伪的信念结构」这个特征本身）标记它们，再靠证据反复冲击。读到第四节谣言粉碎时，你会看到这个概念的实战应用。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://yalebooks.yale.edu/book/9780300123852/what-intelligence-tests-miss/">耶鲁大学出版社官方书页（英文）</a>——原书对 mindware 概念的章节介绍 · <a href="https://pages.ucsd.edu/~mckenzie/StanovichBBS.pdf">Stanovich &amp; West (2000) 全文（英文）</a>——心智程序缺陷与污染心智程序的理论原文</div>
+    </article>
+
+    <article class="view">
+      <h3>概念四：TASS与分析系统——学术版双系统的精确坐标</h3>
+      <p class="ctx">斯坦诺维奇使用一套比「系统1/系统2」更细的术语：<strong>TASS 系统</strong>（The Adaptive Subconscious，适应性潜意识——进化古老、整体并行、模拟式加工、自动触发）与<strong>分析系统</strong>（进化新近、规则化、序列化、抑制控制、耗费资源）。两派术语高度对应但不完全等同：TASS≈系统1，分析系统≈系统2，而斯坦诺维奇的独到处在于把分析系统再切一层——<strong>算法层（算力）与反省层（调度）</strong>。于是完整的图景是三件套：TASS 自动给出直觉答案；算法层提供覆盖直觉所需的算力；反省层决定要不要动用算力去覆盖、以及动用多久。</p>
+      <p class="ctx">这个精细化的实用价值：它让「为什么聪明人翻车」有了两个可分别诊断的病因。<strong>病因A：反省层没启动</strong>（吝啬——有算力但不愿用），对应练习二的「暂停触发」；<strong>病因B：心智程序缺失</strong>（想覆盖也无工具——愿意深想但没装概率程序），对应练习一的「程序安装」。你下次在判断上翻车，可以像修车一样先定位是 A 还是 B：如果事后有人一点你就恍然大悟「哎呀我当时怎么没想到」——多半是 A（反省层没上班）；如果别人解释了完整推理过程你依然觉得「这套规则我第一次见」——那是 B（程序没装过）。诊断不同，处方不同——这种工程化的自我分析口径，正是本书区别于一般「偏误清单书」的地方。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://pages.ucsd.edu/~mckenzie/StanovichBBS.pdf">Stanovich &amp; West (2000) 全文（英文）</a>——TASS/分析系统双过程的正式定义 · <a href="https://en.wikipedia.org/wiki/Dual_process_theory">Dual process theory 条目（英文）</a>——各派双过程术语的对照谱系</div>
+    </article>
+
+    <article class="view">
+      <h3>概念五：理性商数 RQ——一门没被发明的考试</h3>
+      <p class="ctx">书的收官主张：既然理性独立于智商、可测量、可训练，社会就应该像测 IQ 一样测它——斯坦诺维奇团队后来（与 Toplak、West 合著《The Rationality Quotient》，2016）真的开发了理性测验雏形，测量维度包括：认知反思、概率推理、科学思维、信念灵活性、反事实思考等。RQ 概念的意义不在于「多一个分数」，而在于它揭穿了一个集体盲区：<strong>现代社会为智商建立了完整的测量与培养产业（考试、培训、选拔），却几乎没有任何制度化的理性培养体系</strong>——没有学校系统教「如何判断证据强度」「如何做校准的预测」「如何识别自己被污染的信念」。书中一个扎心的推论：我们对「聪明」的过度崇拜，让社会选拔系统持续挑选算法心智强者担任高判断责任的职位——而判断质量恰恰更依赖反省心智与心智程序。<strong>选拔聪明人做重要决定，和选拔会思考的人做重要决定，是两件不同的事。</strong></p>
+      <p class="ctx">给读者的个人版结论更直接：IQ 你大概率改不动（遗传与早年发展权重高，学界对成年后提升空间持保守口径）；但 RQ 的三个成分——暂停倾向（可练）、心智程序（可学）、信念卫生（可养成）——恰恰都是成年后仍然开放的后天门。这就是「理性是可训练的技能」这个章节标题的完整依据，也是全专栏存在的理由。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://yalebooks.yale.edu/book/9780300123852/what-intelligence-tests-miss/">耶鲁大学出版社官方书页（英文）</a>——原书对理性测量主张的论述 · <a href="https://en.wikipedia.org/wiki/Rationality_Quotient">Rationality Quotient 条目（英文）</a>——2016 年理性测验的构成维度与背景</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s3">
+    <h2 class="chapter-title">三、认知升级点对照：读前 vs 读后</h2>
+    <p class="chapter-sub">如果这一章只记住一张表，就记这张——它重新定义了「聪明」这个词</p>
+
+    <article class="view">
+      <h3>四条升级：从「智商决定判断」到「理性另有成分」</h3>
+      <table class="tb">
+        <tr><th>读前常识</th><th>读后认知</th><th>升级发生在哪一层</th></tr>
+        <tr><td>智商高=判断力强；学历高的人不太会犯低级认知错误</td><td>IQ 与理性只有弱到中等相关——高学历人群照样掉进赌徒谬误、确认偏误与框架效应；判断质量更依赖反省心智（愿不愿暂停）与心智程序（有没有工具），两者都不在智商测试的测量范围里</td><td>图式层：「聪明」的定义被拆解重组</td></tr>
+        <tr><td>偏见是天生的硬件缺陷，知道也没用</td><td>偏误的相当部分是「软件」问题：概率思维、基础比率、可证伪性这些心智程序可以后天补装，且补装后表现真实提升——「知道没用」只对不可训练的部分成立</td><td>心智模型层：装上「硬件/软件」二分诊断模型</td></tr>
+        <tr><td>智力测验分数是能力的全貌</td><td>它只讲了三分之一故事（算法心智的算力）；反省心智的思维倾向与心智程序的库存都测不到——用 IQ 推断一个人的判断可靠性，是范畴错误</td><td>图式层：对「能力测评」的信任边界被重画</td></tr>
+        <tr><td>思考出错=想得太少，多花时间想就能想对</td><td>错误有两个独立病因：反省层没启动（吝啬——有算力不用）与程序缺失（想覆盖也无工具）；「多想一会儿」治不了第二个病，而第一个病需要的不是时间，是暂停触发器</td><td>元认知层：获得对自己判断失误的诊断工具</td></tr>
+      </table>
+      <p class="ctx">使用方法与第1章相同：左列是你的现状自检，右列是本章要装的东西；一周后回来做第八节自测，检验装没装上。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://pubmed.ncbi.nlm.nih.gov/11301544/">Stanovich &amp; West (2000)（PubMed，英文）</a>——智商与推理表现相关强度的实证数据 · <a href="https://yalebooks.yale.edu/book/9780300123852/what-intelligence-tests-miss/">耶鲁大学出版社官方书页（英文）</a>——全书论证结构</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s4">
+    <h2 class="chapter-title">四、常见误读批判：四个把书读反的姿势</h2>
+    <p class="chapter-sub">这本书的书名、术语和学名概念都容易被读反——逐条扶正</p>
+
+    <article class="view">
+      <h3>误读一：「这本书教人怎么提高智商」——恰恰相反</h3>
+      <p class="ctx">书名里的「超越」常被读成「提升」，但全书论证的方向是「绕行」：<strong>智商测试漏掉的东西（理性）才是判断质量的关键，而理性与 IQ 是两个独立维度。</strong>斯坦诺维奇对「脑力训练提升智商」类产品的立场相当冷峻：工作记忆训练等「认知训练」的迁移效果在严格对照研究中一再缩水（远迁移证据薄弱，这是学界主流口径）；与其花大价钱试图给发动机加马力，不如补装驾驶员缺失的地图和交规——后者（概率、逻辑、科学思维、认知反思）有扎实的教学有效性证据。把这本书当「变聪明指南」的读者会失望，当「变清醒指南」的读者会赚翻。</p>
+      <p class="ctx">顺带拆一个相邻误读：「反省心智=更慢更多地思考」。斯坦诺维奇强调反省心智首先是<strong>倾向性</strong>问题——愿意暂停、愿意检查、愿意让证据否决自己——其次才是能力问题。无脑延长思考时间不产生理性：一个吝啬鬼多花一小时，通常只是用更多时间为直觉答案辩护（第1章讲过的「系统2当发言人」在这里是加重版）。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://yalebooks.yale.edu/book/9780300123852/what-intelligence-tests-miss/">耶鲁大学出版社官方书页（英文）</a>——原书对「理性与智力是不同维度」的正式表述 · <a href="https://en.wikipedia.org/wiki/Brain_training">Brain training 条目（英文）</a>——认知训练远迁移争议的综述口径</div>
+    </article>
+
+    <article class="view">
+      <h3>误读二：把斯坦诺维奇的术语和卡尼曼的完全混用</h3>
+      <p class="ctx">两章连着读的读者容易犯这个错。「TASS/分析系统」与「系统1/系统2」高度对应，媒体与科普写作里经常互换，但学术口径上斯坦诺维奇的版本多切了一层（算法/反省），这一层正是他全部增量贡献所在（见第二节概念四）。混用的代价是丢诊断能力：只用系统1/2 框架，你只能得出「我又被直觉带跑了」；加上反省层与心智程序的区分，你才能进一步问「是懒得停，还是停了也没工具」——前者的处方是触发器，后者的处方是学习。<strong>术语的精度就是工具的精度。</strong>另需注明：卡尼曼本人在《思考，快与慢》中大方引用并认可斯坦诺维克的个体差异研究，两位作者是同盟而非对手——真正与卡尼曼对峙的是第8章的仁泽生态理性学派，别把三方的位置记混。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://pages.ucsd.edu/~mckenzie/StanovichBBS.pdf">Stanovich &amp; West (2000) 全文（英文）</a>——双系统术语的正式定义与各家对照 · <a href="https://en.wikipedia.org/wiki/Dual_process_theory">Dual process theory 条目（英文）</a>——多派术语谱系图</div>
+    </article>
+
+    <article class="view">
+      <h3>误读三：「理性障碍」是骂人笨——恰恰是它的反义</h3>
+      <p class="ctx">斯坦诺维奇为「智力正常甚至优秀、却持续做出非理性判断与决策」的现象起了一个正式学名：<strong>理性障碍（dysrationalia）</strong>。这个词最容易被读反——它不是「笨」的委婉语，而是一份精确的诊断书：患者的算法心智完好（IQ 正常范围内），故障出在反省心智（不肯暂停、不肯让证据否决自己）与心智程序（概率与科学思维软件缺失或已安装错误版本）。按这个定义，一个 IQ 140 却坚信星座决定性格的人，比一个 IQ 95 但对证据保持开放的卡车司机更接近「理性障碍」的画像——这正是本书最颠覆日常直觉、也最容易被冒犯感挡住的地方。</p>
+      <p class="ctx">这个概念的实践价值在于它改变了归因方向：遇到自己或他人的顽固误判，第一反应不该是「这人/我智商不够」（这个诊断既不准确也无处方），而应该按三件套排查——是反省层没上班（A，处方：暂停触发器），还是程序没装（B，处方：练习一），还是程序被污染（C，处方：信念免疫学——识别「不可证伪的信念结构」这个特征本身，再用长期证据冲击）。三种病因、三张处方，没有一种叫「天生没救」。把理性障碍读成智力羞辱的人，恰好错过了全书最有用的部分：它是一份可执行的维修手册，而不是一纸判决书。另需注明口径：理性障碍是斯坦诺维奇提出的学术概念而非临床诊断类别，本书用它做理论建构，不用于给任何具体个人贴标签——包括你自己；自查的目的是定位练习方向，不是自我定罪。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://en.wikipedia.org/wiki/Dysrationalia">Dysrationalia 理性障碍条目（英文）</a>——概念定义、提出背景与学界讨论 · <a href="https://pages.ucsd.edu/~mckenzie/StanovichBBS.pdf">Stanovich &amp; West (2000) 全文（英文）</a>——理性与智力分离的实证论证原文</div>
+    </article>
+
+    <article class="view">
+      <h3>谣言粉碎：关于智力与理性的三条流行说法，逐条查证</h3>
+      <p class="ctx"><strong>谣言一：「高智商人群对认知偏差免疫。」</strong>不成立，这是被本书引用的实证研究反复击穿的结论：在框架效应、锚定、赌徒谬误等大量偏差任务上，高 SAT/高 IQ 组与低分组<strong>犯的错几乎一样多</strong>，部分任务里高分组甚至因为「更强的辩护能力」而更难被说服。偏差不是算力的函数，是程序与调度的函数——这正是「智力测验漏掉的东西」这个书名的实证基础。<strong>谣言二：「理性是天生的，有人就是拎得清有人就是拎不清。」</strong>不成立。理性三成分中，思维倾向有先天与人格基础（承认这点），但心智程序是纯后天习得——没人天生知道基础比率，也没人天生不懂「相关不等于因果」，它们全是被教或没被教的结果；认知反思类训练在实验中显示可迁移的改善。把理性当天赋，恰好是本书批判的「固定观」在认知领域的翻版（对照<a href="../05-mindset/">第5章《终身成长》</a>）。<strong>谣言三：「智商测试是伪科学。」</strong>也不成立——本书的立场恰恰相反：智力测验是心理测量学里效度最好的工具之一，它的问题不是「测不准」，而是「被测的东西被当成了全部」。批评一个工具被滥用，和否定工具本身，是两种完全不同的智识诚实。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://pubmed.ncbi.nlm.nih.gov/11301544/">Stanovich &amp; West (2000)（PubMed，英文）</a>——智商与偏差易感性关系的原始数据 · <a href="https://en.wikipedia.org/wiki/Intelligence_quotient">Intelligence quotient 条目（英文）</a>——智力测验的测量学效度与滥用史双口径 · <a href="https://en.wikipedia.org/wiki/Dysrationalia">Dysrationalia 理性障碍条目（英文）</a>——「智力正常范围内理性缺陷」的正式概念定义</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s5">
+    <h2 class="chapter-title">五、怎么读这本书：路线、耗时与预备知识</h2>
+    <p class="chapter-sub">一本「学术浓度适中」的书——比第1章好啃，比第3章扎实</p>
+
+    <article class="view">
+      <h3>阅读路线：按论证链精读，案例章提速</h3>
+      <blockquote class="q">
+        <strong>《超越智商》阅读路线（可直接套用）：</strong><br>
+        ① <strong>前三分之一（智商的成就与局限）：精读</strong>——g 因素是什么、IQ 预测什么/不预测什么、「理性大论战」的双方立场；这部分是全书论证的地基，慢读；<br>
+        ② <strong>中段（双系统、认知吝啬、属性替换）：精读</strong>——与第1章概念对照着读，每读完一节自问「这和卡尼曼说的哪一段对应、多出来的那层是什么」；<br>
+        ③ <strong>心智程序与污染心智程序两章：双倍精读</strong>——全书实践价值最高的部分，配合第六节练习一的「安装清单」读；<br>
+        ④ <strong>后段（理性的社会意义、RQ 主张）：通读即可</strong>——论证已收束，节奏可放宽；<br>
+        ⑤ <strong>延伸（可选）：同作者《这才是心理学》</strong>——科学思维入门版，心智程序的最佳单科教材，读完本书再读它会有「原来如此」的体验。<br>
+        <span class="qsrc">难度：进阶级 · 预计耗时：约 8-10 小时，分三到四周 · 预备知识：建议先读<a href="../01-kahneman/">第1章</a>（双系统词汇表）；概率基础不要求，书中现场解释</span>
+      </blockquote>
+      <p class="ctx">阅读姿势建议：这本书最适合「对照读」——左手本书、右手第1章的笔记，每遇到一个偏差例子，先用卡尼曼框架解释一遍，再用斯坦诺维奇的三件套（TASS/算法/反省）解释一遍，体会第二套框架多给出的诊断信息。这个「双框架重述」动作本身就是深度加工（第16章《认知天性》的交错练习口径）。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://yalebooks.yale.edu/book/9780300123852/what-intelligence-tests-miss/">耶鲁大学出版社官方书页（英文）</a>——原书目录结构（路线依据） · <a href="https://en.wikipedia.org/wiki/What_Intelligence_Tests_Miss">《What Intelligence Tests Miss》条目（英文）</a>——各章论证概要</div>
+    </article>
+
+    <article class="view">
+      <h3>谁应该读、谁可以缓一缓</h3>
+      <p class="ctx"><strong>优先读</strong>：被第1章「知道偏误也没用」的结论浇了冷水的人——这本书是解药，它精确告诉你哪些部分有用、怎么练；从事选拔、招聘、教育的人——「选拔聪明人≠选拔会判断的人」对你是职业级信息；一切自认「逻辑不错」的人——心智程序清单是最好的自查表。<strong>可以缓一缓</strong>：想要故事性与轻快案例的读者——本书案例密度低于第3章《怪诞行为学》，理论浓度更高；对「智力测验是否公平」这类社会议题只想看立场的读者——本书的立场需要跟着完整论证走，断章摘句容易读出相反结论。</p>
+      <p class="ctx">预期管理：读完这本书的常见反应不是兴奋而是「轻微的被冒犯感」——因为它暗示你引以为傲的学历与聪明，对判断质量的贡献可能低于你的想象。请把这种不适当作有效学习的信号：图式被真正撼动时才会疼（导论第二节的口径）。第六章之后的整个第三、四部分（心智模型与学习法），本质上都是在执行本书的处方：给反省心智装触发器，给心智程序库补软件。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://en.wikipedia.org/wiki/Keith_Stanovich">Keith Stanovich 条目（英文）</a>——作者代表作序列与阅读顺序建议依据 · <a href="https://pubmed.ncbi.nlm.nih.gov/11301544/">Stanovich &amp; West (2000)（PubMed，英文）</a>——学术版论证的原始形态（想先尝深度的读者可直读论文摘要）</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s6">
+    <h2 class="chapter-title">六、落地练习：补装学校没教的那门课</h2>
+    <p class="chapter-sub">一个装程序、一个练暂停——对应理性的两个后天开口</p>
+
+    <article class="view">
+      <h3>练习一：心智程序安装清单——每周装一个「软件」（首周15分钟，之后每周15分钟）</h3>
+      <div class="fig"><img src="../assets/img-02-2.png" alt="一个分成多个空格的工具箱：格子里分别放着代表概率骰子、逻辑链条、放大镜证伪、天平权衡的抽象图标，部分格子仍空着等待放入的极简插画" onerror="var f=this.closest('.fig');if(f)f.style.display='none';"><div class="cap">插画 · AI 生成</div></div>
+      <blockquote class="q">
+        <strong>步骤：</strong>①建一张「心智程序安装表」，四列：程序名／一句话规则／本周真实用例／掌握度自评（0-3）；②从下方核心清单里挑<strong>一个</strong>本周安装：<strong>基础比率</strong>（判断任何个案概率前，先问同类事件的总体比例）、<strong>相关≠因果</strong>（看到相关结论先想第三变量与反向因果）、<strong>可证伪性</strong>（一个无法想象出任何反例的信念，不具备认知价值）、<strong>合取谬误</strong>（细节越多的故事概率越低，「琳达是女权银行出纳」永远不比「琳达是银行出纳」更可能）、<strong>沉没成本</strong>（决策只看未来收益与成本，已投入的不可回收项必须清零）；③写下该程序的一句话规则（自己的话，不许抄）；④本周内找一个真实用例：新闻标题、工作判断、购物决定都行，在表里记录「装了这个程序后，我的判断和第一反应差在哪」；⑤周末自评掌握度，0-1 分的下周重装，2-3 分的换新程序。<br><br>
+        <strong>检查表（三问）：</strong>一句话规则是不是用自己的话写的（抄定义=没安装）？真实用例是不是本周实际发生的（编的用例不算）？「判断差在哪」有没有写成具体对照（「第一反应是X，用程序后是Y」——写不出对照说明程序没运行）？<br>
+        <span class="qsrc">设计依据：心智程序是可补装的后天软件（本书核心主张）；清单五项均来自书中反复使用的偏差范式；每周一个的节奏依据间隔练习证据（第16章展开）</span>
+      </blockquote>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://pages.ucsd.edu/~mckenzie/StanovichBBS.pdf">Stanovich &amp; West (2000) 全文（英文）</a>——五项偏差范式的实验出处 · <a href="https://en.wikipedia.org/wiki/Conjunction_fallacy">Conjunction fallacy 合取谬误条目（英文）</a>——「琳达问题」的原始记录与后续研究</div>
+    </article>
+
+    <article class="view">
+      <h3>练习二：反驳自己——反省心智的每日一次「暂停训练」（每天3分钟，一周见效）</h3>
+      <blockquote class="q">
+        <strong>步骤：</strong>①每天挑一个你已经形成的判断（示例：「这个同事不靠谱」「这支基金该赎回」「这条新闻肯定是标题党」——越小越好，别拿人生大事练手）；②在备忘录写一行：<strong>「我现在的判断是___，置信度___%」**；③强制自己写出<strong>一条支持相反结论的最强证据</strong>（不是敷衍的「但也有可能」，是你能找到的最硬的一条反证——找不到就承认「我没找」，这本身就是校准信息）；④看完反证后重新报一次置信度，记录变化幅度；⑤每周日花三分钟翻看七条记录，统计：你的置信度平均被反证拉动多少？有没有哪天的判断纹丝不动（那天的判断最值得警惕——可能是「被污染的心智程序」在排异）。<br><br>
+        <strong>检查表（三问）：</strong>反证是不是「最强版本」（自己随手编的稻草人不算训练）？置信度有没有写成数字（「比较确定」这类词无法追踪变化）？周复盘有没有找出那个「纹丝不动」的判断？<br>
+        <span class="qsrc">设计依据：CRT 研究表明理性高分者的关键差异是「暂停并否决直觉」的频率而非算力；置信度追踪是校准训练的标准做法（第7章《对赌》将把它升级为完整概率语言体系）；「找最强反证」对应书中信念灵活性维度</span>
+      </blockquote>
+      <p class="ctx">别小看这个三分钟练习：它同时训练了理性三成分中的两个——暂停（反省心智的触发）与置信度校准（心智程序的运行），而「最强反证」规则专门对抗确认偏误的自动搜索。坚持四周后，多数练习者报告的变化不是「变聪明了」，而是<strong>「第一反应出现和最终判断之间，多了一个可以插手的时间差」</strong>——那个时间差，就是反省心智上线的位置。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://en.wikipedia.org/wiki/Cognitive_reflection_test">Cognitive reflection test 条目（英文）</a>——「暂停否决」机制与训练研究 · <a href="https://en.wikipedia.org/wiki/Confirmation_bias">Confirmation bias 条目（英文）</a>——确认偏误的机制与「考虑对立面」类干预记录</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s7">
+    <h2 class="chapter-title">七、金句选讲与延伸书单</h2>
+    <p class="chapter-sub">短引是路标不是替代品——本站只做不超过五十字的短引加评析，读原书才有完整论证</p>
+
+    <article class="view">
+      <h3>金句选讲：「认知吝啬鬼」的自省</h3>
+      <blockquote class="q">
+        我们是认知吝啬鬼——大脑的默认设置是省算力，不是求真理。（书中核心意象的转述；作者反复以「cognitive miser」概括人类的默认认知策略）
+        <span class="qsrc">——《超越智商》核心概念转述口径（本站不做逐字引文；英文原词 cognitive miser）</span>
+      </blockquote>
+      <p class="ctx">这个意象值得单独选讲，因为它的杀伤力在于<strong>去道德化</strong>：「吝啬」不是罪名，是设定——就像手机出厂默认省电模式，不是手机有道德缺陷。去道德化带来两个实践后果。第一，自责无用：你昨天又一次凭第一印象下了结论，骂自己「不理性」不会改变明天的默认设置，能改变它的只有预装的暂停触发器（练习二）——这和健身一个道理，骂自己胖不会长出肌肉。第二，警惕「我不吝啬」的错觉：认知吝啬鬼最典型的症状恰恰是坚信自己深思熟虑——属性替换发生时无任何主观不适，你感到的「我认真想过了」可能只是系统2为直觉答案辩护后的流畅感。真正的检查标准是行为痕迹：你的判断有没有被反证拉动过？一个从没被证据改变过的「深思熟虑者」，大概率是最深度的吝啬鬼。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://pages.ucsd.edu/~mckenzie/StanovichBBS.pdf">Stanovich &amp; West (2000) 全文（英文）</a>——cognitive miser 概念的原始论述 · <a href="https://en.wikipedia.org/wiki/Confirmation_bias">Confirmation bias 条目（英文）</a>——「坚信自己客观」与实际搜索偏差的实证记录</div>
+    </article>
+
+    <article class="view">
+      <h3>延伸书单：读完这本，接着读哪三本</h3>
+      <p class="ctx"><strong>①《这才是心理学》（How to Think Straight About Psychology，同作者）</strong>——心智程序的最佳单科教材：可证伪性、操作性定义、相关与因果、多重证据原则，一章一个程序，比本书更入门也更可操作；两本书的关系是「诊断书」与「处方集」。<strong>②《The Rationality Quotient》（Stanovich, Toplak &amp; West, 2016，MIT Press，英文进阶）</strong>——理性测验的完整学术版：想要测量细节、任务范式与心理计量论证的读者从这里深入，中文读者可先读本书第五、六章替代。<strong>③本专栏<a href="../05-mindset/">第5章《终身成长》</a>与<a href="../07-bets/">第7章《对赌》</a></strong>——德韦克从信念层面回答「你相不相信自己能变理性」（成长型思维正是反省心智的元信念），杜克从语言层面给你校准工具（置信度表达是练习二的完全体）；三本合起来构成「理性可训练」主张的完整证据链。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://en.wikipedia.org/wiki/How_to_Think_Straight_About_Psychology">《How to Think Straight About Psychology》条目（英文）</a>——同作者科学思维教材的内容框架 · <a href="https://en.wikipedia.org/wiki/Rationality_Quotient">Rationality Quotient 条目（英文）</a>——2016 进阶著作的作者阵容与测量维度</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s8">
+    <h2 class="chapter-title">八、本章自测</h2>
+    <p class="chapter-sub">一周后回来做——合上页面，讲给朋友听试试</p>
+    <div class="checklist">
+      <h4>📋 理解性自测（讲给朋友听试试）</h4>
+      <ul>
+        <li>「智商」和「理性」在本书中分别指什么？两者的相关强度是什么水平？</li>
+        <li>算法心智与反省心智各负责什么？为什么说智商只测了其中一层？</li>
+        <li>「发动机马力与驾驶员」的比喻分别对应哪两层？</li>
+        <li>认知吝啬鬼的默认动作「属性替换」是什么？举一个替换实例。</li>
+        <li>CRT 高分者和低分者的真正差异是算力还是别的什么？</li>
+        <li>心智程序（mindware）指哪些东西？「心智程序缺陷」和「吝啬」这两个病因怎么区分诊断？</li>
+        <li>什么是「被污染的心智程序」？卸载它为什么比安装新程序更难？</li>
+        <li>TASS/分析系统与卡尼曼的系统1/2 有什么对应关系、多出哪一层？</li>
+        <li>「理性大论战」的双方是谁、争什么？斯坦诺维奇的切入角度独特在哪？</li>
+        <li>RQ 概念的制度批判是什么：现代社会为智商建了什么、为理性漏建了什么？</li>
+        <li>为什么说「脑力训练提升智商」的证据薄弱，而「心智程序可补装」的证据扎实？两者的差别在哪？</li>
+        <li>谣言「高智商对偏差免疫」被什么实证结果击穿？部分任务里高分组为什么反而更顽固？</li>
+        <li>本书对智力测验本身的评价是什么？「工具有效」和「工具被当成全部」怎么区分？</li>
+        <li>练习一的五项核心心智程序是哪些？各自的一句话规则你能不看清单说出来吗？</li>
+        <li>练习二里「最强反证」规则对抗的是什么偏差？「纹丝不动的置信度」为什么值得警惕？</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="note">
+    <strong>📌 本章要点速览：</strong>《超越智商》（2009，耶鲁大学出版社；中文版机械工业出版社）用三十年个体差异研究证明：智商与理性弱相关，聪明人做蠢决定不是算力问题是调度与软件问题。五个核心模型：算法心智（算力，IQ 测的）vs 反省心智（调度，决定要不要深想）；认知吝啬鬼（大脑默认省电，标准动作是属性替换）；心智程序（概率/逻辑/科学方法=可补装软件）与污染心智程序（要卸载的错误信念结构）；TASS/分析系统（学术版双系统，比卡尼曼多切出算法/反省一层）；理性商数 RQ（理性可测、可教，但社会没有为它建任何培养制度）。四个误读已拆：本书不教提高智商（脑力训练远迁移证据薄弱，装程序比加马力扎实）；理性≠多花时间想（首先是暂停倾向问题）；术语别与卡尼曼混用（多出的那一层正是诊断价值所在）；「理性障碍」（dysrationalia）不是骂人笨（IQ 正常范围内反省心智与心智程序的故障，是维修手册不是判决书）。谣言三条已粉碎：高智商不免疫偏差、理性不是纯天生、智商测验不是伪科学（是被当成了全部）。两个练习：心智程序安装清单（每周一个软件：基础比率/相关≠因果/可证伪性/合取谬误/沉没成本）、反驳自己（每日三分钟置信度+最强反证训练）。金句一枚：我们是认知吝啬鬼——默认省电，不是道德缺陷，自责无用、触发器有用。延伸：《这才是心理学》《The Rationality Quotient》、第5章《终身成长》与第7章《对赌》；下一章<a href="../03-ariely/">第3章《怪诞行为学》</a>：把前两章的偏误清单变成一场场可复现的生活实验——以及一位作者必须直面的学术争议。
+  </div>
+
+  <nav class="pager">
+    <a href="../01-kahneman/"><span class="dir">← 第1章</span>《思考，快与慢》：双系统与认知偏误</a>
+    <a href="../03-ariely/"><span class="dir">第3章 →</span>《怪诞行为学》：可预测的非理性</a>
+  </nav>
+
+</main>
+
+<footer>
+  <p>认知提升读书课 · 第2章 · 依据耶鲁大学出版社官方书页、Stanovich &amp; West (2000) BBS 奠基论文（PubMed 及 UCSD 全文镜像）、《What Intelligence Tests Miss》（Yale UP 2009；中文版《超越智商》机械工业出版社）、Rationality Quotient（MIT Press 2016）及相关双过程理论、认知反思测试、合取谬误研究综述整理 · 内容更新至 2026 年 10 月</p>
+  <p>本专栏为思想介绍与阅读方法参考，不构成投资/医疗/法律建议 · 尊重版权：短引加评析、不转载原文、不提供任何下载渠道 · 无购书链接与返佣合作 · <a href="../../think.html">返回课程首页</a></p>
+</footer>
+
+<!-- 赞助/捐赠（页脚） -->
+<style>
+.sponsor-box{margin-top:18px;padding:16px;border:1px dashed #475569;border-radius:12px;background:#f8fafc;text-align:center;}
+.sponsor-box .sp-title{font-size:14px;color:#334155;font-weight:600;margin-bottom:4px;}
+.sponsor-box .sp-sub{font-size:12.5px;color:#6b7280;margin-bottom:10px;}
+.sp-btns{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:flex-start;}
+.sp-qr-item img{width:150px;max-width:40vw;border-radius:8px;background:#fff;padding:6px;border:1px solid #e5e7eb;display:block;}
+.sp-qr-label{font-size:13px;font-weight:600;margin-top:6px;}
+.sp-link{display:inline-block;background:#fff;color:#475569;border:1.5px solid #475569;border-radius:18px;padding:6px 16px;font-size:13px;text-decoration:none;}
+.sponsor-box .sp-qr-tip{font-size:12.5px;color:#6b7280;margin-top:10px;}
+</style>
+<div class="sponsor-box">
+  <div class="sp-title">☕ 如果这门课帮到了你</div>
+  <div class="sp-sub">本站不卖课、不带货、不接商业广告。你的随手支持，是它持续更新的唯一动力。</div>
+  <div class="sp-btns"><div class="sp-qr-item"><img src="https://zhaochenyang.github.io/books/assets/sponsor-wechat.png" alt="微信赞赏码" loading="lazy"><div class="sp-qr-label" style="color:#07c160">微信赞赏</div></div></div>
+  <div class="sp-qr-tip">扫码赞赏，金额随意，心意无价</div>
+</div>
+<!-- Giscus 评论 -->
+<script src="https://giscus.app/client.js"
+ data-repo="zhaochenyang/zhaochenyang.github.io"
+ data-repo-id="MDEwOlJlcG9zaXRvcnkxNDgyNjI5NjA="
+ data-category="General"
+ data-category-id="DIC_kwDOCNZQMM4DGzTf"
+ data-mapping="pathname" data-strict="0" data-reactions-enabled="1"
+ data-emit-metadata="0" data-input-position="top"
+ data-theme="preferred_color_scheme" data-lang="zh-CN"
+ crossorigin="anonymous" async></script>
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+<!-- 分享按钮（右上角悬浮，含 GA4 share 事件统计） -->
+<style>
+#share-fab{position:fixed;top:112px;right:12px;z-index:998;display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+#share-btn{background:#475569;color:#fff;border:none;border-radius:20px;padding:8px 14px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#share-btn:hover{opacity:1;}
+#share-panel{display:none;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.15);min-width:160px;}
+#share-panel.open{display:block;}
+#share-panel .sp-item{display:block;width:100%;background:none;border:none;color:#475569;font-size:13.5px;padding:8px 10px;cursor:pointer;border-radius:8px;text-align:left;}
+#share-panel .sp-item:hover{background:#f8fafc;}
+#share-qr{width:150px;height:150px;display:none;margin:6px auto 0;}
+#share-tip{font-size:12px;color:#6b7280;margin-top:6px;display:none;text-align:center;}
+@media (max-width:700px){#share-fab{top:100px;right:8px;}#share-btn{padding:6px 12px;font-size:12.5px;}}
+</style>
+<div id="share-fab">
+  <button id="share-btn" aria-label="分享本页">↗ 分享</button>
+  <div id="share-panel">
+    <div style="font-size:12px;color:#6b7280;padding:2px 10px 8px;border-bottom:1px solid #f0f0f0;margin-bottom:6px;">💡 谁正为孩子的教育发愁，就把对应章节转发给 ta</div>
+    <button class="sp-item" data-m="wechat">💬 微信扫码分享</button>
+    <button class="sp-item" data-m="copy">🔗 复制链接</button>
+    <button class="sp-item" data-m="weibo">🌐 分享到微博</button>
+    <img id="share-qr" alt="本页二维码">
+    <div id="share-tip"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('share-btn'),panel=document.getElementById('share-panel'),
+      qr=document.getElementById('share-qr'),tip=document.getElementById('share-tip');
+  function track(m){ if(typeof window.gtag==='function'){ gtag('event','share',{method:m,page_title:document.title,page_location:location.href}); } }
+  function showTip(s){ tip.textContent=s; tip.style.display='block'; }
+  btn.addEventListener('click',function(e){ e.stopPropagation(); panel.classList.toggle('open'); });
+  document.addEventListener('click',function(e){ if(e.target!==btn&&!panel.contains(e.target)){ panel.classList.remove('open'); } });
+  var items=panel.querySelectorAll('.sp-item');
+  for(var i=0;i<items.length;i++){
+    items[i].addEventListener('click',function(){
+      var m=this.getAttribute('data-m'); track(m);
+      if(m==='wechat'){ if(navigator.share){ navigator.share({title:document.title,text:document.title,url:location.href}).catch(function(){}); } else { qr.src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(location.href); qr.style.display='block'; showTip('微信扫一扫，分享给好友'); } }
+      else if(m==='copy'){ if(navigator.clipboard){ navigator.clipboard.writeText(location.href).then(function(){ showTip('链接已复制，快去粘贴吧'); }); } else { showTip(location.href); } }
+      else if(m==='weibo'){ window.open('https://service.weibo.com/share/share.php?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'_blank','width=700,height=520'); }
+    });
+  }
+})();
+</script>
+<!-- 全站搜索（右上角悬浮，含 GA4 search 事件统计） -->
+<style>
+#search-fab{position:fixed;top:64px;right:12px;z-index:999;}
+#search-btn{background:#334155;color:#fff;border:none;border-radius:20px;padding:8px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#search-btn:hover{opacity:1;}
+#search-mask{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:1000;padding:12vh 16px 16px;}
+#search-mask.open{display:block;}
+#search-box{max-width:560px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.25);overflow:hidden;}
+#search-input{width:100%;box-sizing:border-box;border:none;border-bottom:2px solid #475569;padding:15px 18px;font-size:15.5px;outline:none;}
+#search-results{max-height:52vh;overflow-y:auto;padding:6px;}
+.sr-item{display:block;padding:9px 12px;border-radius:8px;text-decoration:none;color:#1f2937;font-size:14px;line-height:1.45;}
+.sr-item:hover{background:#f8fafc;}
+.sr-item .sr-c{display:block;font-size:12px;color:#475569;margin-bottom:1px;}
+.sr-empty{padding:18px;text-align:center;color:#9ca3af;font-size:13.5px;}
+@media (max-width:700px){#search-fab{top:56px;right:8px;}#search-btn{padding:6px 11px;font-size:12.5px;}#search-mask{padding:8vh 10px 10px;}}
+</style>
+<div id="search-fab"><button id="search-btn" aria-label="全站搜索">🔍 搜索</button></div>
+<div id="search-mask">
+  <div id="search-box">
+    <input id="search-input" placeholder="搜索主题 / 年龄 / 场景，如：阅读、青春期、屏幕时间、作业…" autocomplete="off">
+    <div id="search-results"><div class="sr-empty">输入关键词，全站 20 章即搜即达</div></div>
+  </div>
+</div>
+<script>
+(function(){
+  var BASE=location.pathname.replace(/\/books\/.*/,'/books/');
+  var mask=document.getElementById('search-mask'),input=document.getElementById('search-input'),
+      res=document.getElementById('search-results'),IDX=null;
+  function track(q){ if(typeof window.gtag==='function'){ gtag('event','search',{search_term:q}); } }
+  function render(q){
+    if(!IDX){res.innerHTML='<div class="sr-empty">索引加载中…</div>';return;}
+    q=q.trim().toLowerCase();
+    if(!q){res.innerHTML='<div class="sr-empty">输入关键词，全站 20 章即搜即达</div>';return;}
+    var hits=[];
+    for(var i=0;i<IDX.length&&hits.length<40;i++){
+      var it=IDX[i];
+      if(it.t.toLowerCase().indexOf(q)>=0||(it.c&&it.c.toLowerCase().indexOf(q)>=0)) hits.push(it);
+    }
+    if(!hits.length){res.innerHTML='<div class="sr-empty">没有找到「'+q.replace(/</g,'&lt;')+'」，试试其他关键词</div>';return;}
+    res.innerHTML=hits.map(function(it){
+      return '<a class="sr-item" href="'+BASE+it.u+'"><span class="sr-c">'+it.c+'</span>'+it.t.replace(/</g,'&lt;')+'</a>';
+    }).join('');
+  }
+  var sc=document.createElement('script');
+  sc.src=BASE+'assets/search-index.js';
+  sc.onload=function(){ IDX=window.BOOKS_INDEX||[]; };
+  document.head.appendChild(sc);
+  document.getElementById('search-btn').addEventListener('click',function(){ mask.classList.add('open'); input.focus(); });
+  mask.addEventListener('click',function(e){ if(e.target===mask){ mask.classList.remove('open'); } });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') mask.classList.remove('open'); });
+  var deb;
+  input.addEventListener('input',function(){ var q=this.value; clearTimeout(deb); deb=setTimeout(function(){ render(q); if(q.trim()) track(q.trim()); },200); });
+})();
+</script>
+<!-- 回到主站按钮（右上角悬浮） -->
+<style>
+#home-fab{position:fixed;top:160px;right:12px;z-index:997;}
+#home-btn{display:block;background:#fff;color:#475569;border:1.5px solid #475569;border-radius:20px;padding:7px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;text-decoration:none;}
+#home-btn:hover{opacity:1;background:#f8fafc;}
+@media (max-width:700px){#home-fab{top:144px;right:8px;}#home-btn{padding:5px 11px;font-size:12.5px;}}
+</style>
+<div id="home-fab"><a id="home-btn" href="https://zhaochenyang.github.io/" aria-label="回到主站">🏠 主站</a></div>
+<div class="busuanzi-box" style="margin-top:8px;font-size:12.5px;">
+<span id="busuanzi_container_site_pv" style="display:none">本站总访问量 <span id="busuanzi_value_site_pv"></span> 次</span>
+<span id="busuanzi_container_site_uv" style="display:none"> · 本站访客 <span id="busuanzi_value_site_uv"></span> 人</span>
+</div>
+<div class="visitor-map-box" style="margin-top:12px;text-align:center;">
+<div style="font-size:12.5px;margin-bottom:6px;">🌍 访客来源分布 · <a href="https://www.ip2map.com" alt="Map IP Address" style="font-size:12.5px;">访客地图（最近 20 位访客位置）</a></div>
+<a href="https://info.flagcounter.com/ObnJ"><img src="https://s01.flagcounter.com/count2/ObnJ/bg_FFFFFF/txt_000000/border_CCCCCC/columns_2/maxflags_12/viewers_0/labels_0/pageviews_0/flags_1/percent_0/" alt="Flag Counter" border="0" loading="lazy" style="max-width:100%;"></a>
+<a alt="Map IP Address" href="https://www.ip2map.com"><img border="0" alt="IP2Map 访客地图" src="https://www.ip2map.com/ip2map.gif" loading="lazy"></a>
+</div>
+</body>
+</html>

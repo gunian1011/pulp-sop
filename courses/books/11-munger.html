@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第11章 《穷查理宝典》芒格：多元思维模型 — 认知提升读书课</title>
+<style>
+  :root{--accent:#475569;--accent-deep:#334155;--ink:#1f2328;--muted:#57606a;--line:#d0d7de;--bg-soft:#f6f8fa;--green:#1a7f37;--amber:#9a6700;--red:#b42318;}
+  *{box-sizing:border-box;}
+  body{margin:0;color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.8;}
+  header.masthead{background:linear-gradient(135deg,var(--accent-deep),var(--accent));color:#fff;padding:40px 20px;text-align:center;}
+  header.masthead .tag{font-size:13px;letter-spacing:3px;opacity:.85;margin-bottom:8px;}
+  header.masthead h1{margin:0 0 8px;font-size:28px;}
+  header.masthead p{margin:4px 0;font-size:14.5px;opacity:.95;}
+  header.masthead a{color:#fff;}
+  nav.chapter-nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 3px rgba(27,31,36,.05);}
+  nav.chapter-nav .inner{max-width:960px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13.5px;}
+  nav.chapter-nav a{color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:6px;white-space:nowrap;}
+  nav.chapter-nav a:hover{color:var(--accent);background:var(--bg-soft);}
+  nav.chapter-nav .home{color:var(--accent);font-weight:700;}
+  nav.chapter-nav .anchor{color:var(--muted);font-size:12.5px;}
+  main{max-width:900px;margin:0 auto;padding:30px 20px 40px;}
+  section.chapter{margin-bottom:34px;}
+  h2.chapter-title{font-size:21px;border-left:6px solid var(--accent);padding-left:12px;margin:34px 0 6px;scroll-margin-top:60px;}
+  .chapter-sub{color:var(--muted);font-size:14px;margin:0 0 16px 16px;}
+  article.view{border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:16px 0;background:#fff;box-shadow:0 1px 3px rgba(27,31,36,.04);scroll-margin-top:60px;}
+  article.view h3{margin:0 0 10px;font-size:17px;color:var(--accent-deep);}
+  blockquote.q{margin:10px 0;padding:10px 16px;border-left:4px solid var(--accent);background:var(--bg-soft);border-radius:0 8px 8px 0;font-size:15px;color:var(--ink);}
+  blockquote.q .qsrc{display:block;margin-top:4px;font-size:12.5px;color:var(--muted);}
+  p.ctx{margin:8px 0;font-size:14.5px;color:var(--ink);}
+  .fig{margin:14px 0;text-align:center;}
+  .fig img{max-width:100%;border-radius:10px;border:1px solid var(--line);}
+  .fig .cap{font-size:12.5px;color:var(--muted);margin-top:6px;}
+  table.tb{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px;}
+  table.tb th,table.tb td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+  table.tb th{background:var(--bg-soft);color:var(--accent-deep);white-space:nowrap;}
+  .meta-row{font-size:13px;color:var(--muted);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;}
+  .meta-row a{color:var(--accent);text-decoration:none;}
+  .meta-row a:hover{text-decoration:underline;}
+  .c-badge{display:inline-block;font-size:11.5px;border-radius:4px;padding:0 7px;margin-right:6px;vertical-align:1px;white-space:nowrap;}
+  .c-v{background:#dafbe1;color:var(--green);border:1px solid #aceebb;}
+  .c-m{background:#e2e8f0;color:#334155;border:1px solid #cbd5e1;}
+  .c-a{background:#fff8c5;color:var(--amber);border:1px solid #eed88a;}
+  .c-p{background:var(--bg-soft);color:var(--muted);border:1px solid var(--line);}
+  .note{background:#fff8c5;border:1px solid #eed88a;border-radius:8px;padding:12px 16px;font-size:14px;margin:16px 0;}
+  .disclaimer{background:#fff1f0;border:1px solid #ffccc7;border-radius:8px;padding:12px 16px;font-size:13.5px;margin:16px 0;}
+  .checklist{background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:16px 22px;margin:16px 0;font-size:14.5px;}
+  .checklist h4{margin:0 0 8px;font-size:15px;color:var(--accent-deep);}
+  .checklist ul{margin:0;padding-left:22px;}
+  nav.pager{display:flex;justify-content:space-between;gap:12px;margin:36px 0 10px;}
+  nav.pager a{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:12px 10px;text-decoration:none;color:var(--ink);font-size:14px;background:#fff;}
+  nav.pager a:hover{border-color:var(--accent);color:var(--accent);}
+  nav.pager .dir{display:block;font-size:12px;color:var(--muted);}
+  footer{max-width:900px;margin:0 auto;padding:18px 20px 46px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);}
+  footer a{color:var(--accent);}
+  @media (max-width:700px){
+    header.masthead h1{font-size:22px;}
+    main{padding:20px 14px 30px;}
+    article.view{padding:16px 16px;}
+  }
+</style>
+<!-- Google Analytics (GA4)：请将 G-XXXXXXXXXX 替换为你的测量 ID -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="tag">认知提升读书课 · 第11章 · 第三部分 · 心智模型与系统</div>
+  <h1>📚 《穷查理宝典》芒格：多元思维模型</h1>
+  <p>latticework 格栅、逆向思维、能力圈、人类误判心理学——芒格的「普世智慧」不是投资术，而是一套理性操作系统</p>
+</header>
+
+<nav class="chapter-nav">
+  <div class="inner">
+    <a class="home" href="../../think.html">🏠 课程首页</a>
+    <a href="../10-influence/">← 第10章：《影响力》</a>
+    <a href="../12-principles/">第12章：《原则》 →</a>
+    <span class="anchor">本页：</span>
+    <a class="anchor" href="#s1">这本书讲什么</a>
+    <a class="anchor" href="#s2">核心概念</a>
+    <a class="anchor" href="#s3">认知升级点</a>
+    <a class="anchor" href="#s4">常见误读</a>
+    <a class="anchor" href="#s5">怎么读</a>
+    <a class="anchor" href="#s6">落地练习</a>
+    <a class="anchor" href="#s7">金句与延伸</a>
+    <a class="anchor" href="#s8">谣言粉碎</a>
+    <a class="anchor" href="#s9">自测</a>
+  </div>
+</nav>
+
+<main>
+
+  <div class="disclaimer">
+    <strong>⚠️ 免责声明（请务必先读）：</strong>
+    <ul style="margin:6px 0 0;padding-left:20px;">
+      <li>本专栏为<strong>思想介绍与阅读方法参考</strong>，不构成投资、医疗、法律建议；书中观点不代表本站立场，凡有争议处文中如实注明。</li>
+      <li>本站尊重版权：只做<strong>短引（不超过50字/句）加评析</strong>，不转载原文；不提供、不指向任何未经授权的复制渠道，请通过正规渠道购买或到图书馆借阅；英文增订版已由 Stripe Press 在官方网站免费开放，属版权方授权行为。</li>
+      <li>本站<strong>不推销图书</strong>：全文无购书链接、无版本排名、无“荐书返佣”类合作；提到中文版仅注明出版社事实信息。</li>
+      <li>本书是<strong>演讲与文章汇编</strong>（彼得·考夫曼编），非芒格亲笔专著；引用时请注明编者与原始演讲场合。芒格已于 2023 年 11 月去世，本章内容以其生前公开材料为据。</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <strong>本章目标（约25分钟）：</strong>学完你能——①说清本书的真实性质：考夫曼编纂的演讲与文章合集，核心是「普世智慧」而非选股术；②解释多元思维模型（latticework of mental models）：为什么要把各学科的重要模型挂在一张格栅上交叉使用，「铁锤人」错在哪里；③复述人类误判心理学的主要倾向（激励、社会认同、避免不一致等），并说出它与<a href="../10-influence/">第10章《影响力》</a>的互证关系；④理解 lollapalooza 效应：多个心理倾向同向叠加如何产生极端结果（泡沫、邪教、拍卖热）；⑤掌握逆向思维（inversion）的正确用法：不是抬杠，而是配套核查清单的系统方法；⑥用能力圈（circle of competence）三问校准自己「知道什么、不知道什么」；⑦避开三条误读：当选股手册、以为芒格亲笔、把逆向思维简化成口号。
+    <p style="margin:8px 0 0;"><strong>怎么用本章：</strong>这是第三部分「心智模型与系统」的开篇章，也是全专栏的枢纽：前两部分讲<strong>判断如何出错</strong>（偏误、不确定性、说服），从本章起讲<strong>如何搭一套系统对抗出错</strong>。芒格的格栅是这套系统的第一张蓝图——<a href="../13-model-thinker/">第13章《模型思维》</a>会把格栅里的具体模型逐一展开（正态分布、幂律、网络、博弈论），两章务必对照读：第11章给你「为什么要多模型」，第13章给你「模型本身怎么用」。今天可做：完成第六节练习一的「个人模型清单」初版。</p>
+  </div>
+
+  <section class="chapter" id="s1">
+    <h2 class="chapter-title">一、这本书讲什么：一位投资家的「普世智慧」讲义</h2>
+    <p class="chapter-sub">先纠正性质：这是汇编不是专著；再摆正主题：这是决策书不是投资书</p>
+
+    <article class="view">
+      <h3>书的性质：考夫曼编的演讲与文章合集</h3>
+      <p class="ctx">《穷查理宝典》（Poor Charlie's Almanack）英文首版于 2005 年，由彼得·考夫曼（Peter D. Kaufman）编纂——书名致敬富兰克林的《穷理查年鉴》（Poor Richard's Almanack），芒格终生以富兰克林为偶像。必须一开始就澄清：<strong>这不是一本芒格坐在书桌前写成的专著</strong>，而是他的演讲、文章、访谈与伯克希尔股东会发言的合集，穿插大量传记性材料与照片。全书分量最重的部分是几篇完整收录的演讲：《论基本的、普世的智慧》（1994，南加州大学商学院）、《关于现实思维的现实思考》（1996）、以及压轴的《人类误判心理学》（1995 年在哈佛的著名演讲，后经大幅修订）。2023 年 Stripe Press 推出英文增订版，并在官方网站 poorcharliesalmanack.com <strong>免费开放全文</strong>——这是版权方的授权行为，读者可合法在线阅读；中文版《穷查理宝典》由中信出版社等出版过多个版本（具体版本信息以版权页为准）。查理·芒格（Charlie Munger, 1924-2023）是伯克希尔·哈撒韦副主席、巴菲特的合伙人，律师出身，一生倡导跨学科阅读，被称为「长着两条腿的书」。</p>
+      <p class="ctx">汇编性质带来两条阅读提示：<strong>其一</strong>，引用本书观点时应注明「芒格在某年某场合的演讲，考夫曼编」，而不是笼统说「芒格在书里写」——这既是学术规范，也避免把编者的组织方式当成芒格本人的体系化表达；<strong>其二</strong>，书中各篇时间跨度三十年，观点有演进（《人类误判心理学》1995 年版与修订版的倾向清单就不同），读到前后不完全一致处不必惊讶，那正是一个真实思考者的痕迹。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://www.poorcharliesalmanack.com/">Poor Charlie's Almanack 官方网站（英文，Stripe Press 授权免费在线版）</a>——增订版全文与编者信息 · <a href="https://en.wikipedia.org/wiki/Poor_Charlie%27s_Almanack">《Poor Charlie's Almanack》条目（英文）</a>——版本沿革与汇编性质</div>
+    </article>
+
+    <article class="view">
+      <h3>书的主题：普世智慧，投资只是应用场</h3>
+      <p class="ctx">因为芒格的投资名声，本书常年被摆进「投资理财」书架——这是最大的一场错位。芒格自己反复强调，他讲的是<strong>「普世智慧」（worldly wisdom）</strong>：一套适用于一切重大决策的理性方法，投资只是这套方法最著名的应用现场。方法的内核是三件事：<strong>①多元思维模型</strong>——从各学科（数学、物理、生物、心理、经济、工程）中提取重要模型，挂在一张「格栅」（latticework）上交叉使用，因为「现实不会按学科分界」；<strong>②逆向思维</strong>——先研究怎么会失败，避开愚蠢比追求聪明更可靠；<strong>③能力圈</strong>——清楚知道自己知道什么、不知道什么，只在圈内下重注。这三件事再加上他对心理误判的系统整理（第五个核心概念），构成一套完整的「理性操作系统」。</p>
+      <p class="ctx">放在本专栏的结构里看，本书是前十章的<strong>收束与升级</strong>：第1章说人有偏误，第10章说人有自动反应磁带——芒格的回答是「既然单机必错，就搭一个多模型交叉验证的系统」；他甚至直接引用西奥迪尼《影响力》作为心理学模型的教材（芒格曾向哈佛-Westlake 中学捐赠西奥迪尼著作，并在演讲中推荐此书）。第三部分接下来的<a href="../13-model-thinker/">《模型思维》</a>、<a href="../14-systems/">《系统之美》</a>都是这条「系统化理性」路线的延伸——第11章是路线的起点。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://www.berkshirehathaway.com/letters/letters.html">伯克希尔·哈撒韦股东信合集（英文，官方）</a>——芒格与巴菲特思想的一手语境 · <a href="https://en.wikipedia.org/wiki/Charlie_Munger">Charlie Munger 条目（英文）</a>——「普世智慧」主张与生平</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s2">
+    <h2 class="chapter-title">二、核心概念拆解：格栅、误判、叠加、逆向、边界</h2>
+    <p class="chapter-sub">五个概念环环相扣：多元模型是地基，误判心理学是敌情，lollapalooza 是战场实况，逆向与能力圈是作战条令</p>
+
+    <article class="view">
+      <h3>概念一：多元思维模型格栅（latticework of mental models）</h3>
+      <p class="ctx">芒格最著名的主张：你必须在头脑里拥有<strong>多个来自不同学科的模型</strong>，并把经验「挂在格栅上」组织起来——「你必须拥有多元思维模型，因为如果你只有一两个，你就会扭曲现实，直到它符合你的模型」。他点的学科清单出人意料地宽：数学（复利、排列组合、决策树）、物理与工程（断裂点、安全边际、质量控制）、生物与进化、心理学（误判倾向）、经济学（规模优势、竞争性毁灭）、化学（自催化，被他借来解释正反馈式增长）。理由是一个朴素的观察：<strong>现实世界的问题从不按学科分界</strong>，一家公司的困境可能同时是财务问题（数学）、组织问题（心理）与行业结构问题（经济）——只有一个学科工具的人只能看到其中一面。</p>
+      <div class="fig"><img src="../assets/img-11-1.png" alt="一束白光穿过三棱镜折射出多种颜色的极简插画" onerror="var f=this.closest('.fig');if(f)f.style.display='none';"><div class="cap">插画 · AI 生成</div></div>
+      <p class="ctx">配套的是那句流传最广的警告：「在手里拿着铁锤的人看来，每个问题都像钉子」（铁锤人倾向，man with a hammer）。芒格对专业教育的批评由此展开：各学科各自为政，培养出「只有一把锤子」的专家；而重大决策需要至少三四个学科的模型交叉验证——他称之为「lollapalooza 式地用好几个模型」。注意格栅的两个要件：模型必须<strong>来自真正不同的学科</strong>（同领域十个模型仍是一把大锤子），且必须<strong>交叉使用</strong>（各用一次然后比较结论，而不是挑一个顺眼的用）。<a href="../13-model-thinker/">第13章《模型思维》</a>正是把这张格栅工程化的书：斯科特·佩奇逐一讲授几十个可计算、可演练的模型——两章合读，第11章给你「为什么」，第13章给你「怎么做」。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://fs.blog/mental-models/">Farnam Street 思维模型专题（英文）</a>——latticework 的模型清单整理 · <a href="https://en.wikipedia.org/wiki/Latticework">Latticework 条目（英文）</a>——芒格用法的词条化 · <a href="https://en.wikipedia.org/wiki/Mental_model">Mental model 条目（英文）</a>——认知科学的模型理论源流</div>
+    </article>
+
+    <article class="view">
+      <h3>概念二：人类误判心理学——25 个倾向清单</h3>
+      <p class="ctx">本书压轴演讲《人类误判心理学》（1995 年哈佛首讲，后修订）是芒格对心理学文献的自学整合：他列出约 25 个导致人类系统性误判的心理倾向，包括——<strong>激励超级反应</strong>（「给我看激励机制，我就告诉你结果」，他认为是最重要也最被低估的倾向）、<strong>喜欢/厌恶倾向</strong>（对喜欢的人事物扭曲事实）、<strong>避免怀疑与避免不一致</strong>（急于消除疑问、抵制改变，即承诺一致的心理学根基）、<strong>社会认同</strong>（跟从周围人的行动与结论）、<strong>对比错误反应</strong>（因对比而扭曲判断，即锚定的近亲）、<strong>压力影响、易得性错误衡量、过度乐观、被剥夺超级反应</strong>（损失厌恶的加强版）、<strong>lollapalooza 倾向</strong>（多种倾向叠加的总条目）等。芒格的姿态是坦率的「拿来主义」：他明说自己不是心理学家，这份清单是对各流派成果的业余整合，按「对决策的实际影响」而非学术谱系组织。</p>
+      <p class="ctx">与<a href="../10-influence/">第10章《影响力》</a>的互证关系值得专门指出：西奥迪尼的六（七）原则几乎都能在芒格清单中找到对应——互惠≈互惠倾向、社会认同＝社会认同、承诺一致≈避免不一致、稀缺≈被剥夺超级反应、喜好≈喜欢倾向、权威部分对应「权威错误影响」。两套整理一个来自受控实验（西奥迪尼），一个来自六十年决策生涯的现场观察（芒格），殊途同归——这正是「多模型交叉验证」的一次现场示范：两个独立来源指向同一结论时，可信度大增。差异也有信息量：芒格把<strong>激励</strong>放在第一位，而西奥迪尼未将其列为独立原则——商业现场里，看懂激励结构往往比识别话术更根本。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-v">🏛 官方</span>来源：<a href="https://fs.blog/great-talks/psychology-human-misjudgment/">Farnam Street《人类误判心理学》演讲整理（英文）</a>——25 倾向全文与首讲背景 · <a href="https://www.poorcharliesalmanack.com/">Poor Charlie's Almanack 官方网站（英文）</a>——演讲修订版原文（授权免费）</div>
+    </article>
+
+    <article class="view">
+      <h3>概念三：lollapalooza 效应——多因素叠加的极端结果</h3>
+      <p class="ctx">Lollapalooza 是芒格的自造词（原为美国口语「非凡之事」）：当<strong>多个心理倾向或多个力量朝同一方向叠加</strong>时，产生的不是线性相加而是极端放大的结果。他举的现场例子：公开拍卖会——社会认同（别人都在出价）+被剥夺超级反应（即将失去）+承诺一致（已入场已举牌）+对比效应（价格逐步爬升显得「只贵了一点」）同时作用，于是理智的人为一只古董表付出远超价值的价格；再如邪教的集体狂热、市场泡沫的顶部、销售大会的群体亢奋，都是多倾向同向共振。芒格也用 lollapalooza 解释<strong>正向</strong>叠加：可口可乐的成功=条件反射（品牌联想）+社会认同+规模优势+分销网络多因素共振——效应本身中性，方向取决于叠加的是什么。</p>
+      <p class="ctx">这个概念修正了一个常见的认知误区：直觉可靠或不可靠、从众对或不对的<strong>二选一思维</strong>。单一倾向的误差通常有限且可自我纠正（这正是<a href="../08-gigerenzer/">第8章</a>仁泽「生态理性」的论点：单启发式在匹配环境中相当准），真正的灾难几乎都发生在<strong>叠加</strong>时刻——所以防御资源应当重点部署在「多个警报同时响」的场景：拍卖、抢购、群体情绪高涨的会议、人人都在赚钱的市场顶部。反过来做决策自查：当你感到「多个理由都在推我做同一件事」时，这既可能是机会的信号，也可能是 lollapalooza 陷阱的信号——至少要停下来把理由逐一拆开独立检验。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://fs.blog/great-talks/psychology-human-misjudgment/">Farnam Street 演讲整理（英文）</a>——lollapalooza 倾向条目与拍卖案例 · <a href="https://en.wikipedia.org/wiki/Charlie_Munger">Charlie Munger 条目（英文）</a>——自造词的出处说明</div>
+    </article>
+
+    <article class="view">
+      <h3>概念四：逆向思维（inversion）——「反过来想，总是反过来想」</h3>
+      <p class="ctx">芒格最常引用的方法论箴言来自代数学家雅可比（Carl Gustav Jacob Jacobi）：「Invert, always invert」（反过来想，总是反过来想）。芒格把它变成决策纪律：<strong>许多难题正着解不开，倒着解就清楚了</strong>——不问「怎样获得幸福」，先列「怎样必定痛苦」然后避开；不问「公司怎样成功」，先问「公司怎样必定失败」（现金流断裂、激励扭曲、忽视客户）然后逐一排除；不问「怎么帮印度」，先问「怎样最大程度伤害印度」。他的著名总结是：「如果我知道我会死在哪里，那我将永远不去那个地方。」逆向思维的可靠性有一个深刻的逻辑根据：<strong>失败模式通常比成功模式更收敛</strong>——成功需要众多条件同时满足（且路径各异），失败往往只需一两个致命错误；所以「系统性地避免愚蠢」比「聪明地追求卓越」在数学期望上更划算。</p>
+      <div class="fig"><img src="../assets/img-11-2.png" alt="一个倒置的梯子与反向箭头的极简插画" onerror="var f=this.closest('.fig');if(f)f.style.display='none';"><div class="cap">插画 · AI 生成</div></div>
+      <p class="ctx">但要提防第四节将展开的误读三：逆向思维不是「凡事唱反调」的修辞姿态，它是一套<strong>配套核查清单的系统方法</strong>——倒过来之后仍要逐条检验：失败清单上的每一项，我现在的计划会不会踩中？踩中的概率多大？能否移除或对冲？没有清单化核验的「反过来想」只是抬杠。这个纪律与<a href="../18-asking/">第18章《学会提问》</a>的批判性提问清单、<a href="../07-bets/">第7章《对赌》</a>的事前验尸（premortem：假设项目已失败，倒推死因）是同一方法家族——第三部分会反复见到它。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://fs.blog/inversion/">Farnam Street 逆向思维专题（英文）</a>——Jacobi 源流与核查清单化方法 · <a href="https://en.wikipedia.org/wiki/Charlie_Munger">Charlie Munger 条目（英文）</a>——「死在哪里就不去那里」的出处语境</div>
+    </article>
+
+    <article class="view">
+      <h3>概念五：能力圈（circle of competence）——知道自己不知道什么</h3>
+      <p class="ctx">能力圈是芒格与巴菲特共享的决策边界概念：每个人真正理解的领域是一个「圈」，圈内的判断有知识支撑，圈外的判断只是猜测——而<strong>灾难不来自待在圈外，来自不知道自己走出了圈</strong>。芒格的原话口径是：「知道自己不知道什么，比聪明更重要。」圈的关键属性有三：<strong>①圈的边界比面积重要</strong>——一个清楚知道自己边界的小圈，胜过一个边界模糊的大圈；<strong>②圈可以扩，但要诚实地扩</strong>——通过学习与实战把边界一点点外推，并对每次外推保持记录；<strong>③圈外不是禁区，是重注禁区</strong>——圈外的事可以参与，但仓位、承诺、赌注必须按「我可能是错的」定价（这与<a href="../07-bets/">第7章</a>《对赌》的置信度校准完全同构）。</p>
+      <p class="ctx">能力圈与格栅的关系容易被误解为矛盾——不是。格栅解决的是「圈内问题也要多模型交叉验证」，能力圈解决的是「哪些领域我根本没有资格下判断」：前者管深度，后者管边界。实践中的自检问句：这个领域我能说出三个主要变量与它们的作用机制吗？我能预测自己判断错误的典型方式吗？我上次在这个领域判断错误是什么时候、为什么？三问有一问答不出，就说明你在圈边或圈外——此时正确动作是缩小赌注或去找圈内的人，而不是加倍自信。芒格自己示范了这个纪律：伯克希尔长期回避科技股的理由不是「科技不好」，而是「不在我们的圈内」——错过与犯错，他永远选前者。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://en.wikipedia.org/wiki/Circle_of_competence">Circle of competence 条目（英文）</a>——概念定义与芒格-巴菲特用法 · <a href="https://fs.blog/circle-of-competence/">Farnam Street 能力圈专题（英文）</a>——三问自检的展开</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s3">
+    <h2 class="chapter-title">三、认知升级点：读前 vs 读后</h2>
+    <p class="chapter-sub">四条对照：这张表就是「普世智慧」的最小可执行版本</p>
+
+    <article class="view">
+      <h3>四条对照：从「聪明=知识多」到「理性=模型格栅+避免愚蠢」</h3>
+      <table class="tb">
+        <tr><th>场景</th><th>读前的默认认知</th><th>读后的升级认知</th><th>证据支点</th></tr>
+        <tr><td>什么叫聪明</td><td>聪明=知识多、反应快、专业深</td><td>理性=<strong>多学科模型格栅+系统性避免愚蠢</strong>；单一学科的深刻在跨域问题上反而是铁锤人陷阱</td><td>《论基本的、普世的智慧》1994 演讲；铁锤人倾向条目</td></tr>
+        <tr><td>这本书是什么书</td><td>投资大师教你选股赚钱</td><td>本质是<strong>决策与人生观</strong>之书：普世智慧适用于职业、家庭、学习一切重大决策，投资只是最著名的应用场</td><td>芒格本人反复的自我定位；全书主体是演讲而非投资复盘</td></tr>
+        <tr><td>直觉与从众的评价</td><td>直觉可靠或不可靠、从众对或不对——二选一</td><td>单因素误差有限且常可自纠；<strong>多倾向同向叠加（lollapalooza）才是极端错误的根源</strong>——防御资源应部署在「多个警报同响」处</td><td>《人类误判心理学》lollapalooza 条目；拍卖与泡沫案例分析</td></tr>
+        <tr><td>如何变强</td><td>追求更多成功：学最强的方法、做最聪明的决策</td><td><strong>先排除失败</strong>：列「怎样必败」清单逐项避开，比追求聪明更可靠——失败模式比成功模式更收敛</td><td>逆向思维（Jacobi 箴言）；「知道会死在哪里就永远不去」</td></tr>
+      </table>
+      <p class="ctx">补一条关于「知识观」的升级：读前默认知识是存量（学完就拥有），读后理解芒格式知识是<strong>格栅上的活性组织</strong>——新经验必须挂到某个模型上才算被理解，挂不上任何模型的「知识」只是谈资。这也是第六节练习一（个人模型清单）的设计依据：清单不是为了炫学，是为了给每个新经验准备挂钩。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://www.poorcharliesalmanack.com/">Poor Charlie's Almanack 官方网站（英文）</a>——各演讲原文 · <a href="https://fs.blog/mental-models/">Farnam Street 思维模型专题（英文）</a>——格栅知识观的整理</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s4">
+    <h2 class="chapter-title">四、常见误读：三条最需要澄清的</h2>
+    <p class="chapter-sub">选股手册说、芒格亲笔说、逆向思维口号化——三个方向的读歪</p>
+
+    <article class="view">
+      <h3>误读一：「这是选股手册」与误读二：「这是芒格写的书」</h3>
+      <p class="ctx"><strong>误读一：把本书当选股手册。</strong>书店把它放进投资类、书评拿它当「大师荐股逻辑」，但翻开书你会发现：没有选股清单、没有估值公式、没有买卖时机——芒格讲的是获得智慧的方法（阅读、多模型、逆向、诚实），投资只是他演示方法的现场。这个误读有实际代价：带着「学选股」预期读的人会在传记照片与演讲长文之间失去耐心，错过真正的主菜（《论基本的、普世的智慧》与《人类误判心理学》两篇）。正确预期是：你将从这里带走一套<strong>决策纪律</strong>，它在职业选择、重大支出、学习规划上的回报不亚于投资。<strong>误读二：以为芒格写了这本书。</strong>本书是考夫曼编纂的汇编：传记章节出自考夫曼之手，演讲按场合收录，照片与编排均为编者设计；芒格认可并配合了这个项目，但「书的结构」不等于「芒格的体系化表达」。这个区分不是咬文嚼字：它决定了引用的规范（注明演讲年份与场合），也决定了你对书中「不一致处」的态度（三十年演讲的演进痕迹，而非逻辑漏洞）。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-v">🏛 官方</span>来源：<a href="https://en.wikipedia.org/wiki/Poor_Charlie%27s_Almanack">《Poor Charlie's Almanack》条目（英文）</a>——编者、结构与版本事实 · <a href="https://www.poorcharliesalmanack.com/">Poor Charlie's Almanack 官方网站（英文）</a>——各篇原始出处标注</div>
+    </article>
+
+    <article class="view">
+      <h3>误读三：把逆向思维简化成抬杠口号</h3>
+      <p class="ctx">「反过来想，总是反过来想」因为朗朗上口而被广泛引用，也被广泛滥用：有人把它理解成「别人看多我看空」「主流说什么我就反着来」的姿态——这是把一套<strong>系统方法</strong>降格成了修辞口号。三点澄清。<strong>第一，逆向的对象是问题，不是人群。</strong>倒过来问的是「这件事怎样会失败/怎样会痛苦/怎样会毁掉」，然后逐项排查自己的计划——它从头到尾是关于事实与机制的分析，与「跟多数人唱反调」无关；多数人的判断常常是对的（第10章：社会认同多数时候是高效信息源），为反而反恰恰掉进另一种从众（逆反式从众）。<strong>第二，逆向必须配套清单化核验。</strong>「怎样必败」要落成可检查的条目（现金流断裂？激励扭曲？单点依赖？），每条问「我的计划会不会踩中、概率多大、能否移除」——没有这一步，逆向思维只产生一种「我思考过了」的错觉。<strong>第三，逆向是补充不是替代。</strong>芒格的完整纪律是双向的：正向用格栅多模型找机会，逆向用失败清单排地雷——只用一头都会瘸。把「反过来想」当口头禅而不做清单的人，和从不逆向思考的人，实际决策质量相差无几。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://fs.blog/inversion/">Farnam Street 逆向思维专题（英文）</a>——清单化方法与滥用辨析 · <a href="https://en.wikipedia.org/wiki/Charlie_Munger">Charlie Munger 条目（英文）</a>——Jacobi 箴言的原始语境</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s5">
+    <h2 class="chapter-title">五、怎么读这本书</h2>
+    <p class="chapter-sub">阅读路线、预计耗时、难度分级与读前预备知识——汇编书要挑着精读</p>
+
+    <article class="view">
+      <h3>阅读路线：三篇演讲为骨、传记为肉，总耗时约 12-15 小时</h3>
+      <blockquote class="q">
+        <strong>《穷查理宝典》阅读路线（可直接套用）：</strong><br>
+        ① <strong>难度分级：入门偏中。</strong>语言平易幽默、案例鲜活，无学术门槛；篇幅大（汇编+传记+图版），难在<strong>结构松散</strong>——需要按本路线主动挑重点；英文增订版可在 poorcharliesalmanack.com 合法免费在线阅读，中文版以正规渠道出版为准；<br>
+        ② <strong>第一遍精读（约4小时）：三篇核心演讲。</strong>《论基本的、普世的智慧》（1994）——格栅总纲，全书思想密度最高的一篇；《人类误判心理学》（1995 修订）——25 倾向清单，建议对照<a href="../10-influence/">第10章</a>速查表逐一比对；《关于现实思维的现实思考》（1996）——可口可乐案例，看多模型如何实际协同；<br>
+        ③ <strong>第二遍略读（约3小时）：传记章节与股东会语录。</strong>考夫曼的传记部分快速浏览（了解生平脉络即可）；语录选摘可当工具书翻，不必线性读；<br>
+        ④ <strong>跳过策略：</strong>图版、照片、家族史料可整段跳过——它们的功能是纪念性而非论证性；若时间紧，只读三篇演讲已覆盖本书八成思想；<br>
+        ⑤ <strong>读前预备知识：</strong>损失厌恶与系统1（<a href="../01-kahneman/">第1章</a>）、社会认同与承诺一致（<a href="../10-influence/">第10章</a>——误判清单的近一半条目你已学过）、置信度校准（<a href="../07-bets/">第7章</a>——能力圈的定量版）；<br>
+        ⑥ <strong>读完动作：</strong>完成本章两个练习；把三篇演讲的模型清单合并成你的「个人格栅」初版（练习一）；然后带着清单去读<a href="../13-model-thinker/">第13章《模型思维》</a>，逐一补全模型的操作细节。
+        <span class="qsrc">——本专栏统一读法，依据 Dunlosky (2013) 检索与间隔练习证据设计</span>
+      </blockquote>
+      <p class="ctx">一个特别提示：芒格的演讲是<strong>口语现场记录</strong>，重复、跑题、夹带私货（他对律师业、学术界、比特币的吐槽）都是特色而非缺陷——读的时候把「吐槽」当花絮，把「模型与案例」当正文，注意力就不会被带走。他本人示范的读法也值得抄：一页纸笔记，只记「可挂经验的模型」与「可执行的纪律」，其余不记。</p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://www.poorcharliesalmanack.com/">Poor Charlie's Almanack 官方网站（英文）</a>——三篇演讲的原文与年份 · <a href="https://doi.org/10.1177/1529100612453266">Dunlosky et al. (2013)（DOI 直达，英文）</a>——配套读法的证据基础</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s6">
+    <h2 class="chapter-title">六、落地练习：把格栅搭进你自己的头脑</h2>
+    <p class="chapter-sub">两个练习：一个建模型清单（每周30分钟），一个建逆向核查（每次重大决策前15分钟）</p>
+
+    <article class="view">
+      <h3>练习一：个人模型清单（首次约15分钟，此后每周10分钟）</h3>
+      <blockquote class="q">
+        <strong>步骤：</strong>①新建一页「我的格栅」，按学科分栏：数学／物理与工程／生物／心理／经济／其他；②首次只填<strong>每栏一到两个你真正理解并能复述的模型</strong>（能向朋友讲清「它说什么+什么条件下失效」才算数）——常见起点：复利与排列组合（数学）、临界点与安全边际（工程）、进化与生态位（生物）、社会认同与激励超级反应（心理）、机会成本与规模优势（经济）；③每周从阅读或工作中挑一个真实决策，问「这个决策该挂到哪些模型上」，把用到的模型记在旁边——挂不上的新经验，说明缺模型，记入「待补栏」；④每月盘点：哪个栏是空的或最弱？从「待补栏」挑一个模型，找一本教材或<a href="../13-model-thinker/">第13章</a>对应章节补上；⑤坚持一个纪律：<strong>清单上的每个模型都必须配一个你亲身经历的实例</strong>——没有实例的模型只是名词。<br><br>
+        <strong>检查表（三问）：</strong>我的清单是否覆盖了至少四个不同学科（同栏十个模型仍是一把大锤子）？每个模型我能否说出它的<strong>失效条件</strong>（说不出失效条件=没真懂）？过去一周有没有一个真实决策被我用两个以上模型交叉检查过？
+      </blockquote>
+      <p class="ctx">设计意图：格栅不是一次性搭成的，芒格自己用了六十年阅读才织成他的网。这个练习把「多元思维模型」从口号降维成<strong>每周可执行的记账动作</strong>：学科分栏防止铁锤人，失效条件防止模型崇拜，亲身实例防止纸上谈兵。清单本身会随时间增值——三年后它就是你的决策资产表。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://fs.blog/mental-models/">Farnam Street 思维模型专题（英文）</a>——各学科入门模型清单 · <a href="https://en.wikipedia.org/wiki/Mental_model">Mental model 条目（英文）</a>——模型必须可演练的认知科学依据</div>
+    </article>
+
+    <article class="view">
+      <h3>练习二：重大决策逆向核查（每次决策前15分钟）</h3>
+      <blockquote class="q">
+        <strong>步骤：</strong>①适用范围：不可逆或高代价的决策（换工作、大额投入、重要承诺、公开发言）——小决定不用，防止流程疲劳；②决策前拿一页纸，写下<strong>倒过来的问题</strong>：「这件事怎样做<strong>必定失败</strong>？」限时5分钟穷举（不评价、只列出：现金流断？关键人反目？时机错？依赖单点？高估自己圈内程度？）；③逐项核查自己的计划：每一条失败模式，我的方案会不会踩中？——三种标注：<strong>已避开</strong>（写明靠什么避开）／<strong>有暴露</strong>（写明暴露程度与对冲动作）／<strong>没想过</strong>（立即补想，想不清则降级决策：缩小赌注或推迟）；④最后过一遍能力圈三问：这个领域我能说出三个主要变量吗？我能预测自己错的典型方式吗？上次在这里犯错是什么时候？——任一问答不出，按「圈外」处理：赌注减半或找圈内的人复核；⑤把这页纸存档，决策落定后回看一次：当时的失败清单命中了几条？漏了哪条？——漏掉的那条就是你下一版清单的增量。<br><br>
+        <strong>检查表（三问）：</strong>我的失败清单是不是<strong>写下来的</strong>（心里过一遍会被乐观倾向删条目）？「没想过」的条目有没有全部处理完（留白=核查未完成）？上一次核查存档我回看了吗——命中率的趋势在改善吗？
+      </blockquote>
+      <p class="ctx">这个练习把逆向思维与能力圈拧成同一个流程：失败清单负责排雷（inversion），三问负责划界（circle of competence），存档回看负责迭代（第7章的校准思想）。它与<a href="../07-bets/">第7章</a>《对赌》的事前验尸是近亲——事前验尸假设「已经失败」倒推死因，本练习直接问「怎样必败」，动作可以互换使用；区别只在《对赌》版更强调团队匿名（防止从众），个人使用时无此需求。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://fs.blog/inversion/">Farnam Street 逆向思维专题（英文）</a>——失败清单法 · <a href="https://en.wikipedia.org/wiki/Circle_of_competence">Circle of competence 条目（英文）</a>——能力圈三问的依据 · <a href="https://fs.blog/great-talks/psychology-human-misjudgment/">Farnam Street 误判心理学整理（英文）</a>——乐观倾向条目（为什么必须写下来）</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s7">
+    <h2 class="chapter-title">七、金句选讲与延伸书单</h2>
+    <p class="chapter-sub">短引加评析：引文为路标，评析才是增量（版权口径见章首免责）</p>
+
+    <article class="view">
+      <h3>金句选讲：三句方法论箴言</h3>
+      <blockquote class="q">
+        「拿着锤子的人，看什么都像钉子。」
+        <span class="qsrc">——铁锤人倾向的通行中译（大意翻译；原为英语俗谚，芒格借以批评单一学科思维）</span>
+      </blockquote>
+      <p class="ctx">评析：这句俗谚被芒格点石成金，因为它给「专业深井」的自豪泼了一盆必要的冷水：工具决定视野——你手里有什么模型，你就会把问题看成什么形状。财务出身的人把公司看成报表，工程师把组织看成系统，营销人把产品看成故事：每种看法都捕捉了真实的一面，也都在系统性遮蔽其他面。更隐蔽的是，铁锤人<strong>感觉不到自己在用锤子</strong>——模型已经内化成「常识」，这正是清单化（练习一：按学科分栏、记录失效条件）的价值：把内化的锤子重新外显为「众多工具之一」，你才有机会在对的问题前放下它。</p>
+      <blockquote class="q">
+        「反过来想，总是反过来想。」
+        <span class="qsrc">——芒格常引的雅可比（Jacobi）箴言中译（大意翻译）</span>
+      </blockquote>
+      <p class="ctx">评析：六个字浓缩了芒格方法论中最反直觉的一条：进步的可靠路径不是找到最优解，而是<strong>系统排除最劣解</strong>。它的深层根据是失败模式的收敛性——成功需要众多条件同时成立，失败只需一两个致命错误；于是「不去死的地方」比「找到活的路」在数学上更容易兑现。但如第四节所拆，这句话的正确使用是清单化核查（写下「怎样必败」逐项排查），不是姿态化唱反调——箴言的危险恰在于它太顺口，顺口到可以不经过大脑。</p>
+      <blockquote class="q">
+        「如果我知道我会死在哪里，我将永远不去那个地方。」
+        <span class="qsrc">——芒格式幽默的逆向思维自白（中译文为大意翻译）</span>
+      </blockquote>
+      <p class="ctx">评析：这句玩笑话是逆向思维的完整演示：把「怎样过好一生」这个正面难题，转换成「哪些地方必定致命」这个可枚举的负面清单——转换之后，问题从「不可解」变成「可执行」。注意它隐含的知识论谦逊：「知道会死在哪里」本身就是稀缺信息，需要阅读、案例与他人的失败记录来积累——这正是芒格终生阅读的动机：读书是在低成本地参观别人死过的地方。练习二的「存档回看」延续了这个逻辑：你自己的失败清单，是你付过学费才换来的地图。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://fs.blog/inversion/">Farnam Street 逆向思维专题（英文）</a>——两句箴言的源流考据 · <a href="https://www.poorcharliesalmanack.com/">Poor Charlie's Almanack 官方网站（英文）</a>——演讲原文语境（授权免费）</div>
+    </article>
+
+    <article class="view">
+      <h3>延伸书单：三本接着读</h3>
+      <p class="ctx"><strong>①《滚雪球：巴菲特和他的财富人生》（The Snowball，艾丽斯·施罗德）</strong>——巴菲特唯一授权传记，芒格作为合伙人在书中大量出场；读它可以看到格栅方法的「双人现场」：巴菲特负责圈内的深度（估值与生意分析），芒格负责模型的广度与逆向排雷——两人的分工本身就是能力圈概念的活教材。<strong>② 本专栏<a href="../10-influence/">第10章《影响力》</a></strong>——芒格多次公开推荐西奥迪尼此书，他的误判清单近半数条目与六（七）原则对应；两章对照读，实验心理学与现场观察互相印证，这是「多来源交叉验证」的最佳入门示范。<strong>③ 本专栏<a href="../13-model-thinker/">第13章《模型思维》</a></strong>——斯科特·佩奇把芒格的「格栅」工程化：几十个可计算、可演练的模型逐一讲解；如果本章让你认同「要多模型」，第13章告诉你每个模型具体怎么用——两章是本专栏绑定最紧的一对。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-v">🏛 官方</span>来源：<a href="https://en.wikipedia.org/wiki/Charlie_Munger">Charlie Munger 条目（英文）</a>——与巴菲特合伙关系及推荐书目记载 · <a href="https://www.berkshirehathaway.com/letters/letters.html">伯克希尔股东信合集（英文，官方）</a>——双人决策现场的一手材料</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s8">
+    <h2 class="chapter-title">八、谣言粉碎与格栅速查表</h2>
+    <p class="chapter-sub">三条流行说法逐一拆，再给你一张「学科→代表模型→典型问题」起步表</p>
+
+    <article class="view">
+      <h3>谣言粉碎：关于芒格与本书的三条流行说法</h3>
+      <p class="ctx"><strong>谣言一：「芒格的成功证明多元思维模型是赚钱秘籍，照做就能跑赢市场。」</strong>不成立，至少不这样成立。第一，芒格本人拒绝把格栅包装成收益承诺——他的原话口径是这套方法用于「避免愚蠢」，而避免愚蠢的收益恰恰体现在<strong>你看不到的地方</strong>（没踩的雷、没进的圈、没下的重注）；第二，他的成功叠加了时代（战后美股长牛）、结构（伯克希尔的浮存金杠杆）与伙伴（巴菲特的估值深度）等不可复制条件，把结果全部归因于方法，正是第1章警告的叙事谬误与幸存者偏差；第三，格栅的正确预期是<strong>决策质量的长期改善</strong>——更少灾难性错误、更清醒的边界感——这在统计上值钱，但不保证任何单期收益。<strong>谣言二：「芒格反对读书方法论，他就是靠天赋。」</strong>恰恰相反——本书通篇是阅读方法的布道：「我这辈子遇到的聪明人，没有一个不每天阅读的——一个都没有」是书中流传最广的断言之一；他把阅读定义为「与已故者对话」，格栅的每一根立柱都来自跨学科阅读。把他的判断力归于天赋，等于删掉了他六十年如一日的输入端。<strong>谣言三：「25 个心理倾向是心理学界的公认体系。」</strong>不成立，且芒格自己说得最清楚：他反复自陈是心理学的「业余整合者」，清单按决策实用性组织而非学术谱系，部分条目（如 lollapalooza）是他的自造概念，学界并无对应的独立实证文献——它是一张<strong>极有价值的索引地图</strong>，不是地形本身；每条倾向背后真正的实验证据，要到专业文献（或本专栏第1、10章的溯源）里去找。</p>
+      <div class="meta-row"><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-v">🏛 官方</span><span class="c-badge c-m">📘 权威手册</span>来源：<a href="https://fs.blog/great-talks/psychology-human-misjudgment/">Farnam Street 演讲整理（英文）</a>——芒格「业余整合」的自陈原话 · <a href="https://www.poorcharliesalmanack.com/">Poor Charlie's Almanack 官方网站（英文）</a>——阅读主张的一手文本 · <a href="https://en.wikipedia.org/wiki/Charlie_Munger">Charlie Munger 条目（英文）</a>——生平条件与时代背景</div>
+    </article>
+
+    <article class="view">
+      <h3>格栅起步表：学科→代表模型→它回答什么问题</h3>
+      <table class="tb">
+        <tr><th>学科</th><th>代表模型（起步款）</th><th>它回答的典型问题</th><th>失效警示</th></tr>
+        <tr><td>数学</td><td>复利；排列组合；决策树</td><td>长期累积效应多大？概率与赔率如何组合？各分支期望值几何？</td><td>小概率大赔率事件用期望值单一指标会误导（尾部风险）</td></tr>
+        <tr><td>物理/工程</td><td>临界点；安全边际；冗余备份</td><td>系统在哪个负载下断裂？留多少余量能吸收意外？单点故障在哪里？</td><td>社会系统无精确断裂公式，临界点只能估计不能计算</td></tr>
+        <tr><td>生物/进化</td><td>自然选择；生态位；共生与竞争</td><td>什么环境筛选什么特征？这个位置还有空位吗？谁与谁相互依赖？</td><td>组织与市场的「进化」无基因遗传机制，类比须降权使用</td></tr>
+        <tr><td>心理</td><td>激励超级反应；社会认同；避免不一致；被剥夺超级反应</td><td>各方激励指向哪里？人群信号是真是假？谁在为旧承诺续命？失去恐惧在推动什么？</td><td>单倾向解释力有限，警惕「只用心理模型」的新型铁锤人</td></tr>
+        <tr><td>经济</td><td>机会成本；规模优势；竞争性毁灭；公地悲剧</td><td>放弃了什么？大了之后成本结构怎么变？谁会摧毁现有格局？公共资源为何被耗尽？</td><td>「理性人」假设在行为证据前需大幅打折（见第1、3章）</td></tr>
+      </table>
+      <p class="ctx">使用方法：这张表是练习一「我的格栅」的<strong>起步模板</strong>——把它抄成空表，逐栏换成你真正理解并能配实例的模型；「失效警示」列务必保留并自己补写，因为芒格纪律的核心不是拥有模型，而是<strong>知道每个模型什么时候不灵</strong>。表凑齐五栏后，带着它去读<a href="../13-model-thinker/">第13章《模型思维》</a>，那本书会把每栏扩充成可计算的完整工具箱。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威手册</span><span class="c-badge c-p">🏷 商业科普</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://fs.blog/mental-models/">Farnam Street 思维模型专题（英文）</a>——各学科模型库 · <a href="https://en.wikipedia.org/wiki/Mental_model">Mental model 条目（英文）</a>——模型理论的学术源流 · <a href="https://www.poorcharliesalmanack.com/">Poor Charlie's Almanack 官方网站（英文）</a>——1994 演讲的学科清单原文</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s9">
+    <h2 class="chapter-title">九、本章自测</h2>
+    <p class="chapter-sub">能用大白话讲出来，才算真的学会了——建议一周后回来再做一遍（间隔检索）</p>
+    <div class="checklist">
+      <h4>📋 理解性自测（讲给朋友听试试）</h4>
+      <ul>
+        <li>本书的真实性质是什么？为什么引用时要注明「考夫曼编」与演讲年份场合？</li>
+        <li>书名致敬的是谁的什么书？芒格为什么终生以富兰克林为偶像？</li>
+        <li>2023 年 Stripe Press 增订版有什么特别之处？「免费在线开放」为什么是合法渠道？</li>
+        <li>「普世智慧」指什么？为什么说这是一本决策书而不是投资书？</li>
+        <li>latticework（格栅）的两个要件是什么？为什么模型必须来自「真正不同的学科」？</li>
+        <li>铁锤人倾向是什么？它为什么难以自我察觉？清单化如何解毒？</li>
+        <li>《人类误判心理学》首讲于何时何地？芒格清单里排第一的倾向是什么？</li>
+        <li>芒格的误判清单与西奥迪尼六（七）原则有哪些对应？两套整理的来源差异为什么反而增加可信度？</li>
+        <li>lollapalooza 效应的定义是什么？拍卖会现场同时叠加了哪几个倾向？</li>
+        <li>为什么说 lollapalooza 修正了「直觉可靠/不可靠」的二选一思维？防御资源应部署在哪里？</li>
+        <li>「反过来想」的箴言源自谁？逆向思维可靠的逻辑根据（失败模式收敛性）是什么？</li>
+        <li>逆向思维被口号化的三个症状是什么？清单化核验的三步动作是什么？</li>
+        <li>能力圈的三个关键属性是什么？能力圈自检三问分别是什么？</li>
+        <li>格栅与能力圈如何分工（深度与边界）？伯克希尔回避科技股的决策示范了哪条纪律？</li>
+        <li>个人模型清单为什么要记录「失效条件」与「亲身实例」？重大决策逆向核查为什么限定适用范围？</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="note">
+    <strong>📌 本章要点速览：</strong>《穷查理宝典》（考夫曼编，2005/2023 增订版免费开放）是芒格演讲与文章的汇编——<strong>普世智慧之书，投资只是应用场</strong>。五个核心概念：<strong>①多元思维模型格栅</strong>：各学科重要模型交叉使用，防「铁锤人」；<strong>②人类误判心理学</strong>：约25个倾向清单（激励超级反应居首），与第10章西奥迪尼原则大量互证；<strong>③lollapalooza 效应</strong>：多倾向同向叠加产生极端结果（拍卖热、泡沫、邪教），防御资源应部署在「多个警报同响」处；<strong>④逆向思维</strong>：「反过来想」+失败清单核查，根据是失败模式比成功模式收敛——不是唱反调口号；<strong>⑤能力圈</strong>：边界比面积重要，圈外是重注禁区，三问自检。三条误读已拆：选股手册说、芒格亲笔说、逆向口号化；三条谣言已粉碎：赚钱秘籍说、天赋论说、25倾向公认体系说。今天可做：用第八节起步表建「我的格栅」初版（15分钟）；本周可做：给下一个重大决策跑一遍逆向核查流程。下一章<a href="../12-principles/">第12章《原则》</a>：达利欧把「理性决策」从个人纪律升级为组织系统——可信度加权与极度求真，正是格栅思想在一家公司里的制度化实验；<a href="../13-model-thinker/">第13章《模型思维》</a>则会把本章的格栅逐格填满。
+  </div>
+
+  <nav class="pager">
+    <a href="../10-influence/"><span class="dir">← 第10章</span>《影响力》西奥迪尼：识别说服与决策防御</a>
+    <a href="../12-principles/"><span class="dir">第12章 →</span>《原则》达利欧：可信度加权与极度求真</a>
+  </nav>
+
+</main>
+
+<footer>
+  <p>认知提升读书课 · 第11章 · 依据《Poor Charlie's Almanack》原书（Peter Kaufman 编，2005 首版/2023 Stripe Press 增订版官方网站免费开放）、伯克希尔·哈撒韦官方股东信、Farnam Street 演讲整理及相关维基条目整理 · 内容更新至 2026 年 10 月</p>
+  <p>本专栏为思想介绍与阅读方法参考，不构成投资/医疗/法律建议 · 尊重版权：短引加评析、不转载原文、不提供任何下载渠道 · 无购书链接与返佣合作 · <a href="../../think.html">返回课程首页</a></p>
+</footer>
+
+<!-- 赞助/捐赠（页脚） -->
+<style>
+.sponsor-box{margin-top:18px;padding:16px;border:1px dashed #475569;border-radius:12px;background:#f8fafc;text-align:center;}
+.sponsor-box .sp-title{font-size:14px;color:#334155;font-weight:600;margin-bottom:4px;}
+.sponsor-box .sp-sub{font-size:12.5px;color:#6b7280;margin-bottom:10px;}
+.sp-btns{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:flex-start;}
+.sp-qr-item img{width:150px;max-width:40vw;border-radius:8px;background:#fff;padding:6px;border:1px solid #e5e7eb;display:block;}
+.sp-qr-label{font-size:13px;font-weight:600;margin-top:6px;}
+.sp-link{display:inline-block;background:#fff;color:#475569;border:1.5px solid #475569;border-radius:18px;padding:6px 16px;font-size:13px;text-decoration:none;}
+.sponsor-box .sp-qr-tip{font-size:12.5px;color:#6b7280;margin-top:10px;}
+</style>
+<div class="sponsor-box">
+  <div class="sp-title">☕ 如果这门课帮到了你</div>
+  <div class="sp-sub">本站不卖课、不带货、不接商业广告。你的随手支持，是它持续更新的唯一动力。</div>
+  <div class="sp-btns"><div class="sp-qr-item"><img src="https://zhaochenyang.github.io/books/assets/sponsor-wechat.png" alt="微信赞赏码" loading="lazy"><div class="sp-qr-label" style="color:#07c160">微信赞赏</div></div></div>
+  <div class="sp-qr-tip">扫码赞赏，金额随意，心意无价</div>
+</div>
+<!-- Giscus 评论 -->
+<script src="https://giscus.app/client.js"
+ data-repo="zhaochenyang/zhaochenyang.github.io"
+ data-repo-id="MDEwOlJlcG9zaXRvcnkxNDgyNjI5NjA="
+ data-category="General"
+ data-category-id="DIC_kwDOCNZQMM4DGzTf"
+ data-mapping="pathname" data-strict="0" data-reactions-enabled="1"
+ data-emit-metadata="0" data-input-position="top"
+ data-theme="preferred_color_scheme" data-lang="zh-CN"
+ crossorigin="anonymous" async></script>
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+<!-- 分享按钮（右上角悬浮，含 GA4 share 事件统计） -->
+<style>
+#share-fab{position:fixed;top:112px;right:12px;z-index:998;display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+#share-btn{background:#475569;color:#fff;border:none;border-radius:20px;padding:8px 14px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#share-btn:hover{opacity:1;}
+#share-panel{display:none;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.15);min-width:160px;}
+#share-panel.open{display:block;}
+#share-panel .sp-item{display:block;width:100%;background:none;border:none;color:#475569;font-size:13.5px;padding:8px 10px;cursor:pointer;border-radius:8px;text-align:left;}
+#share-panel .sp-item:hover{background:#f8fafc;}
+#share-qr{width:150px;height:150px;display:none;margin:6px auto 0;}
+#share-tip{font-size:12px;color:#6b7280;margin-top:6px;display:none;text-align:center;}
+@media (max-width:700px){#share-fab{top:100px;right:8px;}#share-btn{padding:6px 12px;font-size:12.5px;}}
+</style>
+<div id="share-fab">
+  <button id="share-btn" aria-label="分享本页">↗ 分享</button>
+  <div id="share-panel">
+    <div style="font-size:12px;color:#6b7280;padding:2px 10px 8px;border-bottom:1px solid #f0f0f0;margin-bottom:6px;">💡 谁正为孩子的教育发愁，就把对应章节转发给 ta</div>
+    <button class="sp-item" data-m="wechat">💬 微信扫码分享</button>
+    <button class="sp-item" data-m="copy">🔗 复制链接</button>
+    <button class="sp-item" data-m="weibo">🌐 分享到微博</button>
+    <img id="share-qr" alt="本页二维码">
+    <div id="share-tip"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('share-btn'),panel=document.getElementById('share-panel'),
+      qr=document.getElementById('share-qr'),tip=document.getElementById('share-tip');
+  function track(m){ if(typeof window.gtag==='function'){ gtag('event','share',{method:m,page_title:document.title,page_location:location.href}); } }
+  function showTip(s){ tip.textContent=s; tip.style.display='block'; }
+  btn.addEventListener('click',function(e){ e.stopPropagation(); panel.classList.toggle('open'); });
+  document.addEventListener('click',function(e){ if(e.target!==btn&&!panel.contains(e.target)){ panel.classList.remove('open'); } });
+  var items=panel.querySelectorAll('.sp-item');
+  for(var i=0;i<items.length;i++){
+    items[i].addEventListener('click',function(){
+      var m=this.getAttribute('data-m'); track(m);
+      if(m==='wechat'){ if(navigator.share){ navigator.share({title:document.title,text:document.title,url:location.href}).catch(function(){}); } else { qr.src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(location.href); qr.style.display='block'; showTip('微信扫一扫，分享给好友'); } }
+      else if(m==='copy'){ if(navigator.clipboard){ navigator.clipboard.writeText(location.href).then(function(){ showTip('链接已复制，快去粘贴吧'); }); } else { showTip(location.href); } }
+      else if(m==='weibo'){ window.open('https://service.weibo.com/share/share.php?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'_blank','width=700,height=520'); }
+    });
+  }
+})();
+</script>
+<!-- 全站搜索（右上角悬浮，含 GA4 search 事件统计） -->
+<style>
+#search-fab{position:fixed;top:64px;right:12px;z-index:999;}
+#search-btn{background:#334155;color:#fff;border:none;border-radius:20px;padding:8px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#search-btn:hover{opacity:1;}
+#search-mask{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:1000;padding:12vh 16px 16px;}
+#search-mask.open{display:block;}
+#search-box{max-width:560px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.25);overflow:hidden;}
+#search-input{width:100%;box-sizing:border-box;border:none;border-bottom:2px solid #475569;padding:15px 18px;font-size:15.5px;outline:none;}
+#search-results{max-height:52vh;overflow-y:auto;padding:6px;}
+.sr-item{display:block;padding:9px 12px;border-radius:8px;text-decoration:none;color:#1f2937;font-size:14px;line-height:1.45;}
+.sr-item:hover{background:#f8fafc;}
+.sr-item .sr-c{display:block;font-size:12px;color:#475569;margin-bottom:1px;}
+.sr-empty{padding:18px;text-align:center;color:#9ca3af;font-size:13.5px;}
+@media (max-width:700px){#search-fab{top:56px;right:8px;}#search-btn{padding:6px 11px;font-size:12.5px;}#search-mask{padding:8vh 10px 10px;}}
+</style>
+<div id="search-fab"><button id="search-btn" aria-label="全站搜索">🔍 搜索</button></div>
+<div id="search-mask">
+  <div id="search-box">
+    <input id="search-input" placeholder="搜索主题 / 年龄 / 场景，如：阅读、青春期、屏幕时间、作业…" autocomplete="off">
+    <div id="search-results"><div class="sr-empty">输入关键词，全站 20 章即搜即达</div></div>
+  </div>
+</div>
+<script>
+(function(){
+  var BASE=location.pathname.replace(/\/books\/.*/,'/books/');
+  var mask=document.getElementById('search-mask'),input=document.getElementById('search-input'),
+      res=document.getElementById('search-results'),IDX=null;
+  function track(q){ if(typeof window.gtag==='function'){ gtag('event','search',{search_term:q}); } }
+  function render(q){
+    if(!IDX){res.innerHTML='<div class="sr-empty">索引加载中…</div>';return;}
+    q=q.trim().toLowerCase();
+    if(!q){res.innerHTML='<div class="sr-empty">输入关键词，全站 20 章即搜即达</div>';return;}
+    var hits=[];
+    for(var i=0;i<IDX.length&&hits.length<40;i++){
+      var it=IDX[i];
+      if(it.t.toLowerCase().indexOf(q)>=0||(it.c&&it.c.toLowerCase().indexOf(q)>=0)) hits.push(it);
+    }
+    if(!hits.length){res.innerHTML='<div class="sr-empty">没有找到「'+q.replace(/</g,'&lt;')+'」，试试其他关键词</div>';return;}
+    res.innerHTML=hits.map(function(it){
+      return '<a class="sr-item" href="'+BASE+it.u+'"><span class="sr-c">'+it.c+'</span>'+it.t.replace(/</g,'&lt;')+'</a>';
+    }).join('');
+  }
+  var sc=document.createElement('script');
+  sc.src=BASE+'assets/search-index.js';
+  sc.onload=function(){ IDX=window.BOOKS_INDEX||[]; };
+  document.head.appendChild(sc);
+  document.getElementById('search-btn').addEventListener('click',function(){ mask.classList.add('open'); input.focus(); });
+  mask.addEventListener('click',function(e){ if(e.target===mask){ mask.classList.remove('open'); } });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') mask.classList.remove('open'); });
+  var deb;
+  input.addEventListener('input',function(){ var q=this.value; clearTimeout(deb); deb=setTimeout(function(){ render(q); if(q.trim()) track(q.trim()); },200); });
+})();
+</script>
+<!-- 回到主站按钮（右上角悬浮） -->
+<style>
+#home-fab{position:fixed;top:160px;right:12px;z-index:997;}
+#home-btn{display:block;background:#fff;color:#475569;border:1.5px solid #475569;border-radius:20px;padding:7px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;text-decoration:none;}
+#home-btn:hover{opacity:1;background:#f8fafc;}
+@media (max-width:700px){#home-fab{top:144px;right:8px;}#home-btn{padding:5px 11px;font-size:12.5px;}}
+</style>
+<div id="home-fab"><a id="home-btn" href="https://zhaochenyang.github.io/" aria-label="回到主站">🏠 主站</a></div>
+<div class="busuanzi-box" style="margin-top:8px;font-size:12.5px;">
+<span id="busuanzi_container_site_pv" style="display:none">本站总访问量 <span id="busuanzi_value_site_pv"></span> 次</span>
+<span id="busuanzi_container_site_uv" style="display:none"> · 本站访客 <span id="busuanzi_value_site_uv"></span> 人</span>
+</div>
+<div class="visitor-map-box" style="margin-top:12px;text-align:center;">
+<div style="font-size:12.5px;margin-bottom:6px;">🌍 访客来源分布 · <a href="https://www.ip2map.com" alt="Map IP Address" style="font-size:12.5px;">访客地图（最近 20 位访客位置）</a></div>
+<a href="https://info.flagcounter.com/ObnJ"><img src="https://s01.flagcounter.com/count2/ObnJ/bg_FFFFFF/txt_000000/border_CCCCCC/columns_2/maxflags_12/viewers_0/labels_0/pageviews_0/flags_1/percent_0/" alt="Flag Counter" border="0" loading="lazy" style="max-width:100%;"></a>
+<a alt="Map IP Address" href="https://www.ip2map.com"><img border="0" alt="IP2Map 访客地图" src="https://www.ip2map.com/ip2map.gif" loading="lazy"></a>
+</div>
+</body>
+</html>

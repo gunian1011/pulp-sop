@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第5章 《终身成长》：成长型思维 — 认知提升读书课</title>
+<style>
+  :root{--accent:#475569;--accent-deep:#334155;--ink:#1f2328;--muted:#57606a;--line:#d0d7de;--bg-soft:#f6f8fa;--green:#1a7f37;--amber:#9a6700;--red:#b42318;}
+  *{box-sizing:border-box;}
+  body{margin:0;color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.8;}
+  header.masthead{background:linear-gradient(135deg,var(--accent-deep),var(--accent));color:#fff;padding:40px 20px;text-align:center;}
+  header.masthead .tag{font-size:13px;letter-spacing:3px;opacity:.85;margin-bottom:8px;}
+  header.masthead h1{margin:0 0 8px;font-size:28px;}
+  header.masthead p{margin:4px 0;font-size:14.5px;opacity:.95;}
+  header.masthead a{color:#fff;}
+  nav.chapter-nav{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 3px rgba(27,31,36,.05);}
+  nav.chapter-nav .inner{max-width:960px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13.5px;}
+  nav.chapter-nav a{color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:6px;white-space:nowrap;}
+  nav.chapter-nav a:hover{color:var(--accent);background:var(--bg-soft);}
+  nav.chapter-nav .home{color:var(--accent);font-weight:700;}
+  nav.chapter-nav .anchor{color:var(--muted);font-size:12.5px;}
+  main{max-width:900px;margin:0 auto;padding:30px 20px 40px;}
+  section.chapter{margin-bottom:34px;}
+  h2.chapter-title{font-size:21px;border-left:6px solid var(--accent);padding-left:12px;margin:34px 0 6px;scroll-margin-top:60px;}
+  .chapter-sub{color:var(--muted);font-size:14px;margin:0 0 16px 18px;}
+  article.view{border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:16px 0;background:#fff;box-shadow:0 1px 3px rgba(27,31,36,.04);scroll-margin-top:60px;}
+  article.view h3{margin:0 0 10px;font-size:17px;color:var(--accent-deep);}
+  blockquote.q{margin:10px 0;padding:10px 16px;border-left:4px solid var(--accent);background:var(--bg-soft);border-radius:0 8px 8px 0;font-size:15px;color:var(--ink);}
+  blockquote.q .qsrc{display:block;margin-top:4px;font-size:12.5px;color:var(--muted);}
+  p.ctx{margin:8px 0;font-size:14.5px;color:var(--ink);}
+  .fig{margin:14px 0;text-align:center;}
+  .fig img{max-width:100%;border-radius:10px;border:1px solid var(--line);}
+  .fig .cap{font-size:12.5px;color:var(--muted);margin-top:6px;}
+  table.tb{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px;}
+  table.tb th,table.tb td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+  table.tb th{background:var(--bg-soft);color:var(--accent-deep);white-space:nowrap;}
+  .meta-row{font-size:13px;color:var(--muted);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;}
+  .meta-row a{color:var(--accent);text-decoration:none;}
+  .meta-row a:hover{text-decoration:underline;}
+  .c-badge{display:inline-block;font-size:11.5px;border-radius:4px;padding:0 7px;margin-right:6px;vertical-align:1px;white-space:nowrap;}
+  .c-v{background:#dafbe1;color:var(--green);border:1px solid #aceebb;}
+  .c-m{background:#e2e8f0;color:#334155;border:1px solid #cbd5e1;}
+  .c-a{background:#fff8c5;color:var(--amber);border:1px solid #eed88a;}
+  .c-p{background:var(--bg-soft);color:var(--muted);border:1px solid var(--line);}
+  .note{background:#fff8c5;border:1px solid #eed88a;border-radius:8px;padding:12px 16px;font-size:14px;margin:16px 0;}
+  .disclaimer{background:#fff1f0;border:1px solid #ffccc7;border-radius:8px;padding:12px 16px;font-size:13.5px;margin:16px 0;}
+  .checklist{background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:16px 22px;margin:16px 0;font-size:14.5px;}
+  .checklist h4{margin:0 0 8px;font-size:15px;color:var(--accent-deep);}
+  .checklist ul{margin:0;padding-left:22px;}
+  nav.pager{display:flex;justify-content:space-between;gap:12px;margin:36px 0 10px;}
+  nav.pager a{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:12px 10px;text-decoration:none;color:var(--ink);font-size:14px;background:#fff;}
+  nav.pager a:hover{border-color:var(--accent);color:var(--accent);}
+  nav.pager .dir{display:block;font-size:12px;color:var(--muted);}
+  footer{max-width:900px;margin:0 auto;padding:18px 20px 46px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);}
+  footer a{color:var(--accent);}
+  @media (max-width:700px){
+    header.masthead h1{font-size:22px;}
+    main{padding:20px 14px 30px;}
+    article.view{padding:16px 16px;}
+  }
+</style>
+<!-- Google Analytics (GA4)：请将 G-XXXXXXXXXX 替换为你的测量 ID -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XXXXXXXXXX');</script>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="tag">认知提升读书课 · 第5章 · 第一部分 · 大脑的操作系统</div>
+  <h1>📚 《终身成长》：成长型思维</h1>
+  <p>「我不擅长」这个念头本身对不对——关于能力的底层信念，决定你面对挑战时的全部动作</p>
+</header>
+
+<nav class="chapter-nav">
+  <div class="inner">
+    <a class="home" href="../../think.html">🏠 课程首页</a>
+    <a href="../04-flow/">← 第4章：《心流》</a>
+    <a href="../06-antifragile/">第6章：《反脆弱》 →</a>
+    <span class="anchor">本页：</span>
+    <a class="anchor" href="#s1">这本书讲什么</a>
+    <a class="anchor" href="#s2">核心概念</a>
+    <a class="anchor" href="#s3">认知升级点</a>
+    <a class="anchor" href="#s4">争议与误读</a>
+    <a class="anchor" href="#s5">怎么读</a>
+    <a class="anchor" href="#s6">落地练习</a>
+    <a class="anchor" href="#s7">金句选讲</a>
+    <a class="anchor" href="#s8">谣言与书单</a>
+    <a class="anchor" href="#s9">自测</a>
+  </div>
+</nav>
+
+<main>
+
+  <div class="disclaimer">
+    <strong>⚠️ 免责声明（请务必先读）：</strong>
+    <ul style="margin:6px 0 0;padding-left:20px;">
+      <li>本专栏为<strong>思想介绍与阅读方法参考</strong>，不构成投资、医疗、法律建议；书中观点不代表本站立场，凡有争议的内容文中如实注明。</li>
+      <li>本章涉及思维模式与自我评价话题，仅作心理学知识介绍，<strong>不构成心理健康或教育咨询建议</strong>；如有持续的自我怀疑、情绪困扰或孩子的学习困难，请寻求正规机构与专业人士帮助。</li>
+      <li>本站尊重版权：每本书只做<strong>短引（不超过50字/句）加评析</strong>，不转载原文；<strong>不提供、不指向任何未经授权的复制渠道</strong>——对“盗版”与“电子书下载”类资源，本站只批判、不传播，请通过正规渠道购买或到图书馆借阅。</li>
+      <li>本站<strong>不推销图书</strong>：全文无购书链接、无版本排名、无“荐书返佣”类合作；提到中文版仅注明出版社事实信息。</li>
+      <li>认知提升是<strong>慢变量</strong>：读这本书不保证成绩或业绩提升——本章第四节会如实呈现效应量的争议；本站不贩卖焦虑，对“速读班”类营销话术只批判、不传播。</li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <strong>本章目标（约25分钟）：</strong>学完你能——①说清固定型思维与成长型思维的核心分野：能力是「需要证明的存量」还是「可以发展的变量」，以及这个分野如何连锁决定面对挑战、努力、批评、他人成功时的全部动作；②理解德韦克理论的关键细节：思维模式是<strong>情境性的混合状态</strong>，不是人格标签，可干预点在特定领域的触发反应；③知道表扬的副作用实验：夸「聪明」与夸「努力」导致孩子后续选任务、报成绩行为显著不同；④平衡掌握争议全景：假成长型思维（作者本人提出的概念）、效应量争议（元分析显示总体效应小、对特定人群较大）与作者方的回应；⑤完成两个练习：「还没有」语言改造与表扬改写练习。
+    <p style="margin:8px 0 0;"><strong>怎么用本章：</strong>这本书是本专栏少数<strong>争议与价值同样突出</strong>的书——第四节不是可跳过的附录，而是理解这本书正确打开方式的钥匙。建议先读第四节的争议框架，再读原书，你会自动带着「哪些主张证据强、哪些是愿景」的分辨力去读。延伸阅读：<a href="../17-peak/">第17章《刻意练习》</a>回答「能力到底怎么发展」的机制问题，与本章的信念问题互为表里；<a href="../16-make-it-stick/">第16章《认知天性》</a>提供「有效的努力」长什么样，防止把成长型思维读成「瞎努力也对」。</p>
+  </div>
+
+  <section class="chapter" id="s1">
+    <h2 class="chapter-title">一、这本书讲什么：从一道谜题开始的四十年研究</h2>
+    <p class="chapter-sub">斯坦福心理学教授追踪「孩子如何面对失败」，最终写出一本影响教育界的畅销书——以及它引发的持续争论</p>
+
+    <article class="view">
+      <h3>研究起点：孩子面对超出能力的难题时，分成了两种</h3>
+      <p class="ctx">卡罗尔·德韦克（Carol Dweck，1946- ）的研究起点是一个具体的观察：给孩子们出逐渐变难的谜题，当题目难到明显超出能力时，孩子们的反应分成了两派——一派沮丧放弃，把失败解读为「我不行」的证据；另一派却越挫越兴奋，有孩子甚至说「我喜欢挑战」，把同样的失败解读为「这题有意思，再试试」。同样的年龄、同样的题目、同样的失败，为什么反应如此不同？德韦克的假说是：孩子们脑中有一套关于「能力是什么」的<strong>内隐理论</strong>（implicit theory）——一派认为能力是固定的存量（做不出难题=我能力不够），另一派认为能力是可增长的变量（做不出难题=还没找到方法）。这个假说后来发展为固定型思维（fixed mindset）与成长型思维（growth mindset）的二分框架。</p>
+      <p class="ctx">《终身成长：重新定义成功的思维模式》（英文原版 Mindset: The New Psychology of Success，2006 年由 Random House 出版；中文版《终身成长》由江西人民出版社·后浪出版，此为通行版本信息）是这套研究的面向大众总结。德韦克时任斯坦福大学心理学教授（其官方个人主页见斯坦福 Profiles），此前在哥伦比亚大学、伊利诺伊大学、哈佛大学均有任教经历；思维模式研究横跨儿童拼图实验、青少年学业追踪、运动员与企业管理者访谈，是发展心理学与教育心理学交叉地带被引用最多的理论之一。需要预先说明：这套理论在 2010 年代经历了从教育界爆红到效应量争议的完整周期，本章第四节将完整呈现——这也是本专栏把它安排在「大脑的操作系统」部分收尾的原因：<strong>它是关于元认知信念的书，也是关于「心理学畅销理论如何接受检验」的活教材。</strong></p>
+      <div class="meta-row"><span class="c-badge c-v">🏛 官方</span><span class="c-badge c-m">📘 权威</span>来源：<a href="https://profiles.stanford.edu/carol-dweck">斯坦福大学官方个人主页 Carol S. Dweck（英文）</a>——作者职务、研究谱系与代表作 · <a href="https://www.scientificamerican.com/article/the-secret-to-raising-smart-kids/">Scientific American：The Secret to Raising Smart Kids（英文，作者自述大众版）</a>——谜题实验与表扬实验的原始叙述</div>
+    </article>
+
+    <article class="view">
+      <h3>它在书单中的位置：信念是行为的上游阀门</h3>
+      <p class="ctx">第一部分的四本书构成了一个递进：第1章（卡尼曼）告诉你判断系统有偏误，第2章（斯坦诺维奇）告诉你理性可以被单独训练，第3章（阿里利）展示非理性的可预测模式，第4章（契克森米哈赖）把注意力确立为最稀缺的资源。这一章往上再走一层：<strong>关于「能力」本身的信念</strong>。为什么它是操作系统级的？因为信念在行为的上游：你相不相信能力可以增长，决定了你遇难题时是投入还是撤退（第4章的通道模型由此被信念调节——固定型思维者主动回避高挑战区，等于亲手关闭心流入口）；决定了你把努力视为路径还是视为无能的暴露；决定了批评进入你系统时是作为数据还是作为攻击。一句话：<strong>前四章讲认知机器怎么运转，这一章讲你对这台机器的说明书 beliefs 会反过来改写机器的运行方式。</strong></p>
+      <p class="ctx">它与后文的三条暗线也值得先标出：与<a href="../17-peak/">第17章《刻意练习》</a>——成长型思维说「能力可增长」，刻意练习回答「怎么增长」，前者是信念后者是机制，缺一边都会走样（只信不练=鸡汤，只练不信=遇挫即弃）；与<a href="../16-make-it-stick/">第16章《认知天性》</a>——「有效的努力」有具体技术标准（检索、间隔、交错），防止成长型思维被误读为「努力本身就值得表扬」；与<a href="../07-bets/">第7章《对赌》</a>——把自我价值与单个结果脱钩，正是成长型思维在决策领域的镜像（失败=信息而非身份判决）。这章读完，第一部分的「认识机器」就闭环了，第二部分转向「装备模型」。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://doi.org/10.1037/rev0000082">Dweck (2017) From Needs to Goals and Representations, Psychological Review（DOI 直达，英文）</a>——思维模式在作者理论体系中的位置 · <a href="https://en.wikipedia.org/wiki/Mindset">Mindset 条目（英文）</a>——固定型/成长型二分的研究脉络与应用史</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s2">
+    <h2 class="chapter-title">二、核心概念拆解：两种思维模式与它们的传染机制</h2>
+    <p class="chapter-sub">固定型、成长型、情境混合、表扬副作用——四个概念构成完整因果链</p>
+
+    <article class="view">
+      <h3>概念一：固定型思维——能力是需要反复证明的存量</h3>
+      <p class="ctx">固定型思维的核心信条：智力、才能、性格是天生固定的存量，人生的任务是<strong>证明</strong>自己拥有足够存量。这一条信条会连锁生成一整套行为模式：①<strong>回避挑战</strong>——挑战有失败风险，失败会暴露「存量不足」，所以安全区最舒适；②<strong>遇挫即弃</strong>——困难不再是信息，而是对自身价值的判决，放弃比继续面对判决容易；③<strong>视努力为耻辱</strong>——「需要努力」本身就被解读为「天赋不够」的证据，天才叙事里 effortless 才高级；④<strong>排斥批评</strong>——批评不被当作数据，而是当作攻击，防御反应（辩解、否认、归罪他人）优先于吸收反应；⑤<strong>他人的成功构成威胁</strong>——比较框架下，别人赢=存量对比中自己输，于是产生贬低成功者的冲动。德韦克团队在追踪研究中观察到：持有固定信念的学生在学业转折期（如升入初中）成绩下滑更明显，因为转折期的挫折被他们的解释系统加工成了「我不行」的自我实现预言。</p>
+      <p class="ctx">注意这五条的共因结构：它们不是五个独立缺点，而是<strong>同一个信念（能力=存量，失败=存量不足的证据）在五个场景下的投影</strong>。理解这一点，干预才有抓手——不需要逐条改行为（那是对付投影），只需要动信念本身或其情境触发（那是光源）。这也是第四节争议的关键背景：改投影容易（说教几句谁都会），改光源难（这正是效应量争论的核心）。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://en.wikipedia.org/wiki/Mindset">Mindset 条目（英文）</a>——固定型思维五特征的研究界定 · <a href="https://en.wikipedia.org/wiki/Carol_Dweck">Carol Dweck 条目（英文）</a>——学业追踪研究（Blackwell, Trzesniewski & Dweck 2007 等）的记录</div>
+    </article>
+
+    <article class="view">
+      <h3>概念二：成长型思维——能力是可以发展的变量</h3>
+      <p class="ctx">成长型思维的核心信条：基本能力是可以通过努力、策略与帮助发展的起点，不是终点判决。同五个场景下的投影随之改变：①挑战=成长机会（失败不定义我是谁，只标记我现在的位置）；②挫折=需要加大投入或更换策略的信号；③努力=能力增长的必经路径，「努力」不再丢人；④批评=免费的数据；⑤他人的成功=可学习的样本与灵感来源。德韦克给出的生理基础支撑是<strong>神经可塑性</strong>（neuroplasticity）：大脑像肌肉一样，在持续练习中建立并强化神经连接——伦敦出租车司机海马体增大、盲人 Braille 阅读者皮层重组等经典研究都指向同一事实：成年人的大脑结构与功能仍在随经验改变。「能力可增长」因此不是励志口号，而是有神经科学背书的事实陈述。但必须补一句精确化（这也是第四节争议的一部分）：<strong>神经可塑性证明「能力会变」，不自动等于「任何干预都能让它朝想要的方向变很多」</strong>——事实为真与干预有效是两个命题，混淆它们是这套理论流行过程中最常见的逻辑滑坡。</p>
+      <div class="fig"><img src="../assets/img-05-1.png" alt="两株植物的对照极简插画：一株罩在玻璃罩中矮小，一株顶开石块向上生长，墨蓝灰与米色羊皮纸色调" onerror="var f=this.closest('.fig');if(f)f.style.display='none';"><div class="cap">插画 · AI 生成</div></div>
+      <p class="ctx">成长型思维的实践形态可以压缩成一句内部对话的替换：固定型的内心台词是「我不擅长这个」（能力判决），成长型的台词是「我还不擅长这个，我可以先试 X 策略」（现状描述+行动选项）。第七节的金句与第六节的练习一都围绕这个替换展开——它小，但它是整个理论唯一真正可操作的落点。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://en.wikipedia.org/wiki/Neuroplasticity">Neuroplasticity 条目（英文）</a>——大脑可塑性的实验证据谱系 · <a href="https://en.wikipedia.org/wiki/Carol_Dweck">Carol Dweck 条目（英文）</a>——成长型思维界定与神经科学依据的引用脉络</div>
+    </article>
+
+    <article class="view">
+      <h3>概念三：情境性与混合状态——没有人是纯成长型</h3>
+      <p class="ctx">这是全书最常被忽略、却最关键的一章：思维模式<strong>不是人格类型，而是情境性的信念状态</strong>。德韦克本人明确承认：每个人都是两种思维的混合体，而且分布高度领域化——你可能在工作技能上是成长型（相信能力可练），在社交魅力上是固定型（相信「我天生不会聊天」），在育儿上是固定型（相信「我这脾气改不了」）。更重要的是<strong>触发机制</strong>：固定型反应通常由特定情境激活——被公开评价时、与「天才」比较时、在自己看重的领域失败时、被贴上负面标签时。同一个人在触发情境内外可能判若两人。这个概念有三个实践推论：推论一，「我是成长型思维的人」这种身份宣告本身可能就是固定型的变体（把思维模式当成了新的人格存量）；推论二，干预的正确单位不是「改造人格」，而是<strong>识别自己的高频触发情境，在情境里换反应</strong>——第六节的练习都按这个单位设计；推论三，它解释了为什么大规模「灌输成长型思维」的校园讲座效果平平（没有对准触发情境，只给了口号）——这为第四节的效应量争议埋下伏笔。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://www.edweek.org/leadership/opinion-carol-dweck-revisits-the-growth-mindset/2015/09">Education Week：Carol Dweck Revisits the Growth Mindset（英文，作者2015年自纠偏）</a>——「人人都是混合体」「不是人格标签」的作者原话出处 · <a href="https://en.wikipedia.org/wiki/Mindset">Mindset 条目（英文）</a>——领域特异性与触发情境的研究记录</div>
+    </article>
+
+    <article class="view">
+      <h3>概念四：表扬的副作用——一句「你真聪明」如何改变孩子接下来的选择</h3>
+      <p class="ctx">这是全书传播最广的实验（Mueller & Dweck 1998 系列）。设计很精巧：孩子们先做一组难度适中、大多数人都能做得不错的拼图题，然后随机分成两组接受不同的表扬——一组被夸「你一定很聪明」（能力表扬），一组被夸「你一定很努力」（过程表扬）。两组孩子此刻的成绩没有差别。差异出现在接下来的选择里：①<strong>选任务</strong>——被提供「更有挑战的新题」和「和刚才差不多的题」时，能力表扬组显著更多地选择了安全重复的题（保护「聪明」标签），过程表扬组多数选择挑战；②<strong>遭遇失败后</strong>——所有孩子都做一组明显超纲的难题，能力表扬组表现垮塌、 enjoyment 下降，过程表扬组保持投入，许多人说「这是我最喜欢的部分」；③<strong>诚实度</strong>——最后让孩子们匿名写下自己的成绩，能力表扬组有相当比例的孩子<strong>虚报高分</strong>（约四成量级），过程表扬组几乎没有。一句表扬，改变的不是当下的心情，而是后续的任务选择、抗挫表现、甚至诚实行为。</p>
+      <p class="ctx">机制解释：能力表扬把「聪明」变成需要维护的存量标签——孩子接下所有行为的组织原则成了「保住标签」，挑战、失败、真实成绩全都成了标签的威胁。过程表扬把控制点放在<strong>可操作的变量</strong>（努力、策略、专注）上，失败不威胁身份，只提示调整。这个实验的实践射程远超育儿：管理者夸下属「你真是天才」与夸「你这个方案推演得很扎实」，效果结构相同；你对自己说「我就是没语言天赋」与「我还没找到有效的背词方法」，也是同一机制。<strong>表扬和批评一样，都在给对方安装思维模式。</strong>需要如实说明：这一实验系列同样处于复制危机的影响范围内（第四节），但其揭示的「评价语言塑造自我理论」方向，与更广泛的反馈研究一致，本专栏的口径是：机制可信、效应量待考。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://www.scientificamerican.com/article/the-secret-to-raising-smart-kids/">Scientific American：The Secret to Raising Smart Kids（英文，作者亲述实验细节）</a>——表扬实验三步设计的权威复述 · <a href="https://en.wikipedia.org/wiki/Carol_Dweck">Carol Dweck 条目（英文）</a>——Mueller & Dweck 1998 的记录与后续引用</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s3">
+    <h2 class="chapter-title">三、认知升级点：读前 vs 读后</h2>
+    <p class="chapter-sub">如果这一章只带走一样东西，带走这张表</p>
+
+    <article class="view">
+      <h3>三条默认认知的更换记录</h3>
+      <table class="tb">
+        <tr><th>场景</th><th>读前默认认知</th><th>读后更换为</th></tr>
+        <tr><td>评估自己「不擅长」的领域</td><td>能力是天生存量：「我不擅长 X」是事实陈述，绕着走是理性选择</td><td>能力是可发展的变量，「不擅长」只是「还不擅长」的省略句；<strong>回避高挑战领域等于亲手关闭成长与心流的入口</strong>（与第4章通道模型联动）——但方向要对：选择值得投入的领域，不是全面开花</td></tr>
+        <tr><td>表扬孩子/下属/自己</td><td>夸聪明=给自信=善意；批评才伤人</td><td>能力表扬会制造需要保护的标签，连带抑制挑战选择与诚实汇报（表扬实验三部曲）；<strong>过程+策略表扬</strong>把控制点放在可操作变量上——善意需要用对结构</td></tr>
+        <tr><td>面对失败与批评</td><td>失败=能力判决；批评=攻击，第一反应是辩护</td><td>失败=关于当前策略的信息；批评=免费数据。<strong>防御反应与吸收反应的分岔点在信念层</strong>，可以通过「还没有」句式在语言层拦截（练习一）</td></tr>
+        <tr><td>看待「思维模式」本身</td><td>成长型思维是好人格，固定型是坏人格，人人该改造成成长型</td><td>人人都是<strong>情境性混合体</strong>，改造单位是特定触发情境下的反应而非人格标签；且干预效应量存在真实争议（第四节）——正确姿势是「值得做、别神化、对准情境」</td></tr>
+      </table>
+      <p class="ctx">按<a href="../00-intro/">导论</a>三层语言：第一条在<strong>图式层</strong>换格子（「能力」这个档案从存量改为变量），第二条在<strong>心智模型层</strong>装机器（表扬的因果结构：评价语言→自我理论→任务选择），第三条在<strong>元认知层</strong>装监测器（识别自己何时进入防御模式、何时被「我不行」的念头劫持），第四条是元认知层的防过拟合保险（防止把新模型用成新标签）。第四条尤其重要：一个理论学到「用它给人分类」的程度，基本等于没学会。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://en.wikipedia.org/wiki/Mindset">Mindset 条目（英文）</a>——思维模式与学业/行为结果的关联研究综述 · <a href="https://en.wikipedia.org/wiki/Self-efficacy">Self-efficacy 自我效能条目（英文）</a>——班杜拉「效能信念影响任务选择与坚持」的经典框架（与思维模式研究互相印证）</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s4">
+    <h2 class="chapter-title">四、争议与误读：这本畅销书必须交代的三件事</h2>
+    <p class="chapter-sub">理论流行之后发生了变形，检验之后出现了分歧——两边都要如实呈现</p>
+
+    <article class="view">
+      <h3>争议一：假成长型思维——作者本人的自我纠偏</h3>
+      <p class="ctx">成长型思维爆红后，德韦克 2015 年在 Education Week 撰文自纠偏，提出「假成长型思维」（false growth mindset）概念，直指三种变形：①<strong>把成长型思维等同于「表扬努力」</strong>——只夸努力却不指出策略问题、不提供有效方法，结果是「你很努力但还是不会」，孩子既没进步也没学到有效路径；德韦克的原话口径是：努力只是通往能力的<strong>手段之一</strong>，无效的努力不值得单独表扬，该表扬的是「尝试新策略、寻求帮助、从 setbacks 中学习」这些有效过程；②<strong>把「我只是成长型思维」当新人格标签</strong>——宣称自己成长型，实际一遇触发情境立刻滑回固定型反应，标签反而成了拒绝自查的挡箭牌；③<strong>口头倡导、实际奖惩固定型</strong>——学校墙上贴着成长型思维标语，评价体系却只奖励一次性的「聪明表现」，说一套做一套时，孩子永远相信做的那套。这篇自纠偏文章的价值在于：理论提出者亲手划清了「流行口号版」与「研究版」的边界——读本专栏这一章之后再去读原书，你会发现书中本来就有这些限定，是传播过程把它们滤掉了。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://www.edweek.org/leadership/opinion-carol-dweck-revisits-the-growth-mindset/2015/09">Education Week：Carol Dweck Revisits the Growth Mindset（英文，2015）</a>——假成长型思维概念的原始出处 · <a href="https://www.edutopia.org/blog/recognizing-overcoming-false-growth-mindset-carol-dweck">Edutopia：Developing a Growth Mindset—Myths and Truths（英文，作者访谈）</a>——三种变形的作者自述版</div>
+    </article>
+
+    <article class="view">
+      <h3>争议二：效应量之争——值得做，但别神化</h3>
+      <p class="ctx">2010 年代后半，思维模式干预研究遭遇了严肃的检验。批评侧：Sisk 等人 2018 年的两篇元分析（Psychological Science）汇总大量干预实验后结论是：<strong>思维模式与学业成绩的总体相关较弱，思维模式干预对成绩的平均效应量小</strong>（大致在小数点后两位的量级），且许多早期阳性结果未能很好复制——这是复制危机在教育心理学领域的典型案例。支持侧：Yeager 与 Dweck 2020 年在 Nature Human Behaviour 的回应性综述承认可复制的效应量不大，但主张三点：①效应在<strong>特定人群更明显</strong>——低成绩、高风险学生（美国的全国性随机实验中，干预对成绩垫底群体的提升相对可观）；②干预成本极低（一节课的在线干预），<strong>成本效益比</strong>使其仍值得做；③效应小的部分原因是大量执行走样（假成长型思维式的口号化干预稀释了真干预的效果）。本专栏的口径（与全书一致的证据分级态度）：<strong>「能力可增长」作为事实成立（神经可塑性）；「告诉人们这个事实能普遍显著提分」证据不足；「对高风险人群可能有低成本的小幅帮助」证据相对较好。</strong>三层主张强度递减，流行的鸡汤版通常把第一层的确定性偷渡给第三层——这正是读任何心理学畅销书都该带的分辨结构，第3章阿里利撤稿事件教的是「作者数据可能有问题」，本章教的是「理论本身没错，但主张的射程常被夸大」。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威</span>来源：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8299535/">Yeager & Dweck (2020) 思维模式研究综述, Nature Human Behaviour（PMC 全文，英文）</a>——支持侧的完整论证与效应量口径 · <a href="https://en.wikipedia.org/wiki/Replication_crisis">Replication crisis 条目（英文）</a>——思维模式干预被列入复制危机讨论范围的记录（批评侧背景）</div>
+    </article>
+
+    <article class="view">
+      <h3>误读三：固定型思维≠坏人人格——警惕理论变成新标签</h3>
+      <p class="ctx">第三种变形发生在日常使用层：理论流行后，「他就是固定型思维」成了新的贴标签句式——用来贬低同事、解释孩子「不争气」、甚至给自己判「不可救药」。这与理论的自我定位完全相反：①德韦克本人承认自己在多个领域仍是固定型（情境性混合是人人的常态，第二节概念三），理论描述的是<strong>可切换的反应模式</strong>，不是人格等级；②「固定型」这个标签一旦用来定性他人，恰恰是固定型思维的操作方式（用存量标签解释行为）——<strong>用成长型理论做固定型判断，是这套理论最讽刺的误用</strong>；③把失败归因于「你思维模式不对」还有道德风险：它可能变成对处境不利者的二次归罪（你成绩差不是资源问题，是你信念问题），而研究者本人的立场恰恰是干预应优先投向资源不足的群体。正确的使用单位回到概念三：不问「他是哪种人」，只问「在这个触发情境里，我的下一个反应能不能换一个」。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://www.edweek.org/leadership/opinion-carol-dweck-revisits-the-growth-mindset/2015/09">Education Week 作者自纠偏文（英文）</a>——「我自己也有固定型领域」的原文出处 · <a href="https://en.wikipedia.org/wiki/Mindset">Mindset 条目（英文）</a>——对思维模式理论被标签化使用的批评记录</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s5">
+    <h2 class="chapter-title">五、怎么读这本书</h2>
+    <p class="chapter-sub">路线、耗时、难度、预备知识——带着争议框架读，收获翻倍</p>
+
+    <article class="view">
+      <h3>阅读路线：理论三章精读，应用章按需取用</h3>
+      <p class="ctx"><strong>难度分级：入门。</strong>全书是写给大众与教育工作者的研究总结，案例密度高（学生、运动员、企业、家庭），零术语门槛；预备知识为零——但本专栏建议你先读完本章第四节再开书，带着「哪些主张证据强」的地图进去。<strong>预计耗时：</strong>英文原版约三百页，中文通行版本体量相当；通读约五到七小时，按路线精读约两个半小时。<strong>精读部分</strong>：开篇思维模式总论章、能力与成就关系章、关于「努力与天赋」真相章——这三章是理论主干，表扬实验与追踪研究都在这里；<strong>按自身情境选读</strong>：体育章（竞技者）、商业与领导力章（管理者）、亲子教育章（家长与教师——如果你接触孩子，这章值得升格为精读，「表扬改写」的全部素材在此）、人际关系章（可略）；<strong>慢读部分</strong>：末章「通往成长型思维的旅程」——它是全书的操作总结（承认固定型的存在、识别触发、命名它、教育它），也是对抗标签化误读的最好解药，适合读完前面所有内容后重读。</p>
+      <p class="ctx"><strong>读法建议（配合检索式阅读三步法）：</strong>这本书的最佳读法是「触发日志伴随读」——每读到一种固定型反应模式，立刻检索自己最近一次同类场景记下来（情境/当时念头/当时行为），全书读完你手里就有一份个人触发清单，比任何书摘都有用；「讲述」环节的推荐讲法是给家人讲表扬实验三部曲（选任务/遇难题/报成绩），这个实验的叙事结构天然适合口头传播，讲一遍等于完成一次高质量检索。图书馆借阅零成本（正规渠道，先读再决定是否收藏）。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://profiles.stanford.edu/carol-dweck">斯坦福官方主页（英文）</a>——原书信息与研究背景 · <a href="https://doi.org/10.1177/1529100612453266">Dunlosky et al. (2013) 学习技术综述（DOI 直达，英文）</a>——「伴随日志+讲述」读法的证据基础</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s6">
+    <h2 class="chapter-title">六、落地练习：在语言层拦截固定型反应</h2>
+    <p class="chapter-sub">两个练习都按「情境触发→语言替换」的单位设计——这正是第四节给出的正确干预颗粒度</p>
+
+    <article class="view">
+      <h3>练习一：「还没有」语言改造（每天5分钟，连续一周）</h3>
+      <blockquote class="q">
+        <strong>步骤：</strong>①准备一个小本子或备忘录，标题写「固定型触发日志」；②每天睡前花五分钟，回忆当天冒出的「我不行」句式念头（我不擅长汇报/我学不会这个软件/我这性格改不了/我就是没数学脑子），每条记下：情境+原句；③对每条做两步改造：<strong>加「还没有」</strong>（我不会→我还没学会）+ <strong>补一个策略选项</strong>（还没学会，我可以先看三个范例/可以问 X/可以把大目标拆成第一小步）；④第七天回看：哪类情境出现频率最高（那就是你的高频触发区）？改造后的句式里，有没有你已经真想去试的？挑一个，下周排进日程。<br><br>
+        <strong>检查表（三问）：</strong>改造句是不是「还没有+具体策略」两段都有（只加「还没有」不补策略，就是第四节批判的假成长型句式）？触发日志记的是<strong>真实发生的念头</strong>而不是编造的例句？第七天有没有产出至少一个排进日程的行动？<br>
+        <strong>使用方式：</strong>一周一个循环；高频触发区稳定后，把日志频率降为每周一次，保持敏感度即可。
+      </blockquote>
+      <p class="ctx">设计说明：语言层拦截的依据是德韦克干预研究的核心操作——有效的干预不是宣讲「你要相信能力可增长」，而是在具体时刻提供替代性的解释框架。「还没有」句式直接来自研究（成长型思维干预材料中著名的 "Not Yet" 评分法：把「不及格」改写为「还没有及格」）；「补策略」一段则是对假成长型思维的内置免疫——确保改造停在「有效路径」而不是「廉价乐观」。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://www.edutopia.org/blog/recognizing-overcoming-false-growth-mindset-carol-dweck">Edutopia 作者访谈（英文）</a>——「还没有」与「策略优先」的作者口径 · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8299535/">Yeager & Dweck (2020)（PMC 全文，英文）</a>——干预设计的操作要素综述</div>
+    </article>
+
+    <article class="view">
+      <h3>练习二：表扬改写（家长/管理者版与自我版，一次15分钟）</h3>
+      <blockquote class="q">
+        <strong>步骤：</strong>①回忆过去一周你说过的三句表扬（对孩子、下属、同事或朋友——没有对他人说过，就用对自己的三句自我肯定）；②逐句诊断：这句夸的是<strong>存量标签</strong>（聪明/天才/有天赋/靠谱）还是<strong>过程与策略</strong>（方法/坚持/改进/求助/检查）？③把每句标签式表扬改写成过程式，公式：「具体行为+产生的效果」——「你真聪明」改为「你先把三种方案都推演了一遍才选，这个顺序让结论站得住」；④（有孩子/下属者）下周刻意使用三次改写后的句式，观察对方在<strong>遇到难题时</strong>的反应有无变化——别观察顺境反应，表扬的效果只在挫折时刻显形；⑤（自我版）把一周内一次成功和一次失败各做一次归因改写：成功不归因于「我天生擅长」而归因于可复用的策略，失败不归因于「我不行」而归因于待调整的变量。<br><br>
+        <strong>检查表（三问）：</strong>改写句里有没有<strong>具体行为</strong>（没有具体行为的「你真努力」是空洞版假成长型表扬）？观察窗口选在挫折时刻了吗？自我版的失败归因是否落到了「下次可操作」的变量上？<br>
+        <strong>使用方式：</strong>每月做一次，表扬习惯的重塑需要重复；与练习一配合——练习一改自己接收失败的方式，练习二改你输出评价的方式。
+      </blockquote>
+      <div class="fig"><img src="../assets/img-05-2.png" alt="一株幼苗与一把浇水壶，水壶上标着策略与反馈的抽象符号，无人物面孔，墨蓝灰与柔和琥珀色调" onerror="var f=this.closest('.fig');if(f)f.style.display='none';"><div class="cap">插画 · AI 生成</div></div>
+      <p class="ctx">设计说明：「观察挫折时刻」这一条是整个练习的证据锚点——表扬实验三部曲的关键差异（选任务、遇难题、报成绩）全部发生在挫折情境，顺境里两种表扬看不出区别。自我归因版则把实验逻辑内化：你对自己成功/失败的解释风格，就是你在给自己安装思维模式。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://www.scientificamerican.com/article/the-secret-to-raising-smart-kids/">Scientific American（英文，作者亲述）</a>——表扬实验的选任务/难题/成绩三步设计 · <a href="https://en.wikipedia.org/wiki/Carol_Dweck">Carol Dweck 条目（英文）</a>——过程表扬与能力表扬对照研究的记录</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s7">
+    <h2 class="chapter-title">七、金句选讲</h2>
+    <p class="chapter-sub">短引是路标，评析才是增量——均为流传广泛的转述口径，版权说明见<a href="../00-intro/">导论</a>第七节</p>
+
+    <article class="view">
+      <h3>两句主旨，两次评析</h3>
+      <blockquote class="q">
+        「为什么要一遍遍证明自己很出色，而不是让自己变得越来越好？」
+        <span class="qsrc">——《终身成长》开篇主旨的通行转述口径（非逐字引文，中译本表述以版权页为准）</span>
+      </blockquote>
+      <p class="ctx">评析：一个问句装下了两种思维模式的完整分野。「证明」是固定型的动词——它把每场考试、每次汇报、每个项目都变成对存量标签的公投，赢了松一口气，输了身份受损，于是人生变成无休止的标签保卫站；「变得更好」是成长型的动词——评价场合降级为数据采集点，输了只是得知当前位置。注意这个问句的隐蔽成本核算：证明模式并非全无收益（短期表现压力下它确实能逼人出力），它的代价是复利式的——回避的挑战越积越多、可发展的领域越缩越窄，而成长模式的收益恰恰在长期复利。把这句话装进认知系统的实际用法：在任何「要证明自己」的时刻（答辩、述职、比赛）默问一句——<strong>这一场我是来保卫标签的，还是来采集数据的？</strong>两种姿态的动作会完全不同，前者表演、后者实验。</p>
+      <blockquote class="q">
+        「成长型思维不是用来宣称拥有的身份，而是用来实践的纪律。」
+        <span class="qsrc">——对德韦克「假成长型思维」自我纠偏主张的通行转述口径（非逐字引文，参见 Education Week 2015 原文）</span>
+      </blockquote>
+      <p class="ctx">评析：这句转述浓缩了第四节的三场争议。它首先反对标签化（概念三）：宣称「我是成长型的人」没有任何操作含量，思维模式的真实存在形式是<strong>触发情境里的具体反应</strong>——所以它的单位是纪律（一次次在情境里换反应），不是身份（一次性宣告）。它同时内置了对假成长型思维的免疫：「实践」的内容包括承认固定型反应的存在、命名它、给它配策略，而不是用乐观口号覆盖它。它还暗合效应量争议的教训（争议二）：既然「相信能力可增长」不保证成绩自动提升，那么这套理论的正确期待值就是——它是一套降低挫折内耗、提高策略调整频率的行为纪律，效果依赖执行质量，而执行质量依赖练习一、练习二这样颗粒度足够小的日常动作。一句反鸡汤的鸡汤解药。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威</span><span class="c-badge c-p">🏷 商业科普</span>来源：<a href="https://profiles.stanford.edu/carol-dweck">斯坦福官方主页（英文）</a>——原书与作者表述口径 · <a href="https://www.edweek.org/leadership/opinion-carol-dweck-revisits-the-growth-mindset/2015/09">Education Week（英文，商业科普标注）</a>——第二句转述所依据的原始文本</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s8">
+    <h2 class="chapter-title">八、谣言粉碎与延伸书单</h2>
+    <p class="chapter-sub">先拆三个流行说法，再给你三条接着读的路</p>
+
+    <article class="view">
+      <h3>谣言粉碎：三句关于成长型思维的错话</h3>
+      <p class="ctx"><strong>谣言一：「给孩子灌输成长型思维，成绩就能上去。」</strong>不成立，或至少严重夸大。元分析（Sisk 2018）显示思维模式干预对成绩的平均效应量小；支持方（Yeager & Dweck 2020）的最强主张也只是「对低成绩高风险人群可能有低成本的小幅帮助」。把「可能的小幅帮助」宣传成「成绩开关」，是教育产品营销的常见话术——听到「思维模式课程，一学期提升 X 分」的宣传，直接按第四节的三层主张强度表核对。<strong>谣言二：「成长型思维=多表扬努力。」</strong>不成立，作者本人反对（假成长型思维第一种变形）：不指向策略与方法的「你真努力」表扬，既不能帮孩子进步，还可能固化无效路径；该表扬的是「换了策略、求助了、从错误里提取了信息」这些有效过程。<strong>谣言三：「固定型思维的人没救了/成长型思维的人不会失败。」</strong>两句都错：思维模式是情境性反应不是人格判决（人人混合、处处可切换），成长型思维者照样失败——区别在失败后的解释系统与下一步动作，不在失败率。任何把这套理论用成「人群分类学」的说法，都是对它最深的误用。</p>
+      <div class="meta-row"><span class="c-badge c-a">📋 学术研究</span><span class="c-badge c-m">📘 权威</span>来源：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8299535/">Yeager & Dweck (2020)（PMC 全文，英文）</a>——效应量与适用人群的作者方口径 · <a href="https://en.wikipedia.org/wiki/Replication_crisis">Replication crisis 条目（英文）</a>——批评侧证据（Sisk 2018 元分析等）的讨论脉络</div>
+    </article>
+
+    <article class="view">
+      <h3>延伸书单：三条接着读的路</h3>
+      <p class="ctx"><strong>路线一（机制补全）：《刻意练习》，艾利克森</strong>——本专栏<a href="../17-peak/">第17章</a>。成长型思维回答「信不信能力可增长」，刻意练习回答「怎么增长」：明确目标、即时反馈、走出舒适区、高质量重复。两本书对读能修掉两个偏科：只信不练（鸡汤化）与只练不信（遇挫即弃）；第17章还会处理「一万小时」的误传问题，与本章的效应量争议构成有趣呼应——两本畅销书都在传播中变形，都被作者本人纠偏过。<strong>路线二（努力的技术标准）：《认知天性》，布朗等</strong>——本专栏<a href="../16-make-it-stick/">第16章</a>。它提供「有效努力」的操作定义：检索练习、间隔、交错——防止成长型思维滑向「只要努力就值得表扬」的相对主义；第16章由十一位认知心理学家合著，证据密度高，正好平衡本章理论争议带来的不确定感。<strong>路线三（争议原始文献）：Yeager & Dweck (2020)</strong>——上面来源栏里的 PMC 全文（英文，开放获取）。想亲眼看这场争论的人直接读这篇：作者方如何承认效应量小、如何论证仍值得做、如何界定适用边界，是「畅销理论作者面对科学检验」的示范文本，读它比读十篇自媒体转述都更接近真相。</p>
+      <div class="meta-row"><span class="c-badge c-m">📘 权威</span><span class="c-badge c-a">📋 学术研究</span>来源：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8299535/">Yeager & Dweck (2020), Nature Human Behaviour（PMC 全文，英文）</a>——路线三原文 · <a href="https://en.wikipedia.org/wiki/Carol_Dweck">Carol Dweck 条目（英文）</a>——作者著作谱系与合作研究网络</div>
+    </article>
+  </section>
+
+  <section class="chapter" id="s9">
+    <h2 class="chapter-title">九、本章自测</h2>
+    <p class="chapter-sub">能用大白话讲出来，才算真的学会了</p>
+    <div class="checklist">
+      <h4>📋 理解性自测（讲给朋友听试试）</h4>
+      <ul>
+        <li>德韦克的研究起点是什么观察？两派孩子面对超纲难题的反应差在哪？</li>
+        <li>「内隐理论」是什么？固定型与成长型各自的核心信条一句话怎么说？</li>
+        <li>固定型思维的五个行为投影（挑战/挫折/努力/批评/他人成功）分别是什么？它们的共因是什么？</li>
+        <li>成长型思维的神经科学依据是什么？为什么「能力可增长为真」不自动等于「干预普遍有效」？</li>
+        <li>「情境性混合状态」是什么意思？它给出的正确干预单位是什么？为什么校园灌输式讲座效果平平？</li>
+        <li>表扬实验三部曲（选任务/遇难题/报成绩）各自的结果是什么？能力表扬组虚报成绩说明了什么？</li>
+        <li>「评价语言塑造自我理论」怎么推广到职场与自我对话？各举一例。</li>
+        <li>假成长型思维的三种变形分别是什么？哪一种你见过现实版本？</li>
+        <li>效应量之争的批评侧（Sisk 2018）与支持侧（Yeager & Dweck 2020）各主张什么？本专栏的三层口径是什么？</li>
+        <li>「用成长型理论做固定型判断」为什么是讽刺性误用？它还有什么道德风险？</li>
+        <li>认知升级点表里四条升级各换了什么默认认知？第四条的「防过拟合保险」指什么？</li>
+        <li>「还没有」语言改造为什么要强制「补策略」一段？只加「还没有」错在哪？</li>
+        <li>表扬改写练习为什么强调观察「挫折时刻」而不是顺境反应？</li>
+        <li>第一句金句「证明 vs 变得更好」的成本核算逻辑是什么？实战默问句是哪一句？</li>
+        <li>成长型思维与刻意练习（第17章）、认知天性（第16章）的分工各是什么？两个偏科分别长什么样？</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="note">
+    <strong>📌 本章要点速览：</strong>《终身成长》（Mindset，2006）源自德韦克四十年研究：孩子面对超纲难题分成「我不行」与「我喜欢挑战」两派，分野在对能力的内隐理论——固定型（能力=需要证明的存量）投影出回避挑战/遇挫即弃/视努力为耻/排斥批评/嫉妒他人五连反应，成长型（能力=可发展的变量）以神经可塑性为事实基础，但「能力可增长为真」≠「干预普遍有效」。关键细节：思维模式是情境性混合体而非人格标签，正确干预单位=触发情境里的反应替换；表扬实验三部曲证明能力表扬制造标签保卫（选安全任务、失败垮塌、四成虚报成绩），过程+策略表扬保住挑战意愿与诚实。三大争议如实交代：假成长型思维（作者2015自纠偏：只夸努力不给策略有害）、效应量之争（Sisk 2018元分析效应小 vs Yeager & Dweck 2020「对高风险人群低成本小幅帮助」，本专栏三层主张强度递减口径）、标签化误用（用成长型理论做固定型判断+对处境不利者二次归罪）。两个练习：「还没有」语言改造（触发日志+还没有+补策略，免疫假成长型句式）；表扬改写（标签式→具体行为+效果，观察窗口必须选挫折时刻，自我归因版内化实验逻辑）。延伸：第17章《刻意练习》（机制补全）、第16章《认知天性》（有效努力的技术标准）、Yeager & Dweck 2020 PMC全文（争议原始文献）。第一部分至此闭环：偏误（1）→理性可训练（2）→非理性模式（3）→注意力资源（4）→能力信念（5）。下一章进入第二部分「决策与风险」：<a href="../06-antifragile/">第6章·《反脆弱》</a>——不确定性不是要消灭的敌人，而是可以利用的资源。
+  </div>
+
+  <nav class="pager">
+    <a href="../04-flow/"><span class="dir">← 第4章</span>《心流》：注意力与最优体验</a>
+    <a href="../06-antifragile/"><span class="dir">第6章 →</span>《反脆弱》：从不确定性中获益</a>
+  </nav>
+
+</main>
+
+<footer>
+  <p>认知提升读书课 · 第5章 · 依据《Mindset: The New Psychology of Success》原书（Random House 2006；中文版《终身成长》由江西人民出版社·后浪出版）、斯坦福大学官方主页、Education Week 与 Edutopia 作者自纠偏文献、Yeager & Dweck (2020) Nature Human Behaviour 综述（PMC 全文）、Scientific American 作者自述及思维模式研究元分析讨论整理 · 内容更新至 2026 年 10 月</p>
+  <p>本专栏为思想介绍与阅读方法参考，不构成投资/医疗/法律/心理健康/教育咨询建议 · 尊重版权：短引加评析、不转载原文、不提供任何下载渠道 · 无购书链接与返佣合作 · <a href="../../think.html">返回课程首页</a></p>
+</footer>
+
+<!-- 赞助/捐赠（页脚） -->
+<style>
+.sponsor-box{margin-top:18px;padding:16px;border:1px dashed #475569;border-radius:12px;background:#f8fafc;text-align:center;}
+.sponsor-box .sp-title{font-size:14px;color:#334155;font-weight:600;margin-bottom:4px;}
+.sponsor-box .sp-sub{font-size:12.5px;color:#6b7280;margin-bottom:10px;}
+.sp-btns{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:flex-start;}
+.sp-qr-item img{width:150px;max-width:40vw;border-radius:8px;background:#fff;padding:6px;border:1px solid #e5e7eb;display:block;}
+.sp-qr-label{font-size:13px;font-weight:600;margin-top:6px;}
+.sp-link{display:inline-block;background:#fff;color:#475569;border:1.5px solid #475569;border-radius:18px;padding:6px 16px;font-size:13px;text-decoration:none;}
+.sponsor-box .sp-qr-tip{font-size:12.5px;color:#6b7280;margin-top:10px;}
+</style>
+<div class="sponsor-box">
+  <div class="sp-title">☕ 如果这门课帮到了你</div>
+  <div class="sp-sub">本站不卖课、不带货、不接商业广告。你的随手支持，是它持续更新的唯一动力。</div>
+  <div class="sp-btns"><div class="sp-qr-item"><img src="https://zhaochenyang.github.io/books/assets/sponsor-wechat.png" alt="微信赞赏码" loading="lazy"><div class="sp-qr-label" style="color:#07c160">微信赞赏</div></div></div>
+  <div class="sp-qr-tip">扫码赞赏，金额随意，心意无价</div>
+</div>
+<!-- Giscus 评论 -->
+<script src="https://giscus.app/client.js"
+ data-repo="zhaochenyang/zhaochenyang.github.io"
+ data-repo-id="MDEwOlJlcG9zaXRvcnkxNDgyNjI5NjA="
+ data-category="General"
+ data-category-id="DIC_kwDOCNZQMM4DGzTf"
+ data-mapping="pathname" data-strict="0" data-reactions-enabled="1"
+ data-emit-metadata="0" data-input-position="top"
+ data-theme="preferred_color_scheme" data-lang="zh-CN"
+ crossorigin="anonymous" async></script>
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+<!-- 分享按钮（右上角悬浮，含 GA4 share 事件统计） -->
+<style>
+#share-fab{position:fixed;top:112px;right:12px;z-index:998;display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+#share-btn{background:#475569;color:#fff;border:none;border-radius:20px;padding:8px 14px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#share-btn:hover{opacity:1;}
+#share-panel{display:none;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.15);min-width:160px;}
+#share-panel.open{display:block;}
+#share-panel .sp-item{display:block;width:100%;background:none;border:none;color:#475569;font-size:13.5px;padding:8px 10px;cursor:pointer;border-radius:8px;text-align:left;}
+#share-panel .sp-item:hover{background:#f8fafc;}
+#share-qr{width:150px;height:150px;display:none;margin:6px auto 0;}
+#share-tip{font-size:12px;color:#6b7280;margin-top:6px;display:none;text-align:center;}
+@media (max-width:700px){#share-fab{top:100px;right:8px;}#share-btn{padding:6px 12px;font-size:12.5px;}}
+</style>
+<div id="share-fab">
+  <button id="share-btn" aria-label="分享本页">↗ 分享</button>
+  <div id="share-panel">
+    <div style="font-size:12px;color:#6b7280;padding:2px 10px 8px;border-bottom:1px solid #f0f0f0;margin-bottom:6px;">💡 谁正为孩子的教育发愁，就把对应章节转发给 ta</div>
+    <button class="sp-item" data-m="wechat">💬 微信扫码分享</button>
+    <button class="sp-item" data-m="copy">🔗 复制链接</button>
+    <button class="sp-item" data-m="weibo">🌐 分享到微博</button>
+    <img id="share-qr" alt="本页二维码">
+    <div id="share-tip"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('share-btn'),panel=document.getElementById('share-panel'),
+      qr=document.getElementById('share-qr'),tip=document.getElementById('share-tip');
+  function track(m){ if(typeof window.gtag==='function'){ gtag('event','share',{method:m,page_title:document.title,page_location:location.href}); } }
+  function showTip(s){ tip.textContent=s; tip.style.display='block'; }
+  btn.addEventListener('click',function(e){ e.stopPropagation(); panel.classList.toggle('open'); });
+  document.addEventListener('click',function(e){ if(e.target!==btn&&!panel.contains(e.target)){ panel.classList.remove('open'); } });
+  var items=panel.querySelectorAll('.sp-item');
+  for(var i=0;i<items.length;i++){
+    items[i].addEventListener('click',function(){
+      var m=this.getAttribute('data-m'); track(m);
+      if(m==='wechat'){ if(navigator.share){ navigator.share({title:document.title,text:document.title,url:location.href}).catch(function(){}); } else { qr.src='https://api.qrserver.com/v1/create-qr-code/?size=150x150&data='+encodeURIComponent(location.href); qr.style.display='block'; showTip('微信扫一扫，分享给好友'); } }
+      else if(m==='copy'){ if(navigator.clipboard){ navigator.clipboard.writeText(location.href).then(function(){ showTip('链接已复制，快去粘贴吧'); }); } else { showTip(location.href); } }
+      else if(m==='weibo'){ window.open('https://service.weibo.com/share/share.php?url='+encodeURIComponent(location.href)+'&title='+encodeURIComponent(document.title),'_blank','width=700,height=520'); }
+    });
+  }
+})();
+</script>
+<!-- 全站搜索（右上角悬浮，含 GA4 search 事件统计） -->
+<style>
+#search-fab{position:fixed;top:64px;right:12px;z-index:999;}
+#search-btn{background:#334155;color:#fff;border:none;border-radius:20px;padding:8px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;}
+#search-btn:hover{opacity:1;}
+#search-mask{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:1000;padding:12vh 16px 16px;}
+#search-mask.open{display:block;}
+#search-box{max-width:560px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.25);overflow:hidden;}
+#search-input{width:100%;box-sizing:border-box;border:none;border-bottom:2px solid #475569;padding:15px 18px;font-size:15.5px;outline:none;}
+#search-results{max-height:52vh;overflow-y:auto;padding:6px;}
+.sr-item{display:block;padding:9px 12px;border-radius:8px;text-decoration:none;color:#1f2937;font-size:14px;line-height:1.45;}
+.sr-item:hover{background:#f8fafc;}
+.sr-item .sr-c{display:block;font-size:12px;color:#475569;margin-bottom:1px;}
+.sr-empty{padding:18px;text-align:center;color:#9ca3af;font-size:13.5px;}
+@media (max-width:700px){#search-fab{top:56px;right:8px;}#search-btn{padding:6px 11px;font-size:12.5px;}#search-mask{padding:8vh 10px 10px;}}
+</style>
+<div id="search-fab"><button id="search-btn" aria-label="全站搜索">🔍 搜索</button></div>
+<div id="search-mask">
+  <div id="search-box">
+    <input id="search-input" placeholder="搜索主题 / 年龄 / 场景，如：阅读、青春期、屏幕时间、作业…" autocomplete="off">
+    <div id="search-results"><div class="sr-empty">输入关键词，全站 20 章即搜即达</div></div>
+  </div>
+</div>
+<script>
+(function(){
+  var BASE=location.pathname.replace(/\/books\/.*/,'/books/');
+  var mask=document.getElementById('search-mask'),input=document.getElementById('search-input'),
+      res=document.getElementById('search-results'),IDX=null;
+  function track(q){ if(typeof window.gtag==='function'){ gtag('event','search',{search_term:q}); } }
+  function render(q){
+    if(!IDX){res.innerHTML='<div class="sr-empty">索引加载中…</div>';return;}
+    q=q.trim().toLowerCase();
+    if(!q){res.innerHTML='<div class="sr-empty">输入关键词，全站 20 章即搜即达</div>';return;}
+    var hits=[];
+    for(var i=0;i<IDX.length&&hits.length<40;i++){
+      var it=IDX[i];
+      if(it.t.toLowerCase().indexOf(q)>=0||(it.c&&it.c.toLowerCase().indexOf(q)>=0)) hits.push(it);
+    }
+    if(!hits.length){res.innerHTML='<div class="sr-empty">没有找到「'+q.replace(/</g,'&lt;')+'」，试试其他关键词</div>';return;}
+    res.innerHTML=hits.map(function(it){
+      return '<a class="sr-item" href="'+BASE+it.u+'"><span class="sr-c">'+it.c+'</span>'+it.t.replace(/</g,'&lt;')+'</a>';
+    }).join('');
+  }
+  var sc=document.createElement('script');
+  sc.src=BASE+'assets/search-index.js';
+  sc.onload=function(){ IDX=window.BOOKS_INDEX||[]; };
+  document.head.appendChild(sc);
+  document.getElementById('search-btn').addEventListener('click',function(){ mask.classList.add('open'); input.focus(); });
+  mask.addEventListener('click',function(e){ if(e.target===mask){ mask.classList.remove('open'); } });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') mask.classList.remove('open'); });
+  var deb;
+  input.addEventListener('input',function(){ var q=this.value; clearTimeout(deb); deb=setTimeout(function(){ render(q); if(q.trim()) track(q.trim()); },200); });
+})();
+</script>
+<!-- 回到主站按钮（右上角悬浮） -->
+<style>
+#home-fab{position:fixed;top:160px;right:12px;z-index:997;}
+#home-btn{display:block;background:#fff;color:#475569;border:1.5px solid #475569;border-radius:20px;padding:7px 13px;font-size:13.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);opacity:.92;text-decoration:none;}
+#home-btn:hover{opacity:1;background:#f8fafc;}
+@media (max-width:700px){#home-fab{top:144px;right:8px;}#home-btn{padding:5px 11px;font-size:12.5px;}}
+</style>
+<div id="home-fab"><a id="home-btn" href="https://zhaochenyang.github.io/" aria-label="回到主站">🏠 主站</a></div>
+<div class="busuanzi-box" style="margin-top:8px;font-size:12.5px;">
+<span id="busuanzi_container_site_pv" style="display:none">本站总访问量 <span id="busuanzi_value_site_pv"></span> 次</span>
+<span id="busuanzi_container_site_uv" style="display:none"> · 本站访客 <span id="busuanzi_value_site_uv"></span> 人</span>
+</div>
+<div class="visitor-map-box" style="margin-top:12px;text-align:center;">
+<div style="font-size:12.5px;margin-bottom:6px;">🌍 访客来源分布 · <a href="https://www.ip2map.com" alt="Map IP Address" style="font-size:12.5px;">访客地图（最近 20 位访客位置）</a></div>
+<a href="https://info.flagcounter.com/ObnJ"><img src="https://s01.flagcounter.com/count2/ObnJ/bg_FFFFFF/txt_000000/border_CCCCCC/columns_2/maxflags_12/viewers_0/labels_0/pageviews_0/flags_1/percent_0/" alt="Flag Counter" border="0" loading="lazy" style="max-width:100%;"></a>
+<a alt="Map IP Address" href="https://www.ip2map.com"><img border="0" alt="IP2Map 访客地图" src="https://www.ip2map.com/ip2map.gif" loading="lazy"></a>
+</div>
+</body>
+</html>
